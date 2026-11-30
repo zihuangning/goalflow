@@ -3,12 +3,17 @@
 用例总览：模块 × 覆盖层。生成于 2026-11-25（测试基建落地），随套件增删手动同步。
 运行方式见 [TESTING.md](TESTING.md)。
 
-**总量**：随套件增减；含 `unit-capacity`（v8.23）与 `verify-v823`。运行见 [TESTING.md](TESTING.md)。
+**总量**：随套件增减；含 `unit-v831-features` 与 `verify-v831`。运行见 [TESTING.md](TESTING.md)。
 
 ## 覆盖矩阵
 
 | 模块 | 关键行为 | unit | flow | smoke | verify |
 |---|---|---|---|---|---|
+| 竞品 P0（v8.31） | Skip 换一批/清轮、祖先链、日时间轴投影、休息分钟、收件箱保鲜、`searchAll` | ✅ unit-v831-features 31 | | | ✅ v8.31 |
+| 移动 UX（v8.32） | 进度落今日底、更多区提醒/开始字段、弹窗脚栏钉底可滚 | | | | ✅ v8.32 |
+| 洞察/导航（v8.33） | canvas 禁纵向嵌套滚+默认 fit；图例「?」弹层；规划并入 AI 子导航（mtab 无 plan） | | | | ✅ v8.33 |
+| 入口收敛（v8.35） | 侧栏无四视图；顶栏无回顾/设置；规划无备份/去AI；AI无aiOpenPlan；闹钟菜单仅通知；无progressChipFoot | | | | ✅ v8.35 |
+| 周计划/回顾口径（v8.36） | 跨流 `computePeriodStats`、`timeAuditBetween` 同窗 Q2、履约 `rocksDoneSnapshot`、purge 双键、候选排除 habit/recur | ✅ unit-v836-week-review 20 | | | ✅ v8.36（v8.12 履约断言同步） |
 | 时间预算/容量（v8.23） | `globalCapacityHours` 无/有 wins、旧小时回落、`weekPlanFeasibility.global` 守卫、`setNodeDeadline` 五字段 | ✅ unit-capacity 20 | | | ✅ v8.23 |
 | 确认门闩（v8.23） | 树删/换父/新建跳规划/Skill 重置 → `confirmModal`；设置弹窗 `buildModalHtml`+`openModalMask` | | | | ✅ v8.23 |
 | 期限解析 `parseDeadline` | 今天/明天/后天、YYYY-MM-DD、X月X日跨年回落、下周三=下自然周、N天后、两周内、第N周锚点、逾期、无期限 | ✅ 15 例 | | | |
@@ -154,15 +159,15 @@ C backfill 本批纠偏：AI 直给两个 9:00→写库前纠成 09:00/09:40。
 | verify-v8.9 | 33 | 三级引用清理/删除级联/整树替换/clearAll |
 | verify-v8.10 | 47 | 勾选回滚/跨午夜/恢复清理/精力全链/删除统一/期限入口/streak 回退/滚动版本守卫 |
 | verify-v8.11 | 32 | 时间冲突纠偏/backfill 全局避让/池预算全局口径/溢出留池沉底/顺排提示条/文案说人话 |
-| verify-v8.12 | 37 | 仪式历史：快照/聚合纯函数/openHistory 弹窗/入口/样式/导出 |
+| verify-v8.12 | 37 | 仪式历史：快照/聚合纯函数/openHistory 整页（v8.34）/入口/样式/导出 |
 | verify-v8.13 | 38 | 英雄卡移除/topId 归一 syncTop/MIT 区承接番茄时长+取消固定+得分折叠/② 次重要高亮/版本号 |
 | verify-v8.14 | 25 | metricsStrip 迁位/heroWrap 空态/② 行分数/已完成时刻+得分/❓ 按钮化/滚动版本守卫 |
 | verify-v8.15 | 26 | 角标数条目（停滞+暂停+待澄清+提示/onboard 不计）/title 构成公式/全清空空态/三种「分」改名互指/attn chip 口径+「等」/滚动版本守卫 |
 | verify-v8.16 | 31 | 周预算 global 分支+弹窗守卫/备选区三区按钮+在今日标记/metricsStrip 去重（v8.17 重定向：KR 折叠负向断言）/逾期并入/滚动版本守卫 |
 | verify-v8.17 | 34 | 指标迁出今日+projectKrNodes/项目总览承接/reconcile 孤儿/番茄与动作中文/mobile §46 溢出/滚动版本守卫 |
 | verify-v8.18 | 28 | 今日已完成默认折叠/body data-view+mobile §47/侧栏--wf-color/remindAtFromTime+MIT并入/滚动版本守卫 |
-| verify-v8.19 | 25 | 移动端降级（v8.20 重定向底栏五键+仪式抽屉常显） |
-| verify-v8.20 | 23 | 弹窗mh-x按钮/侧栏基础设置+displayName/底栏五键/滚动版本守卫 |
+| verify-v8.19 | 25 | 移动端降级（v8.33 重定向：底栏无独立规划+ai-plan-subnav） |
+| verify-v8.20 | 23 | 弹窗mh-x按钮/侧栏基础设置+displayName/底栏四键+规划入AI（v8.33 重定向）/滚动版本守卫 |
 | verify-v8.21 | 32 | 去 todayBrief/设置扩充/全局多段空闲/滚动版本守卫 |
 | verify-v8.22 | 30 | 公共 modal/fold/empty 壳 + 高频弹窗接入 + require 冒烟 |
 | verify-v8.23 | 22 | 跨日 scrub timeDk + 今日置顶排序 + require 冒烟 |
@@ -171,6 +176,11 @@ C backfill 本批纠偏：AI 直给两个 9:00→写库前纠成 09:00/09:40。
 | verify-v8.28 | 21 | simpleMode / tokens / a11y / 动效 |
 | verify-v8.29 | 30+ | 简洁模式不藏番茄&捕捉 / 项目时段单轨 / 六处 ?v= / 今日脉搏 / 洞察默认折 / AI 枢纽 |
 | verify-v8.30 | 17 | gfIcon 导航 / 石头 rowChrome / 树 aria-expanded / svgDim* 浅色 / MIT 去 emoji |
+| verify-v8.32 | — | 进度落底 / 更多字段 / 弹窗脚栏钉底 |
+| verify-v8.33 | — | 洞察禁嵌套纵滚+fit / 图例?弹层 / 规划入AI子导航 / mtab无plan |
+| verify-v8.34 | — | 仪式历史整页 view-history |
+| verify-v8.35 | — | 冗余入口收敛（侧栏/顶栏/规划/AI/闹钟/进度） |
+| verify-v8.36 | 21 | 跨流统计 / 日历周审计 / 履约快照 / purge 双键 / 候选排除习惯 |
 | unit-clip-wins | 8 | clipWinsToGlobal 项目窗 ⊆ 全局 |
 | unit-today-sort | 13 | scrubStaleTodayTimes / sortTodayExecEntries 置顶与时间序 |
 | smoke-v8.2 | 15 | 排期回填 5 场景实跑 |

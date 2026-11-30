@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 C · 东亚今日 · 书卷旁注</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{--paper:#f3efe6;--ink:#1c1915;--mute:#7a7368;--line:#ddd4c4;--zhu:#b33a2b;--seal:#8c2f24;--ok:#3d6b4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans SC",sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+.page{max-width:820px;margin:0 auto;padding:36px 28px 110px;display:grid;grid-template-columns:1fr 148px;gap:28px}
+. marginal{border-left:1px solid var(--line);padding-left:14px;font-size:12px;color:var(--mute);line-height:1.7}
+.marginal .h{font-family:"Noto Serif SC",serif;font-size:13px;color:var(--ink);margin-bottom:8px}
+.brand{font-family:"Noto Serif SC",serif;font-size:13px;letter-spacing:.2em;color:var(--mute);margin-bottom:6px}
+h1{font-family:"Noto Serif SC",serif;font-size:34px;font-weight:700;letter-spacing:.08em}
+.date{color:var(--mute);font-size:13px;margin:6px 0 20px}
+.rocks{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.rock{text-align:left;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:8px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.rock.done{color:var(--mute);text-decoration:line-through}
+.mit{border:1px solid var(--line);background:#faf7f0;padding:18px 18px 16px;margin-bottom:22px;position:relative}
+.mit::before{content:"要";position:absolute;top:-10px;right:14px;width:28px;height:28px;border:1px solid var(--zhu);color:var(--zhu);font-family:"Noto Serif SC",serif;font-size:14px;display:grid;place-items:center;background:var(--paper);transform:rotate(-6deg)}
+.mit .k{font-size:12px;color:var(--zhu);letter-spacing:.18em;margin-bottom:8px}
+.mit .t{font-family:"Noto Serif SC",serif;font-size:18px;line-height:1.55;font-weight:600}
+.mit .m{font-size:12.5px;color:var(--mute);margin-top:8px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:transparent;padding:7px 12px;font:inherit;cursor:pointer;font-size:12.5px}
+.btn.p{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cap{display:flex;gap:8px;margin-bottom:18px}
+.cap input{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 2px;font:inherit;outline:none}
+.cap button{border:1px solid var(--ink);background:transparent;padding:6px 12px;font:inherit;cursor:pointer}
+.st{font-family:"Noto Serif SC",serif;font-size:15px;margin:18px 0 8px;letter-spacing:.12em}
+.row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cb{width:18px;height:18px;border:1px solid var(--ink);margin-top:3px;display:grid;place-items:center;font-size:11px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.done .tt{color:var(--mute);text-decoration:line-through}
+.tt{line-height:1.45}.ss{font-size:12px;color:var(--mute);margin-top:3px}
+.meta{font-size:12px;color:var(--mute)}.meta.hot{color:var(--zhu)}
+.fold{margin:12px 0;border-top:1px solid var(--line)}
+.fold>button{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 0;font:inherit;cursor:pointer;display:flex;justify-content:space-between;letter-spacing:.08em}
+.fold .body{display:none;padding:8px 0}.fold .body.open{display:block}
+.pulse{position:fixed;left:0;right:0;bottom:0;background:rgba(243,239,230,.94);border-top:1px solid var(--line);padding:12px 28px;display:flex;justify-content:center;gap:28px;font-size:12.5px;color:var(--mute)}
+.pulse b{color:var(--ink);font-weight:500}
+.topnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+a.back{color:var(--mute);text-decoration:none;font-size:12.5px}
+@media(max-width:760px){.page{grid-template-columns:1fr}.marginal{display:none}}
+
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div id="app"></div>
+  <aside class="marginal">
+    <div class="h">旁注</div>
+    <p>今日只守一件要事。其余按时刻入列，溢出沉底，不抢视线。</p>
+    <p style="margin-top:12px">大石头是本周承诺；习惯跟在「之后」——先动作，再打卡。</p>
+    <p style="margin-top:12px">朱印只盖在 MIT 上。</p>
+    <p style="margin-top:18px"><a class="back" href="index.html">← 方向实验室</a></p>
+  </aside>
+</div>
+<div class="pulse" id="pulse"></div>
+
+<script>
+
+const rocks=[{id:'r1',text:'敲定主力 SKU 定价模型',done:false},{id:'r2',text:'上线销售知识库 v1',done:true},{id:'r3',text:'完成 2 场客户共创访谈',done:false}];
+const tasks=[
+{id:'mit',kind:'mit',text:'联系华东区 Top3 客户，敲定 Q1 试点报价单',meta:'销售 · 剩 2 天 · 优先 86',time:'',est:45,done:false},
+{id:'t1',kind:'exec',text:'给 Anna 回电话确认合同附件',meta:'销售',time:'10:30',est:15,done:false},
+{id:'t2',kind:'exec',text:'录制 3 分钟产品 Demo 发给销售群',meta:'内容',time:'14:00',est:25,done:false,next:true},
+{id:'t3',kind:'od',text:'更新周报里的 pipeline 数字',meta:'逾期补做',time:'',est:10,done:false},
+{id:'t4',kind:'overflow',text:'改版非核心设置页图标',meta:'建议顺延',time:'',est:40,done:false}
+];
+const habits=[
+{id:'h1',text:'晨间复盘 10 分钟',meta:'喝完第一杯咖啡之后 · 本周 4/5 · 连续 12',done:true},
+{id:'h2',text:'晚间阅读 20 页',meta:'关电脑之后 · 本周 3/5 · 连续 8',done:false}
+];
+const doneLog=[{hm:'09:12',text:'清空昨晚邮件收件箱',score:8},{hm:'11:05',text:'写完本周销售漏斗复盘',score:15,act:28}];
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+
+function render(){
+  const doneN=tasks.filter(t=>t.done).length+habits.filter(h=>h.done).length;
+  const app=document.getElementById('app');
+  const mit=tasks.find(t=>t.kind==='mit');
+  app.innerHTML=`
+  <div class="topnav"><div class="brand">GOALFLOW · 今日</div></div>
+  <h1>今日</h1>
+  <p class="date">十一月廿七 · 表现 ethereal B · 余力四十五刻</p>
+  <div class="rocks">${rocks.map(r=>`<button type="button" class="rock${r.done?' done':''}" data-toggle="${r.id}">${r.done?'〔已〕':'〔石〕'} ${esc(r.text)}</button>`).join('')}</div>
+  <div class="cap"><input placeholder="随手记下…"><button type="button">入匣</button></div>
+  <section class="mit"><div class="k">当下最重要</div><div class="t">${esc(mit.text)}</div><div class="m">${esc(mit.meta)} · 约 ${mit.est} 分</div>
+  <div class="acts"><button class="btn p" type="button">专注一刻</button><button class="btn" type="button">换一件</button><button class="btn" type="button" data-toggle="mit">${mit.done?'撤回':'勾完'}</button></div></section>
+  <div class="st">执行</div>
+  ${tasks.filter(t=>t.kind!=='mit').map(t=>row(t)).join('')}
+  <div class="st">日课</div>
+  ${habits.map(h=>row(h)).join('')}
+  <div class="fold"><button type="button" data-fold="done">已完成 · ${doneLog.length}<span>▾</span></button>
+  <div class="body" data-pane="done">${doneLog.map(d=>`<div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">${esc(d.text)}<div class="ss">${d.hm}</div></div><div class="meta">+${d.score}</div></div>`).join('')}</div></div>
+  <div class="fold"><button type="button" data-fold="attn">需关注 · 2<span>▾</span></button>
+  <div class="body" data-pane="attn"><div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">停滞：客户共创访谈大纲<div class="ss">七日未触</div></div><div class="meta hot">激活</div></div></div></div>
+  `;
+  document.getElementById('pulse').innerHTML=`<span><b>进度</b> ${doneN}/7</span><span><b>下一项</b> 十四时 · Demo</span><span><b>连续</b> 十二日</span><span><b>表现</b> 七十二 · B</span>`;
+  app.querySelectorAll('[data-toggle]').forEach(el=>el.onclick=()=>{const id=el.getAttribute('data-toggle');const it=tasks.concat(habits).concat(rocks).find(x=>x.id===id);if(it){it.done=!it.done;render();}});
+  app.querySelectorAll('[data-fold]').forEach(el=>el.onclick=()=>{const p=app.querySelector('[data-pane="'+el.getAttribute('data-fold')+'"]');p.classList.toggle('open');});
+}
+function row(t){
+  return `<div class="row${t.done?' done':''}" data-toggle="${t.id}"><div class="cb">✓</div><div class="tt">${esc(t.text)}<div class="ss">${esc(t.meta||'')}</div></div><div class="meta${t.kind==='od'?' hot':''}">${t.time||''}</div></div>`;
+}
+render();
+
+</script>
+</body>
+</html>

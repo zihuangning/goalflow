@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目标流 · 小满暖桃 · 网页版 B</title>
+<style>
+:root{
+  --bg:#F3E8E2;--surface:#FFFBF9;--soft:#F8E6DF;--card:#FFFFFF;
+  --ink:#2F2A28;--ink2:#6B5E58;--muted:#9A8C85;--line:#EADFD8;
+  --theme:#D88E73;--ok:#5a9a6a;--gold:#C9A227;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.frame{max-width:1280px;margin:0 auto;min-height:100vh;display:grid;grid-template-rows:56px 1fr}
+.top{display:flex;align-items:center;gap:18px;padding:0 24px;background:rgba(255,251,249,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.brand .mark{width:28px;height:28px;border-radius:8px;background:var(--theme);display:grid;place-items:center}
+.brand .mark svg{width:16px;height:16px}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-size:13px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.nav button.on{background:var(--soft);color:var(--theme);font-weight:600}
+.spacer{flex:1}
+.top .btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink2)}
+.top .btn.primary{background:var(--theme);border-color:var(--theme);color:#fff}
+.body{display:grid;grid-template-columns:240px 1fr 280px;min-height:0}
+.side,.rail-r{background:var(--surface);border-right:1px solid var(--line);padding:18px 14px;overflow-y:auto}
+.rail-r{border-right:0;border-left:1px solid var(--line)}
+.slabel{font-size:11px;color:var(--muted);margin:4px 8px 8px;letter-spacing:.04em}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.proj h4{font-size:13px;margin-bottom:6px}
+.bar{height:5px;background:#F0E4DE;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--theme)}
+.meta{font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+.si{display:block;width:100%;text-align:left;border:0;background:0;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.si:hover{background:var(--soft);color:var(--theme)}
+.main{padding:28px 32px 56px;overflow-y:auto;background:linear-gradient(180deg,#FFFBF9 0%,#F7EEE9 100%);min-height:calc(100vh - 56px)}
+.view{display:none;max-width:760px}.view.on{display:block}
+.h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.hero{background:var(--soft);border-radius:18px;padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.35)}
+.hero .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.hero .title{font-size:18px;font-weight:700;line-height:1.5;margin-bottom:10px;position:relative;z-index:1}
+.hero .meta{font-size:12px;color:var(--ink2);margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.chip{background:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink2)}
+.chip.primary{background:var(--theme);color:#fff}
+.pulse{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.pulse .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--ink2)}
+.pulse b{display:block;font-size:16px;color:var(--theme);margin-top:4px}
+.section{margin-bottom:22px}
+.section h3{font-size:13px;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.row:hover{border-color:#E0C8BC}
+.row.done{opacity:.65}
+.cb{width:20px;height:20px;border:1.5px solid #ddd;border-radius:50%;margin-top:1px;flex-shrink:0;display:grid;place-items:center;font-size:11px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.done .tt{text-decoration:line-through;color:var(--muted)}
+.tt{flex:1;font-size:14px;line-height:1.4}.ss{font-size:11px;color:var(--muted);margin-top:3px}
+.amt{font-size:12px;font-weight:700;color:var(--ink2)}
+.badge{font-size:10px;background:var(--soft);color:var(--theme);border-radius:6px;padding:1px 6px;margin-left:6px}
+.rocks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.rock{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.rock.done{opacity:.55;text-decoration:line-through}
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:#EAD5CC}
+.t-item{position:relative;margin-bottom:14px;cursor:pointer}
+.t-item::before{content:'';position:absolute;left:-17px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--theme)}
+.t-item.done::before{background:var(--ok);border-color:var(--ok)}
+.t-item.mit::before{background:var(--theme);box-shadow:0 0 0 3px rgba(216,142,115,.25)}
+.t-time{font-size:11px;color:var(--muted)}.t-title{font-size:14px;font-weight:600;margin-top:2px}.t-item.done .t-title{text-decoration:line-through;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h4{font-size:13px;margin-bottom:8px}
+.ta{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;font-family:inherit;resize:vertical;outline:none;background:#fff}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--theme);border-color:var(--theme);color:#fff}
+.tree-item{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #f3ece8;font-size:13px}
+.tree-item .d{width:7px;height:7px;border-radius:50%;background:var(--theme);margin-top:5px}
+.bars{display:flex;align-items:flex-end;height:120px;gap:8px;margin:10px 0}
+.bars i{flex:1;border-radius:10px 10px 3px 3px}
+.tip{background:var(--soft);color:var(--theme);font-size:12px;padding:10px;border-radius:10px;text-align:center;margin:10px 0}
+.stat{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid #f3ece8}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{background:#FFF6F1;border-radius:10px;padding:10px;min-height:100px}
+.q .qh{font-size:11px;color:var(--muted);margin-bottom:6px}
+.qc{background:#fff;border-radius:8px;padding:7px;font-size:11px;margin-bottom:5px;cursor:pointer;border-left:3px solid transparent}
+.qc.gold{border-left-color:var(--gold);background:#FFF8E8}
+.r-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;font-size:12px;color:var(--ink2)}
+.r-card b{display:block;font-size:13px;color:var(--ink);margin-bottom:4px}
+.energy .amt{font-size:26px;font-weight:700;color:var(--theme);margin:6px 0 10px}
+.segs{display:flex;gap:2px;margin-bottom:6px}.segs i{flex:1;height:10px;background:#EAD5CC;border-radius:2px}.segs i.on{background:var(--theme)}
+.note{position:fixed;right:20px;bottom:20px;background:#333;color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;opacity:0;transition:.2s;z-index:20;pointer-events:none}
+.note.on{opacity:1}
+.lab{position:fixed;left:16px;bottom:16px;z-index:30;font-size:12px;color:var(--muted);text-decoration:none;background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:1100px){.body{grid-template-columns:200px 1fr}.rail-r{display:none}}
+@media(max-width:800px){.body{grid-template-columns:1fr}.side{display:none}.pulse{grid-template-columns:1fr 1fr}.main{padding:18px}}
+</style>
+</head>
+<body>
+<a class="lab" href="index.html">← 实验室</a>
+<div class="frame">
+  <header class="top">
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 7c4 0 4 5 8 5s4-5 8-5"/><path d="M3 16c4 0 4-4 8-4s4 4 8 4"/></svg></div>
+      目标流
+    </div>
+    <nav class="nav">
+      <button type="button" class="on" data-nav="today">今日</button>
+      <button type="button" data-nav="plan">规划</button>
+      <button type="button" data-nav="insights">洞察</button>
+      <button type="button" data-nav="ai">AI</button>
+    </nav>
+    <div class="spacer"></div>
+    <button type="button" class="btn" data-toast="搜索">🔍 搜索</button>
+    <button type="button" class="btn primary" data-nav="ai">＋ 新建</button>
+  </header>
+
+  <div class="body">
+    <aside class="side">
+      <div class="slabel">项目</div>
+      <div class="proj"><h4>华东试点 Q1</h4><div class="bar"><i style="width:42%"></i></div><div class="meta"><span>8/19</span><span>今日 3</span></div></div>
+      <div class="proj"><h4>知识库 v1</h4><div class="bar"><i style="width:68%;background:#E89A4A"></i></div><div class="meta"><span>11/16</span><span>收尾</span></div></div>
+      <div class="slabel">仪式</div>
+      <button type="button" class="si" data-toast="晨计划">🌅 晨计划</button>
+      <button type="button" class="si" data-toast="晚总结">🌙 晚总结</button>
+      <button type="button" class="si" data-toast="周计划">🗓 周计划</button>
+      <button type="button" class="si" data-toast="周回顾">◔ 周回顾</button>
+      <div class="slabel">设置</div>
+      <button type="button" class="si" data-toast="设置">⚙ 基础设置</button>
+      <button type="button" class="si" data-toast="备份">💾 备份数据</button>
+    </aside>
+
+    <main class="main">
+      <section class="view on" id="view-today">
+        <div class="h1">今日行动</div>
+        <div class="sub">星期五 · 跨项目汇总 · 网页宽屏布局</div>
+        <div class="pulse">
+          <div class="c">进度<b id="pDone">2/7</b></div>
+          <div class="c">余力<b>45′</b></div>
+          <div class="c">连续<b>12 天</b></div>
+          <div class="c">表现<b>B · 72</b></div>
+        </div>
+        <div class="rocks" id="rocks"></div>
+        <div class="hero">
+          <div class="label">当下最重要 · MIT</div>
+          <div class="title">联系华东区 Top3 客户，敲定 Q1 试点报价单</div>
+          <div class="meta">销售 · 剩 2 天 · 优先 86 · 估 45′</div>
+          <div class="chips">
+            <button type="button" class="chip primary" data-toast="番茄开始">专注 25′</button>
+            <button type="button" class="chip" data-toast="已换一批">换一批</button>
+            <button type="button" class="chip" id="mitDone">勾完</button>
+          </div>
+        </div>
+        <div class="section">
+          <h3><span>执行清单</span><span style="color:var(--muted);font-weight:400">点行勾完</span></h3>
+          <div id="exec"></div>
+        </div>
+        <div class="section">
+          <h3><span>习惯</span></h3>
+          <div id="habits"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-plan">
+        <div class="h1">目标规划</div>
+        <div class="sub">文本解析 + 树形维护 · 双栏网页</div>
+        <div class="card">
+          <h4>输入目标</h4>
+          <textarea class="ta" id="ta">目标：Q1 华东试点成交
+1. 打磨销售方法论
+   - 读完 3 本销售书
+2. 敲定 Top3 客户报价</textarea>
+          <div class="btns">
+            <button type="button" class="btn primary" id="btnParse">解析并生成</button>
+            <button type="button" class="btn" data-toast="示例已载入">载入示例</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>树形预览</h4>
+          <div id="tree"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-insights">
+        <div class="h1">归纳洞察</div>
+        <div class="sub">本月精力去向 · 四象限校准</div>
+        <div class="card">
+          <h4>本月投入 48h 20′</h4>
+          <div class="bars">
+            <i style="height:100%;background:#4A72E8"></i>
+            <i style="height:72%;background:#E89A4A"></i>
+            <i style="height:58%;background:#9B6EE8"></i>
+            <i style="height:30%;background:#E86A99"></i>
+            <i style="height:22%;background:#4AC4C0"></i>
+          </div>
+          <div class="tip">比上月少花在救火 8%</div>
+          <div class="stat"><span>销售主线</span><b>16.4h</b></div>
+          <div class="stat"><span>内容产出</span><b>11.6h</b></div>
+          <div class="stat"><span>产品打磨</span><b>9.2h</b></div>
+        </div>
+        <div class="card">
+          <h4>四象限 · 点卡循环</h4>
+          <div class="quad" id="quad"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-ai">
+        <div class="h1">AI 助手</div>
+        <div class="sub">分解入口在新建项目 · 本页看历史与体检</div>
+        <div class="hero">
+          <div class="label">本月额度</div>
+          <div class="title" style="font-size:28px;color:var(--theme)">12 次可用</div>
+          <div class="meta">已用 8 / 额度 20 · Key 仅存本机</div>
+          <div class="chips">
+            <button type="button" class="chip primary" data-toast="新建项目">＋ AI 分解</button>
+            <button type="button" class="chip" data-toast="SMART">SMART 体检</button>
+            <button type="button" class="chip" data-toast="设置">⚙ Key</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4>最近分解</h4>
+          <div class="row" style="cursor:default"><div class="tt">华东试点 Q1<div class="ss">昨天 · 19 节点</div></div></div>
+          <div class="row" style="cursor:default"><div class="tt">知识库 v1<div class="ss">11/20 · 16 节点</div></div></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="rail-r">
+      <div class="slabel">今日能量</div>
+      <div class="r-card energy">
+        <div>还可以投入</div>
+        <div class="amt">2h 15′</div>
+        <div class="segs" id="segs"></div>
+        <div class="meta"><span>已排 5h45′</span><span>容量 8h</span></div>
+      </div>
+      <div class="slabel">时间轴</div>
+      <div class="timeline" id="tl"></div>
+      <div class="slabel">关注</div>
+      <div class="r-card"><b>停滞 · 共创访谈</b>7 天未触碰 · 可激活到今日</div>
+      <div class="r-card"><b>溢出 · 设置页图标</b>超日容量 · 建议顺延</div>
+    </aside>
+  </div>
+</div>
+<div class="note" id="note"></div>
+<script>
+function toast(t){const n=document.getElementById('note');n.textContent=t;n.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>n.classList.remove('on'),1400)}
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='view-'+v));
+  document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('on',el.dataset.nav===v));
+}
+document.querySelectorAll('[data-nav]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.nav)));
+document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>toast(el.dataset.toast)));
+
+const rocks=[{id:'r1',text:'定价模型',done:false},{id:'r2',text:'知识库 v1',done:true},{id:'r3',text:'共创访谈×2',done:false}];
+const tasks=[{id:'t1',text:'给 Anna 回电话确认合同附件',meta:'销售 · 10:30',est:'15′',done:false},{id:'t2',text:'录制 3 分钟产品 Demo',meta:'内容 · 14:00',est:'25′',done:false,next:true},{id:'t3',text:'更新周报 pipeline',meta:'逾期补做',est:'10′',done:false}];
+const habits=[{id:'h1',text:'晨间复盘 10 分钟',meta:'本周 4/5',done:true},{id:'h2',text:'晚间阅读 20 页',meta:'本周 3/5',done:false}];
+const tree=[{lv:1,t:'Q1 华东试点成交',m:'目标根'},{lv:2,t:'打磨销售方法论',m:'方向'},{lv:3,t:'读完 3 本销售书',m:'2h'},{lv:2,t:'敲定 Top3 报价',m:'方向'},{lv:3,t:'联系 Anna',m:'15′'}];
+const qItems=[{t:'敲定试点报价',m:'MIT',q:0,gold:true},{t:'共创大纲',m:'停滞',q:1},{t:'紧急改价',m:'救火',q:0},{t:'桌面图标',m:'杂',q:3},{t:'Demo',m:'次重要',q:1},{t:'催发票',m:'行政',q:2}];
+const qLabels=['重要·紧急','重要·不紧急','不重要·紧急','不重要·不紧急'];
+const tl=[{time:'全天 · MIT',title:'敲定 Q1 试点报价',mit:true,done:false},{time:'10:30',title:'回电话 Anna',done:false},{time:'14:00',title:'录制 Demo',done:false},{time:'习惯',title:'晚间阅读',done:false}];
+
+function renderRocks(){
+  document.getElementById('rocks').innerHTML=rocks.map(r=>`<button type="button" class="rock${r.done?' done':''}" data-rock="${r.id}">${r.done?'✓':'○'} ${r.text}</button>`).join('');
+  document.querySelectorAll('[data-rock]').forEach(b=>b.onclick=()=>{rocks.find(x=>x.id===b.dataset.rock).done^=1;renderRocks();});
+}
+function row(t){return `<div class="row${t.done?' done':''}" data-tid="${t.id}"><div class="cb">✓</div><div class="tt">${t.text}${t.next?'<span class="badge">次重要</span>':''}<div class="ss">${t.meta||''}</div></div><div class="amt">${t.est||''}</div></div>`}
+function renderLists(){
+  document.getElementById('exec').innerHTML=tasks.map(row).join('');
+  document.getElementById('habits').innerHTML=habits.map(row).join('');
+  const done=tasks.filter(t=>t.done).length+habits.filter(h=>h.done).length;
+  document.getElementById('pDone').textContent=done+'/'+(tasks.length+habits.length+1);
+  document.querySelectorAll('[data-tid]').forEach(el=>el.onclick=()=>{const it=[...tasks,...habits].find(x=>x.id===el.dataset.tid);it.done=!it.done;renderLists();renderTl();});
+}
+function renderTree(){document.getElementById('tree').innerHTML=tree.map(n=>`<div class="tree-item" style="padding-left:${(n.lv-1)*14}px"><div class="d"></div><div style="flex:1">${n.t}<div class="ss">${n.m}</div></div></div>`).join('')}
+function renderQuad(){
+  const root=document.getElementById('quad');root.innerHTML='';
+  for(let i=0;i<4;i++){
+    const q=document.createElement('div');q.className='q';q.innerHTML=`<div class="qh">${qLabels[i]}</div>`;
+    qItems.filter(x=>x.q===i).forEach(it=>{
+      const c=document.createElement('div');c.className='qc'+(it.gold?' gold':'');c.textContent=it.t;
+      c.onclick=()=>{it.q=(it.q+1)%4;renderQuad()};q.appendChild(c);
+    });root.appendChild(q);
+  }
+}
+function renderTl(){
+  document.getElementById('tl').innerHTML=tl.map((x,i)=>`<div class="t-item${x.done?' done':''}${x.mit?' mit':''}" data-i="${i}"><div class="t-time">${x.time}</div><div class="t-title">${x.title}</div></div>`).join('');
+  document.querySelectorAll('#tl [data-i]').forEach(el=>el.onclick=()=>{tl[+el.dataset.i].done=!tl[+el.dataset.i].done;renderTl();});
+}
+document.getElementById('btnParse').onclick=()=>{toast('已解析');renderTree()};
+document.getElementById('mitDone').onclick=function(){this.textContent=this.textContent==='勾完'?'撤销':'勾完';toast(this.textContent==='撤销'?'MIT 完成':'已撤销')};
+const segs=document.getElementById('segs');for(let i=0;i<14;i++){const d=document.createElement('i');if(i<10)d.className='on';segs.appendChild(d)}
+renderRocks();renderLists();renderTree();renderQuad();renderTl();
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@ if (typeof document !== 'undefined') {
     document.getElementById('todayLine').textContent =
       `今天 ${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 星期${wd}`;
     bindAppShell();
+    try { mountPeachShellChrome(); } catch (e) { }
     renderAppTitle();
     initDemoSelect();
     // 主题切换（gf-tokens.js 提供 GoalFlowTheme.THEMES / setTheme；含旧缓存兜底）
@@ -33,8 +34,8 @@ if (typeof document !== 'undefined') {
     // v6.6 移动端主题循环按钮（替代下拉选择）
     const tc = document.getElementById('btnThemeCycle');
     if (tc) {
-      const themeOrder = ['linear', 'raycast', 'rpg'];
-      const themeLabels = { linear: 'Linear', raycast: 'Raycast', rpg: 'RPG' };
+      const themeOrder = ['linear', 'peach', 'raycast', 'rpg'];
+      const themeLabels = { linear: 'Linear', peach: '暖桃', raycast: 'Raycast', rpg: 'RPG' };
       tc.onclick = () => {
         const cur = document.documentElement.dataset.theme || GF.theme || 'linear';
         const idx = themeOrder.indexOf(cur);
@@ -53,7 +54,8 @@ if (typeof document !== 'undefined') {
       const dt = document.documentElement.dataset.theme;
       if (mt) mt.textContent = (dm === 'light') ? '☀' : '☾';
       if (thSel) thSel.value = dt || 'linear';
-      if (tc) tc.title = '切换界面主题（当前：' + ({ linear: 'Linear', raycast: 'Raycast', rpg: 'RPG' }[dt] || 'Linear') + '）';
+      if (tc) tc.title = '切换界面主题（当前：' + ({ linear: 'Linear', peach: '暖桃', raycast: 'Raycast', rpg: 'RPG' }[dt] || 'Linear') + '）';
+      try { mountPeachShellChrome(); } catch (e) { }
       syncTop();
     }
     // v6.6 画布"适应宽度"切换（移动端把 SVG 缩放到容器宽度，再点恢复原始像素）
@@ -66,16 +68,17 @@ if (typeof document !== 'undefined') {
         btnFit.textContent = canvasWrap.classList.contains('fit') ? '↔ 原始尺寸' : '↔ 适应宽度';
       };
     }
-    // 侧栏的周回顾入口（rail / mtab 重复入口已收敛）
-    ['sideWeekReview'].forEach(id => {
-      const b = document.getElementById(id); if (b) b.onclick = openWeekReview;
-    });
+    // v8.33：图例「?」+ 规划/AI 子导航；移动端默认适应宽度，避免图区纵向嵌套滚动
+    try { bindCanvasHelp(); } catch (e) { }
+    try { bindAiPlanSubnav(); } catch (e) { }
+    try { ensureMobileCanvasFit(); } catch (e) { }
     // v6.4 移动端快速捕捉入口
     const mtabCap = document.getElementById('mtabCapture'); if (mtabCap) mtabCap.onclick = quickCapture;
     // 全局搜索入口（顶栏按钮 + Ctrl+K / 斜杠快捷键）
     const bSearch = document.getElementById('btnSearch'); if (bSearch) bSearch.onclick = openGlobalSearch;
-    // 移动端项目入口：顶栏「🗂 项目」→ 项目切换器
-    const btnProj = document.getElementById('btnProjects'); if (btnProj) btnProj.onclick = openProjectSwitcher;
+    const peachBk = document.getElementById('peachSideBackup');
+    const bJson = document.getElementById('btnExportJson');
+    if (peachBk && bJson) peachBk.onclick = () => bJson.click();
     // 移动端「⋯ 更多」菜单：展开时把下拉框夹在视口内（避免负偏移跑出页面），点击外部/动作后收起
     const tbMore = document.getElementById('tbMoreMenu');
     if (tbMore) {
@@ -174,7 +177,7 @@ if (typeof document !== 'undefined') {
     bindRit('sideWeekReview', () => openWeekReview());
     bindRit('sideHistory', () => openHistory());   // v8.12 仪式历史
     bindRit('sideSettings', () => openSettingsModal()); // v8.20 基础设置
-    // URL 深链：#/today|plan|insights 切视图；#day|week|month|year|all 设尺度并跳到「归纳洞察」
+    // URL 深链：#/today|plan|insights|history|ai 切视图；#day|week|month|year|all 设尺度并跳到「归纳洞察」
     // #calendar 或 #cal=2026-11-24 → 直接进「归纳洞察 · 日历视角」并选中该日
     const syncViewbar = () => {
       document.querySelectorAll('#viewbar button').forEach(x => x.classList.toggle('on', x.dataset.view === state.viewMode));
@@ -205,23 +208,23 @@ if (typeof document !== 'undefined') {
       const saveKeyBtn = document.getElementById('btnSaveKey');
       if (saveKeyBtn) saveKeyBtn.onclick = () => { try { localStorage.setItem(LLM_KEY_STORAGE, keyIn.value.trim()); LLM_KEY = keyIn.value.trim(); } catch (e) { } showToast('已保存（仅存于本机浏览器）'); };
     }
-    document.getElementById('btnWeekReview').onclick = openWeekReview;
-    document.getElementById('btnReviewBanner').onclick = openWeekReview;
+    // v8.35：顶栏不再放回顾/设置（走侧栏）；横幅仍是情境入口
+    const reviewBanner = document.getElementById('btnReviewBanner');
+    if (reviewBanner) reviewBanner.onclick = openWeekReview;
     document.getElementById('btnDismissBanner').onclick = () => {
       state.meta.bannerDismissedWeek = weekKey(); saveMeta(); renderReviewBanner();
     };
     const doExport = () => exportBackup();
-    document.getElementById('btnExportJson').onclick = doExport;
-    const ex2 = document.getElementById('btnExportJson2'); if (ex2) ex2.onclick = doExport;
+    const exJson = document.getElementById('btnExportJson'); if (exJson) exJson.onclick = doExport;
     const icsBtn = document.getElementById('btnExportIcs');
     if (icsBtn) icsBtn.onclick = () => exportICS();
     const syncBtn = document.getElementById('btnSyncTree');
     if (syncBtn) syncBtn.onclick = () => { syncTreeToInput(); alert('已将树形结构同步到左侧文本框。'); };
     const fin = document.getElementById('importFile');
-    document.getElementById('btnImportJson').onclick = () => fin.click();
+    const importBtn = document.getElementById('btnImportJson');
+    if (importBtn) importBtn.onclick = () => fin.click();
     fin.onchange = () => { if (fin.files && fin.files[0]) importBackup(fin.files[0]); fin.value = ''; };
-    const bs = document.getElementById('btnSettings'); if (bs) bs.onclick = openSettingsModal;
-    const ss = document.getElementById('sideSettings'); if (ss) ss.onclick = openSettingsModal;
+    // sideSettings 由 bindRit 绑定；勿重复
     fsInit();
     if (load()) {
       // v8.17: 启动即清已删项目的 planShare/capacity/打卡孤儿（不只在恢复备份时）
@@ -325,7 +328,8 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     computeWeekStats, computePeriodStats, ensureVE, isQuickWin, inferRecur, parseEstimateMinutes, metricProgress, paceStatus, backlogLanes, exportICS, nodesToIndentedText, periodKey,
     scoreDoneItem, scorePomoItem, scoreGrade, todayScore, scoreForDk, summarizeScoreEntries,
     dkWeekLabel, historyMorningDays, historyEveningDays, historyWeekPlans, historyReviews, openHistory,
-    timeAudit, weekPlanCandidates, adoptPendingAction,
+    timeAudit, timeAuditBetween, rocksDoneSnapshot, rockDoneFromSnapOrLive, weekPlanCandidates, adoptPendingAction,
+    purgeNodeRefs, restoreNodeRefs,
     stagnationAlerts, stagnantDays, energyCurve, energyBucketNow, logEnergy,
     focusScoreParts, pickNextTopId, scoreOfDoneEntry, splitStaleOverdue, overdueLeaves, projectKrNodes, isNodeParked, isNodeWaiting, isNodeBlocked, habitStrength, habitWeekLog,
     setNodeDeadline, convertDuePlanDate, habitRecurrence, habitTarget, habitDueToday, isRecurringTask, recurringTaskDueToday,
@@ -334,6 +338,9 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     scrubStaleTodayTimes, stampNodeTimeDk, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
     modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal,
     prefsSimpleMode, syncSimpleModeClass,
+    ancestorChainIds, todaySkipKey, todaySkipsFor, isTodaySkipped, skipTodayCandidate, filterUnskippedCandidates,
+    inboxFreshDays, prefsRestRemind, prefsChainHighlight, expireStaleInbox, buildDayTimelineBlocks, restMinutesForPomo,
+    searchAll, skipTodayMit,
     addInbox, clarifyInbox, inboxPending, planVsActual,
     archiveWorkflow, unarchiveWorkflow, isWorkflowComplete, activeWorkflows, openCommitCard, togglePomoPause, quickCapture,
     globalCapacityHours, weekCapGlobal, weekPlanFeasibility, weekCap, dayCap, capacitySettings, winsTotalHours,

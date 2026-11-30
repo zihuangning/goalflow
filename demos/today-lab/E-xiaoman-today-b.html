@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日 · 小满暖桃风 B · 双机（能量+时间轴）</title>
+<style>
+:root{
+  --bg-color:#F6EDE9;
+  --app-bg:#FAFAFA;
+  --text-main:#333;
+  --text-sub:#999;
+  --theme:#D88E73;
+  --theme-soft:#F8E6DF;
+  --border:#EEEEEE;
+  --ok:#5a9a6a;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:var(--bg-color);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:48px 24px 56px;flex-wrap:wrap}
+.device-wrapper{position:relative}
+.page-indicator{position:absolute;top:-28px;left:0;font-size:13px;color:#666;font-weight:600;white-space:nowrap}
+.device{width:320px;height:680px;background:var(--app-bg);border-radius:40px;border:12px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.1);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#222;border-bottom-left-radius:12px;border-bottom-right-radius:12px;z-index:10}
+.status-bar{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:700;color:#333}
+.content{flex:1;overflow-y:auto;padding:12px 18px 76px}
+.content::-webkit-scrollbar{display:none}
+.page-header{margin-bottom:16px}
+.page-header h1{font-size:22px;margin-bottom:4px}
+.page-header p{font-size:12px;color:var(--text-sub)}
+.energy-card{background:var(--theme-soft);border-radius:16px;padding:18px;margin-bottom:16px}
+.energy-card .label{font-size:12px;color:#666;margin-bottom:6px;display:flex;justify-content:space-between}
+.energy-card .amount{font-size:28px;font-weight:700;color:var(--theme);margin-bottom:14px}
+.progress-bar-multi{display:flex;gap:3px;margin-bottom:8px}
+.progress-bar-multi .seg{height:14px;flex:1;background:#EAD5CC;border-radius:2px}
+.progress-bar-multi .seg.active{background:var(--theme)}
+.budget-info{display:flex;justify-content:space-between;font-size:11px;color:#666}
+.split{display:flex;text-align:center;margin:16px 0 18px;font-size:13px}
+.split>div{flex:1}
+.split .k{color:#666;font-size:12px;margin-bottom:4px}
+.split .v{font-weight:700;font-size:16px}
+.split .div{width:1px;background:#eee}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:14px;padding-bottom:14px;border-bottom:1px solid #eee}
+.toggle-btn{width:44px;height:24px;background:var(--theme);border-radius:12px;position:relative;border:0;cursor:pointer}
+.toggle-btn::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;right:2px}
+.toggle-btn.off{background:#ddd}
+.toggle-btn.off::after{right:auto;left:2px}
+.habit-item{margin-bottom:14px}
+.habit-h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.habit-bar{height:6px;background:#F0F0F0;border-radius:3px;overflow:hidden}
+.habit-bar .fill{height:100%;background:var(--theme)}
+.tip{background:#F8F2F0;color:var(--theme);font-size:12px;padding:10px;border-radius:8px;text-align:center;margin-bottom:14px}
+.timeline{position:relative;padding-left:18px;margin-top:8px}
+.timeline::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:#EAD5CC}
+.t-item{position:relative;margin-bottom:16px;cursor:pointer}
+.t-item::before{content:'';position:absolute;left:-16px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--theme)}
+.t-item.done::before{background:var(--ok);border-color:var(--ok)}
+.t-item.mit::before{background:var(--theme);border-color:var(--theme);box-shadow:0 0 0 3px rgba(216,142,115,.25)}
+.t-time{font-size:11px;color:#999;margin-bottom:2px}
+.t-title{font-size:14px;font-weight:600;color:#333;line-height:1.4}
+.t-item.done .t-title{text-decoration:line-through;color:#999}
+.t-meta{font-size:11px;color:#999;margin-top:2px}
+.mit-inline{background:var(--theme-soft);border-radius:12px;padding:10px 12px;margin-top:6px}
+.sec{font-size:13px;color:#666;margin:16px 0 10px;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f5;cursor:pointer}
+.cb{width:18px;height:18px;border:1.5px solid #ddd;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:10px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.done .tt{text-decoration:line-through;color:#999}
+.tt{flex:1;font-size:13px}
+.ss{font-size:11px;color:#999}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:60px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--border);padding-bottom:10px}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#999;gap:4px;background:0;border:0;font-family:inherit}
+.nav-item.active{color:var(--theme)}
+.nav-icon{font-size:16px;font-weight:700}
+.back{position:fixed;left:16px;top:16px;font-size:13px;color:#666;text-decoration:none}
+@media(max-width:700px){body{padding-top:64px}}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← 方向实验室</a>
+
+<!-- 机 1：能量/容量（对标小满「预算」卡） -->
+<div class="device-wrapper">
+  <div class="page-indicator">版 B-1 · 今日能量（对标预算卡）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content" id="app1">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:center">
+        <div><h1>今日能量</h1><p>给这一天，留一点余地</p></div>
+        <div style="width:30px;height:30px;background:#fff;border-radius:50%;text-align:center;line-height:30px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.06)">✎</div>
+      </div>
+      <div class="energy-card">
+        <div class="label"><span>今天还可以投入</span><span style="background:#fff;padding:2px 8px;border-radius:10px;font-size:10px">余量充足</span></div>
+        <div class="amount">2h 15′</div>
+        <div class="progress-bar-multi" id="segs"></div>
+        <div class="budget-info"><span>已排 5h 45′</span><span>日容量 8h</span></div>
+      </div>
+      <div class="split">
+        <div><div class="k">本周大石头</div><div class="v">1 / 3</div></div>
+        <div class="div"></div>
+        <div><div class="k">连续行动</div><div class="v">12 天</div></div>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="margin-bottom:4px">容量提醒</div>
+          <div style="font-size:11px;color:#999">排期超过 80% 时提醒我</div>
+        </div>
+        <button type="button" class="toggle-btn" id="tog" aria-label="切换提醒"></button>
+      </div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px">习惯进度 <span style="font-weight:400;font-size:12px;color:#999">本周</span></div>
+      <div class="habit-item"><div class="habit-h"><span>晨间复盘</span><span style="color:#999">4 / 5</span></div><div class="habit-bar"><div class="fill" style="width:80%"></div></div></div>
+      <div class="habit-item"><div class="habit-h"><span>晚间阅读</span><span style="color:#999">3 / 5</span></div><div class="habit-bar"><div class="fill" style="width:60%;background:#E89A4A"></div></div></div>
+      <div class="habit-item"><div class="habit-h"><span>客户跟进触达</span><span style="color:#999">2 / 5</span></div><div class="habit-bar"><div class="fill" style="width:40%;background:#E89A4A"></div></div></div>
+      <div class="tip">比昨天少排 40′，核心象限占比更高</div>
+    </div>
+    <nav class="bottom-nav">
+      <div class="nav-item active"><span class="nav-icon">今</span>今日</div>
+      <div class="nav-item"><span class="nav-icon">规</span>规划</div>
+      <div class="nav-item"><span class="nav-icon">洞</span>洞察</div>
+      <div class="nav-item"><span class="nav-icon">AI</span>助手</div>
+    </nav>
+  </div>
+</div>
+
+<!-- 机 2：时间轴执行 -->
+<div class="device-wrapper">
+  <div class="page-indicator">版 B-2 · 时间轴执行（点节点勾完）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content" id="app2"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item active"><span class="nav-icon">今</span>今日</div>
+      <div class="nav-item"><span class="nav-icon">规</span>规划</div>
+      <div class="nav-item"><span class="nav-icon">洞</span>洞察</div>
+      <div class="nav-item"><span class="nav-icon">AI</span>助手</div>
+    </nav>
+  </div>
+</div>
+
+<script>
+const segs=document.getElementById('segs');
+for(let i=0;i<14;i++){const d=document.createElement('div');d.className='seg'+(i<10?' active':'');segs.appendChild(d);}
+document.getElementById('tog').onclick=function(){this.classList.toggle('off');};
+
+const items=[
+  {id:'a',time:'全天 · MIT',title:'联系华东区 Top3，敲定 Q1 试点报价',meta:'销售 · 估 45′ · 优先 86',mit:true,done:false},
+  {id:'b',time:'10:30',title:'给 Anna 回电话确认合同附件',meta:'销售 · 15′',done:false},
+  {id:'c',time:'14:00 · 次重要',title:'录制 3 分钟产品 Demo',meta:'内容 · 25′',done:false},
+  {id:'d',time:'补做',title:'更新周报 pipeline 数字',meta:'逾期 · 10′',done:false},
+  {id:'e',time:'习惯',title:'晚间阅读 20 页',meta:'关电脑之后',done:false},
+  {id:'f',time:'溢出',title:'改版非核心设置页图标',meta:'建议顺延 · 40′',done:false}
+];
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+function render2(){
+  const app=document.getElementById('app2');
+  const mit=items.find(x=>x.mit);
+  app.innerHTML=`
+    <div class="page-header"><h1>今日时间轴</h1><p>按时刻推进，MIT 始终置顶</p></div>
+    <div class="tip">下一项 14:00 · Demo · 连续 12 天 · 表现 B</div>
+    <div class="mit-inline">
+      <div style="font-size:11px;color:#999;margin-bottom:4px">当下最重要</div>
+      <div style="font-size:15px;font-weight:700;line-height:1.4">${esc(mit.title)}</div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button type="button" style="background:var(--theme);color:#fff;border:0;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer">专注 25′</button>
+        <button type="button" data-id="a" style="background:#fff;border:0;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer">${mit.done?'撤销':'勾完'}</button>
+      </div>
+    </div>
+    <div class="sec"><span>今天的安排</span><span>${items.filter(i=>i.done).length}/${items.length}</span></div>
+    <div class="timeline">
+      ${items.map(it=>`
+        <div class="t-item${it.done?' done':''}${it.mit?' mit':''}" data-id="${it.id}">
+          <div class="t-time">${esc(it.time)}</div>
+          <div class="t-title">${esc(it.title)}</div>
+          <div class="t-meta">${esc(it.meta)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="sec"><span>习惯打卡</span><span>日课</span></div>
+    <div class="row${items.find(i=>i.id==='e').done?' done':''}" data-id="e"><div class="cb">✓</div><div class="tt">晚间阅读 20 页<div class="ss">关电脑之后 · 本周 3/5</div></div></div>
+  `;
+  app.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{
+    e.stopPropagation();
+    const it=items.find(x=>x.id===el.getAttribute('data-id'));
+    if(it){it.done=!it.done;render2();}
+  });
+}
+render2();
+</script>
+</body>
+</html>

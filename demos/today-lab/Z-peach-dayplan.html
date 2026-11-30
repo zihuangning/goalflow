@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目标流 · 暖桃变体 · 日计划</title>
+<style>
+:root{
+  --bg:#F4EBE4;--panel:#FFF9F5;--soft:#F0D8CC;--ink:#322925;--muted:#8F7F76;
+  --theme:#D0886E;--line:#E5D6CC;--ok:#5a9a6a;--mit:#C9A227;--slot:#FBF3EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+.shell{display:grid;grid-template-rows:52px 1fr;height:100vh}
+.top{display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--theme);display:block}
+.tabs{display:flex;gap:2px}
+.tabs button{border:0;background:0;padding:8px 12px;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;border-radius:8px}
+.tabs button.on{background:var(--soft);color:var(--theme);font-weight:600}
+.spacer{flex:1}
+.cap{font-size:12px;color:var(--muted)}.cap b{color:var(--theme)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--theme);border-color:var(--theme);color:#fff}
+.body{display:grid;grid-template-columns:340px 1fr;min-height:0}
+.left,.right{overflow-y:auto;padding:18px}
+.left{background:var(--panel);border-right:1px solid var(--line)}
+.right{background:linear-gradient(180deg,#FBF6F2,#F4EBE4)}
+.h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
+.mit{background:var(--soft);border-radius:12px;padding:14px;margin-bottom:14px;border-left:4px solid var(--mit)}
+.mit .t{font-size:14px;font-weight:700;line-height:1.4;margin-bottom:6px}
+.mit .m{font-size:11px;color:var(--muted)}
+.pool{margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;font-size:13px}
+.card:active{cursor:grabbing}
+.card .m{font-size:11px;color:var(--muted);margin-top:4px}
+.card.mit-c{border-left:3px solid var(--mit)}
+.card.done{opacity:.55;text-decoration:line-through}
+.hours{display:flex;flex-direction:column;gap:0;max-width:720px}
+.hour{display:grid;grid-template-columns:56px 1fr;min-height:56px;border-bottom:1px dashed #e8ddd5}
+.hour .tm{font-size:11px;color:var(--muted);padding-top:8px}
+.slot{background:var(--slot);border-radius:8px;margin:4px 0;padding:8px 10px;font-size:13px;border:1px solid transparent;min-height:40px;transition:border-color .15s,background .15s}
+.slot:hover,.slot.over{border-color:var(--theme);background:#fff}
+.slot .blk{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:4px;cursor:pointer;position:relative}
+.slot .blk.mit{border-color:var(--mit);background:#FFF8E8}
+.slot .blk .tm{font-size:10px;color:var(--muted)}
+.slot .blk.done{opacity:.55;text-decoration:line-through}
+.leg{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.leg span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.leg .a::before{background:var(--mit)}.leg .b::before{background:var(--theme)}.leg .c::before{background:#ccc}
+.note{position:fixed;right:16px;bottom:16px;background:#333;color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:5}
+.note.on{opacity:1}
+.lab{position:fixed;left:12px;bottom:12px;z-index:5;font-size:12px;color:var(--muted);text-decoration:none;background:rgba(255,249,245,.95);padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.hint{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.5}
+.view-panel{display:none}.view-panel.on{display:block}
+@media(max-width:900px){.body{grid-template-columns:1fr}.left{border-right:0;border-bottom:1px solid var(--line);max-height:40vh}}
+</style>
+</head>
+<body>
+<a class="lab" href="index.html">← 实验室</a>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><i></i>日计划 · Day Plan</div>
+    <div class="tabs">
+      <button type="button" class="on" data-tab="day">今天</button>
+      <button type="button" data-tab="pool">待排池</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="cap">已排 <b id="used">1h 25′</b> / 容量 8h · 余 <b>6h 35′</b></div>
+    <button type="button" class="btn" data-toast="自动顺排">🗓 顺排</button>
+    <button type="button" class="btn primary" data-toast="保存今日">保存</button>
+  </header>
+  <div class="body">
+    <aside class="left">
+      <div class="view-panel on" id="panel-day">
+        <div class="h">钉住 · MIT</div>
+        <div class="mit">
+          <div class="t">联系华东区 Top3，敲定 Q1 试点报价</div>
+          <div class="m">拖到右侧时段 · 或点「放进上午」</div>
+          <div style="margin-top:10px"><button type="button" class="btn primary" id="pinMit" style="font-size:12px">放进 10:00</button></div>
+        </div>
+        <div class="h">待排 · 可拖到右侧</div>
+        <div class="pool" id="pool"></div>
+        <div class="h">习惯（不占排程格）</div>
+        <div class="card" data-toast="习惯打卡">晨间复盘 · 本周 4/5</div>
+        <div class="card" data-toast="习惯打卡">晚间阅读 · 本周 3/5</div>
+        <p class="hint">着重点：时间落位。左池右轴，签名动作是拖拽/放进时段，而不是勾选清单。</p>
+      </div>
+      <div class="view-panel" id="panel-pool">
+        <div class="h">跨项目候选</div>
+        <div class="card">共创访谈大纲 · 停滞</div>
+        <div class="card">知识库长文大纲 · 内容</div>
+        <div class="card">产品试用反馈整理</div>
+      </div>
+    </aside>
+    <section class="right">
+      <div class="leg"><span class="a">MIT</span><span class="b">已排</span><span class="c">空档</span></div>
+      <div class="hours" id="hours"></div>
+    </section>
+  </div>
+</div>
+<div class="note" id="note"></div>
+<script>
+function toast(t){const n=document.getElementById('note');n.textContent=t;n.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>n.classList.remove('on'),1200)}
+document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>toast(el.dataset.toast)));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.view-panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+b.dataset.tab));
+});
+
+const poolItems=[
+  {id:'a',t:'给 Anna 回电话确认附件',m:'销售 · 15′',min:15},
+  {id:'b',t:'录制 3 分钟 Demo',m:'内容 · 25′ · 次重要',min:25},
+  {id:'c',t:'更新周报 pipeline',m:'逾期 · 10′',min:10}
+];
+const schedule={}; // hour -> item
+const hours=[9,10,11,12,14,15,16,17];
+
+function renderPool(){
+  document.getElementById('pool').innerHTML=poolItems.filter(p=>!Object.values(schedule).find(s=>s&&s.id===p.id)).map(p=>`
+    <div class="card" draggable="true" data-id="${p.id}">
+      ${p.t}<div class="m">${p.m}</div>
+    </div>`).join('');
+  document.querySelectorAll('#pool .card').forEach(c=>{
+    c.ondragstart=e=>{e.dataTransfer.setData('id',c.dataset.id);e.dataTransfer.effectAllowed='move'};
+  });
+}
+function renderHours(){
+  const root=document.getElementById('hours');
+  root.innerHTML=hours.map(h=>{
+    const it=schedule[h];
+    return `<div class="hour"><div class="tm">${String(h).padStart(2,'0')}:00</div>
+      <div class="slot" data-h="${h}">${it?`<div class="blk${it.mit?' mit':''}${it.done?' done':''}" data-hid="${h}"><div class="tm">${h}:00 · ${it.min}′</div>${it.t}</div>`:''}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.slot').forEach(s=>{
+    s.ondragover=e=>{e.preventDefault();s.classList.add('over')};
+    s.ondragleave=()=>s.classList.remove('over');
+    s.ondrop=e=>{
+      e.preventDefault();s.classList.remove('over');
+      const id=e.dataTransfer.getData('id');
+      const item=poolItems.find(x=>x.id===id)||(id==='mit'?{id:'mit',t:'联系华东区 Top3，敲定 Q1 试点报价',min:45,mit:true}:null);
+      if(!item)return;
+      // clear previous slot of same id
+      Object.keys(schedule).forEach(k=>{if(schedule[k]&&schedule[k].id===item.id)delete schedule[k]});
+      schedule[+s.dataset.h]={...item,done:false};
+      renderPool();renderHours();updateCap();toast('已排到 '+s.dataset.h+':00');
+    };
+  });
+  document.querySelectorAll('.blk').forEach(b=>b.onclick=()=>{
+    const h=+b.dataset.hid;if(schedule[h]){schedule[h].done=!schedule[h].done;renderHours();}
+  });
+}
+function updateCap(){
+  const mins=Object.values(schedule).reduce((a,x)=>a+(x?x.min:0),0);
+  const h=Math.floor(mins/60),m=mins%60;
+  document.getElementById('used').textContent=(h?h+'h ':'')+(m?m+'′':'0′');
+}
+document.getElementById('pinMit').onclick=()=>{
+  Object.keys(schedule).forEach(k=>{if(schedule[k]&&schedule[k].id==='mit')delete schedule[k]});
+  schedule[10]={id:'mit',t:'联系华东区 Top3，敲定 Q1 试点报价',min:45,mit:true,done:false};
+  renderPool();renderHours();updateCap();toast('MIT 已放入 10:00');
+};
+renderPool();renderHours();
+</script>
+</body>
+</html>

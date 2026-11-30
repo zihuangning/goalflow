@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日 · 小满暖桃风 A · 主屏清单</title>
+<style>
+:root{
+  --bg-color:#F6EDE9;
+  --app-bg:#FAFAFA;
+  --text-main:#333;
+  --text-sub:#999;
+  --theme:#D88E73;
+  --theme-soft:#F8E6DF;
+  --card:#FDF6F3;
+  --border:#EEEEEE;
+  --ok:#5a9a6a;
+  --gold:#C9A227;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:var(--bg-color);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:36px;padding:48px 24px 56px;flex-wrap:wrap}
+.device-wrapper{position:relative}
+.page-indicator{position:absolute;top:-28px;left:0;font-size:13px;color:#666;font-weight:600}
+.device{width:320px;height:680px;background:var(--app-bg);border-radius:40px;border:12px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.1);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#222;border-bottom-left-radius:12px;border-bottom-right-radius:12px;z-index:10}
+.status-bar{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:700;color:#333}
+.content{flex:1;overflow-y:auto;padding:12px 18px 76px}
+.content::-webkit-scrollbar{display:none}
+.page-header{margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start}
+.page-header h1{font-size:22px;color:var(--text-main);margin-bottom:4px}
+.page-header p{font-size:12px;color:var(--text-sub)}
+.mode-pill{background:#333;color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;display:flex;gap:10px}
+.mode-pill span.off{color:#999}
+.mit-card{background:var(--theme-soft);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.mit-card .label{font-size:12px;color:var(--text-sub);margin-bottom:6px}
+.mit-card .title{font-size:16px;font-weight:700;color:#333;line-height:1.45;margin-bottom:8px}
+.mit-card .meta{font-size:12px;color:#666;margin-bottom:12px}
+.mit-acts{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;padding:5px 12px;border-radius:20px;font-size:12px;color:#666;border:0;cursor:pointer;font-family:inherit}
+.chip.primary{background:var(--theme);color:#fff}
+.rocks{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.rocks::-webkit-scrollbar{display:none}
+.rock{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:12px;color:#666;cursor:pointer}
+.rock.done{opacity:.55;text-decoration:line-through}
+.cap{display:flex;gap:8px;margin-bottom:16px}
+.cap input{flex:1;border:0;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;outline:none;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.cap button{background:var(--theme);color:#fff;border:0;border-radius:12px;padding:0 14px;font-size:13px;cursor:pointer}
+.sec-title{display:flex;justify-content:space-between;font-size:13px;color:#666;margin:14px 0 10px}
+.row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f5;cursor:pointer}
+.cb{width:20px;height:20px;border:1.5px solid #ddd;border-radius:50%;margin-top:1px;flex-shrink:0;display:grid;place-items:center;font-size:11px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.done .tt{text-decoration:line-through;color:#999}
+.tt{flex:1;font-size:14px;color:#333;line-height:1.4}
+.ss{font-size:11px;color:#999;margin-top:3px}
+.amt{font-size:13px;font-weight:700;color:#333;white-space:nowrap}
+.amt.hot{color:#c45c4a}
+.badge{display:inline-block;font-size:10px;background:#fff;color:var(--theme);border-radius:6px;padding:1px 6px;margin-left:6px}
+.fold{background:#fff;border-radius:12px;margin-top:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.fold>button{width:100%;text-align:left;background:transparent;border:0;padding:12px 14px;font-size:13px;color:#666;cursor:pointer;display:flex;justify-content:space-between;font-family:inherit}
+.fold .body{display:none;padding:0 14px 12px}.fold .body.open{display:block}
+.pulse-bar{background:var(--theme-soft);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;font-size:11px;color:#666}
+.pulse-bar b{color:var(--theme);font-size:13px}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:60px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--border);padding-bottom:10px}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#999;gap:4px;cursor:pointer;background:0;border:0;font-family:inherit}
+.nav-item.active{color:var(--theme)}
+.nav-icon{font-size:16px;font-weight:700;width:22px;height:22px;display:grid;place-items:center}
+.back{position:fixed;left:16px;top:16px;font-size:13px;color:#666;text-decoration:none}
+@media(max-width:700px){body{padding-top:64px}}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← 方向实验室</a>
+
+<div class="device-wrapper">
+  <div class="page-indicator">今日主屏 · 暖桃清单（点圆勾完）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content" id="app"></div>
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active"><span class="nav-icon">今</span>今日</button>
+      <button type="button" class="nav-item"><span class="nav-icon">规</span>规划</button>
+      <button type="button" class="nav-item"><span class="nav-icon">洞</span>洞察</button>
+      <button type="button" class="nav-item"><span class="nav-icon">AI</span>助手</button>
+    </nav>
+  </div>
+</div>
+
+<script>
+const rocks=[{id:'r1',text:'定价模型',done:false},{id:'r2',text:'知识库 v1',done:true},{id:'r3',text:'共创访谈×2',done:false}];
+const tasks=[
+  {id:'mit',kind:'mit',text:'联系华东区 Top3 客户，敲定 Q1 试点报价单',meta:'销售 · 剩 2 天 · 优先 86',est:45,done:false},
+  {id:'t1',kind:'exec',text:'给 Anna 回电话确认合同附件',meta:'销售',time:'10:30',est:15,done:false},
+  {id:'t2',kind:'exec',text:'录制 3 分钟产品 Demo',meta:'内容',time:'14:00',est:25,done:false,next:true},
+  {id:'t3',kind:'od',text:'更新周报 pipeline 数字',meta:'逾期补做',est:10,done:false},
+  {id:'t4',kind:'ov',text:'改版非核心设置页图标',meta:'溢出 · 建议顺延',est:40,done:false}
+];
+const habits=[
+  {id:'h1',text:'晨间复盘 10 分钟',meta:'咖啡之后 · 本周 4/5',done:true},
+  {id:'h2',text:'晚间阅读 20 页',meta:'关电脑后 · 本周 3/5',done:false}
+];
+const doneLog=[{hm:'09:12',text:'清空昨晚邮件',score:8},{hm:'11:05',text:'销售漏斗复盘',score:15}];
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+function render(){
+  const mit=tasks.find(t=>t.kind==='mit');
+  const doneN=tasks.filter(t=>t.done).length+habits.filter(h=>h.done).length;
+  const app=document.getElementById('app');
+  app.innerHTML=`
+    <div class="page-header">
+      <div><h1>今日</h1><p>2026年 11月 27日, 星期五</p></div>
+      <div class="mode-pill"><span>执行</span><span class="off">简洁</span></div>
+    </div>
+    <div class="pulse-bar"><span>进度 <b>${doneN}/7</b></span><span>余力 <b>45′</b></span><span>表现 <b>B · 72</b></span></div>
+    <div class="rocks">${rocks.map(r=>`<button type="button" class="rock${r.done?' done':''}" data-id="${r.id}">${r.done?'✓':'○'} ${esc(r.text)}</button>`).join('')}</div>
+    <div class="cap"><input placeholder="快速捕获：先丢进来…"><button type="button">加入</button></div>
+    <div class="mit-card">
+      <div class="label">当下最重要 · MIT</div>
+      <div class="title">${esc(mit.text)}</div>
+      <div class="meta">${esc(mit.meta)} · 估 ${mit.est}′</div>
+      <div class="mit-acts">
+        <button type="button" class="chip primary">专注 25′</button>
+        <button type="button" class="chip">换一批</button>
+        <button type="button" class="chip" data-id="mit">${mit.done?'撤销':'勾完'}</button>
+      </div>
+    </div>
+    <div class="sec-title"><span>执行清单</span><span>点圆即完成</span></div>
+    ${tasks.filter(t=>t.kind!=='mit').map(row).join('')}
+    <div class="sec-title"><span>习惯</span><span>日课</span></div>
+    ${habits.map(row).join('')}
+    <div class="fold"><button type="button" data-fold="done">今日已完成 · ${doneLog.length}<span>▾</span></button>
+      <div class="body" data-pane="done">${doneLog.map(d=>`<div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">${esc(d.text)}<div class="ss">${d.hm}</div></div><div class="amt">+${d.score}</div></div>`).join('')}</div></div>
+    <div class="fold"><button type="button" data-fold="attn">需要关注 · 2<span>▾</span></button>
+      <div class="body" data-pane="attn"><div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">停滞：共创访谈大纲<div class="ss">7 天未触碰</div></div><div class="amt hot">激活</div></div></div></div>
+  `;
+  app.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{
+    const id=el.getAttribute('data-id');
+    const it=[...tasks,...habits,...rocks].find(x=>x.id===id); if(it){it.done=!it.done;render();}
+  });
+  app.querySelectorAll('[data-fold]').forEach(el=>el.onclick=()=>{
+    app.querySelector('[data-pane="'+el.getAttribute('data-fold')+'"]').classList.toggle('open');
+  });
+}
+function row(t){
+  const meta=t.time?`${t.time} · ${t.est}′`:(t.est?`${t.est}′`:'');
+  return `<div class="row${t.done?' done':''}" data-id="${t.id}"><div class="cb">✓</div><div class="tt">${esc(t.text)}${t.next?'<span class="badge">次重要</span>':''}${t.kind==='od'?'<span class="badge" style="color:#c45c4a">逾期</span>':''}${t.kind==='ov'?'<span class="badge" style="color:#999">溢出</span>':''}<div class="ss">${esc(t.meta||'')}</div></div><div class="amt${t.kind==='od'?' hot':''}">${esc(meta)}</div></div>`;
+}
+render();
+</script>
+</body>
+</html>

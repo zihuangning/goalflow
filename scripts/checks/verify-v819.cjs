@@ -15,7 +15,9 @@ const layout = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/layout.c
 console.log('== v8.19 核查 ==');
 
 // ① 去重
-L.assertContains('抽屉视图标 d-only', 'class="slabel d-only">视图', html);
+// v8.35：侧栏四视图与 rail/mtab 重复已移除；视图入口只留 rail + mtab
+L.assertNotContains('抽屉不再重复视图组', 'class="slabel d-only">视图', html);
+L.assertContains('rail 仍有今日入口', 'data-nav="today"', html);
 // v8.20: 顶部去仪式后，抽屉仪式改常显（不再 d-only）
 L.assertContains('抽屉仪式常显', 'class="slabel">仪式', html);
 L.assertContains('侧栏晨计划常显', 'class="si" id="sideMorning"', html);
@@ -26,7 +28,8 @@ L.assertContains('layout 移动藏 d-only', '.d-only{display:none !important;}',
 
 // ② 行操作减负
 L.assertContains('mobile §48 降级', 'v8.19 移动端降级', mobile);
-L.assertContains('藏估时', '.today-est { display: none !important; }', mobile);
+// v8.32：估时与 today-est-field 同规则隐藏（字段块重构）
+L.assertContains('藏估时', '.today-est-field { display: none !important; }', mobile);
 L.assertContains('藏微动作', '.today-acts [data-micro]', mobile);
 L.assertContains('藏预案', '.today-acts [data-woop]', mobile);
 L.assertContains('藏等待', '.today-acts [data-wait]', mobile);
@@ -41,10 +44,11 @@ L.assertFnContains('设置保存晨时间', 'openSettingsModal', 'setRitualMorni
 L.assertFnContains('仪式菜单改进设置', 'renderTodayAlarmBar', 'btnRitualTimes');
 L.assertFnContains('改时间打开设置', 'renderTodayAlarmBar', 'openSettingsModal()');
 
-// ④ 底栏：v8.20 起恢复五键常驻（本文件断言重定向）
-L.assertContains('底栏规划常驻', 'mtab-btn" data-nav="plan"', html);
+// ④ 底栏：v8.33 起规划并入 AI（今日|捕捉|洞察|AI）；本文件断言重定向
+L.assertNotContains('底栏不再独立规划键', 'mtab-btn" data-nav="plan"', html);
 L.assertContains('底栏洞察常驻', 'mtab-btn" data-nav="insights"', html);
 L.assertContains('底栏 AI 常驻', 'mtab-btn" data-nav="ai"', html);
+L.assertContains('规划/AI 子导航', 'ai-plan-subnav', html);
 L.assertNotContains('不再有更多 sheet', 'id="mtabMoreSheet"', html);
 
 // 版本（滚动式）

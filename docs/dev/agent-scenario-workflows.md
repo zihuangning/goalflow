@@ -117,7 +117,7 @@ node scripts/tests/run.cjs --with-checks
 
 1. 读 `docs/DESIGN-SYSTEM.md` + `10-frontend.mdc`  
 2. App 内改动走现有 token/`gf-`；`demos/` 可用 `@hallmark` / `@frontend-design` 做实验室  
-3. 移动端触控与溢出规则见 frontend 规则  
+3. **移动端排版 / 错位 / 孤行 / 溢出**：`@goalflow-mobile-layout` + `references/checklist.md`（约 360 与 900 自检）  
 
 ---
 

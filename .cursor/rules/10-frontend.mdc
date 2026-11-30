@@ -30,9 +30,17 @@ alwaysApply: false
 
 ## 移动端（≤900px）
 
-- 触控目标约 40–44px；图标按钮带中文或可点击帮助，勿只靠 hover `title`。
-- 溢出：父 `max-width:100%` + 子 `min-width:0` + 必要 `flex-wrap`。
-- 用现有 `.d-only` / `body[data-view]` 分层，勿另造一套导航。
+改移动布局 / 修错位 / 尺寸失调 / 单独成行 / 横向溢出时：**必须**遵循并优先加载  
+[`@goalflow-mobile-layout`](../skills/goalflow-mobile-layout/SKILL.md)（清单见同目录 `references/checklist.md`）。
+
+硬摘要（细节以 Skill 为准）：
+
+- **独立手机态**：堆叠 / 改序 / 藏次要，禁止桌面挤窄。
+- **溢出**：父 `max-width:100%` + 子 `min-width:0` + 工具条默认可 `flex-wrap`；禁止用 `overflow:hidden` 裁可读内容。
+- **触控**：约 40–44px；同排按钮同档；图标带中文或可点帮助，勿只靠 hover `title`。
+- **换行**：短标签勿尴尬双行；避免工具条末项独占一行；折叠 summary 小屏可换行/省略。
+- **导航**：只用现有 `.d-only` / `body[data-view]` / mtab / 抽屉 / peach-topbar，勿另造一套。
+- 完成前在约 360 与 900 宽自检；改静态资源 bump 六处 `?v=`。
 
 ## 版本
 

@@ -7,7 +7,7 @@
 
 ## 主题机制（主题 × 明暗）
 
-默认主题 **Linear**（`linear`）+ 预留 `raycast` / `rpg`；**每个主题都有 dark / light 两套色板**。
+默认主题 **Linear**（`linear`）+ 可选 **`peach`（暖桃 · 小满）** + 预览 `raycast` / `rpg`；**每个主题都有 dark / light 两套色板**。
 
 - 两个独立维度：`<html data-theme="linear" data-mode="dark">`，存储键 `goalflow.theme` + `goalflow.mode`
 - CSS：`:root` = 结构 token + `linear` dark；`[data-theme="x"]` 覆盖各主题 dark；`[data-theme="x"][data-mode="light"]` 覆盖各主题 light
@@ -18,6 +18,8 @@
 ## 布局（三视图 · 非英雄卡）
 
 参考 `demos/01-linear` / Things 极简：左侧 **52px `.rail`** + **230px `.side`** + `.main`（顶栏 + `.main-scroll`）。`body{overflow:hidden}`，仅主区滚动；≤900px 隐藏 rail/side，底部 `.mtab`。
+
+**暖桃壳（`data-theme="peach"` · v8.37+）**：对照 `demos/today-lab/X-xiaoman-web-b.html`——隐藏 `.rail`，`.peach-topbar`（四视图 `data-nav`）+ `.peach-body` 栅格 **240｜1fr｜280**。左栏 v8.38：`renderPeachWorkflowBar` 项目卡（点卡片切项目、「规划树」进规划）；隐藏 `#sideHistory`/`#sideTree`（历史走仪式/回顾链）。正文：`#peachTodayPulse` 四格 + `#peachTodaySub` + MIT `peach-hero`（桌面）；v8.39 桌面 `#todaySlots.peach-slots` 分区 **执行清单 / 习惯** + `today-row--peach` 简行（⋯/🍅 保留）。时间流点击 `openPeachStreamSheet`（🍅/改时/⋯/勾完），禁止一点就完成。移动 ≤900px：E 式 `#todayMobileStream` 主屏时间轴 + `#peachExecAll` 收全量清单。仍用 `gf-btn` / `gf-input`。
 
 **三视图**（`switchView`，记忆 `goalflow.view`）：
 

@@ -148,19 +148,28 @@
 
 ---
 
-## 5. 建议落地顺序（若开干）
+## 5. 落地状态
+
+**v8.31 已落地 P0 六项**（`unit-v831-features` + `verify-v831`）：
+
+| 项 | 入口 |
+|----|------|
+| Skip 换一批 | MIT 头「换一批」· `meta.todaySkips[dk]` |
+| Cmd+K 增强 | 已有快捷键 + `searchAll`（收件箱/项目/→今天） |
+| 目标链高亮 | 「链 · 开/关」+ 面包屑 · `prefs.chainHighlight` |
+| 轻量日时间轴 | 今日执行区折叠「日时间轴」 |
+| 番茄休息提醒 | 计时结束 toast · 设置可关 |
+| 收件箱保鲜 | 默认 7 天→someday · 设置改天数/关 |
 
 ```mermaid
 flowchart LR
-  A[Skip换一批] --> B[全局搜索CmdK]
-  B --> C[目标链高亮]
-  C --> D[今日时间轴]
-  D --> E[休息提醒]
-  E --> F[Inbox保鲜]
+  A[Skip换一批✅] --> B[全局搜索CmdK✅]
+  B --> C[目标链高亮✅]
+  C --> D[今日时间轴✅]
+  D --> E[休息提醒✅]
+  E --> F[Inbox保鲜✅]
   F --> G[习惯链KR + 周KR向导]
 ```
-
-每步：`@goalflow-test-case-generator` 出评审用例 → unit/flow/verify → bump `?v=`。
 
 ---
 

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI · 小满暖桃风 B · 分解对话 + SMART</title>
+<style>
+:root{--bg-color:#F6EDE9;--app-bg:#FAFAFA;--text-main:#333;--text-sub:#999;--theme:#D88E73;--theme-soft:#F8E6DF;--border:#EEEEEE;--ok:#5a9a6a}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:var(--bg-color);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:48px 24px 56px;flex-wrap:wrap}
+.device-wrapper{position:relative}
+.page-indicator{position:absolute;top:-28px;left:0;font-size:13px;color:#666;font-weight:600;white-space:nowrap}
+.device{width:320px;height:680px;background:var(--app-bg);border-radius:40px;border:12px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.1);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#222;border-bottom-left-radius:12px;border-bottom-right-radius:12px;z-index:10}
+.status-bar{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:700;color:#333}
+.content{flex:1;overflow-y:auto;padding:12px 18px 76px}
+.content::-webkit-scrollbar{display:none}
+.page-header{margin-bottom:14px}
+.page-header h1{font-size:22px;margin-bottom:4px}
+.page-header p{font-size:12px;color:var(--text-sub)}
+.bubble{max-width:92%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5;margin-bottom:10px}
+.bubble.me{background:var(--theme);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bubble.ai{background:#fff;color:#333;box-shadow:0 1px 3px rgba(0,0,0,.04);border-bottom-left-radius:4px}
+.bubble .tag{font-size:11px;opacity:.8;margin-bottom:4px}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.chip{background:#fff;padding:5px 12px;border-radius:20px;font-size:12px;color:#666;border:0;cursor:pointer;font-family:inherit;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.composer{display:flex;gap:8px;margin-top:8px}
+.composer input{flex:1;border:0;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px;outline:none;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.composer button{background:var(--theme);color:#fff;border:0;border-radius:12px;padding:0 14px;font-size:13px;cursor:pointer}
+.tree-mini{background:var(--theme-soft);border-radius:12px;padding:12px;margin:8px 0;font-size:12px;line-height:1.7}
+.tree-mini b{color:var(--theme)}
+.score-card{background:var(--theme-soft);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center}
+.score-card .big{font-size:40px;font-weight:700;color:var(--theme);line-height:1}
+.score-card .sub{font-size:12px;color:#666;margin:8px 0 14px}
+.dims{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+.dim{background:#fff;border-radius:10px;padding:10px 4px;font-size:11px}
+.dim .n{font-size:16px;font-weight:700;display:block;margin-bottom:2px}
+.dim.weak .n{color:#c45c4a}.dim.good .n{color:var(--ok)}
+.fix{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.fix h4{font-size:13px;margin-bottom:6px}
+.fix p{font-size:12px;color:#666;line-height:1.5;margin-bottom:8px}
+.fix button{background:var(--theme-soft);color:var(--theme);border:0;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:60px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--border);padding-bottom:10px}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#999;gap:4px;text-decoration:none}
+.nav-item.active{color:var(--theme)}
+.nav-icon{font-size:16px;font-weight:700}
+.back{position:fixed;left:16px;top:16px;font-size:13px;color:#666;text-decoration:none}
+@media(max-width:700px){body{padding-top:64px}}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← 方向实验室</a>
+
+<div class="device-wrapper">
+  <div class="page-indicator">AI B-1 · 分解对话（点建议即填）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content" id="chat">
+      <div class="page-header"><h1>AI 分解</h1><p>描述目标，生成可执行树</p></div>
+      <div class="bubble ai"><div class="tag">助手</div>把你想做成的事说清楚。我会拆成里程碑 → 例行 → 习惯 → 行动，并尽量带期限。</div>
+      <div class="bubble me">Q1 想在华东签下 3 个试点客户，现在还没报价模板。</div>
+      <div class="bubble ai">
+        <div class="tag">建议树 · 可一键采纳</div>
+        <div class="tree-mini">
+          <b>目标</b> 华东试点 ×3<br>
+          · 里程碑：报价模板定稿（本周五）<br>
+          · 里程碑：Top3 拜访完成（12/15）<br>
+          · 例行：每周客户触达 ×5<br>
+          · 行动：联系 Anna 确认附件（今天）
+        </div>
+      </div>
+      <div class="suggest">
+        <button type="button" class="chip" data-s="加一条事前验尸">加事前验尸</button>
+        <button type="button" class="chip" data-s="压成 5 个叶子">压成 5 叶子</button>
+        <button type="button" class="chip" data-s="采纳并打开规划">采纳 → 规划</button>
+      </div>
+      <div class="composer"><input id="inp" placeholder="补充约束，例如预算/人手…"><button type="button" id="send">发送</button></div>
+    </div>
+    <nav class="bottom-nav">
+      <a class="nav-item" href="D-xiaoman-today.html"><span class="nav-icon">今</span>今日</a>
+      <a class="nav-item" href="F-xiaoman-plan.html"><span class="nav-icon">规</span>规划</a>
+      <a class="nav-item" href="H-xiaoman-insights.html"><span class="nav-icon">洞</span>洞察</a>
+      <a class="nav-item active" href="#"><span class="nav-icon">AI</span>助手</a>
+    </nav>
+  </div>
+</div>
+
+<div class="device-wrapper">
+  <div class="page-indicator">AI B-2 · SMART 体检（点项看修复）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content">
+      <div class="page-header"><h1>SMART 体检</h1><p>不够具体的目标，先修再拆</p></div>
+      <div class="score-card">
+        <div class="big">B</div>
+        <div class="sub">「知识库 v1」综合 · 可提升到 A</div>
+        <div class="dims">
+          <div class="dim good"><span class="n">S</span>具体</div>
+          <div class="dim weak"><span class="n">M</span>衡量</div>
+          <div class="dim good"><span class="n">A</span>可行</div>
+          <div class="dim weak"><span class="n">R</span>相关</div>
+          <div class="dim good"><span class="n">T</span>期限</div>
+        </div>
+      </div>
+      <div class="fix">
+        <h4>M · 可衡量偏弱</h4>
+        <p>「上线知识库」缺数量。建议改成「沉淀 20 篇可检索条目 + 4 篇长文」。</p>
+        <button type="button" data-fix="m">一键改文案</button>
+      </div>
+      <div class="fix">
+        <h4>R · 与年度目标关联不清</h4>
+        <p>挂到「内容品牌」主线下，或写清如何服务华东试点成交。</p>
+        <button type="button" data-fix="r">挂到销售主线</button>
+      </div>
+    </div>
+    <nav class="bottom-nav">
+      <a class="nav-item" href="D-xiaoman-today.html"><span class="nav-icon">今</span>今日</a>
+      <a class="nav-item" href="F-xiaoman-plan.html"><span class="nav-icon">规</span>规划</a>
+      <a class="nav-item" href="H-xiaoman-insights.html"><span class="nav-icon">洞</span>洞察</a>
+      <a class="nav-item active" href="#"><span class="nav-icon">AI</span>助手</a>
+    </nav>
+  </div>
+</div>
+<script>
+function addMe(text){
+  const box=document.getElementById('chat');
+  const d=document.createElement('div');d.className='bubble me';d.textContent=text;
+  const composer=box.querySelector('.composer');
+  box.insertBefore(d,box.querySelector('.suggest'));
+}
+document.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>addMe(c.dataset.s));
+document.getElementById('send').onclick=()=>{
+  const inp=document.getElementById('inp');if(!inp.value.trim())return;
+  addMe(inp.value.trim());inp.value='';
+};
+document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=function(){
+  this.textContent='已应用 ✓';this.disabled=true;
+});
+</script>
+</body>
+</html>

@@ -1,104 +1,259 @@
 # GoalFlow · 项目 Skill 用法指南
 
-> 改编自 wechat_fitness `docs/dev/project-skills-guide.md`：只保留与本仓栈匹配的入口；Flutter/Go/商店技能标为「勿用」。  
-> 真源：`.cursor/skills/*/SKILL.md` · 摘要 [`AGENTS.md`](../../AGENTS.md)  
-> 场景流程：[`agent-scenario-workflows.md`](./agent-scenario-workflows.md)
+> 只收录**本仓会用到的** Skill / 规则；Flutter、Go、商店、Firebase 等栈外技能一律勿用。  
+> 真源：本仓 `.cursor/skills/*/SKILL.md` · 摘要 [`AGENTS.md`](../../AGENTS.md) · 场景 [`agent-scenario-workflows.md`](./agent-scenario-workflows.md)
 
-Skill **不会**自动全量加载，需 `@skill名` 或关键词触发。规则 `.cursor/rules/*.mdc` 始终生效。
+Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说「按某某 skill」。  
+规则 `.cursor/rules/*.mdc` **始终生效**，不必 @。
 
 ---
 
-## 0. 文档权威
+## 0. 文档权威（冲突时）
 
-冲突时：**preflight `goalflow.md`** → **`00-project-core.mdc`** → **`AGENTS.md` / `openmemory.md`** → 本指南 → 单个 Skill。
+`docs/preflight/goalflow.md` → `00-project-core.mdc` → `AGENTS.md` / `openmemory.md` → **本指南** → 单个 Skill。
 
-| 任务 | 先读 |
-|------|------|
+| 任务 | 先读 / 先用 |
+|------|-------------|
 | 改业务 / 存储 / 今日池 | `@goalflow-engineering` + `openmemory.md` |
 | 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md` |
+| 移动排版 / 错位 / 孤行 | `@goalflow-mobile-layout` + `mobile.css` |
 | 测 / 补覆盖 | `docs/TESTING.md` + `@goalflow-test-case-generator` |
-| 勿误用 | Flutter/Go/Firebase/uni-app 全套；第二套 QA 驾驶舱 |
+| 大功能流程 | `docs/preflight/six-stage-workflow.md` |
+| 勿误用 | Flutter / Go / Firebase / uni-app；第二套 QA 驾驶舱 |
 
 ---
 
-## 1. 怎么用 Skill
+## 1. 怎么触发
 
-| 方式 | 示例 |
-|------|------|
-| **@ 引用** | `@goalflow-engineering 修周预算口径错配` |
-| **斜杠** | gstack `/review` `/qa`（本机已装时） |
-| **规则** | `.cursor/rules/*.mdc` |
+| 方式 | 示例 | 说明 |
+|------|------|------|
+| **@ 引用** | `@goalflow-engineering 修周预算口径` | Cursor 对话里最常用 |
+| **斜杠** | `/review` `/qa` `/investigate` | 本机已装 **gstack** 时 |
+| **自然语言** | 「按测试用例生成 skill 出表」 | Agent 应去读对应 `SKILL.md` |
+| **规则** | （无需操作） | `.cursor/rules/*.mdc` 自动注入 |
 
----
-
-## 2. 桥接入口（本仓）
-
-| Skill | 何时 | 路径 |
-|-------|------|------|
-| **`goalflow-engineering`** | 改 `assets/js/app.js`、存储、算法、今日执行 | `.cursor/skills/goalflow-engineering/` |
-| **`goalflow-test-case-generator`** | 生成可评审用例表 | `.cursor/skills/goalflow-test-case-generator/` |
-| **规则 `00-project-core`** | 每条对话 | `.cursor/rules/00-project-core.mdc` |
-| **规则 `10-frontend`** | 改 HTML/CSS/渲染 | `.cursor/rules/10-frontend.mdc` |
+**习惯**：大改先 @ 本仓工程 / 测试 skill，再补本机通用 skill（调试、评审、gstack）。
 
 ---
 
-## 3. 测试与质量
+## 2. 本仓专用 Skill（必会）
 
-| Skill / 文档 | 用途 |
-|--------------|------|
-| `@goalflow-test-case-generator` | 正常/异常/边界/数据安全；**需求依据** + **待确认** |
-| 本机 `@prd-to-xmind-testcases` | PRD → XMind Markdown 大纲（可选） |
-| 本机 `@ai-quality-governance` | 大 diff 影响面与测试分层（可选） |
-| `docs/TESTING.md` | 四层命令与约定 |
-| `docs/TEST-CASES.md` | 覆盖矩阵 |
+路径均在 `.cursor/skills/`。
 
-自动化真源：**`node scripts/tests/run.cjs`** / **`node scripts/checks/run.cjs`**，不另部署平台。
+### 2.1 `@goalflow-engineering`
+
+| 项 | 内容 |
+|----|------|
+| **何时** | 改 `assets/js/{gf-model,gf-ui,app}.js`、localStorage schema、今日执行、项目生命周期、容量/排期、删除级联 |
+| **先读** | `AGENTS.md` → `openmemory.md` → `00-project-core.mdc`；（动 UI 再读 `10-frontend.mdc` + `DESIGN-SYSTEM.md`） |
+| **硬约束** | `newNode` · `setNodeDeadline` · `purge*` · `confirmModal` · `buildModalHtml`/`openModalMask` · 六处 `?v=` 同号 bump |
+| **验证** | `node --check` 三业务文件 → `checks/run.cjs` → `tests/run.cjs`（大改加 `--with-checks`） |
+| **禁止** | 引入构建链/框架主路径；静默吞错；拆 `afterChange` 容错；密钥进仓/进记忆 |
+
+**示例话术**
+
+```text
+@goalflow-engineering
+今日池预算截断后溢出项要沉底显示，并补 unit + verify，bump ?v=
+```
+
+```text
+@goalflow-engineering
+删除项目时 purgeWorkflowRefs 漏清习惯 streak，先写红测再修
+```
+
+### 2.2 `@goalflow-mobile-layout`
+
+| 项 | 内容 |
+|----|------|
+| **何时** | ≤900px 布局、修错位 / 横向溢出 / 尺寸失调 / 单独成行、peach 移动时间轴、工具条重构 |
+| **真源** | `.cursor/skills/goalflow-mobile-layout/SKILL.md` + `references/checklist.md` |
+| **硬门禁** | 独立手机态；`min-width:0`；勿 `overflow:hidden` 裁内容；触控约 40–44px；短标签勿尴尬折行；末项勿独占一行 |
+| **验证** | 约 360 与 900 宽自检；改 CSS 后 bump 六处 `?v=` |
+| **勿用** | 勿把 `@mobile-app-design-standards` 原生套路直接套网页 |
+
+**示例话术**
+
+```text
+@goalflow-mobile-layout
+今日工具条 360px 末按钮单独成行，按 checklist 重构
+```
+
+### 2.3 `@goalflow-test-case-generator`
+
+| 项 | 内容 |
+|----|------|
+| **何时** | 「生成测试用例」「补矩阵」「用例评审」；新功能规格已定、自动化落地之前 |
+| **产出** | 可评审表格：正常 / 异常 / 边界 / **数据安全**；每条含**需求依据** + **明确\|待确认** |
+| **编号** | `GF-{模块}-{NORMAL\|ERROR\|BOUND\|DATA}-{序号}` |
+| **与四层关系** | 表内 `automation: unit\|flow\|smoke\|verify\|manual-only`；**人审通过前禁止**直接改套件 |
+| **参考** | `references/test-case-template.md` · `goalflow-domain-rules.md` · `scoring-checklist.md` |
+
+**与 `@prd-to-xmind-testcases` 分工**（本机可选）
+
+| Skill | 产出 |
+|-------|------|
+| `prd-to-xmind-testcases` | PRD → XMind Markdown **大纲** |
+| `goalflow-test-case-generator` | 可评审 **表格** → 再落 TEST-CASES / scripts |
+
+**示例话术**
+
+```text
+@goalflow-test-case-generator
+仪式历史整页（#view-history）生成评审用例，含 DATA 类跨天串桶与空态
+```
+
+```text
+@goalflow-test-case-generator
+对齐 docs/TEST-CASES.md：周预算全局口径，只补缺的 BOUND/DATA
+```
 
 ---
 
-## 4. UI / 设计（可选本机 Skill）
+## 3. 始终生效的规则（不是 Skill，但算「必用」）
 
-| Skill | 本仓用法 |
-|-------|----------|
-| `@hallmark` / `@frontend-design` | **仅** `demos/` 或营销 HTML；App 内先映射到 `gf-` token |
-| `@bmad-ux` | 信息架构评审；真源仍是 `PRODUCT-FLOW` + 现有三视图 |
-| 用户前端设计规则 | 落地页/品牌页；App shell 保持 Linear 工作台气质 |
+| 规则 | 路径 | 作用 |
+|------|------|------|
+| OpenMemory | `.cursor/rules/openmemory.mdc` | 改码三阶段：搜 → 做中再搜 → 存；`project_id: zihuangning/goalflow` |
+| 项目核心 | `.cursor/rules/00-project-core.mdc` | 栈边界、验证、工厂/级联、六处 `?v=` |
+| 前端 | `.cursor/rules/10-frontend.mdc` | 改 HTML/CSS/渲染时；`gf-`、弹窗、移动端 |
+
+自检清单：`.cursor/hooks/RULES_CHECKLIST.md`（对话里说「前端检查」「测试检查」）。
+
+---
+
+## 4. 本机可选 · 强烈推荐（与栈兼容）
+
+下列装在 `~/.cursor/skills` 或 `~/.claude/skills`；**未装则跳过**，勿为此再装一套平行流程。
+
+### 4.1 工程节奏
+
+| Skill | 何时用 | 本仓注意 |
+|-------|--------|----------|
+| `@systematic-debugging` | 难复现 Bug、怀疑根因多处 | 修完仍要落本仓 unit/smoke；先红测再修 |
+| `@test-driven-development` / `@verification-before-completion` | 宣称完成前 | 以 `tests/run.cjs --with-checks` 为准，勿只目测 |
+| `@brainstorming` / `@writing-plans` | 大功能开干前 | 方案要对齐 preflight「不做清单」 |
+| `@executing-plans` / `@subagent-driven-development` | 多步骤落地 | 子任务仍走 `@goalflow-engineering` 硬约束 |
+| `@dispatching-parallel-agents` | 可并行独立调查 | 同仓改文件前 Grep/Read，版本取高勿回滚 |
+
+### 4.2 评审与文档
+
+| Skill | 何时用 | 本仓注意 |
+|-------|--------|----------|
+| `@chinese-code-review` | 中文可读的代码评审 | 对照 `00-project-core`，别推 React/打包器 |
+| `@chinese-commit-conventions` / `@chinese-git-workflow` | 写 commit / 分支 | 仅用户明确要求才 commit |
+| `@chinese-documentation` | 写/改中文 MD | 中英数字空格；本仓 docs UTF-8 无 BOM |
+| `@receiving-code-review` / `@requesting-code-review` | 收/发评审意见 | 行为变更要改 verify 断言，勿硬保旧期望 |
+| `@ai-quality-governance` | 大 diff 影响面、测试分层 | 自动化真源仍是本仓 node scripts |
+
+### 4.3 UI / 产品（慎用边界）
+
+| Skill | 何时用 | 本仓注意 |
+|-------|--------|----------|
+| **`@huashu-design`** | 高保真原型 / PPT / 动画 / 信息图 / 小红书 / App Store 图 / 小程序稿 | **先三方向再深化**；详 [`huashu-design-skill.md`](./huashu-design-skill.md)。**勿**用它重写主 SPA `gf-` 壳 |
+| `@frontend-design` / `@hallmark` | **仅** `demos/`、营销/实验 HTML | App 壳必须映射到现有 `gf-` token，勿另起一套视觉系统 |
+| `@bmad-ux` / `@improve-ui` | 信息架构、交互降噪评审 | 真源仍是 `PRODUCT-FLOW` + 多视图；勿改成账号云同步产品 |
+| `@baseline-ui` | 核对控件基线 | 以 `DESIGN-SYSTEM.md` 为准 |
+| 用户规则「前端设计」 | 落地页/品牌页 | **例外**：已有设计系统时保持 Linear 工作台气质 |
+| `@create-design-md` | 从零抽设计文档 | 已有 `DESIGN-SYSTEM.md` 时优先增量，勿平行第二份 |
+
+### 4.4 测试辅助（可选）
+
+| Skill | 何时用 | 本仓注意 |
+|-------|--------|----------|
+| `@prd-to-xmind-testcases` | PRD → 脑图大纲 | 与用例生成器串联：大纲 → 表格 → 自动化 |
+| gstack `/qa` `/qa-only` | 浏览器狗粮、截图取证 | 打开 `index.html` 或本地静态服；**不替代** unit/verify |
+| gstack `/browse` | 网页调研、竞品页 | 调研结论可进 `docs/research/`，实现仍走工程 skill |
 
 ---
 
 ## 5. gstack（本机全局）
 
-Think → Build → Review → Test → Ship/Retro。脚本级验证仍以本仓 node 命令为准。
+安装于 `~/.cursor/skills/gstack` 或 `~/.claude/skills/gstack`。网页浏览优先 `/browse`。
+
+| 阶段 | 命令 | 本仓怎么接 |
+|------|------|------------|
+| Think | `/office-hours` `/plan-ceo-review` `/plan-eng-review` `/plan-design-review` | 结论要对齐 preflight 边界 |
+| Build | `/autoplan` `/investigate` | 实现阶段切回 `@goalflow-engineering` |
+| Review | `/review` `/cso` `/design-review` | 设计评审勿推框架化改造 |
+| Test | `/qa` `/qa-only` | 手工/视觉；脚本绿才算交付 |
+| Ship | `/ship` `/retro` | Ship 前 bump 六处 `?v=`；Retro 更新 `openmemory.md` |
+
+脚本级验证**永远以本仓为准**：
+
+```powershell
+node --check assets/js/gf-model.js
+node --check assets/js/gf-ui.js
+node --check assets/js/app.js
+node scripts/checks/run.cjs
+node scripts/tests/run.cjs --with-checks
+```
 
 ---
 
-## 6. 闭环出口（默认）
+## 6. 场景 → Skill 速查
+
+| 场景 | 推荐组合 |
+|------|----------|
+| 新功能（跨视图 / 新 meta） | preflight → `@writing-plans` → `@goalflow-test-case-generator` → `@goalflow-engineering` → `--with-checks` |
+| 小功能 / 文案 CSS | `@goalflow-engineering`（或仅 frontend 规则）+ bump `?v=` + 相关 verify |
+| Bug | `@systematic-debugging` + 红测 + `@goalflow-engineering` |
+| 补测试矩阵 | `@goalflow-test-case-generator` → 人审 → 改 `TEST-CASES` / unit\|verify |
+| demos / 对外原型 / PPT / 信息图 | `@huashu-design`（优先）或 `@frontend-design` / `@hallmark`；**勿**直接改主 App 视觉语言 |
+| 移动错位 / 孤行 / 溢出 / 尺寸失调 | `@goalflow-mobile-layout`（可并用 engineering） |
+| 发版前 | `--with-checks` + `/qa`（可选）+ 更新 `openmemory.md` / PRODUCT-FLOW 版本行 |
+| 竞品调研 | `/browse` 或 Exa；结论写 `docs/research/`，落地仍走工程 skill |
+
+详细步骤见 [`agent-scenario-workflows.md`](./agent-scenario-workflows.md)。
+
+---
+
+## 7. 闭环出口
 
 | 出口 | 做什么 |
 |------|--------|
 | 范围可读 | Preflight / 任务能答「改哪、不改哪」 |
-| 用例可审 | 用例表明确 vs 待确认分开 |
+| 用例可审 | 用例表「明确」与「待确认」分开 |
 | 实现可验 | `tests` + `checks` 绿 |
-| 交付可签 | `?v=` 同步 |
-| 知识可传 | 更新 `openmemory.md` |
+| 交付可签 | 六处 `?v=` 同号 |
+| 知识可传 | 更新 `openmemory.md`（及必要时 TEST-CASES / PRODUCT-FLOW） |
 
 ### 外部方法论 vs 本仓
 
 | 外部叙事 | 结论 |
 |----------|------|
-| vibe-coding「功法」整包 | **勿再装平行索引**；用本指南 + AGENTS |
-| 统一测试驾驶舱 Web | **不部署**；用 scripts + TEST-CASES |
-| 知行 Flutter/Go skills | **勿用**于本仓实现路径 |
+| vibe-coding「功法」整包索引 | **勿再装**；用本指南 + AGENTS |
+| 统一测试驾驶舱 Web | **不部署**；用 `scripts/` + TEST-CASES |
+| 知行 Flutter / Go / 商店 skills | **勿用**于本仓实现路径 |
+| 默认账号 / 云同步 / 服务端权威状态 | **禁止**做成主流程 |
 
 ---
 
-## 7. 维护
+## 8. 维护
 
 | 项 | 路径 |
 |----|------|
-| 本指南 | 本文件 |
+| 本指南 | `docs/dev/project-skills-guide.md` |
 | Agent 入口 | `AGENTS.md` |
-| 场景流程 | `agent-scenario-workflows.md` |
-| 新增 skill | 在 §2/§3 补一行，并链到 AGENTS |
+| 场景流程 | `docs/dev/agent-scenario-workflows.md` |
+| 本仓 Skill | `.cursor/skills/goalflow-engineering/` · `goalflow-mobile-layout/` · `goalflow-test-case-generator/` |
 
-更新原则：只记录**本仓会用到的**；栈外 skill 写在「勿用」一行即可。
+**更新原则**
+
+1. 新增本仓会用的 skill → 在 §2 或 §4 补一行，并视需要改 AGENTS「Skill 桥接」表。  
+2. 只写**用法与边界**，不复制整份 `SKILL.md`。  
+3. 栈外 skill 只出现在「勿用」表，不展开步骤。
+
+---
+
+## 9. 一页速记（可贴进对话）
+
+```text
+改代码 → @goalflow-engineering + 读 openmemory
+移动布局 → @goalflow-mobile-layout + checklist（360/900）
+出用例 → @goalflow-test-case-generator（人审后再写自动化）
+难 Bug → @systematic-debugging，先红测
+demos / 宣传物料 → @huashu-design（先三方向）；App 内用 gf-
+浏览器狗粮 → /qa（不替代 node tests）
+完成标准 → tests --with-checks 绿 + 六处 ?v= + 更新 openmemory.md
+```

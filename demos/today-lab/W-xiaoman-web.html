@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目标流 · 小满暖桃 · 网页版 A</title>
+<style>
+:root{
+  --bg:#F6EDE9;--panel:#FAFAFA;--panel2:#FDF6F3;--soft:#F8E6DF;
+  --ink:#333;--ink2:#666;--muted:#999;--line:#E8DDD7;
+  --theme:#D88E73;--theme-ink:#fff;--ok:#5a9a6a;--gold:#C9A227;
+  --rail:#2A2422;--side:#FFF9F6;--shadow:0 1px 3px rgba(60,40,30,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+.app-shell{display:grid;grid-template-columns:52px 230px 1fr;height:100vh}
+.rail{background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.rail-mark{width:32px;height:32px;border-radius:10px;background:var(--theme);display:grid;place-items:center;margin-bottom:12px}
+.rail-mark svg{width:18px;height:18px}
+.ric{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#c9b8b0;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit}
+.ric:hover{background:rgba(255,255,255,.08);color:#fff}
+.ric.on{background:var(--theme);color:#fff}
+.rail-bottom{margin-top:auto}
+.rail-bottom a{display:grid;place-items:center;width:36px;height:36px;color:#c9b8b0;text-decoration:none;border-radius:10px;font-size:14px}
+.rail-bottom a:hover{background:rgba(255,255,255,.08);color:#fff}
+.side{background:var(--side);border-right:1px solid var(--line);padding:14px 12px;overflow-y:auto}
+.side-ws{display:flex;gap:10px;align-items:center;padding:8px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.ws-dot{width:10px;height:10px;border-radius:50%;background:var(--theme);flex-shrink:0}
+.ws-tx b{font-size:13px;display:block}.ws-tx p{font-size:11px;color:var(--muted);margin-top:2px}
+.slabel{font-size:11px;color:var(--muted);margin:12px 8px 6px;letter-spacing:.04em}
+.si{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.si:hover,.si.on{background:var(--soft);color:var(--theme)}
+.si.dim{color:var(--muted);font-size:12px;cursor:default}
+.wf{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow)}
+.wf h4{font-size:13px;margin-bottom:6px}
+.wf .bar{height:5px;background:#F0E4DE;border-radius:3px;overflow:hidden}
+.wf .bar i{display:block;height:100%;background:var(--theme)}
+.wf .meta{font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+.tree-n{font-size:12px;padding:4px 8px;color:var(--ink2)}.tree-n.l2{padding-left:18px;color:var(--muted)}
+.main{display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);background:rgba(250,250,250,.92);backdrop-filter:blur(8px);flex-shrink:0}
+.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}.crumb i{font-style:normal;margin:0 6px;color:#ccc}
+.spacer{flex:1}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;background:#fff;color:var(--ink2);border:1px solid var(--line)}
+.btn:hover{border-color:var(--theme);color:var(--theme)}
+.btn.primary{background:var(--theme);color:#fff;border-color:var(--theme)}
+.today-chip{font-size:12px;color:var(--muted);margin-left:8px}
+.today-chip b{color:var(--theme)}
+.main-scroll{flex:1;overflow-y:auto;padding:24px 28px 48px}
+.view{display:none;max-width:920px}.view.on{display:block}
+.h1{font-size:26px;font-weight:700;margin-bottom:4px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.pulse{display:flex;gap:16px;background:var(--soft);border-radius:14px;padding:14px 18px;margin-bottom:16px;font-size:12px;color:var(--ink2)}
+.pulse b{color:var(--theme);font-size:14px;display:block;margin-top:2px}
+.rocks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.rock{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink2)}
+.rock.done{opacity:.55;text-decoration:line-through}
+.mit{background:var(--soft);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.mit .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.mit .title{font-size:17px;font-weight:700;line-height:1.45;margin-bottom:8px}
+.mit .meta{font-size:12px;color:var(--ink2);margin-bottom:12px}
+.mit-acts{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border:0;border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink2)}
+.chip.primary{background:var(--theme);color:#fff}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.panel h3{font-size:13px;color:var(--ink2);margin-bottom:12px;display:flex;justify-content:space-between;font-weight:600}
+.row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f3ece8;cursor:pointer}
+.row:last-child{border:0}
+.cb{width:18px;height:18px;border:1.5px solid #ddd;border-radius:50%;margin-top:2px;flex-shrink:0;display:grid;place-items:center;font-size:10px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.done .tt{text-decoration:line-through;color:var(--muted)}
+.tt{flex:1;font-size:14px;line-height:1.4}.ss{font-size:11px;color:var(--muted);margin-top:3px}
+.amt{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.badge{display:inline-block;font-size:10px;background:var(--soft);color:var(--theme);border-radius:6px;padding:1px 6px;margin-left:6px}
+.cap{display:flex;gap:8px;margin-bottom:14px}
+.cap input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;outline:none;font-family:inherit}
+.cap input:focus{border-color:var(--theme)}
+.ta{width:100%;min-height:140px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:1.55;resize:vertical;font-family:inherit;outline:none;background:var(--panel2)}
+.ta:focus{border-color:var(--theme)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tree-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f5f0ed;font-size:13px}
+.tree-item .dot{width:8px;height:8px;border-radius:50%;background:var(--theme);margin-top:5px;flex-shrink:0}
+.tree-item.l2{padding-left:16px}.tree-item.l2 .dot{background:#E89A4A;width:6px;height:6px}
+.tree-item.l3{padding-left:32px}.tree-item.l3 .dot{background:#ccc;width:5px;height:5px}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:140px;gap:10px;margin:12px 0 8px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bars .b{width:100%;max-width:36px;border-radius:12px 12px 4px 4px}
+.bars span{font-size:11px;color:var(--muted)}
+.tip{background:var(--soft);color:var(--theme);font-size:12px;padding:10px 12px;border-radius:10px;text-align:center;margin:12px 0}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f0ed;font-size:13px}
+.stat .left{display:flex;align-items:center;gap:8px}
+.dotc{width:8px;height:8px;border-radius:50%}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q{background:var(--panel2);border-radius:12px;padding:12px;min-height:110px}
+.q .qh{font-size:11px;color:var(--muted);margin-bottom:8px}
+.qc{background:#fff;border-radius:8px;padding:8px;font-size:12px;margin-bottom:6px;border-left:3px solid transparent;cursor:pointer}
+.qc.gold{border-left-color:var(--gold);background:#FFF8E8}
+.hub{background:var(--soft);border-radius:16px;padding:20px;margin-bottom:16px}
+.hub .big{font-size:28px;font-weight:700;color:var(--theme);margin:6px 0 12px}
+.segs{display:flex;gap:3px;margin-bottom:8px}.segs i{flex:1;height:12px;background:#EAD5CC;border-radius:2px}.segs i.on{background:var(--theme)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.actions button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;font-family:inherit}
+.actions button b{display:block;font-size:13px;margin-bottom:4px}.actions button span{font-size:11px;color:var(--muted)}
+.actions button.primary{background:var(--theme);border-color:var(--theme);color:#fff}
+.actions button.primary span{color:rgba(255,255,255,.85)}
+.hist{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f5f0ed;font-size:13px}
+.hist .ic{width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.note{position:fixed;right:20px;bottom:20px;background:#333;color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.note.on{opacity:1}
+.back-lab{position:fixed;top:10px;right:16px;z-index:30;font-size:12px;color:var(--muted);text-decoration:none;background:rgba(255,255,255,.9);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:900px){
+  .app-shell{grid-template-columns:1fr}
+  .rail,.side{display:none}
+  .main-scroll{padding:16px}
+}
+</style>
+</head>
+<body>
+<a class="back-lab" href="index.html">← 实验室</a>
+<div class="app-shell">
+  <nav class="rail" aria-label="主导航">
+    <div class="rail-mark" title="GoalFlow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 7c4 0 4 5 8 5s4-5 8-5"/><path d="M3 16c4 0 4-4 8-4s4 4 8 4"/></svg>
+    </div>
+    <button type="button" class="ric on" data-nav="today" title="今日">今</button>
+    <button type="button" class="ric" data-nav="plan" title="规划">规</button>
+    <button type="button" class="ric" data-nav="insights" title="洞察">洞</button>
+    <button type="button" class="ric" data-nav="ai" title="AI">AI</button>
+    <span class="rail-bottom"><a href="../../index.html" title="正式应用">◈</a></span>
+  </nav>
+
+  <aside class="side">
+    <div class="side-ws">
+      <span class="ws-dot"></span>
+      <div class="ws-tx"><b>目标流 · GoalFlow</b><p>本地工作区 · 数据不出机</p></div>
+    </div>
+    <div class="slabel">项目</div>
+    <div class="wf">
+      <h4>华东试点 Q1</h4>
+      <div class="bar"><i style="width:42%"></i></div>
+      <div class="meta"><span>8 / 19 叶子</span><span>今日 3</span></div>
+    </div>
+    <div class="wf" style="opacity:.85">
+      <h4>知识库 v1</h4>
+      <div class="bar"><i style="width:68%;background:#E89A4A"></i></div>
+      <div class="meta"><span>11 / 16</span><span>收尾</span></div>
+    </div>
+    <div class="slabel">仪式</div>
+    <button type="button" class="si" data-toast="晨计划（示意）">🌅 晨计划</button>
+    <button type="button" class="si" data-toast="晚总结（示意）">🌙 晚总结</button>
+    <button type="button" class="si" data-toast="周计划（示意）">🗓 周计划</button>
+    <button type="button" class="si" data-toast="周回顾（示意）">◔ 周回顾</button>
+    <div class="slabel">设置</div>
+    <button type="button" class="si" data-toast="基础设置（示意）">⚙ 基础设置</button>
+    <div class="slabel">目标树 <span style="color:var(--theme)">42%</span></div>
+    <div class="tree-n">Q1 华东试点成交</div>
+    <div class="tree-n l2">· 打磨销售方法论</div>
+    <div class="tree-n l2">· 敲定 Top3 报价</div>
+    <div class="si dim">其余节点在规划页维护</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="crumb">目标流 <i>/</i> <b id="crumb">今日行动</b></span>
+      <div class="spacer"></div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" data-toast="搜索（示意）">🔍 搜索</button>
+        <button type="button" class="btn" data-toast="备份（示意）">💾 备份</button>
+        <button type="button" class="btn primary" data-nav="ai">＋ AI 分解</button>
+      </div>
+      <div class="today-chip">进度 <b id="chipProg">2/7</b> · 余力 <b>45′</b></div>
+    </header>
+
+    <div class="main-scroll">
+      <!-- 今日 -->
+      <section class="view on" id="view-today">
+        <div class="h1">今日</div>
+        <div class="sub">2026年 11月 27日 · 星期五 · 跨项目汇总</div>
+        <div class="pulse">
+          <div>进度<b id="pDone">2/7</b></div>
+          <div>余力<b>45′</b></div>
+          <div>连续<b>12 天</b></div>
+          <div>表现<b>B · 72</b></div>
+        </div>
+        <div class="rocks" id="rocks"></div>
+        <div class="cap"><input placeholder="快速捕获：先丢进收件箱…"><button type="button" class="btn primary" data-toast="已加入收件箱">加入</button></div>
+        <div class="mit">
+          <div class="label">当下最重要 · MIT</div>
+          <div class="title">联系华东区 Top3 客户，敲定 Q1 试点报价单</div>
+          <div class="meta">销售 · 剩 2 天 · 优先 86 · 估 45′</div>
+          <div class="mit-acts">
+            <button type="button" class="chip primary" data-toast="番茄 25′ 开始">专注 25′</button>
+            <button type="button" class="chip" data-toast="已换一批候选">换一批</button>
+            <button type="button" class="chip" data-id="mit">勾完</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h3><span>执行清单</span><span style="font-weight:400;color:var(--muted)">点圆即完成</span></h3>
+            <div id="exec"></div>
+          </div>
+          <div>
+            <div class="panel">
+              <h3><span>习惯</span><span style="font-weight:400;color:var(--muted)">日课</span></h3>
+              <div id="habits"></div>
+            </div>
+            <div class="panel">
+              <h3><span>需要关注</span><span style="font-weight:400;color:var(--muted)">2</span></h3>
+              <div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">停滞：共创访谈大纲<div class="ss">7 天未触碰</div></div><div class="amt" style="color:var(--theme)">激活</div></div>
+              <div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">溢出：改版非核心图标<div class="ss">超日容量 · 建议顺延</div></div><div class="amt">40′</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 规划 -->
+      <section class="view" id="view-plan">
+        <div class="h1">目标规划</div>
+        <div class="sub">自由文本 → 解析成树 · 内联维护</div>
+        <div class="grid2">
+          <div class="panel">
+            <h3><span>1 · 输入目标</span></h3>
+            <textarea class="ta" id="ta">目标：Q1 华东试点成交
+1. 打磨销售方法论
+   - 读完 3 本销售书
+2. 敲定 Top3 客户报价
+   - 联系 Anna 确认附件
+   - 录制 3 分钟 Demo</textarea>
+            <div class="btns">
+              <button type="button" class="btn primary" id="btnParse">解析并生成</button>
+              <button type="button" class="btn" data-toast="已载入销售示例">载入示例</button>
+              <button type="button" class="btn" id="btnClear">清空</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3><span>2 · 树形维护</span><span style="font-weight:400;color:var(--muted)">可改估时</span></h3>
+            <div id="tree"></div>
+            <div class="tip">日期词与「每天/每周」会自动识别成期限与尺度</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 洞察 -->
+      <section class="view" id="view-insights">
+        <div class="h1">归纳洞察</div>
+        <div class="sub">精力花在哪里 · 重要 / 紧急校准</div>
+        <div class="grid2">
+          <div class="panel">
+            <h3><span>本月投入</span><span style="font-weight:400;color:var(--muted)">48h 20′</span></h3>
+            <div class="bars">
+              <div class="col"><div class="b" style="height:100%;background:#4A72E8"></div><span>销售</span></div>
+              <div class="col"><div class="b" style="height:72%;background:#E89A4A"></div><span>内容</span></div>
+              <div class="col"><div class="b" style="height:58%;background:#9B6EE8"></div><span>产品</span></div>
+              <div class="col"><div class="b" style="height:30%;background:#E86A99"></div><span>救火</span></div>
+              <div class="col"><div class="b" style="height:22%;background:#4AC4C0"></div><span>学习</span></div>
+            </div>
+            <div class="tip">💡 比上月少花在救火 8%，战略主线变宽了</div>
+            <div class="stat"><div class="left"><div class="dotc" style="background:#4A72E8"></div>销售主线</div><span style="color:var(--muted)">34%</span><b>16.4h</b></div>
+            <div class="stat"><div class="left"><div class="dotc" style="background:#E89A4A"></div>内容产出</div><span style="color:var(--muted)">24%</span><b>11.6h</b></div>
+            <div class="stat"><div class="left"><div class="dotc" style="background:#9B6EE8"></div>产品打磨</div><span style="color:var(--muted)">19%</span><b>9.2h</b></div>
+          </div>
+          <div class="panel">
+            <h3><span>四象限校准</span><span style="font-weight:400;color:var(--muted)">点卡循环</span></h3>
+            <div class="quad" id="quad"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI -->
+      <section class="view" id="view-ai">
+        <div class="h1">AI 助手</div>
+        <div class="sub">拆解 · SMART 体检 · 历史 · Key 仅存本机</div>
+        <div class="hub">
+          <div style="font-size:12px;color:var(--ink2);display:flex;justify-content:space-between"><span>本月 AI 额度</span><span style="background:#fff;padding:2px 8px;border-radius:10px;font-size:10px">余量充足</span></div>
+          <div class="big">12 次可用</div>
+          <div class="segs" id="segs"></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>已用 8</span><span>额度 20</span></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" data-toast="打开新建项目（示意）"><b>＋ 新建项目 · AI 分解</b><span>填描述 → 自动拆树并排期</span></button>
+          <button type="button" data-toast="SMART 体检"><b>✅ SMART 体检</b><span>3 个目标还不够具体</span></button>
+          <button type="button" data-toast="上下文预览"><b>📡 发给 AI 的上下文</b><span>仅当前项目树 + 偏好</span></button>
+          <button type="button" data-toast="设置 Key"><b>⚙ API Key / 设置</b><span>DeepSeek · 本机保存</span></button>
+        </div>
+        <div class="panel">
+          <h3>最近分解</h3>
+          <div class="hist"><div class="ic">✨</div><div style="flex:1">华东试点 Q1<div class="ss">昨天 · 19 个节点</div></div></div>
+          <div class="hist"><div class="ic">✨</div><div style="flex:1">知识库 v1<div class="ss">11/20 · 16 个节点</div></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="note" id="note"></div>
+
+<script>
+const labels={today:'今日行动',plan:'目标规划',insights:'归纳洞察',ai:'AI 助手'};
+const rocks=[{id:'r1',text:'定价模型',done:false},{id:'r2',text:'知识库 v1',done:true},{id:'r3',text:'共创访谈×2',done:false}];
+const tasks=[
+  {id:'t1',text:'给 Anna 回电话确认合同附件',meta:'销售 · 10:30',est:'15′',done:false},
+  {id:'t2',text:'录制 3 分钟产品 Demo',meta:'内容 · 14:00',est:'25′',done:false,next:true},
+  {id:'t3',text:'更新周报 pipeline 数字',meta:'逾期补做',est:'10′',done:false,hot:true}
+];
+const habits=[
+  {id:'h1',text:'晨间复盘 10 分钟',meta:'本周 4/5',done:true},
+  {id:'h2',text:'晚间阅读 20 页',meta:'本周 3/5',done:false}
+];
+const tree=[
+  {lv:1,text:'Q1 华东试点成交',meta:'目标根 · 季',est:''},
+  {lv:2,text:'打磨销售方法论',meta:'方向',est:''},
+  {lv:3,text:'读完 3 本销售书',meta:'行动 · 本周',est:'2h'},
+  {lv:2,text:'敲定 Top3 客户报价',meta:'方向',est:''},
+  {lv:3,text:'联系 Anna 确认附件',meta:'今天',est:'15′'},
+  {lv:3,text:'录制 3 分钟 Demo',meta:'今天',est:'25′'}
+];
+const qItems=[
+  {t:'敲定 Q1 试点报价',m:'MIT',q:0,gold:true},
+  {t:'共创访谈大纲',m:'停滞',q:1},
+  {t:'回客户紧急改价',m:'救火',q:0},
+  {t:'整理桌面图标',m:'杂项',q:3},
+  {t:'录制 Demo',m:'次重要',q:1},
+  {t:'催发票',m:'行政',q:2}
+];
+const qLabels=['重要·紧急','重要·不紧急','不重要·紧急','不重要·不紧急'];
+
+function toast(t){const n=document.getElementById('note');n.textContent=t;n.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>n.classList.remove('on'),1400)}
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='view-'+v));
+  document.querySelectorAll('.ric[data-nav]').forEach(el=>el.classList.toggle('on',el.dataset.nav===v));
+  document.getElementById('crumb').textContent=labels[v]||v;
+}
+document.querySelectorAll('[data-nav]').forEach(el=>el.addEventListener('click',()=>switchView(el.dataset.nav)));
+document.querySelectorAll('[data-toast]').forEach(el=>el.addEventListener('click',()=>toast(el.dataset.toast)));
+
+function renderRocks(){
+  document.getElementById('rocks').innerHTML=rocks.map(r=>`<button type="button" class="rock${r.done?' done':''}" data-rock="${r.id}">${r.done?'✓':'○'} ${r.text}</button>`).join('');
+  document.querySelectorAll('[data-rock]').forEach(b=>b.onclick=()=>{const r=rocks.find(x=>x.id===b.dataset.rock);r.done=!r.done;renderRocks();});
+}
+function rowHtml(t){
+  return `<div class="row${t.done?' done':''}" data-tid="${t.id}"><div class="cb">✓</div><div class="tt">${t.text}${t.next?'<span class="badge">次重要</span>':''}${t.hot?'<span class="badge" style="color:#c45c4a">逾期</span>':''}<div class="ss">${t.meta||''}</div></div><div class="amt">${t.est||''}</div></div>`;
+}
+function renderLists(){
+  document.getElementById('exec').innerHTML=tasks.map(rowHtml).join('');
+  document.getElementById('habits').innerHTML=habits.map(rowHtml).join('');
+  const done=tasks.filter(t=>t.done).length+habits.filter(h=>h.done).length;
+  const tot=tasks.length+habits.length+1;
+  document.getElementById('pDone').textContent=done+'/'+tot;
+  document.getElementById('chipProg').textContent=done+'/'+tot;
+  document.querySelectorAll('[data-tid]').forEach(el=>el.onclick=()=>{
+    const id=el.dataset.tid;const it=[...tasks,...habits].find(x=>x.id===id);if(it){it.done=!it.done;renderLists();}
+  });
+}
+function renderTree(){
+  document.getElementById('tree').innerHTML=tree.map(n=>`<div class="tree-item l${n.lv}"><div class="dot"></div><div style="flex:1">${n.text}<div class="ss">${n.meta}</div></div><b style="font-size:12px">${n.est||''}</b></div>`).join('');
+}
+function renderQuad(){
+  const root=document.getElementById('quad');
+  root.innerHTML='';
+  for(let i=0;i<4;i++){
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML=`<div class="qh">${qLabels[i]}</div>`;
+    qItems.filter(x=>x.q===i).forEach(it=>{
+      const c=document.createElement('div');
+      c.className='qc'+(it.gold?' gold':'');
+      c.innerHTML=`${it.t}<div class="ss">${it.m}</div>`;
+      c.onclick=()=>{it.q=(it.q+1)%4;renderQuad();};
+      q.appendChild(c);
+    });
+    root.appendChild(q);
+  }
+}
+document.getElementById('btnParse').onclick=()=>{toast('已解析并生成树');renderTree();};
+document.getElementById('btnClear').onclick=()=>{document.getElementById('ta').value='';toast('已清空');};
+document.querySelector('[data-id="mit"]').onclick=function(){this.textContent=this.textContent==='勾完'?'撤销':'勾完';toast(this.textContent==='撤销'?'MIT 已完成':'已撤销');};
+
+const segs=document.getElementById('segs');
+for(let i=0;i<10;i++){const d=document.createElement('i');if(i<4)d.className='on';segs.appendChild(d);}
+
+renderRocks();renderLists();renderTree();renderQuad();
+</script>
+</body>
+</html>

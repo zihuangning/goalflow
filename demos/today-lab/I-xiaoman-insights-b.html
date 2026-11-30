@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>洞察 · 小满暖桃风 B · 桑基卡 + 四象限</title>
+<style>
+:root{--bg-color:#F6EDE9;--app-bg:#FAFAFA;--text-main:#333;--text-sub:#999;--theme:#D88E73;--theme-soft:#F8E6DF;--border:#EEEEEE;--gold:#C9A227}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:var(--bg-color);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:40px;padding:48px 24px 56px;flex-wrap:wrap}
+.device-wrapper{position:relative}
+.page-indicator{position:absolute;top:-28px;left:0;font-size:13px;color:#666;font-weight:600;white-space:nowrap}
+.device{width:320px;height:680px;background:var(--app-bg);border-radius:40px;border:12px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.1);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#222;border-bottom-left-radius:12px;border-bottom-right-radius:12px;z-index:10}
+.status-bar{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:700;color:#333}
+.content{flex:1;overflow-y:auto;padding:12px 18px 76px}
+.content::-webkit-scrollbar{display:none}
+.page-header{margin-bottom:14px}
+.page-header h1{font-size:22px;margin-bottom:4px}
+.page-header p{font-size:12px;color:var(--text-sub)}
+.flow-card{background:var(--theme-soft);border-radius:16px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden}
+.flow-card .label{font-size:12px;color:#666;margin-bottom:8px}
+.flow-card .amount{font-size:24px;font-weight:700;margin-bottom:12px}
+.river{height:88px;display:flex;align-items:stretch;gap:0;border-radius:10px;overflow:hidden}
+.river i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px;font-size:11px;color:#666}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.mit-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:6px 12px;font-size:12px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.mit-pill .star{color:var(--gold);font-weight:700}
+.zoom{display:flex;gap:8px;margin-bottom:14px}
+.zoom button{flex:1;background:#fff;border:0;border-radius:10px;padding:8px 0;font-size:12px;color:#666;cursor:pointer;font-family:inherit}
+.zoom button.on{background:var(--theme);color:#fff}
+.tip{background:#F8F2F0;color:var(--theme);font-size:12px;padding:10px;border-radius:8px;text-align:center;margin-bottom:12px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.q{background:#fff;border-radius:12px;padding:10px;min-height:120px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.q .qh{font-size:11px;color:#999;margin-bottom:8px}
+.card{background:var(--theme-soft);border-radius:8px;padding:8px;font-size:11px;line-height:1.35;margin-bottom:6px;cursor:pointer;border-left:3px solid transparent}
+.card.gold{border-left-color:var(--gold);background:#FFF8E8}
+.card.fire{border-left-color:#E86A99}
+.card .m{color:#999;font-size:10px;margin-top:2px}
+.tab-row{display:flex;gap:16px;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;font-size:13px;color:#666}
+.tab-row .active{color:var(--theme);font-weight:700;border-bottom:2px solid var(--theme);padding-bottom:8px}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.heat i{aspect-ratio:1;border-radius:3px;background:#F0E4DE}
+.heat i.on1{background:#F8D5C4}.heat i.on2{background:#E8A888}.heat i.on3{background:var(--theme)}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:60px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--border);padding-bottom:10px}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#999;gap:4px;text-decoration:none}
+.nav-item.active{color:var(--theme)}
+.nav-icon{font-size:16px;font-weight:700}
+.back{position:fixed;left:16px;top:16px;font-size:13px;color:#666;text-decoration:none}
+@media(max-width:700px){body{padding-top:64px}}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← 方向实验室</a>
+
+<div class="device-wrapper">
+  <div class="page-indicator">洞察 B-1 · 精力流向卡（桑基简化）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content">
+      <div class="page-header"><h1>精力流向</h1><p>条带宽 = 重要 · 色暖 = 紧急</p></div>
+      <div class="zoom" id="zm">
+        <button type="button" class="on">年</button>
+        <button type="button">月</button>
+        <button type="button">周</button>
+        <button type="button">日</button>
+      </div>
+      <div class="flow-card">
+        <div class="label">从「年度目标」流出的精力</div>
+        <div class="amount">战略河 · 宽且冷</div>
+        <div class="river">
+          <i style="flex:3.4;background:#4A72E8"></i>
+          <i style="flex:2.4;background:#E89A4A"></i>
+          <i style="flex:1.9;background:#9B6EE8"></i>
+          <i style="flex:1;background:#E86A99"></i>
+          <i style="flex:.7;background:#4AC4C0"></i>
+        </div>
+        <div class="legend">
+          <span><b style="background:#4A72E8"></b>销售</span>
+          <span><b style="background:#E89A4A"></b>内容</span>
+          <span><b style="background:#9B6EE8"></b>产品</span>
+          <span><b style="background:#E86A99"></b>救火</span>
+          <span><b style="background:#4AC4C0"></b>学习</span>
+        </div>
+        <div class="mit-pill"><span class="star">★</span> 金色 = 当下最重要 · 报价单敲定</div>
+      </div>
+      <div class="tip">宽阔冷色 = 战略主线；又宽又红 = 火情急流</div>
+      <div style="font-size:13px;color:#666;margin-bottom:8px">本周完成热力</div>
+      <div class="heat" id="heat"></div>
+    </div>
+    <nav class="bottom-nav">
+      <a class="nav-item" href="D-xiaoman-today.html"><span class="nav-icon">今</span>今日</a>
+      <a class="nav-item" href="F-xiaoman-plan.html"><span class="nav-icon">规</span>规划</a>
+      <a class="nav-item active" href="#"><span class="nav-icon">洞</span>洞察</a>
+      <a class="nav-item" href="J-xiaoman-ai.html"><span class="nav-icon">AI</span>助手</a>
+    </nav>
+  </div>
+</div>
+
+<div class="device-wrapper">
+  <div class="page-indicator">洞察 B-2 · 四象限校准（点卡切换象限）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content">
+      <div class="page-header"><h1>四象限</h1><p>点卡片循环：重要×紧急</p></div>
+      <div class="tab-row"><span class="active">全部</span><span>⚡ 快速赢</span><span style="margin-left:auto;color:#999">12 项</span></div>
+      <div class="quad" id="quad">
+        <div class="q" data-q="iu"><div class="qh">重要 · 紧急</div></div>
+        <div class="q" data-q="in"><div class="qh">重要 · 不紧急</div></div>
+        <div class="q" data-q="nu"><div class="qh">不重要 · 紧急</div></div>
+        <div class="q" data-q="nn"><div class="qh">不重要 · 不紧急</div></div>
+      </div>
+      <div class="tip">金边 = MIT；粉边 = 救火。点卡可改象限。</div>
+    </div>
+    <nav class="bottom-nav">
+      <a class="nav-item" href="D-xiaoman-today.html"><span class="nav-icon">今</span>今日</a>
+      <a class="nav-item" href="F-xiaoman-plan.html"><span class="nav-icon">规</span>规划</a>
+      <a class="nav-item active" href="#"><span class="nav-icon">洞</span>洞察</a>
+      <a class="nav-item" href="J-xiaoman-ai.html"><span class="nav-icon">AI</span>助手</a>
+    </nav>
+  </div>
+</div>
+<script>
+const heat=document.getElementById('heat');
+const levels=[0,1,2,3,1,0,2, 1,3,2,1,0,1,3, 2,1,0,2,3,1,0, 1,2,3,2,1,0,1];
+levels.forEach(l=>{const i=document.createElement('i');if(l)i.className='on'+l;heat.appendChild(i);});
+document.querySelectorAll('#zm button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#zm button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+});
+const items=[
+  {t:'敲定 Q1 试点报价',m:'销售 · MIT',q:'iu',gold:true},
+  {t:'共创访谈大纲',m:'停滞 7 天',q:'in'},
+  {t:'回客户紧急改价',m:'救火',q:'iu',fire:true},
+  {t:'整理桌面图标',m:'杂项',q:'nn'},
+  {t:'录制 Demo',m:'内容 · 次重要',q:'in'},
+  {t:'催发票',m:'行政',q:'nu'}
+];
+const order=['iu','in','nu','nn'];
+function paint(){
+  document.querySelectorAll('.q').forEach(q=>{
+    const key=q.dataset.q;
+    q.innerHTML=`<div class="qh">${q.querySelector('.qh')?q.querySelector('.qh').textContent:''}</div>`||'';
+  });
+  // rebuild headers then cards
+  const labels={iu:'重要 · 紧急',in:'重要 · 不紧急',nu:'不重要 · 紧急',nn:'不重要 · 不紧急'};
+  document.querySelectorAll('.q').forEach(q=>{
+    const key=q.dataset.q;
+    q.innerHTML=`<div class="qh">${labels[key]}</div>`;
+    items.filter(x=>x.q===key).forEach((it,idx)=>{
+      const d=document.createElement('div');
+      d.className='card'+(it.gold?' gold':'')+(it.fire?' fire':'');
+      d.innerHTML=`${it.t}<div class="m">${it.m}</div>`;
+      d.onclick=()=>{it.q=order[(order.indexOf(it.q)+1)%4];paint();};
+      q.appendChild(d);
+    });
+  });
+}
+paint();
+</script>
+</body>
+</html>

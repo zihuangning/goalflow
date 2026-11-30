@@ -313,6 +313,138 @@ function goldChainIds(topId) {
   while (c) { ids.add(c.id); c = c.parentId ? byId(c.parentId) : null; }
   return ids;
 }
+/* v8.31: 任意工作流内祖先链（含自身）；纯函数，nodes 入参不读 state */
+function ancestorChainIds(nodes, nodeId) {
+  const ids = new Set();
+  if (!nodeId) return ids;
+  const by = {};
+  (nodes || []).forEach(n => { if (n && n.id) by[n.id] = n; });
+  let c = by[nodeId];
+  let guard = 0;
+  while (c && guard++ < 64) {
+    ids.add(c.id);
+    c = c.parentId ? by[c.parentId] : null;
+  }
+  return ids;
+}
+function todaySkipKey(wfId, nodeId) { return String(wfId || '') + '|' + String(nodeId || ''); }
+function todaySkipsFor(dk) {
+  ensureScoreMeta();
+  dk = dk || dateKey();
+  if (!Array.isArray(state.meta.todaySkips[dk])) state.meta.todaySkips[dk] = [];
+  return state.meta.todaySkips[dk];
+}
+function isTodaySkipped(wfId, nodeId, dk) {
+  return todaySkipsFor(dk).indexOf(todaySkipKey(wfId, nodeId)) >= 0;
+}
+/* 把当前 MIT 记入跳过集；若池内已全部跳过则清空后重记当前，实现「换一轮」 */
+function skipTodayCandidate(wfId, nodeId, candidates) {
+  if (!wfId || !nodeId) return { skipped: false, cleared: false };
+  const key = todaySkipKey(wfId, nodeId);
+  const list = todaySkipsFor();
+  if (list.indexOf(key) < 0) list.push(key);
+  let cleared = false;
+  const cands = (candidates || []).filter(c => c && c.node && !c.node.done && !c.node._overflow);
+  if (cands.length) {
+    const allSkipped = cands.every(c => list.indexOf(todaySkipKey(c.wfId, c.node.id)) >= 0);
+    if (allSkipped) {
+      list.length = 0;
+      list.push(key);
+      cleared = true;
+    }
+  }
+  // 修剪过旧日期键（最多留 14 天）
+  try {
+    const keys = Object.keys(state.meta.todaySkips || {}).sort();
+    while (keys.length > 14) {
+      const old = keys.shift();
+      delete state.meta.todaySkips[old];
+    }
+  } catch (e) { }
+  return { skipped: true, cleared, key };
+}
+function filterUnskippedCandidates(cands, dk) {
+  const list = todaySkipsFor(dk);
+  if (!list.length) return cands || [];
+  const set = new Set(list);
+  return (cands || []).filter(c => c && c.node && !set.has(todaySkipKey(c.wfId, c.node.id)));
+}
+function inboxFreshDays() {
+  ensureScoreMeta();
+  const v = state.meta.prefs.inboxFreshDays;
+  if (v === 0 || v === '0') return 0;
+  if (v == null || v === '') return 7;
+  const n = +v;
+  if (!isFinite(n) || n < 0) return 7;
+  return Math.min(90, Math.round(n));
+}
+function prefsRestRemind() {
+  ensureScoreMeta();
+  return state.meta.prefs.restRemind !== false;
+}
+function prefsChainHighlight() {
+  ensureScoreMeta();
+  return state.meta.prefs.chainHighlight !== false;
+}
+/* 收件箱保鲜：超 N 天未澄清的 inbox → someday；返回迁出条数。nowMs 供测试注入 */
+function expireStaleInbox(nowMs) {
+  ensureScoreMeta();
+  const days = inboxFreshDays();
+  if (!(days > 0)) return 0;
+  const now = nowMs != null ? +nowMs : Date.now();
+  const cutoff = now - days * 86400000;
+  let n = 0;
+  (state.meta.inbox || []).forEach(it => {
+    if (!it || it.status !== 'inbox') return;
+    if (it.snoozeUntil && it.snoozeUntil > now) return;
+    const created = +it.createdAt || 0;
+    if (created > 0 && created < cutoff) {
+      it.status = 'someday';
+      it.expiredAt = now;
+      n++;
+    }
+  });
+  return n;
+}
+/* 轻量日时间轴：把带 time 的今日条目投影到 [startMin,endMin] 竖条；纯函数 */
+function buildDayTimelineBlocks(entries, opts) {
+  opts = opts || {};
+  let startMin = opts.startMin != null ? +opts.startMin : 8 * 60;
+  let endMin = opts.endMin != null ? +opts.endMin : 22 * 60;
+  if (!(endMin > startMin)) { startMin = 8 * 60; endMin = 22 * 60; }
+  const span = Math.max(1, endMin - startMin);
+  const blocks = [];
+  (entries || []).forEach(ent => {
+    const n = ent && ent.node; if (!n || n.done || !n.time) return;
+    const sm = hmToMin(n.time);
+    if (!isFinite(sm)) return;
+    const dur = Math.max(15, +(n.estimateMinutes) || 30);
+    const em = sm + dur;
+    const top = ((sm - startMin) / span) * 100;
+    const height = (dur / span) * 100;
+    blocks.push({
+      id: n.id,
+      wfId: ent.wfId || '',
+      text: n.text || '',
+      startMin: sm,
+      endMin: em,
+      time: n.time,
+      dur,
+      topPct: Math.max(-5, Math.min(100, top)),
+      heightPct: Math.max(2.5, Math.min(40, height)),
+      overflow: !!n._overflow,
+      mit: !!ent.isMit,
+    });
+  });
+  blocks.sort((a, b) => a.startMin - b.startMin || a.id.localeCompare(b.id));
+  return { startMin, endMin, blocks };
+}
+function restMinutesForPomo(pomoMin) {
+  const m = +(pomoMin) || 25;
+  if (m >= 90) return 20;
+  if (m >= 50) return 15;
+  return 5;
+}
 function isUnderTopNode(n, topId) {
   if (!n || !topId) return false;
   const top = byId(topId); if (!top) return false;
@@ -425,8 +557,14 @@ function ensureScoreMeta() {
   if (!state.meta.prefs || typeof state.meta.prefs !== 'object') state.meta.prefs = {};
   if (!state.meta.prefs.pomoMinutes) state.meta.prefs.pomoMinutes = 25;
   if (state.meta.prefs.simpleMode == null) state.meta.prefs.simpleMode = true;
+  // v8.31: 番茄结束后休息提醒（默认开）；收件箱保鲜天数（默认 7，0=关）；目标链高亮（默认开）
+  if (state.meta.prefs.restRemind == null) state.meta.prefs.restRemind = true;
+  if (state.meta.prefs.inboxFreshDays == null) state.meta.prefs.inboxFreshDays = 7;
+  if (state.meta.prefs.chainHighlight == null) state.meta.prefs.chainHighlight = true;
   // v8.23: 今日清单用户置顶（按日）；跨日标记
   if (!state.meta.todayListPins || typeof state.meta.todayListPins !== 'object') state.meta.todayListPins = {};
+  // v8.31: 今日 MIT「换一批」跳过集（按日，键 wfId|nodeId）
+  if (!state.meta.todaySkips || typeof state.meta.todaySkips !== 'object') state.meta.todaySkips = {};
   if (state.meta.lastTodayDk == null) state.meta.lastTodayDk = '';
 }
 
@@ -1889,7 +2027,7 @@ function sankeyLayout(vis) {
 
 /* ============ 渲染 SVG（桑基流图） ============ */
 let state = {
-  nodes: [], topId: null, topPin: null, scale: 'all', viewMode: 'sankey', quadQuickWin: false,
+  nodes: [], topId: null, topPin: null, chainFocus: null, scale: 'all', viewMode: 'sankey', quadQuickWin: false,
   workflows: [], activeWorkflowId: null,
   pomo: { active: false, endAt: 0, nodeId: null, minutes: 25, wfId: null },
   meta: { weekReviews: [], monthReviews: [], quarterReviews: [], bannerDismissedWeek: '', dailyCompletions: {}, alarmFired: {}, executionLog: {}, habitStreaks: {} }
@@ -2378,7 +2516,7 @@ function openModalMask(maskId, html, opts) {
     if (typeof opts.onClose === 'function') opts.onClose();
   };
   const closeId = opts.closeId || 'modalClose';
-  const x = overlay.querySelector('#' + closeId);
+  const x = overlay.querySelector('#' + closeId) || overlay.querySelector('.modal .mh-x');
   if (x) x.onclick = close;
   if (opts.backdrop !== false) {
     overlay.onclick = e => { if (e.target === overlay) close(); };
@@ -4357,6 +4495,7 @@ function startPomo(minutes) {
 }
 function stopPomo() { finishPomo(false); }
 function finishPomo(credit) {
+  const pomoMin = (state.pomo && state.pomo.minutes) || 25;
   if (credit && state.pomo.nodeId) {
     // v7.9: 优先按 pomo.wfId 跨项目找（全局 MIT 可能不属当前项目）
     const n = (state.pomo.wfId ? nodeInWorkflow(state.pomo.wfId, state.pomo.nodeId) : null) || byId(state.pomo.nodeId);
@@ -4367,6 +4506,10 @@ function finishPomo(credit) {
   document.body.classList.remove('focus-timer-on');
   if (pomoTimer) clearInterval(pomoTimer);
   renderPomoBar(); afterChange();
+  // v8.31: 完整计时结束后提示休息（offerPomoRest 在 gf-ui；可在设置关）
+  if (credit && typeof offerPomoRest === 'function') {
+    try { offerPomoRest(pomoMin); } catch (e) { }
+  }
 }
 function renderPomoBar() {
   const el = document.getElementById('pomoBar'); if (!el) return;
@@ -4419,12 +4562,18 @@ function weeklyMomentum() {
 }
 
 /* ============ 时间审计 + 计划谬误校准 ============ */
-function timeAudit(days) {
-  days = days || 7;
+/* v8.36: 按半开区间 [start,end) 聚合 executionLog（日历周/月/季与回顾统计同窗） */
+function timeAuditBetween(start, end) {
   const byWf = {}, byCat = { now: 0, core: 0, distract: 0, noise: 0 };
-  let estSum = 0, actSum = 0, pairEst = 0, pairAct = 0, entries = 0;
-  for (let i = 0; i < days; i++) {
-    const d = new Date(today0()); d.setDate(d.getDate() - i);
+  let estSum = 0, actSum = 0, pairEst = 0, pairAct = 0, entries = 0, days = 0;
+  const t0 = start instanceof Date ? start.getTime() : +start;
+  const t1 = end instanceof Date ? end.getTime() : +end;
+  if (!(t1 > t0)) {
+    return { days: 0, entries: 0, estSum: 0, actSum: 0, pairEst: 0, pairAct: 0, bias: null, byWf, byCat, catTotal: 0, range: t0, end: t1 };
+  }
+  for (let t = t0; t < t1; t += 86400000) {
+    days++;
+    const d = new Date(t);
     const log = (state.meta && state.meta.executionLog && state.meta.executionLog[dateKey(d)]) || null;
     if (!log) continue;
     (log.entries || []).forEach(en => {
@@ -4446,8 +4595,32 @@ function timeAudit(days) {
   const bias = pairEst > 0 ? pairAct / pairEst : null;
   return {
     days, entries, estSum, actSum, pairEst, pairAct, bias, byWf, byCat,
-    catTotal: Object.values(byCat).reduce((a, b) => a + b, 0)
+    catTotal: Object.values(byCat).reduce((a, b) => a + b, 0),
+    start: t0, end: t1
   };
+}
+function timeAudit(days) {
+  days = days || 7;
+  const end = new Date(today0()); end.setDate(end.getDate() + 1);
+  const start = new Date(today0()); start.setDate(start.getDate() - (days - 1));
+  const out = timeAuditBetween(start, end);
+  out.days = days;
+  return out;
+}
+/* 周计划履约快照：保存回顾时冻结，避免历史 live done 漂移 */
+function rocksDoneSnapshot(rocks) {
+  return (rocks || []).map(r => {
+    const n = (typeof nodeInWorkflow === 'function') ? nodeInWorkflow(r.wfId, r.nodeId) : null;
+    return {
+      wfId: r.wfId || '', nodeId: r.nodeId || '', text: (r.text || (n && n.text) || ''),
+      done: !!(n && n.done), missing: !n
+    };
+  });
+}
+function rockDoneFromSnapOrLive(r, snapRow) {
+  if (snapRow) return { done: !!snapRow.done, missing: !!snapRow.missing, text: snapRow.text || r.text };
+  const n = (typeof nodeInWorkflow === 'function') ? nodeInWorkflow(r.wfId, r.nodeId) : null;
+  return { done: !!(n && n.done), missing: !n, text: (n && n.text) || r.text };
 }
 function renderTimeAudit() {
   const box = document.getElementById('todayAudit'); if (!box) return;

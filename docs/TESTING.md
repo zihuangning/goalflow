@@ -8,7 +8,7 @@
 
 ```
 scripts/
-├── checks/                    # 第 1-2 层：回归守卫（verify/smoke → v8.29；APP_JS=三文件拼接）
+├── checks/                    # 第 1-2 层：回归守卫（verify/smoke → v8.34；APP_JS=三文件拼接）
 │   ├── lib.cjs                #   grabFn + 断言；源码来自 app-scripts.logicSource()
 │   ├── run.cjs                #   统一入口（自动扫 verify-*/smoke-*；三文件 --check）
 │   ├── verify-v8X.cjs         #   ① 字符串核查

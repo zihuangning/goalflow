@@ -21,14 +21,16 @@ APP_SCRIPT_PARTS.forEach(rel => {
   (html.includes(base) ? L.ok : L.bad)('index.html 引用 ' + base);
 });
 
-// 高频弹窗走壳
+// 高频弹窗走壳（v8.34：openHistory 改为整页 #view-history，不再套 modal 壳）
 ['showApiKeyPrompt', 'viewHistoryDetail', 'openParkEditor', 'openPlanWizard',
-  'openProjectSwitcher', 'openProjectOverview', 'openWeekPlan', 'openHistory',
+  'openProjectSwitcher', 'openProjectOverview', 'openWeekPlan',
   'showDecomposeGuide', 'openHabitEditor', 'openWorkflowMetaModal', 'openRitualModal', 'openReview'
 ].forEach(fn => {
   L.assertFnContains(fn + ' 用 buildModalHtml', fn, 'buildModalHtml');
   L.assertFnContains(fn + ' 用 openModalMask', fn, 'openModalMask');
 });
+L.assertFnContains('openHistory 切整页视图', 'openHistory', "switchView('history')");
+L.assertFnContains('renderHistoryView 页内渲染', 'renderHistoryView', 'historyPageBody');
 
 // Smart / 搜索不强行套壳，但保留关闭行为
 L.assertFnContains('openSmart 仍有 modal-head（特例）', 'openSmart', 'modal-head');

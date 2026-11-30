@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoalFlow · 四 Tab · Demo 实验室</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f13;--card:#15171d;--text:#e8eaf0;--muted:#8b929c;--gold:#e8b84a;--line:#2a2e38;--ok:#3dd68c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:clamp(24px,4vw,48px)}
+.wrap{max-width:1080px;margin:0 auto}
+.brand{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--gold);letter-spacing:.08em;margin-bottom:10px}
+h1{font-family:"Noto Serif SC",serif;font-size:clamp(1.6rem,3vw,2rem);font-weight:600;margin-bottom:10px}
+.lead{color:var(--muted);line-height:1.7;max-width:68ch;margin-bottom:8px}
+.meta{font-size:13px;color:var(--muted);margin-bottom:28px}
+.meta a{color:var(--gold);text-decoration:none}
+.gate{border:1px solid #3a3420;background:#18160f;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13.5px;line-height:1.65;color:#d8d0b8}
+.gate b{color:var(--gold)}
+.sec{font-size:12px;color:var(--muted);letter-spacing:.06em;margin:8px 0 12px;font-family:"IBM Plex Mono",monospace}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.grid,.grid.two{grid-template-columns:1fr}}
+a.card{display:flex;flex-direction:column;min-height:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:#4a5160;transform:translateY(-2px)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.num{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:#22262f;color:#aeb6c2}
+.card h2{font-size:17px;font-weight:600;margin-bottom:8px}
+.card p{font-size:13px;color:var(--muted);line-height:1.55;flex:1}
+.sw{display:flex;gap:5px;margin-top:14px}.sw i{width:22px;height:6px;border-radius:3px}
+.plan{margin-top:28px;border-top:1px solid var(--line);padding-top:22px}
+.plan h3{font-size:15px;margin-bottom:10px}
+.plan ol{margin-left:18px;color:var(--muted);font-size:13.5px;line-height:1.8}
+.plan li b{color:var(--text);font-weight:500}
+footer{margin-top:36px;font-size:12px;color:#667;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">HUASHU · TAB LAB · XIAOMAN PEACH</div>
+  <h1>四 Tab · 小满暖桃 Demo</h1>
+  <p class="lead">同一套色板（桃粉底 / 橘色主题 / 暖卡）。含<strong>网页版桌面壳</strong>（对齐正式应用）与 App 机身四 Tab；主导航：今日 · 规划 · 洞察 · AI。</p>
+  <p class="meta"><a href="../index.html">← 视觉方向实验室</a> · <a href="../../index.html">正式应用</a></p>
+
+  <div class="gate">
+    <b>新增：网页版（非手机壳）两套。</b>
+    对齐正式应用 <code>index.html</code> 桌面壳——rail / 侧栏 / 主区 / 顶栏，小满暖桃色板；四视图可切换。
+  </div>
+
+  <div class="sec">WEB · 网页版（桌面壳）</div>
+  <div class="grid two">
+    <a class="card" href="W-xiaoman-web.html">
+      <div class="row"><span class="num">W</span><span class="tag">网页 · A</span></div>
+      <h2>正式壳复刻 · rail+side</h2>
+      <p>52px 图标轨 + 230px 侧栏 + 顶栏面包屑。今日双栏清单、规划输入/树、洞察柱图+四象限、AI 额度枢纽。</p>
+      <div class="sw"><i style="background:#2A2422"></i><i style="background:#D88E73"></i><i style="background:#F6EDE9;border:1px solid #ccc"></i></div>
+    </a>
+    <a class="card" href="X-xiaoman-web-b.html">
+      <div class="row"><span class="num">X</span><span class="tag">网页 · B</span></div>
+      <h2>顶栏导航 · 三栏宽屏</h2>
+      <p>顶栏切视图 + 左项目/仪式 + 中主内容 + 右能量/时间轴。更偏「网页产品」而非 App 机身。</p>
+      <div class="sw"><i style="background:#F3E8E2;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#FFFBF9;border:1px solid #ccc"></i></div>
+    </a>
+  </div>
+
+  <div class="gate">
+    <b>暖桃变体 × 3：色近小满，布局与着重点不同。</b>
+    Focus 减负 / 日计划时间落位 / Bento 总览扫一眼。
+  </div>
+  <div class="sec">PEACH VARIANTS · 暖桃变体</div>
+  <div class="grid">
+    <a class="card" href="Y-peach-focus.html">
+      <div class="row"><span class="num">Y</span><span class="tag">变体 · Focus</span></div>
+      <h2>一件事 · 窄栏书页</h2>
+      <p>衬线大标题 + 单列 720px。首屏几乎只有 MIT；其余清单弱化后置。着重点：决策减负。</p>
+      <div class="sw"><i style="background:#F7F0EA;border:1px solid #ccc"></i><i style="background:#C97B62"></i><i style="background:#FFFCFA;border:1px solid #ccc"></i></div>
+    </a>
+    <a class="card" href="Z-peach-dayplan.html">
+      <div class="row"><span class="num">Z</span><span class="tag">变体 · Day Plan</span></div>
+      <h2>日计划 · 左池右轴</h2>
+      <p>待排池可拖进小时格；MIT 金边落位。着重点：时间落位，不是勾选清单。</p>
+      <div class="sw"><i style="background:#F4EBE4;border:1px solid #ccc"></i><i style="background:#D0886E"></i><i style="background:#C9A227"></i></div>
+    </a>
+    <a class="card" href="AA-peach-bento.html">
+      <div class="row"><span class="num">AA</span><span class="tag">变体 · Bento</span></div>
+      <h2>Bento 总览 · 磁贴</h2>
+      <p>MIT/进度/容量/石头/流向/关注同屏磁贴，再下钻清单。着重点：打开就校准一天。</p>
+      <div class="sw"><i style="background:#EFE4DC;border:1px solid #ccc"></i><i style="background:#D48A70"></i><i style="background:#5B7FD6"></i></div>
+    </a>
+  </div>
+
+  <div class="gate">
+    <b>手机壳 App 版（四 Tab × 各 2）仍保留。</b>
+    语义对齐正式应用：MIT/容量、输入解析与向导、精力流向与四象限、AI 枢纽与 SMART。
+  </div>
+
+  <div class="sec">TODAY · 今日（App 机身）</div>
+  <div class="grid two">
+    <a class="card" href="D-xiaoman-today.html">
+      <div class="row"><span class="num">D</span><span class="tag">今日 · A</span></div>
+      <h2>主屏清单 · 勾选</h2>
+      <p>MIT 暖卡 + 石头 chips + 执行/习惯圆勾选 + 折叠已完成/关注。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#F8E6DF"></i></div>
+    </a>
+    <a class="card" href="E-xiaoman-today-b.html">
+      <div class="row"><span class="num">E</span><span class="tag">今日 · B</span></div>
+      <h2>双机 · 能量 + 时间轴</h2>
+      <p>左机容量进度（对标预算）；右机时间轴排程，MIT 置顶可点。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#222"></i></div>
+    </a>
+  </div>
+
+  <div class="sec">PLAN · 规划</div>
+  <div class="grid two">
+    <a class="card" href="F-xiaoman-plan.html">
+      <div class="row"><span class="num">F</span><span class="tag">规划 · A</span></div>
+      <h2>输入解析 · 成树</h2>
+      <p>对标「记一笔」：暖色输入卡 + 快捷示例 + 解析按钮 + 层级树预览。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#F8E6DF"></i></div>
+    </a>
+    <a class="card" href="G-xiaoman-plan-b.html">
+      <div class="row"><span class="num">G</span><span class="tag">规划 · B</span></div>
+      <h2>双机 · 向导 + 项目</h2>
+      <p>左机规划向导四步（例行多选）；右机项目总览进度条与近触达。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#333"></i></div>
+    </a>
+  </div>
+
+  <div class="sec">INSIGHTS · 洞察</div>
+  <div class="grid two">
+    <a class="card" href="H-xiaoman-insights.html">
+      <div class="row"><span class="num">H</span><span class="tag">洞察 · A</span></div>
+      <h2>精力去向 · 柱状</h2>
+      <p>对标「分类统计」：月投入大数字 + 柱图 + 分类占比列表 + 四象限折叠。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#4A72E8"></i><i style="background:#D88E73"></i></div>
+    </a>
+    <a class="card" href="I-xiaoman-insights-b.html">
+      <div class="row"><span class="num">I</span><span class="tag">洞察 · B</span></div>
+      <h2>双机 · 流向 + 象限</h2>
+      <p>左机桑基简化河带 + MIT 金星；右机四象限点卡循环校准。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#C9A227"></i><i style="background:#E86A99"></i></div>
+    </a>
+  </div>
+
+  <div class="sec">AI · 助手</div>
+  <div class="grid two">
+    <a class="card" href="J-xiaoman-ai.html">
+      <div class="row"><span class="num">J</span><span class="tag">AI · A</span></div>
+      <h2>助手枢纽</h2>
+      <p>对标「预算提醒」：额度卡 + 新建分解 CTA + SMART 弱项 + 历史列表。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#fff;border:1px solid #ccc"></i></div>
+    </a>
+    <a class="card" href="K-xiaoman-ai-b.html">
+      <div class="row"><span class="num">K</span><span class="tag">AI · B</span></div>
+      <h2>双机 · 对话 + 体检</h2>
+      <p>左机分解对话与建议树；右机 SMART 五维分 + 一键修复。</p>
+      <div class="sw"><i style="background:#F6EDE9;border:1px solid #ccc"></i><i style="background:#D88E73"></i><i style="background:#5a9a6a"></i></div>
+    </a>
+  </div>
+
+  <div class="gate">
+    <b>另有三方向初稿（非小满风）仍可点。</b> 选定主方向后可再扩 Sunsama / Amie 等壳。
+  </div>
+  <div class="sec">OTHER · 三方向初稿</div>
+  <div class="grid">
+    <a class="card" href="A-qingshuang.html">
+      <div class="row"><span class="num">A</span><span class="tag">清爽 · Things</span></div>
+      <h2>白底清单 · 圆形勾选</h2>
+      <p>Mac 侧栏 + MIT 金边卡，执行/习惯分行。</p>
+      <div class="sw"><i style="background:#fff;border:1px solid #ccc"></i><i style="background:#0071e3"></i><i style="background:#d4a017"></i></div>
+    </a>
+    <a class="card" href="B-keji.html">
+      <div class="row"><span class="num">B</span><span class="tag">科技 · Linear</span></div>
+      <h2>深色工作台 · 金线 MIT</h2>
+      <p>Icon rail + 项目侧栏，密度高、状态可读。</p>
+      <div class="sw"><i style="background:#0b0c10;border:1px solid #333"></i><i style="background:#5e6ad2"></i><i style="background:#e8b84a"></i></div>
+    </a>
+    <a class="card" href="C-dongya.html">
+      <div class="row"><span class="num">C</span><span class="tag">东亚 · 书卷</span></div>
+      <h2>宣纸正文 · 旁注栏</h2>
+      <p>衬线大标题 + 朱印 MIT + 旁注产品逻辑。</p>
+      <div class="sw"><i style="background:#f3efe6;border:1px solid #ccc"></i><i style="background:#1c1915"></i><i style="background:#b33a2b"></i></div>
+    </a>
+  </div>
+
+  <div class="plan">
+    <h3>进度</h3>
+    <ol>
+      <li><b>W/X 网页版</b> — 桌面壳非机身，对齐 index.html（已出）</li>
+      <li><b>Y/Z/AA 暖桃变体</b> — Focus / 日计划 / Bento，布局着重点不同（已出）</li>
+      <li><b>D–K 小满暖桃 × 四 Tab</b> — App 机身今日/规划/洞察/AI 各两版（已出）</li>
+      <li><b>A/B/C</b> — 清爽/科技/东亚初稿（已出）</li>
+      <li><b>后续</b> — 选定主方向后再扩其他风格壳</li>
+    </ol>
+  </div>
+
+  <footer>静态可点原型 · 对齐正式应用四视图语义 · 无 localStorage<br>GoalFlow 2026-11-27</footer>
+</div>
+</body>
+</html>

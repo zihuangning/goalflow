@@ -12,7 +12,8 @@ disable-model-invocation: false
 1. [`AGENTS.md`](../../../AGENTS.md)  
 2. [`openmemory.md`](../../../openmemory.md) 相关 Components / Patterns  
 3. [`.cursor/rules/00-project-core.mdc`](../../rules/00-project-core.mdc)  
-4. 动 UI 时再读 [`10-frontend.mdc`](../../rules/10-frontend.mdc) + [`docs/DESIGN-SYSTEM.md`](../../../docs/DESIGN-SYSTEM.md)
+4. 动 UI 时再读 [`10-frontend.mdc`](../../rules/10-frontend.mdc) + [`docs/DESIGN-SYSTEM.md`](../../../docs/DESIGN-SYSTEM.md)  
+5. 动移动布局 / 修错位·孤行·溢出时并用 [`@goalflow-mobile-layout`](../goalflow-mobile-layout/SKILL.md)
 
 ## 硬约束
 
@@ -54,3 +55,5 @@ node scripts/tests/run.cjs
 
 - 场景流程：`docs/dev/agent-scenario-workflows.md`  
 - 测试约定：`docs/TESTING.md`  
+- 移动排版：`@goalflow-mobile-layout`  
+

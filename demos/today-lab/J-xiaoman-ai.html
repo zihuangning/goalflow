@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI · 小满暖桃风 A · 助手枢纽</title>
+<style>
+:root{--bg-color:#F6EDE9;--app-bg:#FAFAFA;--text-main:#333;--text-sub:#999;--theme:#D88E73;--theme-soft:#F8E6DF;--border:#EEEEEE;--ok:#5a9a6a}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:var(--bg-color);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:36px;padding:48px 24px 56px;flex-wrap:wrap}
+.device-wrapper{position:relative}
+.page-indicator{position:absolute;top:-28px;left:0;font-size:13px;color:#666;font-weight:600}
+.device{width:320px;height:680px;background:var(--app-bg);border-radius:40px;border:12px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.1);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#222;border-bottom-left-radius:12px;border-bottom-right-radius:12px;z-index:10}
+.status-bar{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:700;color:#333}
+.content{flex:1;overflow-y:auto;padding:12px 18px 76px}
+.content::-webkit-scrollbar{display:none}
+.page-header{margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start}
+.page-header h1{font-size:22px;margin-bottom:4px}
+.page-header p{font-size:12px;color:var(--text-sub)}
+.subnav{display:flex;background:#fff;border-radius:12px;padding:4px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.subnav button{flex:1;border:0;background:0;padding:8px;border-radius:10px;font-size:13px;color:#666;cursor:pointer;font-family:inherit}
+.subnav button.on{background:var(--theme);color:#fff;font-weight:600}
+.hub-card{background:var(--theme-soft);border-radius:16px;padding:18px;margin-bottom:14px}
+.hub-card .label{font-size:12px;color:#666;margin-bottom:6px;display:flex;justify-content:space-between}
+.hub-card .amount{font-size:26px;font-weight:700;color:var(--theme);margin-bottom:12px}
+.progress-bar-multi{display:flex;gap:3px;margin-bottom:8px}
+.progress-bar-multi .seg{height:14px;flex:1;background:#EAD5CC;border-radius:2px}
+.progress-bar-multi .seg.active{background:var(--theme)}
+.info{display:flex;justify-content:space-between;font-size:11px;color:#666}
+.actions{display:grid;gap:8px;margin-bottom:16px}
+.actions button{border:0;border-radius:12px;padding:12px;font-size:13px;cursor:pointer;font-family:inherit;text-align:left;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.03);color:#333}
+.actions button.primary{background:var(--theme);color:#fff;font-weight:600;text-align:center}
+.actions button span{display:block;font-size:11px;color:#999;margin-top:3px;font-weight:400}
+.actions button.primary span{color:rgba(255,255,255,.85)}
+.sec-title{display:flex;justify-content:space-between;font-size:13px;color:#666;margin:4px 0 10px}
+.hist{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f5}
+.hist .ic{width:32px;height:32px;border-radius:50%;background:var(--theme-soft);display:grid;place-items:center;font-size:14px}
+.hist .tt{flex:1;font-size:13px}.hist .ss{font-size:11px;color:#999;margin-top:2px}
+.smart{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.smart .row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid #f8f8f8}
+.smart .row:last-child{border:0}
+.smart .bad{color:#c45c4a;font-weight:600}.smart .ok{color:var(--ok);font-weight:600}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-size:14px}
+.toggle-btn{width:44px;height:24px;background:var(--theme);border-radius:12px;position:relative;border:0;cursor:pointer}
+.toggle-btn::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;right:2px}
+.toggle-btn.off{background:#ddd}.toggle-btn.off::after{right:auto;left:2px}
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;height:60px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--border);padding-bottom:10px}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:10px;color:#999;gap:4px;text-decoration:none}
+.nav-item.active{color:var(--theme)}
+.nav-icon{font-size:16px;font-weight:700}
+.back{position:fixed;left:16px;top:16px;font-size:13px;color:#666;text-decoration:none}
+@media(max-width:700px){body{padding-top:64px}}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← 方向实验室</a>
+<div class="device-wrapper">
+  <div class="page-indicator">AI A · 助手枢纽（对标「预算提醒」卡）</div>
+  <div class="device">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>5G · 84%</span></div>
+    <div class="content">
+      <div class="page-header">
+        <div><h1>AI 助手</h1><p>拆解 · 体检 · 历史，都在这</p></div>
+        <div style="width:30px;height:30px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.06)">⚙</div>
+      </div>
+      <div class="subnav">
+        <button type="button">规划</button>
+        <button type="button" class="on">AI</button>
+      </div>
+      <div class="hub-card">
+        <div class="label"><span>本月 AI 额度</span><span style="background:#fff;padding:2px 8px;border-radius:10px;font-size:10px">余量充足</span></div>
+        <div class="amount">12 次可用</div>
+        <div class="progress-bar-multi" id="segs"></div>
+        <div class="info"><span>已用 8 次</span><span>额度 20</span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary">＋ 新建项目 · AI 分解<span>填描述 → 自动拆树并排期</span></button>
+        <button type="button">✅ 看 SMART 体检<span>3 个目标还不够具体</span></button>
+        <button type="button">📡 发给 AI 的上下文<span>仅当前项目树 + 偏好</span></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="margin-bottom:4px">Key 已保存在本机</div>
+          <div style="font-size:11px;color:#999">不会上传仓库 · 可随时清除</div>
+        </div>
+        <button type="button" class="toggle-btn" id="tog" aria-label="切换"></button>
+      </div>
+      <div class="sec-title"><span>SMART 弱项</span><span>点看建议</span></div>
+      <div class="smart">
+        <div class="row"><span>可衡量</span><span class="bad">弱</span></div>
+        <div class="row"><span>有期限</span><span class="ok">好</span></div>
+        <div class="row"><span>可行动</span><span class="bad">缺叶子</span></div>
+      </div>
+      <div class="sec-title"><span>最近分解</span><span>3 条</span></div>
+      <div class="hist"><div class="ic">✨</div><div class="tt">华东试点 Q1<div class="ss">昨天 · 19 个节点</div></div></div>
+      <div class="hist"><div class="ic">✨</div><div class="tt">知识库 v1<div class="ss">11/20 · 16 个节点</div></div></div>
+    </div>
+    <nav class="bottom-nav">
+      <a class="nav-item" href="D-xiaoman-today.html"><span class="nav-icon">今</span>今日</a>
+      <a class="nav-item" href="F-xiaoman-plan.html"><span class="nav-icon">规</span>规划</a>
+      <a class="nav-item" href="H-xiaoman-insights.html"><span class="nav-icon">洞</span>洞察</a>
+      <a class="nav-item active" href="#"><span class="nav-icon">AI</span>助手</a>
+    </nav>
+  </div>
+</div>
+<script>
+const segs=document.getElementById('segs');
+for(let i=0;i<10;i++){const d=document.createElement('div');d.className='seg'+(i<4?' active':'');segs.appendChild(d);}
+document.getElementById('tog').onclick=function(){this.classList.toggle('off');};
+</script>
+</body>
+</html>

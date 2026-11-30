@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 B · 科技今日 · Linear 工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#0b0c10;--panel:#131417;--line:#23262e;--text:#e8eaf0;--muted:#7d8590;--iris:#5e6ad2;--gold:#e8b84a;--od:#f07178;--ok:#3dd68c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:grid;grid-template-columns:56px 220px 1fr;overflow:hidden;font-size:13.5px}
+.rail{background:#0e0f13;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px}
+.rail .dot{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.rail .dot.on{background:var(--iris);color:#fff}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px}
+.si{padding:7px 10px;border-radius:7px;color:var(--muted);font-size:13px;margin-bottom:2px}
+.si.on{background:#1a1d27;color:var(--text);box-shadow:inset 3px 0 0 var(--iris)}
+.sl{font-size:10px;color:#555a66;padding:14px 10px 6px;font-family:"IBM Plex Mono",monospace;letter-spacing:.08em}
+.main{overflow:auto}.inner{max-width:760px;margin:0 auto;padding:22px 24px 96px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.crumb{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+h1{font-size:18px;font-weight:600}.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted);margin-right:6px}
+.chip b{color:var(--gold);font-weight:500}
+.rocks{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.rock{border:1px solid var(--line);background:#161820;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.rock.done{color:var(--ok);border-color:#234}
+.mit{border:1px solid #3a3420;background:linear-gradient(135deg,#1a1810,#131417);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin:12px 0 18px}
+.mit .k{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--gold);letter-spacing:.06em;margin-bottom:6px}
+.mit .t{font-size:15px;font-weight:600;line-height:1.45}
+.mit .m{font-size:12px;color:var(--muted);margin-top:6px}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#1a1d27;color:var(--text);border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer;font-size:12px}
+.btn.p{background:var(--iris);border-color:var(--iris);color:#fff}
+.cap{display:flex;gap:8px;margin-bottom:16px}
+.cap input{flex:1;background:#0e0f13;border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--text);font:inherit}
+.cap button{background:var(--iris);color:#fff;border:0;border-radius:8px;padding:0 12px;font:inherit;cursor:pointer}
+.st{font-family:"IBM Plex Mono",monospace;font-size:10px;color:#555a66;letter-spacing:.08em;margin:16px 0 8px}
+.row{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:9px 8px;border-radius:8px;cursor:pointer}
+.row:hover{background:#161820}
+.cb{width:16px;height:16px;border:1px solid #3a3f4b;border-radius:4px;margin-top:2px;display:grid;place-items:center;font-size:10px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#041}
+.row.done .tt{color:var(--muted);text-decoration:line-through}
+.tt{line-height:1.4}.ss{font-size:11.5px;color:var(--muted);margin-top:2px}
+.meta{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.meta.hot{color:var(--od)}.badge{font-size:10px;border:1px solid #3a3420;color:var(--gold);border-radius:4px;padding:0 5px;margin-left:6px}
+.fold{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.fold>button{width:100%;text-align:left;background:#161820;border:0;color:var(--text);padding:11px 12px;font:inherit;cursor:pointer;display:flex;justify-content:space-between}
+.fold .body{display:none;padding:6px 8px 10px}.fold .body.open{display:block}
+.pulse{position:fixed;left:276px;right:0;bottom:0;background:rgba(11,12,16,.92);border-top:1px solid var(--line);padding:9px 20px;display:flex;gap:16px;font-size:12px;color:var(--muted);backdrop-filter:blur(8px)}
+.pulse b{color:var(--text);font-weight:500}
+a.back{color:var(--muted);text-decoration:none;font-size:12px;display:inline-block;margin-top:16px}
+@media(max-width:900px){body{grid-template-columns:1fr}.rail,.side{display:none}.pulse{left:0}}
+
+</style>
+</head>
+<body>
+
+<nav class="rail"><div class="dot on">今</div><div class="dot">规</div><div class="dot">洞</div><div class="dot">AI</div></nav>
+<aside class="side">
+  <div class="si on">今日行动</div>
+  <div class="si">规划</div>
+  <div class="si">洞察</div>
+  <div class="sl">PROJECTS</div>
+  <div class="si">月入 5 万</div>
+  <div class="si">销售方法论</div>
+  <a class="back" href="index.html">← 方向实验室</a>
+</aside>
+<main class="main"><div class="inner" id="app"></div></main>
+<div class="pulse" id="pulse"></div>
+
+<script>
+
+const rocks=[{id:'r1',text:'敲定主力 SKU 定价模型',done:false},{id:'r2',text:'上线销售知识库 v1',done:true},{id:'r3',text:'完成 2 场客户共创访谈',done:false}];
+const tasks=[
+{id:'mit',kind:'mit',text:'联系华东区 Top3 客户，敲定 Q1 试点报价单',meta:'销售 · 剩 2 天 · 优先 86',time:'',est:45,done:false},
+{id:'t1',kind:'exec',text:'给 Anna 回电话确认合同附件',meta:'销售',time:'10:30',est:15,done:false},
+{id:'t2',kind:'exec',text:'录制 3 分钟产品 Demo 发给销售群',meta:'内容',time:'14:00',est:25,done:false,next:true},
+{id:'t3',kind:'od',text:'更新周报里的 pipeline 数字',meta:'逾期补做',time:'',est:10,done:false},
+{id:'t4',kind:'overflow',text:'改版非核心设置页图标',meta:'建议顺延',time:'',est:40,done:false}
+];
+const habits=[
+{id:'h1',text:'晨间复盘 10 分钟',meta:'喝完第一杯咖啡之后 · 本周 4/5 · 连续 12',done:true},
+{id:'h2',text:'晚间阅读 20 页',meta:'关电脑之后 · 本周 3/5 · 连续 8',done:false}
+];
+const doneLog=[{hm:'09:12',text:'清空昨晚邮件收件箱',score:8},{hm:'11:05',text:'写完本周销售漏斗复盘',score:15,act:28}];
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+
+function render(){
+  const doneN=tasks.filter(t=>t.done).length+habits.filter(h=>h.done).length;
+  const app=document.getElementById('app');
+  const mit=tasks.find(t=>t.kind==='mit');
+  app.innerHTML=`
+  <div class="top"><div><div class="crumb">TODAY / EXEC</div><h1>今日行动</h1><div class="sub">11月27日 · GOA-今日 · 容量 8h 全局</div></div>
+  <div><span class="chip"><b>MIT</b> pinned</span><span class="chip">score <b>72</b></span></div></div>
+  <div class="rocks">${rocks.map(r=>`<button type="button" class="rock${r.done?' done':''}" data-toggle="${r.id}">${r.done?'✓':'○'} ${esc(r.text)}</button>`).join('')}</div>
+  <div class="cap"><input placeholder="⌘K / 快速捕获"><button type="button">Capture</button></div>
+  <section class="mit"><div class="k">MIT · FOCUS</div><div class="t">${esc(mit.text)}</div><div class="m">${esc(mit.meta)} · est ${mit.est}m</div>
+  <div class="acts"><button class="btn p" type="button">Tomato 25</button><button class="btn" type="button">Skip</button><button class="btn" type="button" data-toggle="mit">${mit.done?'Undo':'Done'}</button></div></section>
+  <div class="st">EXECUTION</div>
+  ${tasks.filter(t=>t.kind!=='mit').map(t=>row(t)).join('')}
+  <div class="st">HABITS</div>
+  ${habits.map(h=>row(h)).join('')}
+  <div class="fold"><button type="button" data-fold="done">DONE TODAY · ${doneLog.length}<span>▾</span></button>
+  <div class="body" data-pane="done">${doneLog.map(d=>`<div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">${esc(d.text)}<div class="ss">${d.hm}</div></div><div class="meta">+${d.score}</div></div>`).join('')}</div></div>
+  <div class="fold"><button type="button" data-fold="attn">ATTENTION · 2<span>▾</span></button>
+  <div class="body" data-pane="attn"><div class="row"><div class="cb" style="visibility:hidden"></div><div class="tt">Stale: 客户共创访谈大纲<div class="ss">7d untouched</div></div><div class="meta hot">ACT</div></div></div></div>
+  `;
+  document.getElementById('pulse').innerHTML=`<b>progress</b> ${doneN}/7 · <b>next</b> 14:00 Demo · <b>streak</b> 12 · <b>grade</b> B`;
+  wire(app);
+}
+function row(t){
+  return `<div class="row${t.done?' done':''}" data-toggle="${t.id}"><div class="cb">✓</div><div class="tt">${esc(t.text)}${t.next?'<span class="badge">#2</span>':''}<div class="ss">${esc(t.meta||'')}</div></div><div class="meta${t.kind==='od'?' hot':''}">${t.time||(t.est?t.est+'m':'')}</div></div>`;
+}
+function wire(app){
+  app.querySelectorAll('[data-toggle]').forEach(el=>el.onclick=()=>{const id=el.getAttribute('data-toggle');const it=tasks.concat(habits).concat(rocks).find(x=>x.id===id);if(it){it.done=!it.done;render();}});
+  app.querySelectorAll('[data-fold]').forEach(el=>el.onclick=()=>{const p=app.querySelector('[data-pane="'+el.getAttribute('data-fold')+'"]');p.classList.toggle('open');});
+}
+render();
+
+</script>
+</body>
+</html>

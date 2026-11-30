@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>目标流 · 暖桃变体 · 一件事</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F0EA;--paper:#FFFCFA;--soft:#F3E0D6;--ink:#2C2623;--muted:#8A7B72;
+  --theme:#C97B62;--line:#E8D9CF;--ok:#5a8f6a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Source Sans 3",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.shell{max-width:720px;margin:0 auto;padding:40px 28px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:48px}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;gap:4px}
+.nav button{border:0;background:0;padding:6px 12px;font-size:13px;color:var(--muted);cursor:pointer;font-family:inherit;border-radius:6px}
+.nav button.on{color:var(--theme);background:var(--soft);font-weight:600}
+.greet{font-family:"Noto Serif SC",serif;font-size:15px;color:var(--muted);margin-bottom:8px}
+.h1{font-family:"Noto Serif SC",serif;font-size:clamp(2rem,5vw,2.75rem);font-weight:700;line-height:1.25;margin-bottom:12px;letter-spacing:-.02em}
+.lead{font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:36px;max-width:42ch}
+.mit{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:32px 28px;margin-bottom:28px;position:relative}
+.mit::before{content:'此刻只做这一件';position:absolute;top:-10px;left:20px;background:var(--bg);padding:0 8px;font-size:11px;letter-spacing:.08em;color:var(--theme);font-weight:600}
+.mit .why{font-size:12px;color:var(--muted);margin-bottom:14px}
+.mit .title{font-family:"Noto Serif SC",serif;font-size:1.45rem;font-weight:700;line-height:1.55;margin-bottom:18px}
+.mit .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:22px}
+.mit .meta b{color:var(--ink);font-weight:600}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--paper);padding:10px 18px;font-size:13px;cursor:pointer;font-family:inherit;border-radius:4px;color:var(--ink)}
+.btn.primary{background:var(--theme);border-color:var(--theme);color:#fff}
+.btn.ghost{border:0;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.rest{border-top:1px solid var(--line);padding-top:28px;margin-top:8px}
+.rest h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;font-weight:600}
+.row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #efe5de;cursor:pointer}
+.row:last-child{border:0}
+.cb{width:18px;height:18px;border:1.5px solid #d0bfb4;border-radius:3px;margin-top:2px;flex-shrink:0;display:grid;place-items:center;font-size:11px;color:transparent}
+.row.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.done .tt{text-decoration:line-through;color:var(--muted)}
+.tt{flex:1;font-size:15px;line-height:1.4}.ss{font-size:12px;color:var(--muted);margin-top:3px}
+.amt{font-size:12px;color:var(--muted)}
+.fold{margin-top:20px}
+.fold summary{cursor:pointer;font-size:13px;color:var(--muted);list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.view{display:none}.view.on{display:block}
+.plan-box{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:16px}
+.plan-box textarea{width:100%;min-height:100px;border:0;background:transparent;font-family:inherit;font-size:14px;line-height:1.6;resize:vertical;outline:none}
+.note{position:fixed;right:20px;bottom:20px;background:#333;color:#fff;font-size:12px;padding:8px 12px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none}
+.note.on{opacity:1}
+.lab{position:fixed;left:16px;bottom:16px;font-size:12px;color:var(--muted);text-decoration:none;background:rgba(255,252,250,.9);padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+.hint{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.6;border-left:2px solid var(--soft);padding-left:12px}
+</style>
+</head>
+<body>
+<a class="lab" href="index.html">← 实验室</a>
+<div class="shell">
+  <div class="top">
+    <div class="brand">GoalFlow · Focus</div>
+    <nav class="nav">
+      <button type="button" class="on" data-nav="today">今日</button>
+      <button type="button" data-nav="plan">规划</button>
+      <button type="button" data-nav="more">其余</button>
+    </nav>
+  </div>
+
+  <section class="view on" id="view-today">
+    <div class="greet">星期五 · 11 月 27 日</div>
+    <h1 class="h1">先把这一件做完。</h1>
+    <p class="lead">清单会等你。算法已经帮你选好：现在只需要开始。</p>
+
+    <div class="mit">
+      <div class="why">为何是它 · 重要 5 · 剩 2 天 · 优先分 86</div>
+      <div class="title">联系华东区 Top3 客户，敲定 Q1 试点报价单</div>
+      <div class="meta"><span>项目 <b>华东试点</b></span><span>估时 <b>45′</b></span><span>时段 <b>上午高峰</b></span></div>
+      <div class="acts">
+        <button type="button" class="btn primary" data-toast="专注 25′ 开始">开始专注</button>
+        <button type="button" class="btn" id="doneMit">勾完</button>
+        <button type="button" class="btn ghost" data-toast="已换一批">换一件</button>
+      </div>
+    </div>
+
+    <div class="rest">
+      <h3>做完再看 · 其余 4 项</h3>
+      <div id="list"></div>
+      <details class="fold">
+        <summary>习惯与关注 · 折叠</summary>
+        <div id="extra" style="margin-top:12px"></div>
+      </details>
+    </div>
+    <p class="hint">着重点：决策减负。首屏几乎只有 MIT；其余故意弱化、后置。</p>
+  </section>
+
+  <section class="view" id="view-plan">
+    <div class="greet">规划</div>
+    <h1 class="h1" style="font-size:2rem">写清楚，再拆开。</h1>
+    <div class="plan-box">
+      <textarea>目标：Q1 华东试点成交
+1. 打磨销售方法论
+2. 敲定 Top3 客户报价</textarea>
+    </div>
+    <button type="button" class="btn primary" data-toast="已解析成树">解析成树</button>
+  </section>
+
+  <section class="view" id="view-more">
+    <div class="greet">其余</div>
+    <h1 class="h1" style="font-size:2rem">洞察与 AI，需要时再开。</h1>
+    <p class="lead">本变体刻意不把图表和助手放进主路径，避免抢走「一件事」。</p>
+    <div class="acts">
+      <button type="button" class="btn" data-toast="洞察（示意）">打开洞察</button>
+      <button type="button" class="btn" data-toast="AI（示意）">打开 AI</button>
+    </div>
+  </section>
+</div>
+<div class="note" id="note"></div>
+<script>
+function toast(t){const n=document.getElementById('note');n.textContent=t;n.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>n.classList.remove('on'),1200)}
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+b.dataset.nav));
+});
+document.querySelectorAll('[data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast));
+const items=[
+  {id:1,t:'给 Anna 回电话确认附件',s:'销售 · 15′',done:false},
+  {id:2,t:'录制 3 分钟产品 Demo',s:'内容 · 25′ · 次重要',done:false},
+  {id:3,t:'更新周报 pipeline',s:'逾期 · 10′',done:false},
+  {id:4,t:'改版非核心图标',s:'溢出 · 顺延',done:false}
+];
+const extra=[
+  {id:'h1',t:'晨间复盘',s:'习惯 · 已打卡',done:true},
+  {id:'h2',t:'晚间阅读 20 页',s:'习惯',done:false},
+  {id:'a1',t:'共创访谈大纲',s:'停滞 7 天',done:false}
+];
+function row(x){return `<div class="row${x.done?' done':''}" data-id="${x.id}"><div class="cb">✓</div><div class="tt">${x.t}<div class="ss">${x.s}</div></div></div>`}
+function paint(){
+  document.getElementById('list').innerHTML=items.map(row).join('');
+  document.getElementById('extra').innerHTML=extra.map(row).join('');
+  document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{
+    const all=[...items,...extra];const it=all.find(x=>String(x.id)===el.dataset.id);it.done=!it.done;paint();
+  });
+}
+document.getElementById('doneMit').onclick=function(){this.textContent=this.textContent==='勾完'?'撤销':'勾完';toast(this.textContent==='撤销'?'MIT 完成':'已撤销')};
+paint();
+</script>
+</body>
+</html>

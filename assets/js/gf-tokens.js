@@ -62,6 +62,29 @@
         },
       },
     },
+    peach: {
+      label: '暖桃 · 小满（预览）',
+      dark: {
+        PALETTE_UR: ['#5b7fd6', '#d88e73', '#5a9a6a', '#e89a4a', '#e86a99'],
+        noise: '#b5a59c',
+        COLORS: {
+          accent: '#c97b62', accent2: '#d88e73',
+          gold: '#c9a227', goldSoft: '#e8d48a',
+          svgGlow: '#d88e73', scaleLabel: '#c97b62',
+          smartGap: '#f0e0d8', gradSmartDot: ['#c9a227', '#d88e73'],
+        },
+      },
+      light: {
+        PALETTE_UR: ['#5b7fd6', '#d88e73', '#5a9a6a', '#e89a4a', '#e86a99'],
+        noise: '#a89a92',
+        COLORS: {
+          accent: '#d88e73', accent2: '#c97b62',
+          gold: '#c9a227', goldSoft: '#e8d48a',
+          svgGlow: '#d88e73', scaleLabel: '#c97b62',
+          smartGap: '#6b5e58', gradSmartDot: ['#c9a227', '#d88e73'],
+        },
+      },
+    },
     rpg: {
       label: 'RPG 游戏（预览）',
       dark: {

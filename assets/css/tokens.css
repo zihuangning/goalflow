@@ -191,6 +191,58 @@
   --hero-glow: 0 0 48px rgba(245, 197, 24, 0.08);
 }
 
+/* ===== 预览主题：peach（小满暖桃 · X 三栏壳） ===== */
+[data-theme='peach'] {
+  --body-bg: linear-gradient(180deg, #f3e8e2 0%, #efe4dc 100%);
+  --grain-opacity: 0;
+
+  --bg0: #f3e8e2;
+  --bg1: #fffbf9;
+  --bg2: #ffffff;
+
+  --panel: #fffcf8;
+  --panel-strong: #f8e6df;
+  --stroke: #eadfd8;
+  --stroke-soft: #f0e4de;
+
+  --ink: #2f2a28;
+  --ink-2: #6b5e58;
+  --muted: #9a8c85;
+  --muted-2: #b5a59c;
+
+  --accent: #d88e73;
+  --accent-2: #c97b62;
+  --accent-soft: rgba(216, 142, 115, 0.16);
+  --gold: #c9a227;
+  --gold-soft: #e8d48a;
+  --gold-deep: #a87e0e;
+
+  --shadow: 0 10px 30px rgba(60, 40, 30, 0.08);
+  --shadow-soft: 0 2px 8px rgba(60, 40, 30, 0.05);
+
+  --ur1: #5b7fd6;
+  --ur2: #d88e73;
+  --ur3: #5a9a6a;
+  --ur4: #e89a4a;
+  --ur5: #e86a99;
+  --quad-noise: #b5a59c;
+
+  --idx-bg: rgba(216, 142, 115, 0.14);
+  --idx-ink: #c97b62;
+  --idx-border: rgba(216, 142, 115, 0.38);
+
+  --topbar-bg: rgba(255, 251, 249, 0.92);
+  --seg-on-bg: #f8e6df;
+  --seg-on-ink: #c97b62;
+
+  --hero-border: rgba(201, 162, 39, 0.45);
+  --hero-glow: 0 0 32px rgba(216, 142, 115, 0.12);
+
+  --peach-soft: #f8e6df;
+  --peach-line: #ead5cc;
+  --peach-ok: #5a9a6a;
+}
+
 /* ================= 浅色模式（data-mode="light" · 每主题一套） ================= */
 
 [data-mode='light'] { color-scheme: light; }
@@ -315,4 +367,44 @@
   --seg-on-ink: #faf8fd;
   --hero-border: rgba(212, 160, 23, 0.5);
   --hero-glow: 0 0 36px rgba(212, 160, 23, 0.1);
+}
+
+/* peach · 浅色（默认即暖白；dark 模式略深一档） */
+[data-theme='peach'][data-mode='light'] {
+  --body-bg: linear-gradient(180deg, #fffbf9 0%, #f7eee9 100%);
+  --bg0: #f3e8e2;
+  --bg1: #fffbf9;
+  --bg2: #ffffff;
+  --panel: #ffffff;
+  --panel-strong: #fdf6f3;
+  --stroke: #e8ddd7;
+  --stroke-soft: #f0e4de;
+  --ink: #2e2825;
+  --ink-2: #6b5e58;
+  --muted: #8c7c74;
+  --muted-2: #a89a92;
+  --accent: #d88e73;
+  --accent-2: #c97b62;
+  --accent-soft: rgba(216, 142, 115, 0.12);
+  --gold: #c9a227;
+  --topbar-bg: rgba(255, 251, 249, 0.94);
+  --seg-on-bg: #f8e6df;
+  --seg-on-ink: #c97b62;
+}
+
+[data-theme='peach'][data-mode='dark'] {
+  color-scheme: light;
+  --body-bg: linear-gradient(180deg, #eadfd8 0%, #e0d2c8 100%);
+  --bg0: #e8dcd4;
+  --bg1: #faf6f2;
+  --bg2: #fff9f5;
+  --panel: #fff9f5;
+  --panel-strong: #f0dfd6;
+  --stroke: #dcc9bd;
+  --stroke-soft: #e5d6cc;
+  --ink: #2a2420;
+  --ink-2: #5c5048;
+  --muted: #85756c;
+  --accent: #c97b62;
+  --topbar-bg: rgba(250, 246, 242, 0.94);
 }

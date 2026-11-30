@@ -284,8 +284,23 @@
   /* iOS 橡皮筋回弹 */
   .main-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
 
-  /* 画布容器：防止双指缩放时整页跟着动 */
-  .canvas-wrap { overscroll-behavior: contain; }
+  /* 画布容器：防止双指缩放时整页跟着动。
+     v8.33：禁止纵向嵌套滚动——上下只交给 .main-scroll，避免「向上翻图」抢手势卡顿 */
+  .canvas-wrap {
+    overscroll-behavior: contain;
+    overflow-x: auto;
+    overflow-y: hidden;
+    touch-action: pan-x;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .canvas-wrap.fit {
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+  .canvas-panel .canvas-wrap {
+    min-height: min(52vh, 360px);
+  }
 
   /* 主内容区底部留出底部 tab 高度（含刘海屏安全区） */
   .main-scroll { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
@@ -303,14 +318,14 @@
 .tb-more {
   display: none;
 }
-/* 桌面端：显示原按钮 */
-#btnWeekReview, #btnSettings, #btnExportIcs, #btnExportJson, #btnImportJson {
+/* 桌面端：显示原按钮（v8.35：回顾/设置已迁侧栏，顶栏只留备份类） */
+#btnExportIcs, #btnExportJson, #btnImportJson {
   display: inline-flex;
 }
 
 @media (max-width: 900px) {
   /* 移动端：隐藏原按钮，显示折叠菜单 */
-  #btnWeekReview, #btnSettings, #btnExportIcs, #btnExportJson, #btnImportJson {
+  #btnExportIcs, #btnExportJson, #btnImportJson {
     display: none !important;
   }
   .tb-more {
@@ -318,8 +333,6 @@
     position: relative;
   }
   /* 折叠菜单内的按钮显示 */
-  .tb-more .tb-drop #btnWeekReview,
-  .tb-more .tb-drop #btnSettings,
   .tb-more .tb-drop #btnExportIcs,
   .tb-more .tb-drop #btnExportJson,
   .tb-more .tb-drop #btnImportJson {
@@ -742,6 +755,9 @@
   padding: 16px;
   max-height: 60vh;
   overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
 }
 .guide-section {
   margin-bottom: 16px;
@@ -2326,8 +2342,9 @@
   /* 闹钟条：只留开关 + 仪式菜单（晨晚时间改到⚙设置） */
   .today-alarm-bar .alarm-set { display: none !important; }
 
-  /* 行内展开：只要提醒 + 计划时间 + 删除；深度动作桌面做 */
-  .today-est { display: none !important; }
+  /* 行内展开：提醒 + 开始时间 + 删除；深度动作桌面做 */
+  .today-est,
+  .today-est-field { display: none !important; }
   .today-acts [data-micro],
   .today-acts [data-woop],
   .today-acts [data-anchor],
@@ -2335,9 +2352,45 @@
   .today-acts [data-recurredit],
   .today-acts [data-wait],
   .today-acts [data-block],
-  .today-acts [data-tags] { display: none !important; }
+  .today-acts [data-tags],
+  .today-acts [data-todaypin] { display: none !important; }
   .today-ifthen,
   .today-tags-wrap { display: none !important; }
+
+  /* v8.32：更多区两列时间字段 + 删除通栏 */
+  .today-row.expanded .today-row-more {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+  .today-row.expanded .today-timing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+  }
+  .today-row.expanded .today-time-field {
+    flex: none;
+    width: 100%;
+  }
+  .today-row.expanded .today-acts {
+    display: flex;
+    width: 100%;
+    margin: 0;
+    padding-top: 2px;
+    border-top: none;
+    gap: 8px;
+  }
+  .today-row.expanded .today-del {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    opacity: 1 !important;
+  }
 
   /* MIT：藏得分折叠/取消固定；番茄启动仍保留 */
   .mit-score-fold,
@@ -2405,4 +2458,151 @@
     min-width: 44px;
     min-height: 44px;
   }
+
+  /* v8.32/v8.35：进度脉搏在今日底部（叶子条 progressChipFoot 已并入脉搏） */
+  .today-pulse--foot {
+    margin: 16px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* v8.33：规划并入 AI —— 页内子导航 */
+  .ai-plan-subnav {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--stroke-soft);
+  }
+  .ai-plan-tab {
+    flex: 1;
+    min-height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .ai-plan-tab.on {
+    background: var(--panel-strong);
+    color: var(--ink);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+  }
+  /* 覆盖 layout .m-only{display:inline}，子导航需整行 flex */
+  .ai-plan-subnav.m-only { display: flex; }
+}
+
+/* ============================================================
+   50. v8.40 peach 移动端：独立手机态（@goalflow-mobile-layout）
+   —— 去双顶栏；触控/换行；时间轴主屏呼吸感
+   ============================================================ */
+@media (max-width: 900px) {
+  [data-theme='peach'] header.topbar { display: none !important; }
+  [data-theme='peach'] .app-title { display: none !important; }
+
+  [data-theme='peach'] .peach-topbar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));
+    min-height: 52px;
+    z-index: 44;
+  }
+  [data-theme='peach'] .peach-brand { min-width: 0; flex: 1 1 auto; }
+  [data-theme='peach'] .peach-topbar-slot {
+    margin-left: auto;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 50%;
+    min-width: 0;
+  }
+  [data-theme='peach'] .peach-topbar-slot .ab-menu,
+  [data-theme='peach'] .peach-topbar-slot #btnSearch,
+  [data-theme='peach'] .peach-topbar-slot .tb-more > summary {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  [data-theme='peach'] .peach-nav {
+    flex: 1 1 100%;
+    order: 3;
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+  }
+  [data-theme='peach'] .peach-nav-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  [data-theme='peach'] .main-scroll {
+    padding-left: calc(12px + env(safe-area-inset-left, 0px));
+    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  [data-theme='peach'] #todayPanel.today-panel { padding-left: 0; padding-right: 0; }
+  [data-theme='peach'] .today-head { display: none !important; }
+  [data-theme='peach'] .today-mobile-stream {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  [data-theme='peach'] .peach-m-header h2 { font-size: 22px; line-height: 1.2; }
+  [data-theme='peach'] .peach-m-header p { font-size: 13px; margin-bottom: 10px; }
+  [data-theme='peach'] .peach-pulse {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  [data-theme='peach'] .peach-pulse .c { min-width: 0; padding: 10px 12px; }
+  [data-theme='peach'] .peach-today-sub {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  [data-theme='peach'] #todaySlots.peach-slots .today-block-h,
+  [data-theme='peach'] #todaySlots .today-block-h { display: none; }
+  [data-theme='peach'] .peach-exec-all summary.peach-exec-sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  [data-theme='peach'] .peach-m-fold summary {
+    min-height: 44px;
+    align-items: center;
+    white-space: normal;
+    padding: 8px 0;
+  }
+  [data-theme='peach'] .drawer-x {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+  [data-theme='peach'] .modal-mask {
+    z-index: 120;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  [data-theme='peach'] .modal { width: min(640px, 100%); max-height: min(88dvh, 100%); }
+  [data-theme='peach'] .modal-head { align-items: center; }
+  [data-theme='peach'] .modal-head .mh-x { position: relative; z-index: 2; touch-action: manipulation; }
 }
