@@ -493,6 +493,8 @@ function toggleTodayWfOnly() {
 }
 function toggleTodayWfFilter(wfId) {
   if (!wfId) return;
+  // v8.59：汇总内联页藏了执行清单——点项目「只看」必须先退回 exec，否则主页看起来「点了没变」
+  if (_todaySubview === 'hub') setTodaySubview('exec');
   if (todayWfFilterId() === wfId) clearTodayWfFilter();
   else setTodayWfFilter(wfId);
   afterChange();
@@ -4389,15 +4391,29 @@ function openRitualModal(kind) {
     const mornApi = openModalMask('ritualModal', mornHtml, { closeId: 'rtClose', onClose: closeRitualModal });
     if (!mornApi) return;
     overlay = mornApi.overlay;
-    const finishMorning = (goToday) => {
-      try { packTodayExecSchedule({ quiet: false }); } catch (e) { }
+    /* v8.59：「保持」=确认排程并收工；「调整」=不强制重排，进执行清单改时间/勾选 */
+    const finishMorning = (mode) => {
       closeRitualModal();
-      if (goToday) scrollToToday();
-      else { try { afterChange(); } catch (e) { } }
+      try { setTodaySubview('exec'); } catch (e) { }
+      if (mode === 'keep') {
+        try { packTodayExecSchedule({ quiet: true }); } catch (e) { }
+        try { afterChange(); } catch (e) { }
+        try { showToast('✅ 保持今日计划，开始一天'); } catch (e) { }
+        return;
+      }
+      try { switchView('today'); } catch (e) { }
+      try { afterChange(); } catch (e) { }
+      try {
+        requestAnimationFrame(() => {
+          const el = document.getElementById('todaySlots') || document.getElementById('todayPanel');
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } catch (e) { }
+      try { showToast('📝 去调整：可改开始时间、删减或换 MIT'); } catch (e) { }
     };
     overlay.querySelector('#rtClose').onclick = closeRitualModal;
-    overlay.querySelector('#rtOk').onclick = () => finishMorning(false);
-    overlay.querySelector('#rtAdjust').onclick = () => finishMorning(true);
+    overlay.querySelector('#rtOk').onclick = () => finishMorning('keep');
+    overlay.querySelector('#rtAdjust').onclick = () => finishMorning('adjust');
     const wpBtn = overlay.querySelector('#rtWeekPlan');
     if (wpBtn) wpBtn.onclick = () => { openWeekPlan(); };
     // v6.3 昨晚预选 MIT：采用 / 换一个

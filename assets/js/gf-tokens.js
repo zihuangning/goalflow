@@ -18,24 +18,26 @@
   const THEMES = {
     peach: {
       label: '小满 · 暖桃',
+      /* 暗黑炭底 + 桃点缀（与 tokens.css peach dark 同步） */
       dark: {
-        PALETTE_UR: ['#5b7fd6', '#d88e73', '#5a9a6a', '#e89a4a', '#e86a99'],
-        noise: '#b5a59c',
+        PALETTE_UR: ['#7a9ae0', '#e0a892', '#6aab7a', '#e0a85a', '#e07a95'],
+        noise: '#8f8178',
         COLORS: {
-          accent: '#c97b62', accent2: '#d88e73',
-          gold: '#c9a227', goldSoft: '#e8d48a',
-          svgGlow: '#d88e73', scaleLabel: '#c97b62',
-          smartGap: '#f0e0d8', gradSmartDot: ['#c9a227', '#d88e73'],
+          accent: '#e0a892', accent2: '#d4927a',
+          gold: '#e0b84a', goldSoft: '#f0d78a',
+          svgGlow: '#e0a892', scaleLabel: '#e0a892',
+          smartGap: '#3a342f', gradSmartDot: ['#e0b84a', '#e0a892'],
         },
       },
+      /* 浅色对齐 demos 小满暖桃；副色少砖红 */
       light: {
-        PALETTE_UR: ['#5b7fd6', '#d88e73', '#5a9a6a', '#e89a4a', '#e86a99'],
-        noise: '#a89a92',
+        PALETTE_UR: ['#5b7fd6', '#d88e73', '#5a9a6a', '#e0a05a', '#e07a95'],
+        noise: '#b0a39c',
         COLORS: {
-          accent: '#d88e73', accent2: '#c97b62',
+          accent: '#d88e73', accent2: '#c9957e',
           gold: '#c9a227', goldSoft: '#e8d48a',
-          svgGlow: '#d88e73', scaleLabel: '#c97b62',
-          smartGap: '#6b5e58', gradSmartDot: ['#c9a227', '#d88e73'],
+          svgGlow: '#d88e73', scaleLabel: '#c9957e',
+          smartGap: '#666666', gradSmartDot: ['#c9a227', '#d88e73'],
         },
       },
     },

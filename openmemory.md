@@ -37,6 +37,8 @@
 - **v8.45 桌面五修：** 晚总结 `.rt-body` 去 56vh 防脚栏裁切；`todayProgressCounts` 统一进度/清单 cnt；peach 执行清单补 MIT 行；勾选只圆不叠方；习惯 `anchor` 完成文案命中/`线索到了`→`habitAnchorFired`；verify-v845
 - **v8.46 三修：** 新建项目模板 chip `setForce` 同步名称；`has-inbox-pend`+`revealInboxClarify` 捕捉后露出收件箱（peach 关注卡含 📥）；点进度条/`openProjectOverview` 列未完成+已完成叶子；verify-v846
 - **v8.47 强制排期：** 执行清单（含 MIT）必有空闲 `time`+time−5 闹钟；`packTodayExecSchedule`/`packTomorrowPlanDates`；晨计划打开/确认顺排；晚总结「继续」与保存重排明日 planDate；提前完成 `offerPullForwardAfterEarlyFinish`；verify-v847 + unit-v847
+- **v8.59：** ①晨间「保持计划」vs「去调整」分流（保持才 `packTodayExecSchedule`；调整进执行清单+提示）②`toggleTodayWfFilter` 在 `today-sub-hub` 时先 `setTodaySubview('exec')`，修「今日汇总后点项目主页不变」；`unit-v859` + `verify-v859`
+- **v8.58：** peach **深色真暗黑**（炭底 `#12100e`/`#24201d` + 桃点缀，`color-scheme:dark`；废止「略深米色」假深色）；浅色回调 demos 小满暖桃（`#f6ede9`/`#d88e73`，副色 `#c9957e` 减砖红）；panel-tint 略降；`gf-tokens.js` 双模式色板同步；`verify-v858`
 - **v8.57：** 移动今日五修——①洞察桑基/`canvas-wrap` 默认高度收至 `min(32vh,240px)`；今日「余力」改瘦条（勿与精力流向图混淆）②顶栏问候旁裸数值芯片仅桌面且带「完成/心情/表现」标签，移动不挂③`#peachTodayHead` 进度并入 `#todayMobileStream` 头卡④时间流按执行清单同序，MIT 除外显示「接着做」⑤MIT+时间流合并 `peach-m-card--day`；`verify-v857`（连带更新 v841/843/845/851/853 断言）
 - **v8.56：** 用户文案「大石头」→「本周重点」（数据字段 `rocks` 不变）；`--panel-tint-*` 同色系模块底色分层；`verify-v856`
 - **v8.55：** 移动底栏 **五键**（今日|规划|捕捉|洞察|AI），对齐 `demos/today-lab` 小满 `bottom-nav`；`mtab-capture` 等宽（非 FAB）；`verify-v855`；历史 verify v819/v820/v833 断言同步
@@ -182,6 +184,8 @@
 - v8.42：**桌面 peach 可维护项目**——`renderPeachWorkflowBar` 补 `data-peach-edit`→`openWorkflowMetaModal('edit')`（删除在弹窗）；`#view-today` 取消 760 限宽；MIT `::before` 色条；链路 `chain-on` 单侧金边、`chain-dim` 不用整行 opacity；脉搏 `#todayPulse.today-pulse--head` 置顶（peach 仍用四格 pulse，CSS 藏 head）
 - v8.57：**移动今日 IA**——头卡=`进度(pth)`+余力瘦条；`peach-m-card--day`=MIT+「接着做」时间流（`excludeMit`+`sortTodayExecEntries`）；洞察 `canvas-wrap` `min(32vh,240px)`；顶栏芯片仅桌面带标签
 - v8.41：**移动今日去重**——顶栏只留 ☰+唯一 `⋯`（`#btnSearchMore`）；peach-nav 与 mtab 四视图不双挂；四格 `#peachTodayPulse`/`#peachTodaySub` 仅桌面；移动主屏=`peach-m-card`（v8.57 起余力瘦条+MIT/流同卡）+ `peach-exec-all`；`#todayPulse` 瘦成进度条+下一项
+- v8.59：**今日汇总是子视图**——`body.today-sub-hub` 藏执行区；任何「回到今日行动 / 只看某项目」必须先 `setTodaySubview('exec')`（`toggleTodayWfFilter` 已兜底）；晨间两按钮勿共用同一收尾（保持=确认排程，调整=进清单改）
+- v8.58：**peach 明暗必须对立**——深色=暖炭暗黑（`color-scheme:dark`，禁止再做成略深米色）；浅色=demos 小满暖桃（`#f6ede9`/`#d88e73`，副色勿用 `#c97b62` 砖红）；CSS + `gf-tokens.js` 双套同步
 - v8.56：**用户文案去「大石头」**→「本周重点」；数据/API 仍用 `rocks`/`weekPlans`；模块底色用 `--panel-tint-*`（gold/accent/accent-2/ur 混入 `--panel`）拉开同色系层次，勿再整页同色 `--panel`
 - v8.36：**周/回顾数字同源**——完成统计=跨 `activeWorkflows`；Q2/执行草稿=`timeAuditBetween(periodRange)`；履约历史=`rocksDoneSnapshot`（保存回顾时冻结，避免 habit 复位/事后勾选改写）；删节点清石头必须 `wfId+nodeId`；周重点候选禁止 habit/recur（done 会复位永远勾不上）
 - v8.35：**入口权威表**——视图=rail/mtab；仪式·回顾·历史·设置=侧栏（移动 ☰）；备份/ICS/明暗=顶栏⋯；情境 CTA 可保留（周回顾横幅、AI 新建）。同语义跳转钮禁止再挂第二份（已砍：侧栏四视图、顶栏回顾/设置、规划备份与去AI、aiOpenPlan、闹钟菜单晨晚周历史、progressChipFoot）

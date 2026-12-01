@@ -7,7 +7,7 @@
 
 ## 主题机制（主题 × 明暗）
 
-默认主题 **Linear**（`linear`）+ 可选 **`peach`（暖桃 · 小满）** + 预览 `raycast` / `rpg`；**每个主题都有 dark / light 两套色板**。
+默认主题 **`peach`（暖桃 · 小满）**；预览遗留 `linear` / `raycast` / `rpg`。**peach 必须有对立明暗**：light = demos 小满暖桃（`#F6EDE9` / `#D88E73`）；dark = 暖炭暗黑（炭底 + 桃点缀），禁止「略深米色」假深色。
 
 - 两个独立维度：`<html data-theme="linear" data-mode="dark">`，存储键 `goalflow.theme` + `goalflow.mode`
 - CSS：`:root` = 结构 token + `linear` dark；`[data-theme="x"]` 覆盖各主题 dark；`[data-theme="x"][data-mode="light"]` 覆盖各主题 light
