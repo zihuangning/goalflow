@@ -15,7 +15,9 @@ L.assertFnContains('快速捕捉弹层', 'openQuickCaptureModal', 'qcInput');
 L.assertFnContains('quickCapture 走弹层', 'quickCapture', 'openQuickCaptureModal');
 L.assertFnContains('晚总结收工检测', 'eveningWrappedToday', 'eveningDispo');
 L.assertFnContains('完成记录进时间流', 'todayDoneStreamHtml', 'executionLog');
-L.assertContains('晚总结继续→planDate', 'planDate = dateKey(addDays(today0(), 1))', uiJs);
+// v8.47+: 继续 = 明日空闲 planDate（tmr + 'T' + hm），不再裸写 dateKey(addDays…)
+L.assertContains('晚总结继续→明日 planDate', "n.planDate = tmr + 'T' + (hm || '00:00')", uiJs);
+L.assertContains('晚总结继续算明日 key', 'dateKey(addDays(today0(), 1))', uiJs);
 L.assertFnContains('peach 收工态文案', 'renderTodayAside', '今夜已收工');
 L.assertContains('导出工具条', 'canvas-toolbar', html);
 L.assertContains('btnExport 存在', 'id="btnExport"', html);

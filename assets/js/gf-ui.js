@@ -134,6 +134,8 @@ function openSettingsModal() {
         <div class="set-fs-row" style="margin-top:8px">
           <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setExportJson">💾 导出备份</button>
           <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setImportJson">📂 恢复备份</button>
+          <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setExportWeekMd" title="从现有日志生成 Markdown，不改主存储">📄 导出周报 MD</button>
+          <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setExportWrapped" title="年终一页 · executionLog/scoreLog">✨ Year Wrapped</button>
         </div>
       </div>
 
@@ -327,6 +329,10 @@ function openSettingsModal() {
     if (fin) fin.click();
     else showToast('⚠️ 找不到恢复入口');
   };
+  const ewm = overlay.querySelector('#setExportWeekMd');
+  if (ewm) ewm.onclick = () => { try { exportWeeklyMarkdown(); } catch (e) { showToast('⚠️ 周报导出失败'); } };
+  const ewr = overlay.querySelector('#setExportWrapped');
+  if (ewr) ewr.onclick = () => { try { exportYearWrapped(); } catch (e) { showToast('⚠️ Wrapped 导出失败'); } };
   overlay.onclick = e => { if (e.target === overlay) close(); };
 }
 /* 今日行级 CRUD：直接改目标 wf.nodes，不切换当前流（避免覆盖规划文本框） */
@@ -400,6 +406,18 @@ function openHabitEditor(wfId, nodeId, taskMode) {
         <label class="wfm-row"><span>预计时长（分钟）</span><input id="hbEst" type="number" min="1" max="999" step="5" class="gf-input" value="${editing ? (editing.estimateMinutes || 10) : 10}"></label>
       </div>
       <label class="wfm-row"><span>触发线索（可选 · 习惯叠加）</span><input id="hbAnchor" class="gf-input" value="${esc((editing && editing.anchor) || '')}" placeholder="在[既有行为]之后，如：早餐后 / 通勤后"></label>
+      ${taskMode ? '' : (() => {
+        const krs = [];
+        activeWorkflows().forEach(wf => projectKrNodes(wf.nodes || []).forEach(n => krs.push({ wfId: wf.id, n })));
+        const curKr = editing && editing.habitKrId || '';
+        const opts = ['<option value="">不链接 KR</option>'].concat(krs.map(({ n }) =>
+          `<option value="${esc(n.id)}"${n.id === curKr ? ' selected' : ''}>${esc((n.text || '').slice(0, 28))}</option>`)).join('');
+        return `<label class="wfm-row"><span>链接到 KR（可选）</span><select id="hbKrLink" class="gf-input gf-select">${opts}</select></label>
+      <label class="set-fs-row" style="align-items:flex-start;gap:8px;margin:6px 0 4px">
+        <input type="checkbox" id="hbKrAdvance"${editing && editing.habitKrAdvance ? ' checked' : ''}>
+        <span>完成习惯时推进该 KR 的 targetDone（须显式勾选，不会静默改进度）</span>
+      </label>`;
+      })()}
       <div class="hb-preview" id="hbPreview"></div>
       <div class="wfm-actions">${taskMode && editing && editing.recurrence ? '<button type="button" class="gf-btn gf-btn--ghost" id="hbClearRec">清除循环</button>' : ''}<button type="button" class="gf-btn gf-btn--ghost" id="hbCancel">取消</button><button type="button" class="gf-btn gf-btn--primary" id="hbSave">${taskMode ? '保存周期' : (editing ? '保存' : '添加习惯')}</button></div>`;
   const html = buildModalHtml({
@@ -457,20 +475,28 @@ function openHabitEditor(wfId, nodeId, taskMode) {
     const time = $('hbTime').value || '';
     const est = clamp(+$('hbEst').value || 10, 1, 999);
     const anchor = ($('hbAnchor').value || '').trim();
+    const krSel = $('hbKrLink');
+    const krId = krSel ? (krSel.value || '').trim() : '';
+    const krAdv = !!( $('hbKrAdvance') && $('hbKrAdvance').checked );
     const prevWf = state.activeWorkflowId;
     if (w.id !== state.activeWorkflowId) switchWorkflow(w.id);
     if (editing) {
       editing.text = text; editing.recurrence = rec; editing.timesPerWeek = tpw; editing.time = time;
       editing.estimateMinutes = est; editing.anchor = anchor;
       if (taskMode) { editing.recur = false; editing.lastRecDone = ''; }
-      else { editing.role = 'habit'; editing.recur = true; editing.scale = 'day'; }
+      else {
+        editing.role = 'habit'; editing.recur = true; editing.scale = 'day';
+        if (!linkHabitToKr(editing, krId, krAdv) && krId) showToast('⚠️ 链接失败：目标须为 KR');
+      }
     } else {
       const root = state.nodes[0];
       const maxId = state.nodes.reduce((m, n) => Math.max(m, +(n.id || 'n0').slice(1) || 0), 0);
-      state.nodes.push(newNode({
+      const node = newNode({
         id: 'n' + (maxId + 1), text, im: Math.min(5, root.im || 3), ur: 2, parentId: root.id, scale: 'day',
         source: 'habit', role: 'habit', recur: true, recurrence: rec, timesPerWeek: tpw, time, estimateMinutes: est, anchor,
-      }));
+      });
+      if (!taskMode) linkHabitToKr(node, krId, krAdv);
+      state.nodes.push(node);
     }
     recomputeSchedule(state.nodes); save();
     if (w.id !== prevWf) switchWorkflow(prevWf); else afterChange();
@@ -1340,10 +1366,15 @@ function renderTodayPanel() {
     const wpct = pctOf(wk.est, wk.cap);
     const ppg = pctOf(wk.projEst, wk.projCap);
     // v8.0 UX 精简：默认只留「今日可做完性」一条；本周/本项目预算收进折叠
-    cap.innerHTML = `<div class="day-capacity${d.over ? ' over' : ''}" title="全部项目今日候选任务预估合计 vs 你在⚙设置里的每日可投入。清单主区已按该预算收敛，超出项标「🌊 溢出」，建议删减或顺延">
+    const focusN = (() => { try { return todayFocusSetCount(); } catch (e) { return 0; } })();
+    const focusWarn = focusN > 3
+      ? `<div class="focus-soft-warn" id="focusSoftWarn" title="Focus 建议 ≤3：MIT/置顶/焦点集合过大时质量下降；点此滚到容量条思考删减">⚠️ 今日焦点 ${focusN} 项（建议 ≤3）· 与上方容量条联动，不硬拦</div>`
+      : '';
+    cap.innerHTML = `<div class="day-capacity${d.over ? ' over' : ''}" id="todayCapacityStrip" title="全部项目今日候选任务预估合计 vs 你在⚙设置里的每日可投入。清单主区已按该预算收敛，超出项标「🌊 溢出」，建议删减或顺延">
       <span>今日可做完性</span><span class="dc-bar"><i style="width:${pct}%"></i></span>
       <span class="dc-num">预估 ${d.est}′ / ${fmtHours(d.cap)}h</span><span class="dc-tag">${d.over ? `超出 ${d.est - d.cap}′` : '可承载'}</span>
     </div>
+    ${focusWarn}
     <details class="dc-fold"><summary title="本周承诺时长 vs 可投入容量：全局行统计全部项目合计（需在⚙设置全局小时），本项目行只看当前项目">周预算 ${wk.global ? (wk.over ? '<span class="dc-tag over">⚠ 超支</span>' : '<span class="dc-tag">✓</span>') : (wk.projOver ? '<span class="dc-tag over">⚠ 本项目超支</span>' : '')}</summary>
       ${wk.global ? `<div class="day-capacity${wk.over ? ' over' : ''}" title="全部项目本周承诺合计 vs 全局每周容量（⚙设置里的工作日/周末小时）">
         <span>本周总预算</span><span class="dc-bar"><i style="width:${wpct}%"></i></span>
@@ -2238,8 +2269,14 @@ async function offerPullForwardAfterEarlyFinish(wfId, nodeId, snapTime, snapEst)
   return true;
 }
 /* 把一条既有节点（Backlog / 备选）提升为今日任务 —— v8.8: 自动分配今日空闲时间 + 可撤回 */
-function promoteNodeToToday(id) {
-  const n = byId(id); if (!n) return;
+function promoteNodeToToday(id, wfId) {
+  const prevWf = state.activeWorkflowId;
+  if (wfId && wfId !== prevWf) switchWorkflow(wfId);
+  const n = byId(id); if (!n) {
+    if (wfId && state.activeWorkflowId !== prevWf && workflowById(prevWf)) switchWorkflow(prevWf);
+    return;
+  }
+  const useWf = state.activeWorkflowId;
   // 字段级快照用于撤回（不动子树，只恢复本节点的排期相关字段）
   const snap = {
     scale: n.scale, deadline: n.deadline, deadlineText: n.deadlineText, deadlineDate: n.deadlineDate,
@@ -2248,16 +2285,101 @@ function promoteNodeToToday(id) {
   n.scale = 'day';
   setNodeDeadline(n, '今天');
   try { ensureEstimate(n, true); } catch (e) { }
-  const hm = nextFreeTimeToday(state.activeWorkflowId, n.estimateMinutes || 30);
+  const hm = nextFreeTimeToday(useWf, n.estimateMinutes || 30);
   // v8.44：提到今天必须清掉未来 planDate（窗口已满也一样），否则仍挂着「明天排期」却已是今日尺度
   n.planDate = '';
   if (hm) { n.time = hm; stampNodeTimeDk(n); }
-  recomputeSchedule(state.nodes); save(); afterChange();
+  recomputeSchedule(state.nodes); save();
+  if (wfId && prevWf && prevWf !== useWf && workflowById(prevWf)) switchWorkflow(prevWf);
+  else afterChange();
   const whenTxt = hm ? ` · 已自动排 ${hm}` : ' · 今日窗口已满，未自动排时间';
   showUndoToast(`已加入今天：「${esc((n.text || '').slice(0, 16))}」${whenTxt}`, () => {
     Object.assign(n, snap);
-    recomputeSchedule(state.nodes); save(); afterChange();
+    const p2 = state.activeWorkflowId;
+    if (useWf !== p2) switchWorkflow(useWf);
+    recomputeSchedule(state.nodes); save();
+    if (useWf !== p2 && workflowById(p2)) switchWorkflow(p2); else afterChange();
   });
+}
+
+/** v8.58：显式跨周期滚存 —— 批量「未完成滚到今天」，超日容软警告；可撤回 */
+async function batchPromoteUnfinishedToToday(opts) {
+  opts = opts || {};
+  const cands = unfinishedRolloverCandidates();
+  const limit = opts.limit != null ? opts.limit : 12;
+  const pick = Array.isArray(opts.ids) && opts.ids.length
+    ? cands.filter(c => opts.ids.indexOf(c.node.id) >= 0)
+    : cands.slice(0, limit);
+  if (!pick.length) { showToast('没有可滚到今天的未完成项'); return 0; }
+  const addMin = estimateRolloverMinutes(pick);
+  let d = { est: 0, cap: dayCapGlobal() };
+  try { d = dayPlanFeasibilityAll(); } catch (e) { }
+  if ((d.est || 0) + addMin > (d.cap || 0)) {
+    const ok = await confirmModal({
+      icon: '🌊', title: '容量可能超标', okText: '仍滚到今天',
+      text: `将滚入 ${pick.length} 项（约 +${addMin}′），今日已估 ${d.est || 0}′ / 容量 ${d.cap || 0}′。`,
+      sub: '超额项会出现在溢出区；可点撤销一次性还原。',
+    });
+    if (!ok) return 0;
+  }
+  const snaps = pick.map(c => {
+    const n = c.node;
+    return {
+      wfId: c.wfId, node: n,
+      scale: n.scale, deadline: n.deadline, deadlineText: n.deadlineText, deadlineDate: n.deadlineDate,
+      daysLeft: n.daysLeft, overdue: n.overdue, time: n.time, timeDk: n.timeDk || '', planDate: n.planDate, slot: n.slot,
+    };
+  });
+  const prevWf = state.activeWorkflowId;
+  pick.forEach(c => {
+    if (c.wfId !== state.activeWorkflowId) switchWorkflow(c.wfId);
+    const n = c.node;
+    n.scale = 'day';
+    setNodeDeadline(n, '今天');
+    try { ensureEstimate(n, true); } catch (e) { }
+    n.planDate = '';
+    const hm = nextFreeTimeToday(c.wfId, n.estimateMinutes || 30);
+    if (hm) { n.time = hm; stampNodeTimeDk(n); }
+  });
+  if (prevWf && workflowById(prevWf) && state.activeWorkflowId !== prevWf) switchWorkflow(prevWf);
+  save(); afterChange();
+  showUndoToast(`已滚到今天 ${pick.length} 项`, () => {
+    const cur = state.activeWorkflowId;
+    snaps.forEach(s => {
+      if (s.wfId !== state.activeWorkflowId) switchWorkflow(s.wfId);
+      Object.assign(s.node, {
+        scale: s.scale, deadline: s.deadline, deadlineText: s.deadlineText, deadlineDate: s.deadlineDate,
+        daysLeft: s.daysLeft, overdue: s.overdue, time: s.time, timeDk: s.timeDk, planDate: s.planDate, slot: s.slot,
+      });
+      recomputeSchedule(state.nodes);
+    });
+    if (cur && workflowById(cur) && state.activeWorkflowId !== cur) switchWorkflow(cur);
+    save(); afterChange();
+  });
+  return pick.length;
+}
+
+function downloadTextFile(filename, text, mime) {
+  try {
+    const blob = new Blob([text], { type: mime || 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) { } }, 500);
+  } catch (e) { showToast('⚠️ 导出失败'); }
+}
+function exportWeeklyMarkdown() {
+  const md = buildWeeklyMarkdownReport({ cycle: 'week' });
+  downloadTextFile('goalflow-week-' + weekKey() + '.md', md);
+  showToast('已导出 Markdown 周报');
+}
+function exportYearWrapped() {
+  const y = today0().getFullYear();
+  const md = buildYearWrappedMarkdown({ year: y });
+  downloadTextFile('goalflow-wrapped-' + y + '.md', md);
+  showToast('已导出 Year Wrapped');
 }
 
 /* ============ 内联树编辑（Planner 式维护） ============ */
@@ -2371,6 +2493,40 @@ function addTreeChild(pid) {
   const parent = byId(pid); if (!parent) return;
   insertChildren(pid, ['新子任务（可在此编辑）']);
 }
+/* v8.58 规划「四列时间板」：年/月/周/日投影现有 scale·deadline，轻交互 →今天 / 滚存 */
+function renderPlanTimeBoard() {
+  const box = document.getElementById('planTimeBoard');
+  if (!box) return;
+  ensureWorkflows();
+  flushActiveWorkflow();
+  const cols = planTimeBoardColumns(state.nodes || []);
+  const labels = { year: '年 / 季', month: '月', week: '周', day: '日' };
+  const cell = (n) => {
+    const dl = n.deadline ? `<span class="ptb-meta">${esc(n.deadline)}</span>` : '';
+    const inToday = !!(n.time || n.planDate === dateKey() || n.daysLeft === 0);
+    const btn = inToday
+      ? '<span class="ptb-in">✓ 今日</span>'
+      : `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" data-ptb-today="${n.id}" title="提到今天">→今天</button>`;
+    return `<div class="ptb-card${n.overdue ? ' od' : ''}"><div class="ptb-txt" title="${esc(n.text)}">${esc((n.text || '').slice(0, 36))}</div>${dl}${btn}</div>`;
+  };
+  const colHtml = (key) => {
+    const list = cols[key] || [];
+    return `<div class="ptb-col" data-col="${key}"><div class="ptb-h">${labels[key]} <span class="cnt">${list.length}</span></div>
+      <div class="ptb-list">${list.length ? list.slice(0, 24).map(cell).join('') : '<div class="hint">暂无</div>'}</div></div>`;
+  };
+  box.innerHTML = `<div class="ptb-head">
+      <h3>四列时间板</h3>
+      <span class="hint">投影当前项目节点的尺度 / 期限 · 不另建任务模型</span>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="btnRolloverToday" title="把未完成近期限项批量滚到今天（可撤回）">未完成滚到今天</button>
+    </div>
+    <div class="ptb-grid">${colHtml('year')}${colHtml('month')}${colHtml('week')}${colHtml('day')}</div>`;
+  box.querySelectorAll('[data-ptb-today]').forEach(b => {
+    b.onclick = () => promoteNodeToToday(b.dataset.ptbToday);
+  });
+  const roll = box.querySelector('#btnRolloverToday');
+  if (roll) roll.onclick = () => { batchPromoteUnfinishedToToday({ limit: 12 }); };
+}
+
 function renderTreeEditor() {
   const box = document.getElementById('treeEditor'); if (!box) return;
   const hint = document.getElementById('treeEditorHint');
@@ -4120,6 +4276,7 @@ function openReview(cycle) {
     </div>
     <div class="wr-tabs">
       <button type="button" class="wr-tab on" data-tab="stats">📊 ${pr.label}分析</button>
+      <button type="button" class="wr-tab" data-tab="kr">🎯 KR 检查</button>
       <button type="button" class="wr-tab" data-tab="ritual">🕯 仪式模板</button>
     </div>
     <div class="wr-pane on" data-pane="stats">
@@ -4167,6 +4324,27 @@ function openReview(cycle) {
       ${st.completedTexts.length ? `<div class="wr-done-list"><ul>${st.completedTexts.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       </details>
     </div>
+    <div class="wr-pane" data-pane="kr">
+      ${(() => {
+        const steps = reviewActiveKrSteps(cycle);
+        if (!steps.length) return '<div class="wr-empty">本周期没有进行中的 KR。</div>';
+        return `<div class="wr-kr-wizard" id="wrKrWizard" data-i="0" data-n="${steps.length}">
+          <div class="wr-kr-progress">逐步检查 KR · <span id="wrKrIdx">1</span> / ${steps.length}</div>
+          ${steps.map((s, i) => `<div class="wr-kr-step${i === 0 ? ' on' : ''}" data-krstep="${i}" data-wf="${esc(s.wfId)}" data-nid="${esc(s.node.id)}">
+            <div class="wr-kr-h">${esc(s.wfName ? s.wfName + ' · ' : '')}${esc(s.node.text || '')}</div>
+            <div class="wr-h">进度 ${s.done}/${s.tgt || '—'}（${s.pct}%）· 当前信心 ${s.conf}/5</div>
+            <label class="wr-field"><span class="wr-fl">信心（0–5）</span>
+              <input type="number" min="0" max="5" class="gf-input wr-kr-conf" value="${s.conf || 0}"></label>
+            <label class="wr-field"><span class="wr-fl">进度备注</span>
+              <textarea class="wr-kr-note" rows="2" placeholder="本周期进展 / 障碍">${esc(s.confNote || '')}</textarea></label>
+          </div>`).join('')}
+          <div class="wr-kr-nav">
+            <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="wrKrPrev">上一项</button>
+            <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="wrKrNext">下一项</button>
+          </div>
+        </div>`;
+      })()}
+    </div>
     <div class="wr-pane" data-pane="ritual">
       <div class="chat wr-ritual">${ritual.map(q => {
     if (q.type === 'check') return `<label class="wr-check"><input type="checkbox" data-k="${q.k}" ${q.checked ? 'checked' : ''}><span><b>${q.label}</b><br><span class="wr-hint">${q.hint || ''}</span></span></label>`;
@@ -4197,6 +4375,34 @@ function openReview(cycle) {
       overlay.querySelectorAll('.wr-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === btn.dataset.tab));
     };
   });
+  // v8.58 KR 逐步检查
+  const wiz = overlay.querySelector('#wrKrWizard');
+  const showKrStep = (i) => {
+    if (!wiz) return;
+    const n = +wiz.dataset.n || 0;
+    const idx = Math.max(0, Math.min(n - 1, i));
+    wiz.dataset.i = String(idx);
+    overlay.querySelectorAll('.wr-kr-step').forEach(el => el.classList.toggle('on', +el.dataset.krstep === idx));
+    const lab = overlay.querySelector('#wrKrIdx');
+    if (lab) lab.textContent = String(idx + 1);
+    const next = overlay.querySelector('#wrKrNext');
+    if (next) next.textContent = idx >= n - 1 ? '完成本轮' : '下一项';
+  };
+  if (wiz) {
+    const prevB = overlay.querySelector('#wrKrPrev');
+    const nextB = overlay.querySelector('#wrKrNext');
+    if (prevB) prevB.onclick = () => showKrStep((+wiz.dataset.i || 0) - 1);
+    if (nextB) nextB.onclick = () => {
+      const i = +wiz.dataset.i || 0;
+      const n = +wiz.dataset.n || 0;
+      if (i >= n - 1) {
+        overlay.querySelectorAll('.wr-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === 'ritual'));
+        overlay.querySelectorAll('.wr-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === 'ritual'));
+        return;
+      }
+      showKrStep(i + 1);
+    };
+  }
   overlay.querySelector('#wrClose').onclick = closeWeekReview;
   overlay.querySelector('#wrCancel').onclick = closeWeekReview;
   bindReviewChecklist(overlay, cycle);
@@ -4239,9 +4445,28 @@ function openReview(cycle) {
     }
     overlay.querySelectorAll('textarea[data-k]').forEach(ta => { entry[ta.dataset.k] = ta.value.trim(); });
     overlay.querySelectorAll('input[type=checkbox][data-k]').forEach(cb => { entry[cb.dataset.k] = cb.checked; });
+    // v8.58：把 KR 步进里的信心/备注写回节点（复用 conf 字段，不另建回顾存储）
+    const krSnap = [];
+    overlay.querySelectorAll('.wr-kr-step').forEach(step => {
+      const wfId = step.dataset.wf;
+      const nid = step.dataset.nid;
+      const confEl = step.querySelector('.wr-kr-conf');
+      const noteEl = step.querySelector('.wr-kr-note');
+      const conf = clamp(+(confEl && confEl.value) || 0, 0, 5);
+      const confNote = (noteEl && noteEl.value || '').trim();
+      const hit = findNodeAcrossWorkflows(nid);
+      if (hit && hit.node.role === 'KR' && (!wfId || hit.wfId === wfId)) {
+        hit.node.conf = conf;
+        hit.node.confNote = confNote;
+        hit.node.confAt = Date.now();
+        krSnap.push({ wfId: hit.wfId, id: nid, conf, confNote });
+      }
+    });
+    if (krSnap.length) entry.krCheck = krSnap;
     const arr = state.meta[store] || [];
     state.meta[store] = arr.filter(r => (r.period || r.week) !== pr.key);
     state.meta[store].push(entry);
+    if (krSnap.length) save();
     // PDCA · Act：把「下周期调整行动」落到晨计划待确认队列
     ensureScoreMeta();
     const lines = String(entry.next || '').split(/\n+/).map(s => s.replace(/^[-·\d.\s]+/, '').trim()).filter(Boolean);
@@ -5027,7 +5252,7 @@ function renderSidebar() {
 // （如删除/新建项目后某面板在空数据态抛错 → 四象限等后续面板全部不更新，表现为「没同步更新」）
 const VIEW_GROUP = {
   today: () => [syncTop, renderFocus, renderMetricsStrip, renderPlanShareStrip, renderTodayPanel, renderReviewBanner, updateTodayZones],
-  plan: () => [renderSmart, renderTreeEditor],
+  plan: () => [renderSmart, renderTreeEditor, renderPlanTimeBoard],
   insights: () => [renderRhythm, renderQuadrant, renderCanvas, renderCompletionHistory],
   history: () => [renderHistoryView],
   ai: () => [renderAIView, renderSmart],

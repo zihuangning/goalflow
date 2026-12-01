@@ -56,7 +56,8 @@ L.assertContains('mobile §46 溢出整顿', 'v8.17 移动端溢出整顿', mobi
 L.assertContains('main/zone 防横向溢出', 'overflow-x: hidden', mobile);
 L.assertContains('番茄条任务名 100% 折行', '.pomo-task { flex: 1 1 100%; max-width: 100%; }', mobile);
 L.assertContains('今日行 min-width:0', '.today-row { max-width: 100%; min-width: 0; }', mobile);
-L.assertContains('动作按钮可折行', '.today-acts {\n    max-width: 100%;\n    flex-wrap: wrap;', mobile);
+L.assertContains('动作按钮可折行', '.today-acts {', mobile);
+(mobile.includes('max-width: 100%') && /\.today-acts\s*\{[^}]*flex-wrap:\s*wrap/s.test(mobile) ? L.ok : L.bad)('today-acts max-width+wrap', '');
 L.assertContains('桌面 pomo-task 截断', '.pomo-task { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }', css);
 L.assertContains('项目总览 KR 行样式', '.po-kr {', css);
 

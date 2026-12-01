@@ -733,12 +733,15 @@ function setNodeDone(n, checked) {
       appendScore(n, 'done');
       updateHabitStreak(n, state.activeWorkflowId, true);
       logHabitCheck(n, state.activeWorkflowId, true);
+      // v8.58: 习惯→KR 仅显式链接 + 用户勾选推进时才改 KR.targetDone（禁止静默）
+      if (typeof advanceLinkedKrOnHabitDone === 'function') advanceLinkedKrOnHabitDone(n, true);
     }
   } else {
     removeTodayScore(n.id, 'done');
     removeExecutionLogEntry(n.id);
     updateHabitStreak(n, state.activeWorkflowId, false);
     logHabitCheck(n, state.activeWorkflowId, false);
+    if (typeof advanceLinkedKrOnHabitDone === 'function') advanceLinkedKrOnHabitDone(n, false);
   }
   // v8.10: 统一在出口落盘 meta —— 此前 updateHabitStreak/logHabitCheck 写在 appendScore/removeTodayScore
   // 内部的 saveMeta 之后，调用方又只 save()，习惯打卡的连续天数与强度日志刷新页面即回滚。
@@ -881,10 +884,55 @@ function newNode(partial) {
     estimateMinutes: null, actualMinutes: null, recur: false, scale: null, slot: '', time: '', timeDk: '', tags: [], lastRecDone: '',
     ifThen: '', premortem: '', status: '', waitNote: '', followUp: '', followUpAt: null, timesPerWeek: 0, recurrence: null,
     anchor: '', conf: 0, confNote: '', confAt: null, source: '', dropped: false,
+    habitKrId: '', habitKrAdvance: false,
     _manualIm: false, _manualUr: false,
   };
   Object.assign(n, partial || {});
   return n;
+}
+
+/* ============ v8.58 习惯 → KR 显式推进 ============ */
+function findNodeAcrossWorkflows(nodeId) {
+  if (!nodeId) return null;
+  ensureWorkflows();
+  for (const w of (state.workflows || [])) {
+    const n = (w.nodes || []).find(x => x && x.id === nodeId);
+    if (n) return { node: n, wfId: w.id };
+  }
+  const cur = byId(nodeId);
+  return cur ? { node: cur, wfId: state.activeWorkflowId } : null;
+}
+/** 用户显式链接习惯叶 ↔ KR；advanceOptIn=false 时仅存链接、完成不推进 */
+function linkHabitToKr(habitNode, krId, advanceOptIn) {
+  if (!habitNode) return false;
+  const id = (krId || '').trim();
+  if (!id) {
+    habitNode.habitKrId = '';
+    habitNode.habitKrAdvance = false;
+    return true;
+  }
+  const hit = findNodeAcrossWorkflows(id);
+  if (!hit || hit.node.role !== 'KR') return false;
+  habitNode.habitKrId = id;
+  habitNode.habitKrAdvance = !!advanceOptIn;
+  return true;
+}
+/** 完成/取消习惯时：仅当已链接且 opt-in 才 ±1 KR.targetDone（有上限） */
+function advanceLinkedKrOnHabitDone(habitNode, checked) {
+  if (!habitNode || !(habitNode.recur || habitNode.role === 'habit')) return null;
+  if (!habitNode.habitKrId || !habitNode.habitKrAdvance) return null;
+  const hit = findNodeAcrossWorkflows(habitNode.habitKrId);
+  if (!hit || hit.node.role !== 'KR') return null;
+  const kr = hit.node;
+  const prev = kr.targetDone || 0;
+  if (checked) {
+    const cap = kr.targetNum > 0 ? kr.targetNum : 9999;
+    kr.targetDone = Math.min(cap, prev + 1);
+  } else {
+    kr.targetDone = Math.max(0, prev - 1);
+  }
+  kr.touchedAt = Date.now();
+  return { krId: kr.id, prev, next: kr.targetDone, wfId: hit.wfId };
 }
 /* 文本变更后重推断：保留手动调过的 im/ur（_manualIm/_manualUr） */
 function applySuggestions(node, text, opts) {
@@ -3659,6 +3707,9 @@ function normalizeNode(n) {
   if (n.confNote == null) n.confNote = '';
   if (n.confAt != null && typeof n.confAt === 'string') n.confAt = +new Date(n.confAt);
   if (n.confAt == null) n.confAt = null;
+  if (n.habitKrId == null) n.habitKrId = '';
+  if (typeof n.habitKrId !== 'string') n.habitKrId = String(n.habitKrId || '');
+  n.habitKrAdvance = !!n.habitKrAdvance;
   ensureVE(n);
   ensureMetrics(n);
   return n;
@@ -3674,6 +3725,7 @@ function serializeNodes(nodes) {
     remindAt: n.remindAt ?? null,
     ifThen: n.ifThen || '', premortem: n.premortem || '', createdAt: n.createdAt || null,
     anchor: n.anchor || '',
+    habitKrId: n.habitKrId || '', habitKrAdvance: !!n.habitKrAdvance,
     status: n.status || '', waitNote: n.waitNote || '', followUp: n.followUp || '', followUpAt: n.followUpAt || null, timesPerWeek: n.timesPerWeek || 0, recurrence: n.recurrence || null,
     conf: n.conf || 0, confNote: n.confNote || '', confAt: n.confAt || null,
     recur: !!n.recur, scale: n.scale || null,
@@ -5165,6 +5217,198 @@ function renderPlanShareStrip() {
    今日状态不再展示（那是项目级进度，不是今日完成）；项目总览 / 规划侧复用此纯筛选。 */
 function projectKrNodes(nodes) {
   return (nodes || []).filter(n => n && n.role === 'KR' && n.parentId && !n.done);
+}
+
+/* ============ v8.58 规划四列时间板 / 滚存候选 / Focus≤3 / 导出 ============ */
+/** 用现有 scale（及 deadline 推断）投影到年|月|周|日四列；不新建任务模型 */
+function planBoardBucket(n) {
+  if (!n || !n.parentId) return null;
+  const sc = n.scale || inferScale(n.text || '', n.deadlineDate, n.daysLeft, false);
+  if (sc === 'year' || sc === 'quarter') return 'year';
+  if (sc === 'month') return 'month';
+  if (sc === 'week') return 'week';
+  if (sc === 'day') return 'day';
+  if (n.deadlineDate != null && n.daysLeft != null) {
+    if (n.daysLeft <= 1) return 'day';
+    if (n.daysLeft <= 7) return 'week';
+    if (n.daysLeft <= 45) return 'month';
+    return 'year';
+  }
+  return 'month';
+}
+function planTimeBoardColumns(nodes) {
+  const cols = { year: [], month: [], week: [], day: [] };
+  (nodes || []).forEach(n => {
+    if (!n || n.done || !n.parentId) return;
+    if (n.recur || n.role === 'habit') return;
+    const b = planBoardBucket(n);
+    if (b && cols[b]) cols[b].push(n);
+  });
+  const rank = (a, b) => focusScore(b) - focusScore(a);
+  Object.keys(cols).forEach(k => cols[k].sort(rank));
+  return cols;
+}
+/** 周回顾步进：未完成/进行中的 KR（跨活跃项目） */
+function reviewActiveKrSteps(cycle) {
+  ensureWorkflows();
+  const list = [];
+  activeWorkflows().forEach(wf => {
+    (wf.nodes || []).forEach(n => {
+      if (!n || n.role !== 'KR' || !n.parentId || n.done) return;
+      const mp = metricProgress(n);
+      list.push({
+        wfId: wf.id, wfName: wf.name || '', node: n,
+        conf: n.conf || 0, confNote: n.confNote || '',
+        pct: mp ? mp.pct : 0, done: mp ? mp.done : (n.targetDone || 0), tgt: mp ? mp.tgt : (n.targetNum || 0),
+        cycle: cycle || 'week',
+      });
+    });
+  });
+  list.sort((a, b) => (a.pct - b.pct) || ((b.node.im || 0) - (a.node.im || 0)));
+  return list;
+}
+/** 今日焦点集合：MIT + 清单置顶 + 今日 pin（去重）；>3 软警告 */
+function todayFocusSetCount() {
+  const ids = new Set();
+  if (state.topId) ids.add(state.topId);
+  if (state.topPin) ids.add(state.topPin);
+  try {
+    (todayListPinsFor() || []).forEach(id => { if (id) ids.add(id); });
+  } catch (e) { }
+  try {
+    const pool = todayAggregatedPool() || [];
+    pool.filter(e => e && e.node && !e.node.done && !e.node._overflow && !(e.node.recur || e.node.role === 'habit'))
+      .slice(0, 5)
+      .forEach((e, i) => { if (i < 3 && e.isWfTop) ids.add(e.node.id); });
+  } catch (e) { }
+  return ids.size;
+}
+function focusSoftWarnNeeded() {
+  return todayFocusSetCount() > 3;
+}
+/** 滚存候选：未完成且不在今日的叶子（跨活跃项目） */
+function unfinishedRolloverCandidates() {
+  ensureWorkflows();
+  const dk = dateKey();
+  const out = [];
+  activeWorkflows().forEach(wf => {
+    if (!wfStarted(wf)) return;
+    computeTree(wf.nodes || []);
+    (wf.nodes || []).forEach(n => {
+      if (!n || n.done || !n.parentId) return;
+      if (n.recur || n.role === 'habit') return;
+      if (typeof isRecurringTask === 'function' && isRecurringTask(n)) return;
+      const inToday = !!(n.time || (n.planDate && String(n.planDate).slice(0, 10) === dk) || n.daysLeft === 0);
+      if (inToday) return;
+      // 优先：逾期 / 上周 backlog / 本周尺度
+      const overdue = !!(n.overdue || (n.daysLeft != null && n.daysLeft < 0));
+      const near = n.scale === 'day' || n.scale === 'week' || overdue || (n.daysLeft != null && n.daysLeft <= 7);
+      if (!near && !(n.im >= 4)) return;
+      out.push({ wfId: wf.id, node: n, overdue, est: n.estimateMinutes || 30 });
+    });
+  });
+  out.sort((a, b) => (b.overdue - a.overdue) || (focusScore(b.node) - focusScore(a.node)));
+  return out;
+}
+function estimateRolloverMinutes(cands) {
+  return (cands || []).reduce((s, c) => s + (c.est || c.node && c.node.estimateMinutes || 30), 0);
+}
+function buildWeeklyMarkdownReport(opts) {
+  opts = opts || {};
+  const cycle = opts.cycle || 'week';
+  const pr = typeof periodRange === 'function' ? periodRange(cycle) : { key: weekKey(), label: '本周' };
+  const st = typeof computePeriodStats === 'function' ? computePeriodStats(cycle) : { total: 0, corePct: 0, pending: 0 };
+  const lines = [];
+  lines.push('# GoalFlow 周报 · ' + (pr.label || '本周') + '（' + (pr.key || '') + '）');
+  lines.push('');
+  lines.push('> 仅导出，主存储仍为本机 JSON。');
+  lines.push('');
+  lines.push('## 概览');
+  lines.push('- 完成叶子：' + (st.total || 0));
+  lines.push('- 核心象限占比：' + (st.corePct != null ? st.corePct : 0) + '%');
+  lines.push('- 待办叶子：' + (st.pending || 0));
+  if (st.completedTexts && st.completedTexts.length) {
+    lines.push('');
+    lines.push('## 完成明细');
+    st.completedTexts.slice(0, 40).forEach(t => lines.push('- ' + t));
+  }
+  const krs = reviewActiveKrSteps(cycle);
+  if (krs.length) {
+    lines.push('');
+    lines.push('## 进行中 KR');
+    krs.slice(0, 20).forEach(k => {
+      lines.push('- [' + (k.wfName || '') + '] ' + (k.node.text || '') + ' · ' + k.done + '/' + k.tgt + '（' + k.pct + '%）· 信心 ' + k.conf + '/5');
+    });
+  }
+  const wk = weekKey();
+  const plan = (state.meta && state.meta.weekPlans && state.meta.weekPlans[wk]) || null;
+  if (plan && (plan.rocks || []).length) {
+    lines.push('');
+    lines.push('## 本周重点');
+    plan.rocks.forEach(r => {
+      const live = typeof rockDoneFromSnapOrLive === 'function' ? rockDoneFromSnapOrLive(r, null) : { done: false, text: r.text };
+      lines.push('- ' + (live.done ? '[x]' : '[ ]') + ' ' + (live.text || r.text || ''));
+    });
+  }
+  lines.push('');
+  lines.push('_导出于 ' + new Date().toISOString() + '_');
+  return lines.join('\n');
+}
+function buildYearWrappedMarkdown(opts) {
+  opts = opts || {};
+  const year = opts.year || today0().getFullYear();
+  const m = state.meta || {};
+  const exec = m.executionLog || {};
+  const scores = m.scoreLog || {};
+  let doneN = 0, scoreSum = 0, daysActive = 0;
+  const byWf = {};
+  Object.keys(exec).forEach(dk => {
+    if (!dk.startsWith(String(year))) return;
+    const day = exec[dk];
+    const entries = (day && day.entries) || (Array.isArray(day) ? day : []);
+    if (entries.length) daysActive++;
+    entries.forEach(en => {
+      doneN++;
+      const w = en.wfId || en.workflowId || '_';
+      byWf[w] = (byWf[w] || 0) + 1;
+    });
+  });
+  Object.keys(scores).forEach(dk => {
+    if (!dk.startsWith(String(year))) return;
+    const day = scores[dk];
+    const entries = (day && day.entries) || [];
+    entries.forEach(en => { scoreSum += (+en.score || 0); });
+  });
+  const topWfs = Object.keys(byWf).sort((a, b) => byWf[b] - byWf[a]).slice(0, 5);
+  const lines = [];
+  lines.push('# GoalFlow Year Wrapped · ' + year);
+  lines.push('');
+  lines.push('> 一页年终回顾 · 数据来自 executionLog / scoreLog（只读导出）');
+  lines.push('');
+  lines.push('## 这一年');
+  lines.push('- 有执行记录的天数：**' + daysActive + '**');
+  lines.push('- 完成条目：**' + doneN + '**');
+  lines.push('- 表现分合计：**' + scoreSum + '**');
+  if (topWfs.length) {
+    lines.push('');
+    lines.push('## 投入最多的项目');
+    topWfs.forEach(id => {
+      const w = workflowById(id);
+      lines.push('- ' + ((w && w.name) || id) + ' · ' + byWf[id] + ' 次完成');
+    });
+  }
+  const habits = [];
+  activeWorkflows().forEach(wf => (wf.nodes || []).forEach(n => {
+    if (n && (n.recur || n.role === 'habit')) habits.push(n.text);
+  }));
+  if (habits.length) {
+    lines.push('');
+    lines.push('## 仍在坚持的习惯（当前树）');
+    habits.slice(0, 12).forEach(t => lines.push('- ' + t));
+  }
+  lines.push('');
+  lines.push('_导出于 ' + new Date().toISOString() + '_');
+  return lines.join('\n');
 }
 function renderMetricsStrip() {
   const el = document.getElementById('metricsStrip'); if (!el) return;

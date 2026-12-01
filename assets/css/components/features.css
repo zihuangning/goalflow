@@ -3574,3 +3574,27 @@ body.simple-mode #heroWrap:not(:has(.pomo-bar.show)) { display: none !important;
   .today-row .gf-row-check input[type="checkbox"]:checked,
   .today-row input[type="checkbox"]:checked { animation: none; }
 }
+
+/* v8.58 四列时间板 / Focus 软警告 / KR 步进 */
+.plan-time-board { margin-top: 4px; }
+.ptb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 10px; }
+.ptb-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.ptb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ptb-col { background: var(--panel-tint-accent, var(--panel)); border: 1px solid var(--border); border-radius: 10px; padding: 8px; min-width: 0; }
+.ptb-h { font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+.ptb-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+.ptb-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.ptb-card.od { border-color: var(--ur5, #c44); }
+.ptb-txt { font-size: 13px; line-height: 1.35; word-break: break-word; }
+.ptb-meta { font-size: 11px; color: var(--muted-2); }
+.ptb-in { font-size: 11px; color: var(--accent); }
+.focus-soft-warn { margin: 6px 0 8px; padding: 6px 10px; border-radius: 8px; font-size: 12px; background: color-mix(in srgb, var(--ur4, #e8b84a) 18%, var(--panel)); border: 1px solid color-mix(in srgb, var(--ur4, #e8b84a) 40%, var(--border)); }
+.wr-kr-wizard { display: flex; flex-direction: column; gap: 10px; }
+.wr-kr-progress { font-size: 13px; color: var(--muted); }
+.wr-kr-step { display: none; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.wr-kr-step.on { display: block; }
+.wr-kr-h { font-weight: 600; margin-bottom: 4px; }
+.wr-kr-nav { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 900px) {
+  .ptb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

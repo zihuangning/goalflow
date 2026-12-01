@@ -9,6 +9,7 @@
 - **入口:** [`AGENTS.md`](AGENTS.md) · 规则 `.cursor/rules/00-project-core.mdc`（always）+ `10-frontend.mdc`（UI globs）
 - **Preflight / 六阶段:** `docs/preflight/goalflow.md` · `docs/preflight/six-stage-workflow.md`
 - **场景工作流:** `docs/dev/agent-scenario-workflows.md`（新功能/Bug/测试/UI）
+- **增删改门禁:** [`docs/dev/crud-checklist.md`](docs/dev/crud-checklist.md) + `scripts/checks/verify-crud-gate.cjs`（newNode / setNodeDeadline / purge* / confirmModal / 容量口径）
 - **Skill 指南:** `docs/dev/project-skills-guide.md`（本仓必用 + 本机可选 + gstack + 场景速查 + 勿用清单；含示例话术）
 - **花叔 Design:** 本机 `@huashu-design`（`~\.cursor\skills\huashu-design`，496 文件齐全）；用法 `docs/dev/huashu-design-skill.md`；demos/宣传物料用，勿重写主 SPA `gf-`
 - **桥接 Skill:** `@goalflow-engineering` · `@goalflow-mobile-layout`（移动排版/错位/孤行门禁）· `@goalflow-test-case-generator`（需求依据/待确认，对齐四层测试）
@@ -22,7 +23,8 @@
 - **持久化:** 权威数据 `goalfocus.*`；UI prefs `goalflow.*`；遗留只读 v1/v3；特例 `gf_llm_key`
 - **核心算法:** `parseText` → `focusScore` / `pickRanked` → `buildView` + `sankeyLayout`
 - **测试钩子:** `module.exports` 在 `app.js` 末尾；Node 经 `requireApp()` 拼接编译（不可分别 require 三文件）
-- **测试体系:** `scripts/checks/`（verify+smoke →v8.36）+ `scripts/tests/`；`node scripts/tests/run.cjs [--with-checks]`
+- **测试体系:** `scripts/checks/`（verify+smoke →v8.58 + **verify-crud-gate**）+ `scripts/tests/`；`node scripts/tests/run.cjs [--with-checks]`
+- **v8.58 P1 产品能力：** ①习惯→KR 显式链接 `habitKrId`+`habitKrAdvance`（仅 opt-in 推进 `targetDone`）②周回顾「KR 检查」步进 tab（写回 conf/confNote）③规划四列时间板 `#planTimeBoard`（year/month/week/day 投影）④「未完成滚到今天」`batchPromoteUnfinishedToToday`（容量警告+undo）⑤Focus≤3 软警告挂容量条 ⑥设置内 Markdown 周报 / Year Wrapped 导出；`unit-v858` + `verify-v858`
 - **v8.24–8.28 优化 backlog:** 弹窗壳铺完（特例 Smart/搜索）→ 三文件拆分 → 空闲「人/项目收窄」→ rowChrome + Things 降噪 → tokens/a11y → simpleMode+动效
 - **v8.31 竞品 P0：** MIT「换一批」`todaySkips` · Cmd+K `searchAll` · 目标链高亮 · 日时间轴 · 番茄休息提醒 · 收件箱保鲜 `expireStaleInbox`
 - **v8.32 移动 UX：** `#todayPulse` 移今日底部；更多区 `today-time-field`（提醒/开始）；弹窗 `modal-foot` 钉底
@@ -173,6 +175,9 @@
 - **教训:** 用户否掉 v1「风格实验」方向（太丑），要求参考成熟个人管理产品的真实布局；文件名语义化（`NN-产品名.html`）
 
 ## Patterns
+- **增删改默认门禁（v8.58）**：改码对照 `docs/dev/crud-checklist.md`；自动化 `verify-crud-gate`。整树替换必先 `purgeCurrentTreeRefs`；期限业务写路径走 `setNodeDeadline`；确认用 `confirmModal`；今日容量条保持全局口径
+- **习惯→KR（v8.58）**：节点字段 `habitKrId`/`habitKrAdvance`；`linkHabitToKr` 校验目标为 KR；`setNodeDone` 经 `advanceLinkedKrOnHabitDone` 仅 opt-in ±1，禁止静默
+- **规划时间板 / 滚存**：`planTimeBoardColumns` 投影现有 scale；批量滚存超日容 `confirmModal` 软警告 + `showUndoToast` 还原
 - **移动排版门禁 `@goalflow-mobile-layout`**：改 ≤900 布局 / 修错位·孤行·溢出时必读 `.cursor/skills/goalflow-mobile-layout/`（SKILL + `references/checklist.md`）；规则硬挂 `10-frontend.mdc`；独立手机态、`min-width:0`、禁 `overflow:hidden` 裁内容、触控 40–44px、约 360/900 自检；与 engineering 分工=本 skill 管布局视觉
 - v8.51：**设置=本机权威落盘**——称呼/`global*Wins` 写 `goalfocus.meta.v1`；保存后顶栏必见问候；备份入口只在设置（避免多处不同步）
 - v8.48：**弹窗脚栏强制靠右**——根因 `.modal-foot` 仅 `display:flex` 无 justify → 贴左；修 CSS `flex-end` + `modalFootHtml` 组内排序；手写脚栏（SMART）同步；规则/设计系统硬约束

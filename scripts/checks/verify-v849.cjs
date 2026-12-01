@@ -14,8 +14,11 @@ const featCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/feature
 console.log('== v8.49 今日汇总 ==');
 L.assertContains('汇总入口', 'id="sideTodayHub"', html);
 L.assertContains('汇总弹层', 'id="todayHubModal"', html);
-L.assertFnContains('openTodayScheduleHub', 'openTodayScheduleHub', 'todayHubWfBlockHtml', uiJs);
-L.assertFnContains('点项目开汇总', 'renderPeachWorkflowBar', 'openTodayScheduleHub', uiJs);
+// v8.51+: 汇总改为内联 #todayHubPanel；openTodayScheduleHub → setTodaySubview('hub')
+L.assertFnContains('openTodayScheduleHub 切 hub', 'openTodayScheduleHub', "setTodaySubview('hub')", uiJs);
+L.assertFnContains('汇总块渲染', 'renderTodayHubPanel', 'todayHubWfBlockHtml', uiJs);
+L.assertContains('点项目过滤（汇总改入口）', 'toggleTodayWfFilter', uiJs);
+L.assertContains('内联汇总面板', 'id="todayHubPanel"', html);
 L.assertContains('侧栏绑定', 'sideTodayHub', appJs);
 
 console.log('\n== v8.49 仅小满 ==');

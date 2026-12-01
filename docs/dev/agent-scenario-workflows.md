@@ -19,6 +19,7 @@
 |------|------|
 | `openmemory.mdc` | 改码前检索 + 读索引；结束后更新 |
 | `00-project-core.mdc` | 栈边界、验证命令、版本 bump、工厂/级联 |
+| [`crud-checklist.md`](./crud-checklist.md) | **增删改默认门禁**：newNode / setNodeDeadline / purge* / saveMeta / 今日池口径 / confirmModal |
 | `10-frontend.mdc` | 设计系统、弹窗、移动端（改 UI 时） |
 
 ### 0.3 改码三阶段
@@ -56,9 +57,9 @@ node scripts/tests/run.cjs --with-checks
 | 边界 | 读 preflight；确认不做清单 |
 | 规格 | what/why + 失败态 |
 | 方案 | 列出函数、存储键、测试层 |
-| 实现 | `@goalflow-engineering` |
+| 实现 | `@goalflow-engineering`；**对照 [`crud-checklist.md`](./crud-checklist.md)** |
 | 用例 | `@goalflow-test-case-generator` → 人审后再写 unit/flow/verify |
-| 验证 | `--with-checks` + bump `?v=` |
+| 验证 | `--with-checks`（含 `verify-crud-gate`）+ bump `?v=` |
 
 **示例**：「基础设置每周天数×每天小时，超支警告」
 

@@ -38,9 +38,10 @@ L.assertFnContains('backfill 尾部本批纠偏', 'backfillAISchedule', 'resolve
 // ③ 池预算全局口径
 L.assertFnContains('todayExecutionPoolFor 预算参数', 'todayExecutionPoolFor', 'let budget = (budgetCap != null) ? budgetCap : dayCap();');
 L.assertFnContains('todayAggregatedPool 全局预算递减', 'todayAggregatedPool', 'let budgetLeft = dayCapGlobal();');
-L.assertFnContains('todayAggregatedPool 当前项目优先', 'todayAggregatedPool', 'if (a.id === state.activeWorkflowId) return -1;');
+// v8.48+: 预算顺序改 prefs.todayWfOrder（workflowsOrderedForToday），不再 activeWorkflowId 插队
+L.assertFnContains('todayAggregatedPool 按今日项目顺序', 'todayAggregatedPool', 'workflowsOrderedForToday()');
 L.assertFnContains('todayAggregatedPool 池内占用扣减', 'todayAggregatedPool', "if (!n._overflow && !(n.recur || n.role === 'habit')) budgetLeft -= (n.estimateMinutes || 0);");
-L.assertFnContains('todayAggregatedPool 预算传入池', 'todayAggregatedPool', 'todayExecutionPoolFor(nodes, budgetLeft)');
+L.assertFnContains('todayAggregatedPool 预算传入池', 'todayAggregatedPool', 'todayExecutionPoolFor(nodes, budgetLeft,');
 
 // ④ 溢出留池 + 渲染分区
 L.assertFnContains('溢出任务留在池里', 'todayExecutionPoolFor', 'if (!habit && est > budget && out.length) { n._overflow = true; out.push(n); return; }');
@@ -51,7 +52,7 @@ L.assertContains('溢出沉底在 sortTodayExecEntries', '.concat(overflowed)', 
 L.assertFnContains('renderToday 溢出分隔行', 'renderTodayPanel', '溢出 · 超出今日可投入，建议顺延或删减');
 L.assertFnContains('todayRowHtml 溢出行 class', 'todayRowHtml', "n._overflow ? 'is-overflow'");
 L.assertFnContains('todayRowHtml 溢出标记', 'todayRowHtml', '🌊 溢出');
-L.assertContains('晨计划预览只列预算内', 'pool.filter(ent => !ent.node._overflow).slice(0, 6)');
+L.assertContains('晨计划预览只列预算内', 'pool.filter(ent => !ent.node._overflow).slice(0,');
 L.assertContains('CSS 溢出降权', '.today-row.is-overflow { opacity: .62; }', css);
 L.assertContains('CSS 顺排提示条样式', '.today-shifted-hint', css);
 

@@ -242,6 +242,7 @@ flowchart TD
 | v8.29 | **今日脉搏 + 洞察默认折 + AI 枢纽**：简洁模式误伤修复与项目时段单轨；`#todayPulse` 常驻密度；`#quadPanel`/`#historyPanel` `<details>` 默认折；AI 页补 `#panelAIHub`（修复 v8.6 拆页内分解后的空页） | ✅ 已完成（2026-11-27） |
 | v8.34 | **仪式历史整页**：侧栏「📜 历史」进入 `#view-history`（四 tab），不再弹 `#historyModal`；深链 `#/history` | ✅ 已完成（2026-11-27） |
 | v8.35 | **入口收敛**：侧栏去掉重复四视图；闹钟菜单不再重复晨/晚/周/历史；进度脚条并入脉搏 | ✅ 已完成（2026-11-27） |
+| v8.58 | **增删改门禁默认化 + 竞品调研 P1**：`docs/dev/crud-checklist.md` + `verify-crud-gate`；习惯→KR 显式链接（opt-in）；周回顾 KR 步进检查；规划四列时间板；未完成滚到今天（容量警告+undo）；Focus≤3 软警告；Markdown 周报 / Year Wrapped 只读导出 | ✅ 已完成（2026-12-01，tests 30 套件 + checks 64 环节全绿） |
 
 ---
 
