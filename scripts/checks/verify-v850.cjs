@@ -11,7 +11,9 @@ const appJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/app.js'), 'utf8');
 const featCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/features.css'), 'utf8');
 
 console.log('== v8.50 今日过滤 vs 汇总 ==');
-L.assertFnContains('汇总全量池', 'openTodayScheduleHub', 'respectFilter: false', uiJs);
+// v8.51+: 全量池在 renderTodayHubPanel / applyWorkflowTodayOrderMove，入口仍清过滤
+L.assertFnContains('汇总入口清过滤', 'openTodayScheduleHub', 'clearTodayWfFilter', uiJs);
+L.assertFnContains('汇总面板全量池', 'renderTodayHubPanel', 'respectFilter: false', uiJs);
 L.assertFnContains('合并排期', 'todayHubMergedScheduleHtml', 'thub-wf-tag', uiJs);
 L.assertFnContains('点项目过滤', 'renderPeachWorkflowBar', 'toggleTodayWfFilter', uiJs);
 L.assertContains('汇总清过滤', 'clearTodayWfFilter', appJs);

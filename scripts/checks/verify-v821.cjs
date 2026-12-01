@@ -16,14 +16,16 @@ console.log('== v8.21 核查 ==');
 // ① 去掉今日摘要，并入顶栏
 L.assertNotContains('无 todayBrief 节点', 'id="todayBrief"', html);
 L.assertNotContains('无 renderTodayBrief', 'function renderTodayBrief');
-L.assertFnContains('顶栏问候', 'renderAppTitle', '早上好');
+L.assertContains('问候文案工厂', 'function todayGreetingText');
+L.assertContains('早上好问候', '早上好');
+L.assertFnContains('顶栏用问候工厂', 'renderAppTitle', 'todayGreetingText()');
 L.assertFnContains('顶栏待办文案', 'renderAppTitle', '待办 ${pending}');
 L.assertFnContains('顶栏已完成文案', 'renderAppTitle', '已完成 ${doneN}');
 L.assertFnContains('abMini 写问候', 'renderAppTitle', 'mbTitle.textContent = greet');
 L.assertContains('移动 ab-mini 问候样式', 'body[data-view="today"] .ab-mini b', mobile);
 
-// ② 设置扩充
-L.assertFnContains('设置外观主题', 'openSettingsModal', 'setTheme');
+// ② 设置扩充（v8.49+ 主题固定小满，设置里只留明暗）
+L.assertFnContains('设置固定小满主题', 'openSettingsModal', "goalflow.theme', 'peach'");
 L.assertFnContains('设置明暗', 'openSettingsModal', 'setMode');
 L.assertFnContains('设置默认番茄', 'openSettingsModal', 'setPomoOpts');
 L.assertFnContains('设置 AI Key', 'openSettingsModal', 'setApiKey');

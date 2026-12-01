@@ -18,7 +18,7 @@ L.assertFnContains('nextFreeTimeToday 存在（跨项目收集占用）', 'nextF
 L.assertFnContains('nextFreeTimeToday 用项目窗口', 'nextFreeTimeToday', 'wfTimeWindows(wfId)');
 L.assertFnContains('nextFreeTimeToday 块间 10 分钟缓冲', 'nextFreeTimeToday', 'be + 10');
 L.assertFnContains('nextFreeTimeToday 不排过去时间', 'nextFreeTimeToday', 'Math.max(ws, nowM)');
-L.assertFnContains('promoteNodeToToday 自动分配时间', 'promoteNodeToToday', 'nextFreeTimeToday(state.activeWorkflowId');
+L.assertFnContains('promoteNodeToToday 自动分配时间', 'promoteNodeToToday', 'nextFreeTimeToday(useWf');
 L.assertFnContains('promoteNodeToToday 字段快照', 'promoteNodeToToday', 'const snap = {');
 L.assertFnContains('promoteNodeToToday 撤回 toast', 'promoteNodeToToday', 'showUndoToast(');
 L.assertFnContains('promoteNodeToToday 撤回恢复快照', 'promoteNodeToToday', 'Object.assign(n, snap)');

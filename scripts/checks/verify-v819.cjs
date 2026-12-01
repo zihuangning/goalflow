@@ -23,7 +23,9 @@ L.assertContains('抽屉仪式常显', 'class="slabel">仪式', html);
 L.assertContains('侧栏晨计划常显', 'class="si" id="sideMorning"', html);
 L.assertNotContains('顶栏不再有 btnProjects', 'id="btnProjects"', html);
 L.assertContains('明暗进 tb-drop', 'id="modeToggle"', html);
-L.assertContains('主题区 d-only', 'class="topbar-theme d-only"', html);
+// v8.49+ 仅小满：主题下拉已撤，明暗仍在顶栏⋯；d-only 机制保留
+L.assertContains('明暗按钮仍在顶栏', 'id="modeToggle"', html);
+L.assertContains('d-only 规则仍在 layout', '.d-only{display:none !important;}', layout);
 L.assertContains('layout 移动藏 d-only', '.d-only{display:none !important;}', layout);
 
 // ② 行操作减负

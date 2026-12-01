@@ -3,7 +3,20 @@
 用例总览：模块 × 覆盖层。生成于 2026-11-25（测试基建落地），随套件增删手动同步。
 运行方式见 [TESTING.md](TESTING.md)。
 
-**总量**：随套件增减；含 `unit-v831-features` 与 `verify-v831`。运行见 [TESTING.md](TESTING.md)。
+**总量**：随套件增减；含 `unit-v831-features` / `verify-v831`；**v8.58** 增 `unit-v858-p1-features`、`verify-v858`、**`verify-crud-gate`**（增删改默认门禁）。运行见 [TESTING.md](TESTING.md)。
+
+### v8.58 P1 + 增删改门禁
+
+| ID | 场景 | 预期 | U | V |
+|----|------|------|---|---|
+| P1-01 | 习惯链接 KR 无 opt-in | 完成习惯不改 KR.targetDone | unit-v858 | v858 |
+| P1-02 | 习惯链接 + 勾选推进 | 完成 +1 / 取消 −1；非 KR 拒绝链接 | unit-v858 | v858 |
+| P1-03 | 四列时间板投影 | year/month/week/day 分列；习惯不进板 | unit-v858 | v858 |
+| P1-04 | 周回顾 KR 步进 | `reviewActiveKrSteps` 列出未完成 KR；保存写 conf | unit-v858 | v858 |
+| P1-05 | 滚存候选 | 逾期/近期限未完成可入 `unfinishedRolloverCandidates` | unit-v858 | v858 |
+| P1-06 | Focus≤3 软警告 | `todayFocusSetCount`>3 时容量条下提示 | | v858 |
+| P1-07 | Markdown 周报 / Year Wrapped | 设置导出；只读生成，不改主存储 | unit-v858 | v858 |
+| CRUD-01 | 增删改门禁 | 清单文档+整树 purge+无裸 confirm+P1 入口存在 | | verify-crud-gate |
 
 **暖桃今日 · 双视口（≤900px，2026-12-01）**：断口与 `isPeachMobile()` / `isMobileLayout()` 一致（900px）。自动化分层：
 

@@ -11,6 +11,7 @@
 | [`docs/preflight/goalflow.md`](docs/preflight/goalflow.md) | 产品边界、不做清单、发版门禁 |
 | [`docs/preflight/six-stage-workflow.md`](docs/preflight/six-stage-workflow.md) | 从想法到发布的六阶段 |
 | [`docs/dev/agent-scenario-workflows.md`](docs/dev/agent-scenario-workflows.md) | 新功能 / Bug / 测试 / UI 场景流程 |
+| [`docs/dev/crud-checklist.md`](docs/dev/crud-checklist.md) | **增删改清单**（newNode / setNodeDeadline / purge* / saveMeta / 容量口径 / confirmModal）· 默认门禁 |
 | [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md) | Skill 索引与闭环出口 |
 | [`docs/TESTING.md`](docs/TESTING.md) | 四层测试体系 |
 | [`docs/TEST-CASES.md`](docs/TEST-CASES.md) | 覆盖矩阵 |
@@ -25,9 +26,9 @@
 1. **Preflight** — 读 `docs/preflight/goalflow.md`（边界、存储键、不做清单）
 2. **Specify** — 写清 what/why（可落 `docs/superpowers/specs/` 或对话确认）
 3. **Plan / Tasks** — 技术切点、影响函数、要写哪层测试
-4. **Implement** — 最小 diff；新节点走 `newNode()`；弹窗走 `buildModalHtml`/`openModalMask`
+4. **Implement** — 最小 diff；新节点走 `newNode()`；弹窗走 `buildModalHtml`/`openModalMask`；对照 [`docs/dev/crud-checklist.md`](docs/dev/crud-checklist.md)
 5. **用例评审** — `@goalflow-test-case-generator`（含 **需求依据 / 待确认**）
-6. **Verify** — `node scripts/tests/run.cjs --with-checks`；改静态资源 bump `?v=`
+6. **Verify** — `node scripts/tests/run.cjs --with-checks`（含 **verify-crud-gate**）；改静态资源 bump `?v=`
 7. **Retro** — 更新 `openmemory.md` / `TEST-CASES.md`；必要时补 verify/smoke
 
 小改动可跳过 2–3，直接实现 + 对应层测试。
@@ -48,6 +49,7 @@
 
 - **纯本地**：禁止默认要求账号/云同步/服务端权威状态
 - **版本串**：改 `assets/**` 或 `index.html` 引用资源时，**六处** `?v=`（css + 五 script）必须同步 bump
+- **增删改清单**：[`docs/dev/crud-checklist.md`](docs/dev/crud-checklist.md) 为默认门禁；自动化 `scripts/checks/verify-crud-gate.cjs`
 - **节点工厂**：所有新节点走 `newNode(partial)`，禁止散落字面量漏字段
 - **期限唯一写入口**：`deadline/deadlineDate/daysLeft/overdue/deadlineText` 只经 `setNodeDeadline`
 - **删除级联**：删节点/项目/整树替换必须走 `purgeNodeRefs` / `purgeWorkflowRefs` / `purgeCurrentTreeRefs`
