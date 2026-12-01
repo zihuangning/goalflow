@@ -566,6 +566,8 @@ function ensureScoreMeta() {
   // v8.31: 今日 MIT「换一批」跳过集（按日，键 wfId|nodeId）
   if (!state.meta.todaySkips || typeof state.meta.todaySkips !== 'object') state.meta.todaySkips = {};
   if (state.meta.lastTodayDk == null) state.meta.lastTodayDk = '';
+  // v8.45：习惯触发线索「今日已触发」标记（dk|wfId|nodeId）
+  if (!state.meta.habitAnchorFired || typeof state.meta.habitAnchorFired !== 'object') state.meta.habitAnchorFired = {};
 }
 
 /* v7.7: 期限措辞的唯一出口。旧代码两处各写一份「剩余 N 天 / 已逾期 N 天」，
@@ -871,7 +873,7 @@ function newNode(partial) {
     done: false, doneAt: null, touchedAt: null, createdAt: partial.createdAt || Date.now(),
     estimateMinutes: null, actualMinutes: null, recur: false, scale: null, slot: '', time: '', timeDk: '', tags: [], lastRecDone: '',
     ifThen: '', premortem: '', status: '', waitNote: '', followUp: '', followUpAt: null, timesPerWeek: 0, recurrence: null,
-    conf: 0, confNote: '', confAt: null, source: '', dropped: false,
+    anchor: '', conf: 0, confNote: '', confAt: null, source: '', dropped: false,
     _manualIm: false, _manualUr: false,
   };
   Object.assign(n, partial || {});
@@ -2473,9 +2475,10 @@ function modalHeadHtml(opts) {
   const closeId = opts.closeId || 'modalClose';
   const sub = opts.subHtml != null ? opts.subHtml
     : (opts.sub ? `<div class="mh-sub">${esc(opts.sub)}</div>` : '');
+  // v8.43：标题区 mh-main 可收缩，保证右侧 mh-x 永不被挤出视口
   return `<div class="modal-head">
     ${opts.icon != null && opts.icon !== '' ? `<div class="mh-ic">${opts.icon}</div>` : ''}
-    <div><div class="mh-tt">${opts.titleHtml != null ? opts.titleHtml : esc(opts.title || '')}</div>${sub}</div>
+    <div class="mh-main"><div class="mh-tt">${opts.titleHtml != null ? opts.titleHtml : esc(opts.title || '')}</div>${sub}</div>
     <button type="button" class="mh-x" id="${esc(closeId)}" aria-label="关闭">×</button>
   </div>`;
 }
@@ -2618,6 +2621,7 @@ function confirmModal(opts) {
         { id: 'cfmCancel', label: opts.cancelText || '取消', ghost: true }
       ]
     });
+    // v8.43：确认框必有 mh-x；遮罩/×/取消都 resolve(false)，避免「看不见关闭」
     const api = openModalMask('smartModal', html, { closeId: 'cfmClose', backdrop: false });
     if (!api) { resolve(false); return; }
     const done = v => {
@@ -2627,9 +2631,12 @@ function confirmModal(opts) {
       api.overlay.innerHTML = '';
       resolve(v);
     };
-    api.overlay.querySelector('#cfmOk').onclick = () => done(true);
-    api.overlay.querySelector('#cfmCancel').onclick = () => done(false);
-    api.overlay.querySelector('#cfmClose').onclick = () => done(false);
+    const ok = api.overlay.querySelector('#cfmOk');
+    const cancel = api.overlay.querySelector('#cfmCancel');
+    const x = api.overlay.querySelector('#cfmClose') || api.overlay.querySelector('.modal .mh-x');
+    if (ok) ok.onclick = () => done(true);
+    if (cancel) cancel.onclick = () => done(false);
+    if (x) x.onclick = () => done(false);
     api.overlay.onclick = e => { if (e.target === api.overlay) done(false); };
   });
 }
@@ -2763,20 +2770,26 @@ function openWorkflowMetaModal(mode, wfId) {
         }
         overlay.querySelectorAll('.wfm-tpl-chip').forEach(c => c.classList.toggle('on', c === chip));
         overlay.dataset.tpl = tpl.id;
-        const set = (id, val) => { const el = overlay.querySelector(id); if (el && !el.value.trim()) el.value = val; };
+        // v8.46：切换模板时强制同步名称/标签（旧 set 仅空值才写 → 换模板名不变）
         const setForce = (id, val) => { const el = overlay.querySelector(id); if (el) el.value = val; };
-        set('#wfmName', tpl.icon + ' ' + tpl.name);
-        set('#wfmTags', tpl.preset.tags);
+        setForce('#wfmName', tpl.icon + ' ' + tpl.name);
+        setForce('#wfmTags', tpl.preset.tags);
         const today = dateKey();
         const endD = new Date(); endD.setDate(endD.getDate() + (tpl.preset.days || 90));
         setForce('#wfmStart', today);
         setForce('#wfmEnd', dateKey(endD));
         setForce('#wfmShare', String(tpl.preset.share || ''));
         const descEl = overlay.querySelector('#wfmDesc');
-        if (descEl && !descEl.value.trim()) descEl.placeholder = tpl.desc;
+        if (descEl) {
+          if (!descEl.value.trim() || descEl.dataset.fromTpl === '1') {
+            descEl.value = '';
+            descEl.placeholder = tpl.desc;
+            descEl.dataset.fromTpl = '1';
+          }
+        }
         winsList.innerHTML = (tpl.preset.wins || []).map(winRowHtml).join('');
         bindWinRows();
-        showToast(`${tpl.icon} 已预填「${tpl.name}」模板——创建时 AI 将按此方向分解（失败自动用模板骨架）`);
+        showToast(`${tpl.icon} 已切换为「${tpl.name}」——名称与时段已同步`);
       };
     });
   }
@@ -2901,6 +2914,23 @@ function openProjectOverview(wfId) {
     return `<div class="po-branch"><span class="po-bname" title="${esc(c.text)}">${esc(c.text.length > 16 ? c.text.slice(0, 16) + '…' : c.text)}</span>
       <span class="po-bbar"><i style="width:${cp}%"></i></span><span class="po-bnum">${ck.d}/${ck.t}</span></div>`;
   }).join('') : '';
+  // v8.46：叶子完成/未完成清单（进度条点击入口）
+  const leaves = nodes.filter(n => n.parentId && n._children && n._children.length === 0);
+  const leafOpen = leaves.filter(n => !n.done);
+  const leafDone = leaves.filter(n => n.done);
+  const leafRow = (n, done) => {
+    const meta = [n.deadline ? ('⏱ ' + n.deadline) : '', n.time ? ('🕐 ' + n.time) : ''].filter(Boolean).join(' · ');
+    return `<div class="po-leaf${done ? ' is-done' : ''}" title="${esc(n.text || '')}">
+      <span class="po-leaf-mark">${done ? '✓' : '○'}</span>
+      <span class="po-leaf-t">${esc((n.text || '').slice(0, 36))}</span>
+      ${meta ? `<span class="po-leaf-m">${esc(meta)}</span>` : ''}</div>`;
+  };
+  const openHtml = leafOpen.length
+    ? leafOpen.slice(0, 40).map(n => leafRow(n, false)).join('') + (leafOpen.length > 40 ? `<div class="po-dim">…另有 ${leafOpen.length - 40} 项未完成</div>` : '')
+    : '<div class="po-dim">全部叶子已完成 🎉</div>';
+  const doneHtml = leafDone.length
+    ? leafDone.slice(0, 24).map(n => leafRow(n, true)).join('') + (leafDone.length > 24 ? `<div class="po-dim">…另有 ${leafDone.length - 24} 项已完成</div>` : '')
+    : '<div class="po-dim">尚无已完成叶子</div>';
   const st = wfExecStats(w.id);
   const streaks = wfHabitStreaks(w);
   let todayN = 0; try { todayN = todayExecutionPoolFor(nodes).length; } catch (e) { }
@@ -2927,7 +2957,11 @@ function openProjectOverview(wfId) {
       <div class="po-row"><span>近 7 天执行</span><b>${st.done}</b><span class="po-dim">项 · 预估 ${st.est}′ / 实计 ${st.act}′${st.est ? ` · 偏差 ${st.act - st.est >= 0 ? '+' : ''}${st.act - st.est}′` : ''}</span></div>
       ${streaks.length ? `<div class="po-sec">习惯连续</div>${streaks.map(s => `<div class="po-streak">🔥 ${esc(s.text)} <b>${s.cur} 天</b><span class="po-dim">最佳 ${s.best}</span></div>`).join('')}` : ''}
       ${krHtml ? `<div class="po-sec">关键结果 KR <span class="po-dim">（项目级指标 · 非今日完成）</span></div>${krHtml}` : ''}
-      ${branches ? `<div class="po-sec">分支进度</div>${branches}` : '<div class="hint">还没有目标树——点「重新规划」按必经步骤自动生成。</div>'}`,
+      ${branches ? `<div class="po-sec">分支进度</div>${branches}` : '<div class="hint">还没有目标树——点「重新规划」按必经步骤自动生成。</div>'}
+      <div class="po-sec" id="poLeafOpen">未完成叶子 <span class="po-dim">${leafOpen.length}</span></div>
+      <div class="po-leaf-list">${openHtml}</div>
+      <div class="po-sec" id="poLeafDone">已完成叶子 <span class="po-dim">${leafDone.length}</span></div>
+      <div class="po-leaf-list">${doneHtml}</div>`,
     buttons: [
       { id: 'poPlan', html: '🗺 重新规划（必经步骤向导）', primary: true },
       { id: 'poEdit', html: '✎ 项目设置', ghost: true },
@@ -2950,6 +2984,10 @@ function openProjectOverview(wfId) {
     n.conf = c; n.confNote = note.trim(); n.confAt = Date.now();
     save(); openProjectOverview(w.id);
   });
+  setTimeout(() => {
+    const anchor = overlay.querySelector('#poLeafOpen');
+    if (anchor) { try { anchor.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }
+  }, 80);
 }
 /* 项目切换器：移动端的项目列表入口（切换 / 总览 / 编辑 / 新建） */
 function openProjectSwitcher() {
@@ -3149,6 +3187,86 @@ function setNodeDoneInWorkflow(wfId, nodeId, checked) {
   setNodeDone(n, checked);
   if (wfId !== bakWf) switchWorkflow(bakWf);
   save();
+  // v8.45：完成文案可能命中其他习惯的触发线索 → 标记已触发并提示
+  if (checked && n && n.text) {
+    try { fireHabitAnchorsFromText(n.text); } catch (e) { }
+  }
+}
+/* ============ v8.45 习惯触发线索（习惯叠加）真实生效 ============ */
+function normalizeAnchorCue(s) {
+  return String(s || '').trim().replace(/之后\s*$/, '').replace(/后\s*$/, '').trim();
+}
+function textMatchesHabitAnchor(text, anchor) {
+  const t = String(text || '').trim();
+  const a = normalizeAnchorCue(anchor);
+  if (!a || a.length < 1) return false;
+  if (t === a || t === a + '后' || t === a + '之后') return true;
+  return t.includes(a);
+}
+function habitAnchorFireKey(wfId, nodeId, dk) {
+  return String(dk || dateKey()) + '|' + String(wfId || '') + '|' + String(nodeId || '');
+}
+function habitAnchorFiredToday(wfId, nodeId) {
+  try {
+    ensureScoreMeta();
+    return !!state.meta.habitAnchorFired[habitAnchorFireKey(wfId, nodeId)];
+  } catch (e) { return false; }
+}
+function markHabitAnchorFired(wfId, nodeId, opts) {
+  opts = opts || {};
+  ensureScoreMeta();
+  const dk = dateKey();
+  const k = habitAnchorFireKey(wfId, nodeId, dk);
+  if (state.meta.habitAnchorFired[k]) return false;
+  state.meta.habitAnchorFired[k] = true;
+  // 只留近 14 天，避免 meta 膨胀
+  try {
+    const keys = Object.keys(state.meta.habitAnchorFired || {}).sort();
+    while (keys.length > 80) {
+      const old = keys.shift();
+      delete state.meta.habitAnchorFired[old];
+    }
+  } catch (e) { }
+  if (!opts.silent) saveMeta();
+  return true;
+}
+/* 完成某条任务/习惯后：文案命中其他习惯的 ⚓ 线索 → 今日标记已触发 */
+function fireHabitAnchorsFromText(text) {
+  const t = String(text || '').trim();
+  if (!t) return [];
+  ensureScoreMeta();
+  ensureWorkflows();
+  const fired = [];
+  (typeof activeWorkflows === 'function' ? activeWorkflows() : (state.workflows || [])).forEach(wf => {
+    (wf.nodes || []).forEach(n => {
+      if (!n || n.done || !(n.recur || n.role === 'habit')) return;
+      const a = (n.anchor || '').trim();
+      if (!a) return;
+      if (!textMatchesHabitAnchor(t, a)) return;
+      if (habitAnchorFiredToday(wf.id, n.id)) return;
+      if (markHabitAnchorFired(wf.id, n.id, { silent: true })) {
+        fired.push({ wfId: wf.id, node: n, anchor: a });
+      }
+    });
+  });
+  if (fired.length) {
+    saveMeta();
+    try {
+      const first = fired[0];
+      showToast(`⚓ 触发「${first.anchor}」→ 该做「${(first.node.text || '').slice(0, 16)}」了${fired.length > 1 ? `（+${fired.length - 1}）` : ''}`);
+    } catch (e) { }
+  }
+  return fired;
+}
+/* 进度口径统一：完成数 + 今日池未溢出待办（与执行清单可见项一致） */
+function todayProgressCounts() {
+  let pool = [];
+  try { pool = todayAggregatedPool() || []; } catch (e) { pool = []; }
+  const todayLog = ((state.meta && state.meta.executionLog) || {})[dateKey()] || null;
+  const doneN = todayLog ? (todayLog.entries || []).length : 0;
+  const open = pool.filter(e => e && e.node && !e.node.done && !e.node._overflow);
+  const openN = open.length;
+  return { doneN, openN, totalN: doneN + openN, pool, open };
 }
 function todayRemindValue(n) {
   if (!n || !n.remindAt) return '';

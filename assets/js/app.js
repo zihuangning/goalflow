@@ -76,9 +76,26 @@ if (typeof document !== 'undefined') {
     const mtabCap = document.getElementById('mtabCapture'); if (mtabCap) mtabCap.onclick = quickCapture;
     // 全局搜索入口（顶栏按钮 + Ctrl+K / 斜杠快捷键）
     const bSearch = document.getElementById('btnSearch'); if (bSearch) bSearch.onclick = openGlobalSearch;
+    const bSearchMore = document.getElementById('btnSearchMore'); if (bSearchMore) bSearchMore.onclick = openGlobalSearch;
     const peachBk = document.getElementById('peachSideBackup');
     const bJson = document.getElementById('btnExportJson');
     if (peachBk && bJson) peachBk.onclick = () => bJson.click();
+    // v8.43：移动 ⋯ 并入 ☰ 抽屉
+    const sideSearch = document.getElementById('sideSearch');
+    if (sideSearch) sideSearch.onclick = () => {
+      const dx = document.getElementById('btnDrawerClose');
+      if (dx) dx.click();
+      openGlobalSearch();
+    };
+    const sideMode = document.getElementById('sideMode');
+    const modeBtn = document.getElementById('modeToggle');
+    if (sideMode && modeBtn) sideMode.onclick = () => modeBtn.click();
+    const sideIcs = document.getElementById('sideExportIcs');
+    const sideIcsSrc = document.getElementById('btnExportIcs');
+    if (sideIcs && sideIcsSrc) sideIcs.onclick = () => sideIcsSrc.click();
+    const sideImp = document.getElementById('sideImportJson');
+    const sideImpSrc = document.getElementById('btnImportJson');
+    if (sideImp && sideImpSrc) sideImp.onclick = () => sideImpSrc.click();
     // 移动端「⋯ 更多」菜单：展开时把下拉框夹在视口内（避免负偏移跑出页面），点击外部/动作后收起
     const tbMore = document.getElementById('tbMoreMenu');
     if (tbMore) {
@@ -333,6 +350,7 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     stagnationAlerts, stagnantDays, energyCurve, energyBucketNow, logEnergy,
     focusScoreParts, pickNextTopId, scoreOfDoneEntry, splitStaleOverdue, overdueLeaves, projectKrNodes, isNodeParked, isNodeWaiting, isNodeBlocked, habitStrength, habitWeekLog,
     setNodeDeadline, convertDuePlanDate, habitRecurrence, habitTarget, habitDueToday, isRecurringTask, recurringTaskDueToday,
+    textMatchesHabitAnchor, habitAnchorFiredToday, markHabitAnchorFired, fireHabitAnchorsFromText, todayProgressCounts,
     resolveTimeConflicts, ensureTodayTimeResolved, todayExecutionPoolFor, backfillAISchedule,
     remindAtFromTime, ensureRemindDefaults, workflowColor, WF_COLORS,
     scrubStaleTodayTimes, stampNodeTimeDk, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,

@@ -335,7 +335,9 @@
   /* 折叠菜单内的按钮显示 */
   .tb-more .tb-drop #btnExportIcs,
   .tb-more .tb-drop #btnExportJson,
-  .tb-more .tb-drop #btnImportJson {
+  .tb-more .tb-drop #btnImportJson,
+  .tb-more .tb-drop #btnSearchMore,
+  .tb-more .tb-drop #modeToggle {
     display: inline-flex !important;
   }
   .tb-more > summary {
@@ -2149,6 +2151,28 @@
   .ins-eyebrow { font-size: 13px; letter-spacing: .06em; }
   #panelInput .input-toggle { font-size: 13px; min-height: 32px; }
 
+  /* v8.44：洞察精力图顶部收紧——副文案/全年节奏默认让路，工具条一行 */
+  #view-insights .ins-eyebrow { display: none; }
+  #view-insights .canvas-head {
+    gap: 6px;
+    margin-bottom: 0;
+  }
+  #view-insights .canvas-head .sub { display: none !important; }
+  #view-insights .canvas-title-row .ttl { font-size: 16px; line-height: 1.3; }
+  #view-insights .canvas-toolbar {
+    margin: 4px 0 6px;
+    gap: 6px 10px;
+  }
+  #view-insights .canvas-toolbar .ex-btn {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+  #view-insights #rhythm { display: none !important; }
+  #view-insights .viewbar-select {
+    margin: 2px 0;
+    max-width: 100%;
+  }
+
   /* 卡片标题比正文大一档，分区才看得清 */
   .panel h2 { font-size: 15px; line-height: 1.35; }
 }
@@ -2357,13 +2381,16 @@
   .today-ifthen,
   .today-tags-wrap { display: none !important; }
 
-  /* v8.32：更多区两列时间字段 + 删除通栏 */
+  /* v8.32/v8.43：更多区两列时间；删除勿通栏占满（此前 width:100% 导致「删除框」过大） */
   .today-row.expanded .today-row-more {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .today-row.expanded .today-timing {
     display: grid;
@@ -2374,20 +2401,24 @@
   }
   .today-row.expanded .today-time-field {
     flex: none;
-    width: 100%;
+    width: auto;
+    min-width: 0;
   }
   .today-row.expanded .today-acts {
     display: flex;
+    flex-wrap: wrap;
     width: 100%;
     margin: 0;
-    padding-top: 2px;
-    border-top: none;
+    padding-top: 8px;
+    border-top: 1px solid var(--stroke-soft);
     gap: 8px;
+    justify-content: flex-end;
   }
   .today-row.expanded .today-del {
-    flex: 1 1 auto;
-    width: 100%;
-    min-height: 44px;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 96px;
+    min-height: 40px;
     justify-content: center;
     opacity: 1 !important;
   }
@@ -2459,9 +2490,10 @@
     min-height: 44px;
   }
 
-  /* v8.32/v8.35：进度脉搏在今日底部（叶子条 progressChipFoot 已并入脉搏） */
+  /* v8.42：进度脉搏置顶（兼容旧 --foot 类名） */
+  .today-pulse--head,
   .today-pulse--foot {
-    margin: 16px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    margin: 0 12px 12px;
   }
 
   /* v8.33：规划并入 AI —— 页内子导航 */
@@ -2494,15 +2526,22 @@
 }
 
 /* ============================================================
-   50. v8.40 peach 移动端：独立手机态（@goalflow-mobile-layout）
-   —— 去双顶栏；触控/换行；时间轴主屏呼吸感
+   50. v8.40–8.41 peach 移动端（@goalflow-mobile-layout）
+   —— 单顶栏 + 唯一 ⋯；藏四 Tab/四格脉搏；能量卡常显；分区卡片
    ============================================================ */
 @media (max-width: 900px) {
   [data-theme='peach'] header.topbar { display: none !important; }
   [data-theme='peach'] .app-title { display: none !important; }
+  /* 底栏 mtab 已覆盖四视图，顶栏再挂 今日|规划|洞察|AI 重复 */
+  [data-theme='peach'] .peach-nav { display: none !important; }
+  /* v8.43：顶栏去掉 ⋯，工具并入 ☰ */
+  .tb-more { display: none !important; }
+  [data-theme='peach'] .peach-topbar-slot .tb-more,
+  [data-theme='peach'] .peach-topbar-slot #btnSearch,
+  [data-theme='peach'] .peach-topbar-slot .topbar-actions { display: none !important; }
 
   [data-theme='peach'] .peach-topbar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
     padding: calc(6px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));
@@ -2516,33 +2555,17 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    max-width: 50%;
+    max-width: none;
     min-width: 0;
   }
-  [data-theme='peach'] .peach-topbar-slot .ab-menu,
-  [data-theme='peach'] .peach-topbar-slot #btnSearch,
-  [data-theme='peach'] .peach-topbar-slot .tb-more > summary {
+  [data-theme='peach'] .peach-topbar-slot .ab-menu {
     width: 44px;
     min-width: 44px;
     min-height: 44px;
     padding: 0;
     margin: 0;
     flex: 0 0 auto;
-  }
-  [data-theme='peach'] .peach-nav {
-    flex: 1 1 100%;
-    order: 3;
-    display: flex;
-    gap: 4px;
-    min-width: 0;
-  }
-  [data-theme='peach'] .peach-nav-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 44px;
-    padding: 8px 6px;
-    font-size: 14px;
-    white-space: nowrap;
+    display: inline-flex !important;
   }
 
   [data-theme='peach'] .main-scroll {
@@ -2552,27 +2575,120 @@
   }
   [data-theme='peach'] #todayPanel.today-panel { padding-left: 0; padding-right: 0; }
   [data-theme='peach'] .today-head { display: none !important; }
+  [data-theme='peach'] #peachTodayPulse,
+  [data-theme='peach'] #peachTodaySub { display: none !important; }
+
   [data-theme='peach'] .today-mobile-stream {
-    margin: 0 0 14px;
-    padding: 14px 16px;
+    margin: 0;
+    padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  [data-theme='peach'] .peach-m-header h2 { font-size: 22px; line-height: 1.2; }
-  [data-theme='peach'] .peach-m-header p { font-size: 13px; margin-bottom: 10px; }
-  [data-theme='peach'] .peach-pulse {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  [data-theme='peach'] .peach-m-card {
+    background: var(--panel);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    padding: 12px 14px;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  [data-theme='peach'] .peach-m-card-h { margin: 0 0 10px; }
+  [data-theme='peach'] .peach-m-card-h h2 {
+    font-size: 18px;
+    line-height: 1.25;
+    margin: 0 0 2px;
+    font-weight: 700;
+  }
+  [data-theme='peach'] .peach-m-card-h h3 {
+    font-size: 14px;
+    margin: 0;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  [data-theme='peach'] .peach-m-card-h p,
+  [data-theme='peach'] .peach-m-card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+  }
+  [data-theme='peach'] .peach-m-card-h--row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 8px;
+    margin-bottom: 8px;
   }
-  [data-theme='peach'] .peach-pulse .c { min-width: 0; padding: 10px 12px; }
-  [data-theme='peach'] .peach-today-sub {
-    margin: 0 0 12px;
-    font-size: 13px;
-    line-height: 1.4;
+  [data-theme='peach'] .peach-m-card--energy .peach-energy-card {
+    margin: 0;
+    padding: 12px 14px;
+  }
+  [data-theme='peach'] .peach-energy-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  [data-theme='peach'] .peach-energy-tag {
+    background: var(--panel);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  [data-theme='peach'] .peach-m-card--energy .peach-big {
+    font-size: 26px;
+    margin: 6px 0 10px;
+  }
+  [data-theme='peach'] .peach-m-tip--slim {
+    margin: 10px 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  [data-theme='peach'] .peach-m-card--focus .peach-mit-inline {
+    margin: 0;
+    background: var(--peach-soft, var(--panel-strong));
+  }
+  [data-theme='peach'] .peach-m-card--stream .peach-timeline { margin-top: 0; }
+  [data-theme='peach'] .peach-m-card--stream .peach-t-item { margin-bottom: 10px; }
+  [data-theme='peach'] .peach-m-card--attn .peach-m-fold { margin: 0; }
+  [data-theme='peach'] .peach-m-fold summary {
+    min-height: 40px;
+    align-items: center;
+    white-space: normal;
+    padding: 4px 0;
+  }
+
+  /* 下方折叠区也统一成卡片分区 */
+  [data-theme='peach'] #view-today > .zone {
+    margin: 0 0 10px;
+    border-radius: 14px;
+    border: 1px solid var(--stroke);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  [data-theme='peach'] #view-today > .zone > summary {
+    min-height: 44px;
+    padding: 10px 14px;
+    white-space: normal;
+  }
+  [data-theme='peach'] #peachExecAll,
+  [data-theme='peach'] .peach-exec-all {
+    margin: 4px 0 12px;
+    padding: 4px 14px 10px;
+    background: var(--panel);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
   }
   [data-theme='peach'] #todaySlots.peach-slots .today-block-h,
   [data-theme='peach'] #todaySlots .today-block-h { display: none; }
@@ -2584,12 +2700,6 @@
     min-height: 44px;
     white-space: normal;
     line-height: 1.35;
-  }
-  [data-theme='peach'] .peach-m-fold summary {
-    min-height: 44px;
-    align-items: center;
-    white-space: normal;
-    padding: 8px 0;
   }
   [data-theme='peach'] .drawer-x {
     width: 44px;
@@ -2605,4 +2715,21 @@
   [data-theme='peach'] .modal { width: min(640px, 100%); max-height: min(88dvh, 100%); }
   [data-theme='peach'] .modal-head { align-items: center; }
   [data-theme='peach'] .modal-head .mh-x { position: relative; z-index: 2; touch-action: manipulation; }
+
+  /* 非 peach：置顶脉搏瘦条 */
+  .today-pulse--head,
+  .today-pulse--foot {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 0 0 10px;
+  }
+  .today-pulse--head .pulse-progress .pulse-k,
+  .today-pulse--foot .pulse-progress .pulse-k {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .today-pulse--head .pulse-bar,
+  .today-pulse--foot .pulse-bar { margin-top: 6px; height: 4px; }
 }

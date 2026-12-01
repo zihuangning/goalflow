@@ -48,7 +48,7 @@ L.assertFnContains('通知菜单文案', 'renderTodayAlarmBar', '通知 ▾');
 L.assertNotContains('无 progressChipFoot', 'id="progressChipFoot"', html);
 L.assertFnNotContains('renderProgress 不再写 foot', 'renderProgress', 'progressChipFoot');
 L.assertContains('脉搏仍在', 'id="todayPulse"', html);
-L.assertContains('today-pulse--foot 样式', '.today-pulse--foot', mobCss);
+(/\.today-pulse--head|\.today-pulse--foot/.test(mobCss) ? L.ok : L.bad)('today-pulse head/foot 样式', '');
 
 // 绑定卫生
 L.assertNotContains('app 不再绑 btnWeekReview', "getElementById('btnWeekReview')", appJs);

@@ -30,6 +30,12 @@
 - **v8.34 仪式历史整页：** `#view-history` + `renderHistoryView`；`openHistory`→`switchView('history')`；移除 `#historyModal`；深链 `#/history`
 - **v8.35 入口收敛：** 侧栏去重复四视图；闹钟菜单去晨晚周历史；顶栏⋯去回顾/设置；去底部进度条脚注 / aiOpenPlan
 - **v8.36 周计划/回顾口径：** `computePeriodStats` 跨 `activeWorkflows`；`timeAuditBetween` 日历周/月/季同窗（Q2+草稿）；`wrSave` 写 `rocksDoneSnapshot`；历史优先快照；`purgeNodeRefs` wfId+nodeId；石头候选排除 habit/recur
+- **v8.41 移动今日收紧：** 顶栏唯一 `⋯`（搜索并入）；藏 peach-nav 四 Tab 与四格脉搏/`跨项目汇总`；能量卡常显置顶；时间流/MIT/关注分区卡片；底脉搏瘦为进度+下一项；verify-v841
+- **v8.42 桌面 peach：** 左栏项目卡补 ✎ 编辑/删除（设置弹窗）；MIT 英雄加强；执行区铺满中栏+同色系分区；链路高亮去 inset 重影；`#todayPulse` 置顶；verify-v842
+- **v8.43 移动收口：** 顶栏去 `⋯`（搜索/明暗/ICS/恢复进 ☰）；能量卡沉底；MIT 外显开始时间；展开删除取消 `width:100%` 通栏；`mh-main`+确认框必绑 `mh-x`；verify-v843
+- **v8.44 移动四修：** 底栏⚡→`openQuickCaptureModal`（peach 藏 `#inboxCapture`）；洞察头藏 sub/rhythm；`#btnExport` 迁 `canvas-toolbar` 不压图；晚总结「继续」写明日 `planDate` + 收工态/`todayDoneStreamHtml` 防今日空白；verify-v844
+- **v8.45 桌面五修：** 晚总结 `.rt-body` 去 56vh 防脚栏裁切；`todayProgressCounts` 统一进度/清单 cnt；peach 执行清单补 MIT 行；勾选只圆不叠方；习惯 `anchor` 完成文案命中/`线索到了`→`habitAnchorFired`；verify-v845
+- **v8.46 三修：** 新建项目模板 chip `setForce` 同步名称；`has-inbox-pend`+`revealInboxClarify` 捕捉后露出收件箱（peach 关注卡含 📥）；点进度条/`openProjectOverview` 列未完成+已完成叶子；verify-v846
 
 ## User Defined Namespaces
 - （留空）
@@ -40,7 +46,7 @@
 | 区域 | 作用 |
 |------|------|
 | 今日行动 `#todayPanel` | **分区去重**（v6.3，v8.11 扩）：头下 `#todayPulse`（v8.29 常驻：进度/下一项/连续/容量/表现，简洁模式也显）→ MIT（唯一，排除溢出）→ 执行清单按时间升序（渲染前 `ensureTodayTimeResolved` 冲突纠偏）→ 🌊 溢出沉底区（超全局日预算降权，v8.11）→ 习惯打卡（recur/habit + 🔥streak）→ ✅ 今日已完成（executionLog 当日，**v8.18 默认折叠**）；有 time 必有 time−5 提醒（MIT 同口径）；清单头有 🗓 顺排提示条；行内 ⏰/时长/时段；`#todayAlarmBar` |
-| 项目总览 `#projectModal` | 点项目名打开：整体/分支进度条、今日待办数、近 7 天执行（估/实/偏差）、习惯连续；入口 🗺 重新规划 + ✎ 设置 |
+| 项目总览 `#projectModal` | 点项目名/进度条打开：整体/分支进度、**未完成+已完成叶子列表**（v8.46）、今日待办、近 7 天执行、习惯连续、KR；入口 🗺 重新规划 + ✎ 设置 |
 | 规划向导 `#planWizardModal` | 必经步骤（【里程碑】【例行】【习惯】【行动】，decomposeSuggestions 预填）→ 生成子节点：里程碑按达成日均排 deadline、例行 recur week、习惯 day+slot、行动 day+30′；新建项目后引导至目标规划 |
 | 多项目 `#wfBar` | **手风琴列表**（v6.2）：独立区块（非 side-ws 内），可多展开；展开 = 项目本地概览（标签/时间段/叶子进度条/树预览/今日待办数），不含视图链接——视图归下方「视图」导航；✎ 设置；＋新建；底部 **项目关系**；展开状态存 `meta.wfExpanded`；**v8.18** 每项左侧 `--wf-color` 色条（`workflowColor`/`WF_COLORS` 无自定义色时按 id 稳定写入） |
 | MIT pin + ② 次重要（v8.13 英雄卡去重） | Top1 钉住（🍅25/50/90′ 下拉/📌取消固定/📊得分折叠 `mit-score-fold`）+ 清单内算法 #2 徽章高亮 `pickNextTopId`；英雄卡/执行栈已移除 |
@@ -66,11 +72,11 @@
 | **v7 收件箱** | `meta.inbox[]`（status: inbox/someday/trashed/clarified + snoozeUntil）；`addInbox` 解析自然语言时间词→`remindAt`；`clarifyInbox` 四选一（→任务插根下 scale=day / ☁以后 / 💤明天 / ×丢）；`#inboxPanel`（今日面板底部）`renderInboxPanel` |
 | **v7 等待/阻塞** | 节点 `status`('waiting'\|'blocked')+`waitNote`；`isNodeParked` → `focusScore` −45/−60、`pickRanked`/`todayExecutionPoolFor` 排除；行内 ⏳/🚫 按钮 + prompt 注明原因；`#todayParked` 暂停条（可见不竞选，↩解除） |
 | **v7 英雄卡得分分解** | `focusScoreParts(n)` 逐条加分（重要/期限阶梯/长期主线/等待/阻塞/停滞）；`renderHero` 增 `.hero-score` 行；`pickHeroTop` 习惯（recur/role=habit）退出英雄卡竞选 |
-| **v7 习惯分轨** | 节点 `timesPerWeek`（解析「每周N次」）；`meta.habitStreaks[key].log{dk:{done,act}}` + `freqDecay`（日 0.02 / 低频 0.012）；`habitStrength` Loop 式衰减（做+5% 漏−freqDecay，不清零）；`habitWeekLog` 本周 done/target；今日行 `📈 本周 x/y · 强度z%`；习惯不抢各流 Top1（`todayAggregatedPool` 内 Top1 是习惯则换首个非习惯） |
+| **v7 / v8.45 习惯分轨 + 触发线索** | `timesPerWeek` / `habitStreaks` / `habitStrength`；节点 `anchor`（习惯叠加）；`meta.habitAnchorFired`；完成文案命中线索或点「线索到了」→ 标记已触发 + toast；清单按已触发优先；习惯不抢各流 Top1 |
 | **v7 计划带宽** | `meta.planShare{wfId:%}`；项目设置弹窗 `#wfmShare`；`planVsActual` 近 7 天 executionLog 按流聚合 act/est；`#planShare`（hero 上）`renderPlanShareStrip`：计划条（灰）叠实际条（彩）+ 对齐/超投/不足 tag |
 | **v7 KR 信心** | 节点 `conf`(0-5)/`confNote`/`confAt`；metricsStrip KR pill 内 💪 按钮 prompt 打卡；月/季回顾 okr 行显示信心；`computePeriodStats` 增 `progressed`/`stalled`（本周期 touched/完成/指标）；月/季回顾「🎯 目标前进了没有」区块（✅有前进 / ⏸原地） |
 | **v7 MIT 精力拖拽** | 今日行 `draggable`；`#todaySlots` 时段列 `.drop-slot`（`data-slotdrop`），精力高峰列 `.peak`（⚡标记，来自 `energyCurve().peak`→ENERGY_BUCKETS 映射）；dragover/drop → 钉 `n.slot`；MIT 块上 `.mit-energy` 提示是否在高峰 |
-| **v7 晚总结处置** | `meta.eveningDispo{dk|wf|node: action}`；晚总结未完成行三按钮：继续（deadline=明天+scale=day）/ 改期（prompt→parseDeadline）/ 放弃（done+dropped）；`renderParkedStrip` 配合 |
+| **v7 / v8.44 晚总结处置** | `meta.eveningDispo{dk|wf|node: action}`；继续=deadline 明天 + 今日 `time`→明日 `planDate`（离今夜未完成池）/ 改期 / 放弃；peach 移动用 `eveningWrappedToday`+`todayDoneStreamHtml` 收工态，避免简洁模式藏 checklist 后主屏空白 |
 | **v8 节点工厂** | `newNode(partial)` 统一字段（含 source/_manualIm/_manualUr/dropped）；所有新节点走工厂（parseText/insertChildren/adoptPendingAction/generatePlanFromSteps/clarifyInbox→appendActionLeaf）；`source` 标记来源（parse/wizard/inbox/review/insert） |
 | **v8 手动优先** | `_manualIm/_manualUr`：四象限拖拽 + 树形行内 im/ur 输入设置；`applySuggestions` 不再覆盖手动值；树形行内新增 `.trow-im/.trow-ur` |
 | **v8 树形拖拽换父** | `.trow` 行 draggable → 拖到另一行挂为其子（防环校验 + confirm） |
@@ -104,7 +110,7 @@
 | **v6.4 Q2 目标线** | `meta.q2Target`（默认 50，10-90 可调）；`renderTimeAudit` 加 `.ta-q2` 块（达成✓/偏低/严重不足三档）；周回顾「核心 vs 救火」下加 Q2 时间行（**v8.36** 起用 `timeAuditBetween(range)` 与回顾同窗，不再滚动近 N 天） |
 | **v8.36 周计划/回顾准确性** | ①`computePeriodStats` 跨未归档项目 + `isUnderTopInTree` ②`timeAuditBetween` + Q2/autoWeekDraft 同窗 ③周回顾保存 `rocksDoneSnapshot`（entry+weekPlans），历史 tab 有快照则冻结履约 ④`purgeNodeRefs` 石头双键 wfId+nodeId（旧无 wfId 仍按 nodeId）⑤`weekPlanCandidates` 排除 `recur`/`role=habit`/`isRecurringTask`；单测 `unit-v836-week-review` + `verify-v836` |
 | **v6.4 习惯 anchor** | 节点 `anchor` 字段（⚓习惯叠加，「在X之后」）；今日行 ⚓ 按钮行内编辑；执行区习惯按 anchor 聚类（`.habit-anchor-h` 分组标题），未设的沉底提醒；晨计划 `noAnchor` 提醒补设 |
-| **v6.4 快捷键+番茄暂停** | 全局 keydown：`1/2/3` 切三视图、`t` 今日、`c` `quickCapture()`（切今日+focus #ibQuick）、空格 `togglePomoPause()`；跳过输入框/修饰键/弹窗开时；番茄 `paused/remainMs` 字段，⏸/▶ 按钮；移动端 `.mtab` 中央 ⚡FAB `#mtabCapture` |
+| **v6.4 / v8.44 快捷键+番茄暂停** | 全局 keydown：`1/2/3` 切三视图、`t` 今日、`c` `quickCapture()`（≤900 / peach 藏条 → `openQuickCaptureModal`，桌面 focus `#ibQuick`）、空格 `togglePomoPause()`；移动端 `.mtab` 中央 ⚡FAB `#mtabCapture` |
 | **v6.5 承诺卡** | 周计划 wpSave → `openCommitCard(wk,picks)`（石头清单+意图 textarea），「✍️我承诺」才落库 `weekPlans[wk]={rocks,intent,committedAt}`；周回顾 stats pane 开头 `.wr-commit` 对照块（履约 doneN/total + 逐条 ✅/○，仅 week 周期） |
 | **v6.5 梯度冲刺** | `renderHero` 中 `subtreeProgress(top).pct>=80` → `.pill-sprint`「🔥冲刺·还剩N个叶子」（目标梯度效应） |
 | **v6.5 深潜块** | 英雄卡番茄 25/50/90′ 三档（btnPomo25/50/90）；`scorePomoItem` 加权 ≥50+4、≥90+6；`renderPomoBar` `pomoMode` 按分钟显 🍅专注/长专注/🌊深潜（BRAC/ultradian） |
@@ -156,6 +162,10 @@
 
 ## Patterns
 - **移动排版门禁 `@goalflow-mobile-layout`**：改 ≤900 布局 / 修错位·孤行·溢出时必读 `.cursor/skills/goalflow-mobile-layout/`（SKILL + `references/checklist.md`）；规则硬挂 `10-frontend.mdc`；独立手机态、`min-width:0`、禁 `overflow:hidden` 裁内容、触控 40–44px、约 360/900 自检；与 engineering 分工=本 skill 管布局视觉
+- v8.46：**简洁模式藏区例外**——`body.simple-mode` 默认藏 `#zoneAttention`；有待澄清时 `has-inbox-pend` CSS 强制显示 + `revealInboxClarify` 展开并滚到 `#inboxPanel`；peach 关注卡补 📥。**模板预填**用 `setForce`（空值才写的 `set` 换模板名不变）。**进度条→总览叶子清单** `data-peach-po`/`data-po` → `openProjectOverview`
+- v8.43：**移动顶栏只留 ☰**——`.tb-more` ≤900 隐藏；`#sideSearch/#sideMode/#sideExportIcs/#sideImportJson` 进抽屉；能量卡改 `peach-m-card--energy` 置流底；`peachMitInlineHtml` 外显 `🕐 开始`；展开区 `.today-del` 改为 `width:auto`（根因=v8.32 通栏 `width:100%`）；`modalHeadHtml` 加 `.mh-main`，`confirmModal` 强制绑 `.mh-x`
+- v8.42：**桌面 peach 可维护项目**——`renderPeachWorkflowBar` 补 `data-peach-edit`→`openWorkflowMetaModal('edit')`（删除在弹窗）；`#view-today` 取消 760 限宽；MIT `::before` 色条；链路 `chain-on` 单侧金边、`chain-dim` 不用整行 opacity；脉搏 `#todayPulse.today-pulse--head` 置顶（peach 仍用四格 pulse，CSS 藏 head）
+- v8.41：**移动今日去重**——顶栏只留 ☰+唯一 `⋯`（`#btnSearchMore`）；peach-nav 与 mtab 四视图不双挂；四格 `#peachTodayPulse`/`#peachTodaySub` 仅桌面；移动主屏=`peach-m-card`（能量常显→MIT→时间流→关注）+ `peach-exec-all`；`#todayPulse` 瘦成进度条+下一项
 - v8.36：**周/回顾数字同源**——完成统计=跨 `activeWorkflows`；Q2/执行草稿=`timeAuditBetween(periodRange)`；履约历史=`rocksDoneSnapshot`（保存回顾时冻结，避免 habit 复位/事后勾选改写）；删节点清石头必须 `wfId+nodeId`；大石头候选禁止 habit/recur（done 会复位永远勾不上）
 - v8.35：**入口权威表**——视图=rail/mtab；仪式·回顾·历史·设置=侧栏（移动 ☰）；备份/ICS/明暗=顶栏⋯；情境 CTA 可保留（周回顾横幅、AI 新建）。同语义跳转钮禁止再挂第二份（已砍：侧栏四视图、顶栏回顾/设置、规划备份与去AI、aiOpenPlan、闹钟菜单晨晚周历史、progressChipFoot）
 - v8.33：**洞察页滚动卡顿 = 嵌套纵向滚动抢手势**——`#canvasWrap` 在移动端 `overflow-y:hidden` + 默认 `.fit`，上下只交给 `.main-scroll`；原始尺寸仅保留横向 `pan-x`。**占空间帮助文案优先「?」弹层**而非常驻 legend/details。**移动底栏收敛**：规划不再占 mtab，挂 AI 内 `ai-plan-subnav`；`switchView('plan')` 时底栏仍点亮 `ai`（桌面 rail 保留规划）
@@ -206,7 +216,8 @@
 - v8.29：**简洁模式误伤修复**——不整藏 `#heroWrap`（仅空闲无番茄时藏），保留 `#inboxCapture`；项目设置去掉工作日/周末小时双轨，日预算由 wins 派生；AGENTS/核心规则/DESIGN 改「六处 ?v=」；**今日脉搏** `#todayPulse`/`renderTodayPulse`；**洞察** `#quadPanel`/`#historyPanel` 改 `<details>` 默认折 + `zoneOpenPref`；**AI 枢纽** `#panelAIHub`（usage strip + 新建项目/设置/SMART CTA + 恢复 suggest/context）；verify-v829
 - v8.38：**暖桃交互对齐 X/E（peach only）**——`openPeachStreamSheet`（时间流≠一点完成）；左栏 `renderPeachWorkflowBar` 项目卡（3A 切项目/规划树）；1C 藏 `#sideHistory`+`#sideTree`；正文 `peach-hero`+`peach-pulse`；移动 E 轴主屏+`#peachExecAll` 全量清单（2A）；verify-v838
 - v8.39：**暖桃桌面正文 X 分区**——`#todaySlots.peach-slots` 内 `peach-section--exec` / `--habits`；`today-row--peach`+`peach-row-amt`（⋯/🍅 保留）；`#peachTodaySub`；`#view-today` max 760px；verify-v839
-- v8.40：**暖桃移动排版门禁**（`goalflow-mobile-layout`）——去双顶栏；`openPeachStreamSheet` 关闭钮 `closeId`+`openModalMask` `.mh-x` 兜底；mobile.css §50 触控/换行/脉冲 2 列；verify-v840
+- v8.41：**移动今日去重**——顶栏 ☰+唯一 `⋯`（搜索并入）；藏 peach-nav 与四格脉搏/跨项目行；能量卡常显+分区卡片；底脉搏瘦条；verify-v841
+- v8.40：**暖桃移动排版门禁**（`goalflow-mobile-layout`）——去双顶栏；`openPeachStreamSheet` 关闭钮 `closeId`+`openModalMask` `.mh-x` 兜底；mobile.css §50 触控/换行；verify-v840
 - v8.37：**暖桃壳 `data-theme=peach`**——顶栏 `peach-topbar`+三栏 `peach-body`（藏 rail）；`mountPeachShellChrome` 顶栏槽迁移/还原；今日 `renderTodayAside`+`renderTodayTimelineStreamHtml`（右栏 `#todayAside`、移动 `#todayMobileStream` ≤1100px）；peach 下藏清单内 `.today-timeline.fold`；默认主题仍 linear；verify-v837
 - v8.30：**P1/P2 抛光**——`gfIcon`+静态 `.gf-icon` 导航；大石头 `rowChrome`+✓/○；树 `trow-more` `aria-expanded`；`svgDimStroke/Fill*` 浅色图；MIT/分区文案去 emoji；verify-v830
 - v8.22：**重复 UI 壳优先抽 helper**——`buildModalHtml`+`openModalMask`；并行会话撞车顺延版本号

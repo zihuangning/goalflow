@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <script>try { var d = document.documentElement; d.dataset.theme = localStorage.getItem('goalflow.theme') || 'linear'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark' } catch (e) { document.documentElement.dataset.theme = 'linear'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=8.40">
+  <link rel="stylesheet" href="assets/css/main.css?v=8.46">
 </head>
 
 <body>
@@ -77,7 +77,12 @@
       <button type="button" class="si" id="sideHistory">📜 历史</button>
       <div class="slabel">设置</div>
       <button type="button" class="si" id="sideSettings">⚙ 基础设置</button>
+      <!-- v8.43：移动顶栏去掉 ⋯，搜索/明暗/备份类并入 ☰ 抽屉 -->
+      <button type="button" class="si m-only" id="sideSearch">🔍 搜索</button>
+      <button type="button" class="si m-only" id="sideMode">☾ 明暗</button>
+      <button type="button" class="si m-only" id="sideExportIcs">📅 导出 ICS</button>
       <button type="button" class="si peach-side-backup" id="peachSideBackup">💾 备份数据</button>
+      <button type="button" class="si m-only" id="sideImportJson">📂 恢复数据</button>
       <div class="slabel slabel-tree">目标树 <span class="sprog" id="sideProg"></span></div>
       <div class="side-tree" id="sideTree">
         <div class="si dim">解析后在此显示目标树</div>
@@ -96,13 +101,16 @@
         </div>
         <div class="spacer"></div>
         <div class="topbar-actions">
-          <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost" id="btnSearch"
+          <!-- 桌面常显搜索；移动并入下方唯一 ⋯，避免顶栏双溢出钮 -->
+          <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost d-only" id="btnSearch"
             title="全局搜索任务 / 标签 / 等待备注（Ctrl+K 或 /）">🔍<span class="btn-lbl"> 搜索</span></button>
           <!-- v8.19: 移动端项目入口统一抽屉 #wfBar，顶栏不再放「项目」 -->
           <details class="tb-more" id="tbMoreMenu">
-            <summary title="更多操作"></summary>
+            <summary title="更多：搜索 / 明暗 / 备份"></summary>
             <div class="tb-drop">
-              <!-- v8.35：回顾/设置改走侧栏（桌面常显 / 移动 ☰），⋯ 只留主题与备份类 -->
+              <!-- v8.41：移动顶栏只留一颗 ⋯（搜索+主题备份）；回顾/设置仍走 ☰ 侧栏 -->
+              <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost m-only" id="btnSearchMore"
+                title="全局搜索任务 / 标签 / 等待备注">🔍 搜索</button>
               <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost mode-btn" id="modeToggle"
                 title="切换深色 / 浅色">☾ 明暗</button>
               <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost" id="btnExportIcs"
@@ -139,6 +147,8 @@
           <div class="hero-wrap" id="heroWrap">
             <div class="pomo-bar" id="pomoBar" aria-live="polite"></div>
           </div>
+          <!-- v8.42：进度脉搏改置顶（桌面一眼看到完成感；peach 仍用上方四格 peachTodayPulse，本条 CSS 隐藏） -->
+          <div class="today-pulse today-pulse--head" id="todayPulse" aria-live="polite"></div>
 
           <!-- 区 1 · 执行：现在做什么（唯一动作路径） -->
           <section class="panel today-panel zone-exec" id="todayPanel">
@@ -214,9 +224,6 @@
             </div>
           </details>
 
-          <!-- v8.32：进度脉搏移到今日首页底部（移动端首屏先看 MIT；桌面同样落底不挡执行） -->
-          <!-- v8.35：叶子进度并入 todayPulse，去掉重复 progressChipFoot -->
-          <div class="today-pulse today-pulse--foot" id="todayPulse" aria-live="polite"></div>
         </section>
 
         <!-- ══ 视图 2：目标规划（输入 / 树形 / SMART） ══ -->
@@ -316,14 +323,14 @@
                   <option value="day">每日</option>
                 </select>
               </div>
-              <div class="canvas-opt">
-                <label><input id="showNoise" type="checkbox" checked> 显示噪音（不重要不紧急）</label>
+              <div class="canvas-toolbar">
+                <label class="canvas-opt"><input id="showNoise" type="checkbox" checked> 显示噪音（不重要不紧急）</label>
+                <button type="button" class="gf-btn gf-btn--primary gf-btn--cool gf-btn--sm ex-btn" id="btnExport">导出 PNG</button>
               </div>
               <div class="rhythm" id="rhythm"></div>
               <div class="canvas-wrap" id="canvasWrap">
                 <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg"></svg>
                 <div id="vizAlt" class="viz-alt"></div>
-                <button type="button" class="gf-btn gf-btn--primary gf-btn--cool ex-btn" id="btnExport">导出 PNG</button>
               </div>
             </div>
 
@@ -485,11 +492,11 @@
   <!-- 等待 / 阻塞 + 催办日期 -->
   <div class="modal-mask" id="parkModal"></div>
 
-  <script src="assets/js/gf-tokens.js?v=8.40"></script>
-  <script src="assets/js/gf-demos.js?v=8.40"></script>
-  <script src="assets/js/gf-model.js?v=8.40"></script>
-  <script src="assets/js/gf-ui.js?v=8.40"></script>
-  <script src="assets/js/app.js?v=8.40"></script>
+  <script src="assets/js/gf-tokens.js?v=8.46"></script>
+  <script src="assets/js/gf-demos.js?v=8.46"></script>
+  <script src="assets/js/gf-model.js?v=8.46"></script>
+  <script src="assets/js/gf-ui.js?v=8.46"></script>
+  <script src="assets/js/app.js?v=8.46"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

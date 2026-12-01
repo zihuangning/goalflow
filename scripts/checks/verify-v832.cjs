@@ -12,12 +12,14 @@ const uiJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-ui.js'), 'utf8');
 
 console.log('== v8.32 核查 ==');
 
-// 1) 进度在今日底部
+// 1) 进度脉搏仍在今日视图（v8.42 起改置顶；不再要求在 checklist 之后）
 {
   const todaySec = html.slice(html.indexOf('id="view-today"'), html.indexOf('id="view-plan"'));
   const pulseAt = todaySec.indexOf('id="todayPulse"');
-  const checklistAt = todaySec.indexOf('id="todayChecklist"');
-  (pulseAt > checklistAt && pulseAt > 0 ? L.ok : L.bad)('todayPulse 在 checklist 之后（首页底部）', 'pulse@' + pulseAt + ' checklist@' + checklistAt);
+  const panelAt = todaySec.indexOf('id="todayPanel"');
+  (pulseAt >= 0 ? L.ok : L.bad)('todayPulse 仍在今日视图', 'pulse@' + pulseAt);
+  // v8.42：脉搏在执行面板之前（置顶）
+  (pulseAt >= 0 && panelAt > pulseAt ? L.ok : L.bad)('todayPulse 在 todayPanel 之前（置顶）', 'pulse@' + pulseAt + ' panel@' + panelAt);
   // v8.35：progressChipFoot 去掉，叶子进度并入 todayPulse / 顶栏 chip
   L.assertNotContains('不再双写 progressChipFoot', 'id="progressChipFoot"', html);
   L.assertFnContains('renderProgress 不再写 foot', 'renderProgress', 'progressChip');

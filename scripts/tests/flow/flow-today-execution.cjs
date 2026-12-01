@@ -30,6 +30,8 @@ const stubs = {
   stampNodeTimeDk: (n, dk) => { if (!n) return; if (n.time) n.timeDk = dk || stubs.dateKey(); else n.timeDk = ''; },
   appendActionLeaf: (text, opts) => { const node = { id: 'leaf' + (++stubs.__nid), parentId: 'root', text, scale: 'day', estimateMinutes: (opts && opts.est) || 30 }; stubs.state.nodes.push(node); return node; },
   wfTimeWindows: wfId => [{ start: '19:00', end: '22:00', mins: 180 }],
+  // 固定空闲点，避免墙钟已过 19–22 窗口时 nextFreeTimeToday 返回 null 导致用例红
+  nextFreeTimeToday: () => '19:00',
   __ac: 0, __sw: [], __undo: null, __nid: 0,
   state: {
     activeWorkflowId: 'wf1',
@@ -44,7 +46,8 @@ const stubs = {
 };
 stubs.state.workflows[0].nodes = stubs.state.nodes;
 
-const ctx = L.buildCtx(['nextFreeTimeToday', 'promoteNodeToToday', 'clarifyInbox', 'adoptPendingAction'], stubs);
+// nextFreeTimeToday 只走 stub（勿列入 buildCtx 提取，否则实函数会遮蔽 stub）
+const ctx = L.buildCtx(['promoteNodeToToday', 'clarifyInbox', 'adoptPendingAction'], stubs);
 const s = stubs.state;
 
 // ① Backlog 提到今天 → scale=day + 自动排 19:00 + planDate 清
