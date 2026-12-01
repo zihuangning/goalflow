@@ -37,12 +37,13 @@ L.assertContains('ai-plan-subnav 样式', '.ai-plan-subnav', mobCss);
 L.assertFnContains('规划时底栏点亮 AI', 'switchView', "name === 'plan') ? 'ai'");
 L.assertFnContains('syncAiPlanSubnav', 'syncAiPlanSubnav', 'dataset.aiPlan');
 L.assertContains('init 绑子导航', 'bindAiPlanSubnav()', appJs);
-// 底栏：今日 | FAB | 洞察 | AI（无独立规划键）
+// 底栏：v8.55 五键（今日|规划|捕捉|洞察|AI）
 {
   const mtab = html.slice(html.indexOf('class="mtab"'), html.indexOf('</nav>', html.indexOf('class="mtab"')));
-  L.assertNotContains('mtab 无独立规划键', 'data-nav="plan"', mtab);
+  L.assertContains('mtab 有规划', 'data-nav="plan"', mtab);
   L.assertContains('mtab 有 AI', 'data-nav="ai"', mtab);
   L.assertContains('mtab 有洞察', 'data-nav="insights"', mtab);
+  L.assertContains('mtab 捕捉', 'id="mtabCapture"', mtab);
 }
 // 桌面 rail 仍保留规划
 L.assertContains('rail 仍有规划', 'data-nav="plan"', html);

@@ -15,7 +15,7 @@ console.log('== v8.37 核查 ==');
 L.assertContains('index #todayAside', 'id="todayAside"', html);
 L.assertContains('index #todayMobileStream', 'id="todayMobileStream"', html);
 L.assertContains('index peach-topbar', 'peach-topbar', html);
-L.assertContains('themeSelect peach', 'value="peach"', html);
+L.assertContains('peach 默认主题', "dataset.theme = 'peach'", html);
 
 L.assertContains('tokens.css peach theme', "[data-theme='peach']", tokensCss);
 L.assertContains('gf-tokens THEMES.peach', 'peach:', tokensJs);

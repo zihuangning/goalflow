@@ -16,54 +16,8 @@
 
   /* 每主题 × 每模式：PALETTE_UR(冷→暖 5 级) + noise + COLORS */
   const THEMES = {
-    linear: {
-      label: 'Linear',
-      dark: {
-        PALETTE_UR: ['#5e6ad2', '#3fb9b3', '#4cb782', '#e09a4f', '#eb5757'],
-        noise: '#7c8295',
-        COLORS: {
-          accent: '#5e6ad2', accent2: '#3fb9b3',
-          gold: '#e8b84a', goldSoft: '#f5d78a',
-          svgGlow: '#5e6ad2', scaleLabel: '#8a93e6',
-          smartGap: '#c5d0f5', gradSmartDot: ['#f5d78a', '#5e6ad2'],
-        },
-      },
-      light: {
-        PALETTE_UR: ['#5a64d0', '#2ea8a0', '#3da06e', '#d08a35', '#e04848'],
-        noise: '#9aa0ae',
-        COLORS: {
-          accent: '#5e6ad2', accent2: '#2ea8a0',
-          gold: '#d4a017', goldSoft: '#e8c558',
-          svgGlow: '#5e6ad2', scaleLabel: '#5e6ad2',
-          smartGap: '#4a5468', gradSmartDot: ['#d4a017', '#5e6ad2'],
-        },
-      },
-    },
-    raycast: {
-      label: 'Raycast 玻璃（预览）',
-      dark: {
-        PALETTE_UR: ['#8a63ff', '#63b3ff', '#63dc96', '#e8b84a', '#ff6363'],
-        noise: '#8e8e9a',
-        COLORS: {
-          accent: '#ff6363', accent2: '#8a63ff',
-          gold: '#e8b84a', goldSoft: '#f5d78a',
-          svgGlow: '#8a63ff', scaleLabel: '#b39aff',
-          smartGap: '#e5d9ff', gradSmartDot: ['#f5d78a', '#8a63ff'],
-        },
-      },
-      light: {
-        PALETTE_UR: ['#7a52e8', '#4a9ae8', '#35b578', '#d4a017', '#e04848'],
-        noise: '#a5a2b2',
-        COLORS: {
-          accent: '#e04848', accent2: '#7a52e8',
-          gold: '#d4a017', goldSoft: '#e8c558',
-          svgGlow: '#8a63ff', scaleLabel: '#7a52e8',
-          smartGap: '#5a5470', gradSmartDot: ['#d4a017', '#8a63ff'],
-        },
-      },
-    },
     peach: {
-      label: '暖桃 · 小满（预览）',
+      label: '小满 · 暖桃',
       dark: {
         PALETTE_UR: ['#5b7fd6', '#d88e73', '#5a9a6a', '#e89a4a', '#e86a99'],
         noise: '#b5a59c',
@@ -85,32 +39,9 @@
         },
       },
     },
-    rpg: {
-      label: 'RPG 游戏（预览）',
-      dark: {
-        PALETTE_UR: ['#a78bfa', '#60a5fa', '#4ade80', '#fb923c', '#f87171'],
-        noise: '#8a7fa0',
-        COLORS: {
-          accent: '#a78bfa', accent2: '#4ade80',
-          gold: '#f5c518', goldSoft: '#ffe27a',
-          svgGlow: '#a78bfa', scaleLabel: '#c4b5fd',
-          smartGap: '#e9d5ff', gradSmartDot: ['#ffe27a', '#a78bfa'],
-        },
-      },
-      light: {
-        PALETTE_UR: ['#8a6ae0', '#4a8ae0', '#2fa35c', '#e07830', '#e04848'],
-        noise: '#a89cc0',
-        COLORS: {
-          accent: '#7c5cd6', accent2: '#2fa35c',
-          gold: '#d4a017', goldSoft: '#e8c558',
-          svgGlow: '#a78bfa', scaleLabel: '#7c5cd6',
-          smartGap: '#5c5470', gradSmartDot: ['#d4a017', '#a78bfa'],
-        },
-      },
-    },
   };
 
-  const DEFAULT_THEME = 'linear';
+  const DEFAULT_THEME = 'peach';
   const DEFAULT_MODE = 'dark';
 
   function read(key, fallback, valid) {
@@ -122,7 +53,8 @@
     }
   }
 
-  let theme = read(THEME_STORAGE, DEFAULT_THEME, (v) => !!THEMES[v]);
+  let theme = read(THEME_STORAGE, DEFAULT_THEME, (v) => v === 'peach');
+  if (theme !== 'peach') { theme = 'peach'; store(THEME_STORAGE, 'peach'); }
   let mode = read(MODE_STORAGE, DEFAULT_MODE, (v) => v === 'dark' || v === 'light');
 
   let palette = THEMES[theme][mode] || THEMES[theme].dark;

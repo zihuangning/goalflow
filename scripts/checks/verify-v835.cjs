@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const L = require('./lib.cjs');
+/* ROOT 供 v8.51 后备份入口断言 */
 
 const html = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
 const uiJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-ui.js'), 'utf8');
@@ -34,7 +35,8 @@ L.assertNotContains('规划无备份 JSON2', 'id="btnExportJson2"', html);
 L.assertNotContains('规划无去 AI 按钮', "switchView('ai')\">🤖", html);
 L.assertNotContains('AI 无 aiOpenPlan', 'id="aiOpenPlan"', html);
 L.assertContains('AI 子导航仍在', 'data-ai-plan="plan"', html);
-L.assertContains('备份仍在顶栏', 'id="btnExportJson"', html);
+// v8.51：备份迁入基础设置（顶栏不再放导出 JSON）
+L.assertContains('备份在设置内', 'setExportJson', fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-ui.js'), 'utf8'));
 
 // 闹钟菜单瘦身
 L.assertFnContains('闹钟菜单无晨计划项', 'renderTodayAlarmBar', 'btnRitualTimes');

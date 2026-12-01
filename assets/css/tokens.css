@@ -33,6 +33,19 @@
   --btn-radius: calc(var(--site-radius, 12px) * 0.5);
   --btn-on-dark: #0b0c10;
   --btn-on-gold: #1a1206;
+
+  /* v8.56：模块底色同色系分层（解析时跟随当前 --panel / 强调色） */
+  --panel-tint-focus: color-mix(in srgb, var(--gold) 11%, var(--panel));
+  --panel-tint-exec: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  --panel-tint-habit: color-mix(in srgb, var(--accent-2) 9%, var(--panel));
+  --panel-tint-status: color-mix(in srgb, var(--accent-2) 7%, var(--panel));
+  --panel-tint-alert: color-mix(in srgb, var(--ur4) 8%, var(--panel));
+  --panel-tint-backlog: color-mix(in srgb, var(--muted) 16%, var(--panel));
+  --panel-tint-plan: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  --panel-tint-insight: color-mix(in srgb, var(--ur1) 7%, var(--panel));
+  --panel-tint-ai: color-mix(in srgb, var(--accent-2) 8%, var(--panel));
+  --panel-tint-history: color-mix(in srgb, var(--gold) 6%, var(--panel));
+  --panel-tint-rocks: color-mix(in srgb, var(--gold) 9%, var(--panel));
 }
 
 /* ===== 默认主题：linear（参考 Linear 深色工作台） ===== */

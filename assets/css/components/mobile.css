@@ -298,8 +298,9 @@
     overflow-x: hidden;
     touch-action: manipulation;
   }
+  /* v8.55：洞察精力流向图占屏过高 → 收紧默认高度 */
   .canvas-panel .canvas-wrap {
-    min-height: min(52vh, 360px);
+    min-height: min(32vh, 240px);
   }
 
   /* 主内容区底部留出底部 tab 高度（含刘海屏安全区） */
@@ -1923,7 +1924,8 @@
     border-right: 1px solid var(--stroke);
   }
   .side.open { transform: none; }
-  .drawer-head {
+  .drawer-head,
+  .drawer-head.m-only {
     display: flex; align-items: center; justify-content: space-between;
     padding: 2px 2px 10px;
   }
@@ -1943,15 +1945,19 @@
   body .drawer-scrim { display: block; }
   body .drawer-scrim.on { opacity: 1; pointer-events: auto; }
 
-  /* —— 底部 tab：原生指示条 + 更清楚的字号 —— */
-  .mtab { padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  /* —— 底部 tab：五键等宽（v8.55，对齐小满 bottom-nav） —— */
+  .mtab { padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); gap: 0; }
   .mtab-btn {
     position: relative;
-    padding: 4px 0 2px;
-    font-size: 13px !important;
-    gap: 4px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 20%;
+    padding: 6px 2px 4px;
+    font-size: 10px !important;
+    gap: 3px;
   }
-  .mtab-btn .mtab-ic { font-size: 19px; }
+  .mtab-btn .mtab-ic { font-size: 17px; }
+  .mtab-btn.mtab-capture .mtab-ic { color: var(--theme, var(--accent)); }
   .mtab-btn.on { background: transparent; }
   .mtab-btn.on::after {
     content: '';
@@ -2207,7 +2213,7 @@
     padding: 10px 12px;
   }
 
-  /* 大石头 / 情境筛选：折行 → 单行横滑（与提醒条同一模式） */
+  /* 本周重点 / 情境筛选：折行 → 单行横滑（与提醒条同一模式） */
   .today-rocks, .today-ctx-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2626,42 +2632,71 @@
     gap: 8px;
     margin-bottom: 8px;
   }
-  [data-theme='peach'] .peach-m-card--energy .peach-energy-card {
-    margin: 0;
-    padding: 12px 14px;
-  }
-  [data-theme='peach'] .peach-energy-hd {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  [data-theme='peach'] .peach-energy-tag {
-    background: var(--panel);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-  [data-theme='peach'] .peach-m-card--energy .peach-big {
-    font-size: 26px;
-    margin: 6px 0 10px;
-  }
   [data-theme='peach'] .peach-m-tip--slim {
     margin: 10px 0 0;
     padding: 8px 10px;
     font-size: 12px;
     line-height: 1.35;
   }
-  [data-theme='peach'] .peach-m-card--focus .peach-mit-inline {
-    margin: 0;
+  /* v8.55：进度并入今日头；MIT+接着做同卡；余力瘦条 */
+  [data-theme='peach'] .peach-m-card--head .pth-card--embed {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: var(--peach-soft, var(--panel-strong));
+    border-radius: 12px;
+  }
+  [data-theme='peach'] .peach-m-card--head .pth-line--main { margin-bottom: 8px; }
+  [data-theme='peach'] .peach-energy-slim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin: 0 0 8px;
+    padding: 6px 0 2px;
+    border-top: 1px dashed var(--stroke-soft, var(--stroke));
+    font-size: 12px;
+    color: var(--ink-2);
+    min-width: 0;
+  }
+  [data-theme='peach'] .peach-energy-slim-k {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  [data-theme='peach'] .peach-energy-slim-v {
+    font-size: 16px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  [data-theme='peach'] .peach-energy-slim-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--muted);
+  }
+  [data-theme='peach'] .peach-segs--slim {
+    flex: 1 1 100%;
+    margin: 2px 0 0;
+  }
+  [data-theme='peach'] .peach-segs--slim i {
+    height: 5px;
+  }
+  [data-theme='peach'] .peach-m-card--day .peach-mit-inline {
+    margin: 0 0 10px;
     background: var(--peach-soft, var(--panel-strong));
   }
-  [data-theme='peach'] .peach-m-card--stream .peach-timeline { margin-top: 0; }
-  [data-theme='peach'] .peach-m-card--stream .peach-t-item { margin-bottom: 10px; }
+  [data-theme='peach'] .peach-m-card--day .peach-mit-inline--compact {
+    padding: 10px 12px;
+  }
+  [data-theme='peach'] .peach-day-rest-h {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 4px 0 8px;
+  }
+  [data-theme='peach'] .peach-m-card--day .peach-timeline { margin-top: 0; }
+  [data-theme='peach'] .peach-m-card--day .peach-t-item { margin-bottom: 10px; }
   [data-theme='peach'] .peach-m-card--attn .peach-m-fold { margin: 0; }
+  [data-theme='peach'] #peachTodayHead { display: none !important; }
   [data-theme='peach'] .peach-m-fold summary {
     min-height: 40px;
     align-items: center;
@@ -2715,6 +2750,28 @@
   [data-theme='peach'] .modal { width: min(640px, 100%); max-height: min(88dvh, 100%); }
   [data-theme='peach'] .modal-head { align-items: center; }
   [data-theme='peach'] .modal-head .mh-x { position: relative; z-index: 2; touch-action: manipulation; }
+
+  /* v8.53：汇总内联 + 顶栏总览 — 窄屏防溢出、心情钮触控 */
+  [data-theme='peach'] .today-hub-panel,
+  [data-theme='peach'] .thub-page,
+  [data-theme='peach'] .peach-today-head {
+    max-width: 100%;
+    min-width: 0;
+  }
+  [data-theme='peach'] .pth-line,
+  [data-theme='peach'] .thub-page-tools {
+    min-width: 0;
+  }
+  [data-theme='peach'] .pth-mood-btn {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  [data-theme='peach'] .thub-sched--merged,
+  [data-theme='peach'] .thub-leaves {
+    max-width: 100%;
+    min-width: 0;
+  }
 
   /* 非 peach：置顶脉搏瘦条 */
   .today-pulse--head,

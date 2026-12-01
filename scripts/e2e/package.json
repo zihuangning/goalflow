@@ -1,0 +1,11 @@
+{
+  "name": "goalflow-e2e",
+  "private": true,
+  "description": "可选第 5 层：Playwright 双视口（不污染主仓零依赖约定）",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

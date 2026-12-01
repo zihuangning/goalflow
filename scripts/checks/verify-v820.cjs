@@ -35,12 +35,12 @@ L.assertContains('mobile §49', '移动端：顶栏去闹钟仪式', mobile);
 L.assertContains('藏闹钟条', '#todayAlarmBar', mobile);
 L.assertContains('仪式抽屉常显', 'class="si" id="sideMorning"', html);
 
-// ④ 底栏：v8.33 起 今日|捕捉|洞察|AI（规划进 AI 子导航）；本文件断言重定向
+// ④ 底栏：v8.55 五键（今日|规划|捕捉|洞察|AI）
 L.assertContains('底栏今日', 'data-nav="today"', html);
-L.assertNotContains('底栏无独立规划', 'mtab-btn" data-nav="plan"', html);
+L.assertContains('底栏规划', 'mtab-btn" data-nav="plan"', html);
 L.assertContains('底栏洞察', 'mtab-btn" data-nav="insights"', html);
 L.assertContains('底栏 AI', 'mtab-btn" data-nav="ai"', html);
-L.assertContains('捕捉 FAB', 'id="mtabCapture"', html);
+L.assertContains('捕捉键', 'id="mtabCapture"', html);
 L.assertContains('规划挂 AI 子导航', 'data-ai-plan="plan"', html);
 L.assertNotContains('无更多 sheet', 'mtabMoreSheet', html);
 

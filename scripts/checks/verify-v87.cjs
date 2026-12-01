@@ -21,10 +21,10 @@ L.assertContains('弹窗模板区提示 AI 分解', '创建时 AI 按模板方�
 
 // ② 工作流过滤
 L.assertContains('_wfOnly 持久化读取', "localStorage.getItem('goalflow.todayWfOnly')");
-L.assertFnContains('toggleTodayWfOnly 写持久化', 'toggleTodayWfOnly', "localStorage.setItem('goalflow.todayWfOnly'");
+L.assertFnContains('toggleTodayWfOnly 写过滤', 'toggleTodayWfOnly', 'setTodayWfFilter');
 L.assertFnContains('toggleTodayWfOnly 触发重渲染', 'toggleTodayWfOnly', 'afterChange()');
-L.assertFnContains('英雄卡候选过滤', 'heroGlobalCandidates', 'if (_wfOnly && wf.id !== state.activeWorkflowId) return;');
-L.assertFnContains('今日汇总池过滤', 'todayAggregatedPool', 'if (_wfOnly && wf.id !== state.activeWorkflowId) return;');
+L.assertFnContains('英雄卡候选过滤', 'heroGlobalCandidates', 'todayWfFilterBlocks(wf.id)');
+L.assertFnContains('今日汇总池过滤', 'todayAggregatedPool', 'todayWfFilterBlocks(wf.id)');
 L.assertContains('头部过滤开关按钮', 'id="todayWfOnlyBtn"');
 L.assertContains('开关接线（重绑）', 'wfOnlyEl.onclick = () => toggleTodayWfOnly()');
 L.assertContains('开关样式', '.today-wfonly.on', features);

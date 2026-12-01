@@ -5,11 +5,59 @@
 
 **总量**：随套件增减；含 `unit-v831-features` 与 `verify-v831`。运行见 [TESTING.md](TESTING.md)。
 
+**暖桃今日 · 双视口（≤900px，2026-12-01）**：断口与 `isPeachMobile()` / `isMobileLayout()` 一致（900px）。自动化分层：
+
+| 符号 | 含义 |
+|------|------|
+| U | `scripts/tests/unit/*` |
+| S | `scripts/checks/smoke-*` |
+| V | `scripts/checks/verify-*` |
+| E | `GF_E2E=1 node scripts/e2e/run.cjs`（1280 / 390） |
+| H | 手测（窄屏 360px + 桌面 1280px，见 `@goalflow-mobile-layout`） |
+
+### 双视口用例矩阵（今日页 · 暖桃）
+
+| ID | 场景 | 桌面（>900px）预期 | 移动（≤900px）预期 | U | S | V | E | H |
+|----|------|-------------------|-------------------|---|---|---|---|---|
+| T-01 | 默认进入今日 | 三栏 `peach-body`：项目栏 + 中栏执行 + 右时间流；`peach-nav` 四 Tab 可见；`mtab` 隐藏 | 单顶栏 + 底栏 `mtab`；`peach-nav` 隐藏；无页级横向滚动 | | | v837–842,853 | 壳/导航 | H |
+| T-02 | 点项目卡片过滤 | 左栏 `data-peach-wf`：仅过滤今日行动，不进 hub；`activeWorkflowId` 不因过滤改变 | 同逻辑；不误触 ▲▼；过滤后列表刷新 | unit-v848 | | v850 | | H |
+| T-03 | 今日汇总（内联 hub） | `sideTodayHub` / 汇总入口 → `body.today-sub-hub`；`#todayHubPanel` 显示；`.today-exec-only` 隐藏 | 先 ☰ 开抽屉再点汇总；hub 不溢出；`thub-page` 可滚；`#thubBackExec` 回执行 | | | v851,853 | hub 切换* | H |
+| T-04 | 顶栏总览 `#peachTodayHead` | 叶%/今日进度一行 + 心情/状态/表现；hub 时显示 `pthBackExec` | `pth-line` 折行；心情钮 ≥44px 可点；旧四格 `peachTodayPulse` 不占位 | | | v851,853 | 总览渲染 | H |
+| T-05 | MIT / 执行清单 | 桌面 MIT 色条 `peach-hero`；分区 `peach-section--exec` | `peach-mit-off` 折叠规则；窄行文案不叠、无横滚 | | | v839,841,843 | | H |
+| T-06 | 项目 ▲▼ 顺位 | `applyWorkflowTodayOrderMove` → 确认「重新排程 / 仅改顺序」；顺位影响预算与逾期名额 | 同逻辑；`confirmModal` 脚栏钉底可点、不挡键盘区 | unit-v852 | | v852 | | H |
+| T-07 | 链高亮（默认关） | `prefsChainHighlight` 默认关；开启后仅同项目 `chain-dim` | 长文案行、chip 折行不错位 | | | v850 | | H |
+| T-08 | 快速捕捉 | 弹层 `openQuickCaptureModal` + 默认时间字段 | 移动全屏/脚栏；`cap-fields` 不溢出 | | | v844 | | H |
+| T-09 | 侧栏时间流 / 收工 | 右栏 `renderTodayAside`、完成记录进流 | 能量卡 `peach-m-card--energy`；收工文案「今夜已收工」 | | | v843,844 | | H |
+| T-10 | 规划从 AI 进 | 顶栏/壳直达 `plan` | 底栏仍高亮 **AI**（`isMobileLayout` 分支） | | smoke-v853 | v833 | | H |
+| T-11 | 汇总全量池 vs 过滤 | hub / `openTodayScheduleHub` 用 `respectFilter:false`；合并排期含 `thub-wf-tag` | 与桌面同一数据口径；移动 hub 内「今日只看」跳过滤执行 | unit-v848 | | v850 | hub* | H |
+| T-12 | 顶栏 chips / 设置持久 | `peach-top-chips`、问候与称呼 | 移动藏冗余 `tb-more`/搜索；设置仅存基础设置内备份 | unit-v851 | | v851 | | H |
+
+\* **E2E**：`scripts/e2e/today-viewport.spec.cjs` 覆盖桃主题、导航壳、hub↔执行、总览头、移动心情钮；hub 在 CI 外默认 `GF_E2E=1` 手跑。发版前建议补全 hub 双端绿。
+
+### 高风险缺口追踪（暖桃今日 · v8.50+）
+
+| 缺口 | 风险 | 桌面守护 | 移动守护 | 建议补齐 | 优先 |
+|------|------|----------|----------|----------|------|
+| hub 模式 × 窄屏布局 | 汇总页横滚/折行异常 | `verify-v851` + layout `today-sub-hub` | `verify-v853` + mobile hub/pth | E2E hub 双 project 稳定绿；360px 手测 | P0 |
+| `#peachTodayHead` hub 态 `pthBackExec` | hub 内无法回执行 | `verify-v853` JS | 同左 + mobile 触控 | E2E 断言 hub 时按钮可见 | P0 |
+| v8.50+ 能力未成对 verify | 只守一侧 CSS 回退 | v850 偏逻辑串 | v853 补移动规则 | 新能力：**layout + mobile 各 1 条** verify | P1 |
+| 项目 ▲▼ × `confirmModal` | 移动脚栏点不到/误触 | unit-v852 逻辑 | v843 脚栏；v852 绑定 | smoke：stub confirm 走重排分支；E2E 顺位（可选） | P1 |
+| `isPeachMobile` 分支 vs hub | hub 下仍走移动隐藏脉搏等 | 少 | v841 脉搏并入 head | 手测：hub + 390 宽「心情/执行」同屏 | P1 |
+| 链高亮 × 窄行 | 压暗 + 长文案叠字 | v850 逻辑 | 仅手测 | flow 或 E2E：开链后同项目可见 | P2 |
+| 双视口无行覆盖率 | 渲染回归靠目测 | unit 不覆盖 DOM | verify 字符串 | 维持：**V+S+E+H 四件套**；不引入 jest 行覆盖 | — |
+| `TEST-CASES` 与 v837–846 脱节 | 评审漏测旧 peach 守卫 | verify-v837–846 仍在 checks | 同左 | 大改今日时 grep 上表 ID 全勾 | P1 |
+
+**缺口闭合顺序（推荐）**：① 跑通 `GF_E2E=1` hub 用例（T-03/T-11）→ ② 发版勾选 T-01–T-06 手测 → ③ 新 PR 默认带 verify 双 CSS。
+
 ## 覆盖矩阵
 
 | 模块 | 关键行为 | unit | flow | smoke | verify |
 |---|---|---|---|---|---|
 | 竞品 P0（v8.31） | Skip 换一批/清轮、祖先链、日时间轴投影、休息分钟、收件箱保鲜、`searchAll` | ✅ unit-v831-features 31 | | | ✅ v8.31 |
+| 暖桃今日双视口（v8.53–54） | hub 内联/顶栏总览；`verify-v853` 双 CSS；`smoke-v853` matchMedia 六场景；`GF_E2E` Playwright 1280/390 | | | ✅ smoke-v853 | ✅ v8.53–54 |
+| 项目顺位确认重排（v8.52） | `applyWorkflowTodayOrderMove`：仅改顺序 vs 清空 time 后 `packTodayExecSchedule` | ✅ unit-v852 8 | | | ✅ v8.52 |
+| 今日汇总内联（v8.51） | `#todayHubPanel` + `setTodaySubview`；`#peachTodayHead` 合并进度/心情 | | | | ✅ v8.51 |
+| 今日过滤与全量汇总（v8.50） | 点项目过滤 / 汇总 `respectFilter:false` / 链默认关 | | | | ✅ v8.50 |
 | 移动 UX（v8.32） | 进度落今日底、更多区提醒/开始字段、弹窗脚栏钉底可滚 | | | | ✅ v8.32 |
 | 洞察/导航（v8.33） | canvas 禁纵向嵌套滚+默认 fit；图例「?」弹层；规划并入 AI 子导航（mtab 无 plan） | | | | ✅ v8.33 |
 | 入口收敛（v8.35） | 侧栏无四视图；顶栏无回顾/设置；规划无备份/去AI；AI无aiOpenPlan；闹钟菜单仅通知；无progressChipFoot | | | | ✅ v8.35 |
@@ -181,6 +229,14 @@ C backfill 本批纠偏：AI 直给两个 9:00→写库前纠成 09:00/09:40。
 | verify-v8.34 | — | 仪式历史整页 view-history |
 | verify-v8.35 | — | 冗余入口收敛（侧栏/顶栏/规划/AI/闹钟/进度） |
 | verify-v8.36 | 21 | 跨流统计 / 日历周审计 / 履约快照 / purge 双键 / 候选排除习惯 |
+| verify-v8.50 | — | 今日过滤 vs 汇总全量池 / 链开关 / 捕捉默认字段 |
+| verify-v8.51 | — | 内联 todayHubPanel / peachTodayHead / today-sub-hub |
+| verify-v8.52 | — | applyWorkflowTodayOrderMove + 暖桃 rank 绑定 |
+| verify-v8.53 | — | 今日双视口：layout+mobile hub/pth + 900px 断点与 JS 对账 |
+| verify-v8.54 | — | smoke-v853 + e2e 套件 + TESTING GF_E2E 文档 |
+| smoke-v853 | 6 | isPeachMobile/isMobileLayout 四象限 + matchMedia 异常 + switchView 移动规划 |
+| e2e today-viewport | 5×2 视口 | 桃主题/hub 切换/顶栏总览/移动心情钮（`GF_E2E=1`） |
+| unit-v852-today-wf-order-repack | 8 | 顺位移动 / 可选重排 / confirmRepack 钩 / 边界 |
 | unit-clip-wins | 8 | clipWinsToGlobal 项目窗 ⊆ 全局 |
 | unit-today-sort | 13 | scrubStaleTodayTimes / sortTodayExecEntries 置顶与时间序 |
 | smoke-v8.2 | 15 | 排期回填 5 场景实跑 |

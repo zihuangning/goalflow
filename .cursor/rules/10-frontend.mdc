@@ -19,6 +19,8 @@ alwaysApply: false
 ## 弹窗与确认
 
 - 新弹窗优先 `buildModalHtml` + `openModalMask`；关闭钮用标准 `mh-x`（可点、足够触控）。
+- **脚栏按钮强制靠右**：一律走 `.modal-foot`（`justify-content: flex-end`）；禁止再写靠左的脚栏 flex。手写脚栏也必须用 `modal-foot` 类，勿另造对齐。
+- **组内顺序**：取消/弱化在左、主操作（`primary`）在右；危险操作（`danger`）最右。`buttons` 数组顺序随意，`modalFootHtml` 会规范化；手写 HTML 须自行按此序。
 - 用户确认：`confirmModal`（Promise），**禁止**依赖原生 `confirm`/`alert` 作为唯一路径（WebView 会吞）。
 - 遮罩点击关闭与 Esc 行为与现有 modal 一致。
 

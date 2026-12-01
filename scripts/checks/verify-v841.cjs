@@ -1,4 +1,4 @@
-/* v8.41 移动今日收紧：唯一⋯ / 藏四 Tab·四格脉搏 / 能量卡常显 / 瘦脉搏
+/* v8.41 移动今日收紧（v8.55+：余力瘦条 / 进度头卡）
    运行：node scripts/checks/verify-v841.cjs */
 const fs = require('fs');
 const path = require('path');
@@ -15,9 +15,9 @@ console.log('== v8.41 核查 ==');
 L.assertContains('btnSearchMore in ⋯', 'id="btnSearchMore"', html);
 (/gf-btn--ghost d-only" id="btnSearch"/.test(html) ? L.ok : L.bad)('btnSearch 桌面 d-only', '');
 L.assertContains('wire btnSearchMore', 'btnSearchMore', appJs);
-L.assertFnContains('pulse hide mobile peach', 'renderPeachTodayPulse', 'isPeachMobile()');
-L.assertFnContains('sub hide mobile peach', 'renderPeachTodaySub', 'isPeachMobile()');
-L.assertFnContains('mobile energy card top', 'renderTodayAside', 'peach-m-card--energy');
+L.assertFnContains('pulse→head', 'renderPeachTodayPulse', 'renderPeachTodayHead');
+L.assertFnContains('mobile hide head', 'renderPeachTodayHead', 'isPeachMobile()');
+L.assertFnContains('mobile 余力瘦条', 'renderTodayAside', 'peach-energy-slim');
 L.assertFnContains('slim pulse progress', 'renderTodayPulse', 'pulse-progress');
 L.assertContains('hide peach-nav mobile', '.peach-nav { display: none', mobileCss);
 L.assertContains('peach-m-card style', '.peach-m-card', mobileCss);

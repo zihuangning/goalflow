@@ -11,8 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <script>try { var d = document.documentElement; d.dataset.theme = localStorage.getItem('goalflow.theme') || 'linear'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark' } catch (e) { document.documentElement.dataset.theme = 'linear'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=8.46">
+  <script>try { var d = document.documentElement; d.dataset.theme = 'peach'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark'; try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e2) {} } catch (e) { document.documentElement.dataset.theme = 'peach'; document.documentElement.dataset.mode = 'dark' }</script>
+  <link rel="stylesheet" href="assets/css/main.css?v=8.57">
 </head>
 
 <body>
@@ -57,8 +57,9 @@
     <div class="peach-body">
     <!-- 左：侧栏（工作流步骤 + 目标树 + 主题） -->
     <aside class="side peach-side-l" id="sideDrawer">
-      <div class="drawer-head"><span>项目 · 工具</span><button type="button" class="drawer-x" id="btnDrawerClose"
+      <div class="drawer-head m-only" title="收起侧栏（手机点 ☰ 可再打开）"><span>项目 · 工具</span><button type="button" class="drawer-x" id="btnDrawerClose"
           aria-label="关闭侧栏">✕</button></div>
+      <button type="button" class="si peach-today-hub" id="sideTodayHub" title="全部项目的今日负荷、排期与今日池叶子">📊 今日汇总</button>
       <div class="side-ws">
         <span class="ws-dot"></span>
         <div class="ws-tx"><b>目标流 · GoalFlow</b>
@@ -77,12 +78,10 @@
       <button type="button" class="si" id="sideHistory">📜 历史</button>
       <div class="slabel">设置</div>
       <button type="button" class="si" id="sideSettings">⚙ 基础设置</button>
-      <!-- v8.43：移动顶栏去掉 ⋯，搜索/明暗/备份类并入 ☰ 抽屉 -->
+      <!-- v8.43：移动顶栏去掉 ⋯，搜索/明暗并入 ☰；v8.51：备份/恢复只留设置内 -->
       <button type="button" class="si m-only" id="sideSearch">🔍 搜索</button>
       <button type="button" class="si m-only" id="sideMode">☾ 明暗</button>
       <button type="button" class="si m-only" id="sideExportIcs">📅 导出 ICS</button>
-      <button type="button" class="si peach-side-backup" id="peachSideBackup">💾 备份数据</button>
-      <button type="button" class="si m-only" id="sideImportJson">📂 恢复数据</button>
       <div class="slabel slabel-tree">目标树 <span class="sprog" id="sideProg"></span></div>
       <div class="side-tree" id="sideTree">
         <div class="si dim">解析后在此显示目标树</div>
@@ -106,32 +105,19 @@
             title="全局搜索任务 / 标签 / 等待备注（Ctrl+K 或 /）">🔍<span class="btn-lbl"> 搜索</span></button>
           <!-- v8.19: 移动端项目入口统一抽屉 #wfBar，顶栏不再放「项目」 -->
           <details class="tb-more" id="tbMoreMenu">
-            <summary title="更多：搜索 / 明暗 / 备份"></summary>
+            <summary title="更多：搜索 / 明暗 / ICS"></summary>
             <div class="tb-drop">
-              <!-- v8.41：移动顶栏只留一颗 ⋯（搜索+主题备份）；回顾/设置仍走 ☰ 侧栏 -->
+              <!-- v8.51：备份/恢复迁入「基础设置」；此处只留搜索/明暗/ICS -->
               <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost m-only" id="btnSearchMore"
                 title="全局搜索任务 / 标签 / 等待备注">🔍 搜索</button>
               <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost mode-btn" id="modeToggle"
                 title="切换深色 / 浅色">☾ 明暗</button>
               <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost" id="btnExportIcs"
                 title="导出带期限叶子为 ICS（本地文件）">📅 导出 ICS</button>
-              <button type="button" class="gf-btn gf-btn--sm gf-btn--pill" id="btnExportJson" title="备份目标数据">💾
-                备份数据</button>
-              <button type="button" class="gf-btn gf-btn--sm gf-btn--pill" id="btnImportJson" title="从 JSON 恢复">📂
-                恢复数据</button>
               <input type="file" id="importFile" accept="application/json,.json" style="display:none">
             </div>
           </details>
-          <span class="topbar-theme d-only">
-            <button type="button" class="gf-btn gf-btn--sm gf-btn--pill gf-btn--ghost" id="btnThemeCycle"
-              title="切换界面主题（Linear / Raycast / RPG）">◈</button>
-            <select id="themeSelect" class="gf-input gf-select" title="界面主题" aria-label="界面主题">
-              <option value="linear">Linear</option>
-              <option value="peach">暖桃 · 小满</option>
-              <option value="raycast">Raycast 玻璃 · 预览</option>
-              <option value="rpg">RPG 游戏 · 预览</option>
-            </select>
-          </span>
+          <!-- v8.49：仅保留小满主题，主题切换入口已移除 -->
         </div>
         <div class="today-chip" id="todayLine"></div>
       </header>
@@ -143,15 +129,19 @@
         </div>
         <!-- ══ 视图 1：今日行动（默认主页） ══ -->
         <section class="view on" id="view-today" data-view="today">
+          <!-- v8.51：今日汇总内联页（非弹窗） -->
+          <div id="todayHubPanel" class="today-hub-panel" hidden></div>
+          <!-- v8.51：顶部一行进度 + 心情/状态 -->
+          <div id="peachTodayHead" class="peach-today-head" hidden aria-live="polite"></div>
           <!-- v8.13 英雄卡已移除（与今日行动 MIT 重复）：保留番茄进度条；v8.14 度量条迁入「📊 今日状态」区 -->
-          <div class="hero-wrap" id="heroWrap">
+          <div class="hero-wrap today-exec-only" id="heroWrap">
             <div class="pomo-bar" id="pomoBar" aria-live="polite"></div>
           </div>
           <!-- v8.42：进度脉搏改置顶（桌面一眼看到完成感；peach 仍用上方四格 peachTodayPulse，本条 CSS 隐藏） -->
           <div class="today-pulse today-pulse--head" id="todayPulse" aria-live="polite"></div>
 
           <!-- 区 1 · 执行：现在做什么（唯一动作路径） -->
-          <section class="panel today-panel zone-exec" id="todayPanel">
+          <section class="panel today-panel zone-exec today-exec-only" id="todayPanel">
             <div class="today-head">
               <div class="today-head-row">
                 <h2><span class="idx">今</span> 今日行动</h2>
@@ -185,7 +175,7 @@
           </section>
 
           <!-- 区 2 · 状态：一行紧凑反馈（默认折叠） -->
-          <details class="zone zone-status" id="zoneStatus">
+          <details class="zone zone-status today-exec-only" id="zoneStatus">
             <summary aria-expanded="false">今日状态 <span class="zone-sum" id="statusSum"></span></summary>
             <div class="zone-body">
               <div id="metricsStrip" class="metrics-wrap" style="display:none"></div>
@@ -198,7 +188,7 @@
           </details>
 
           <!-- 区 3 · 提醒：需要关注（默认折叠 + 角标） -->
-          <details class="zone zone-attention" id="zoneAttention">
+          <details class="zone zone-attention today-exec-only" id="zoneAttention">
             <summary aria-expanded="false" title="停滞/暂停/待澄清等着办的事 + 备份/倦怠等系统提示；角标 = 实际事项数（悬停看构成）">需要关注 <span class="zone-badge" id="attentionBadge"></span></summary>
             <div class="zone-body">
               <div class="review-banner" id="reviewBanner">
@@ -217,7 +207,7 @@
           </details>
 
           <!-- 备选与 Backlog（降级折叠，去除与 hero/执行清单的重复） -->
-          <details class="zone zone-focus" id="zoneFocus">
+          <details class="zone zone-focus today-exec-only" id="zoneFocus">
             <summary aria-expanded="false">备选与 Backlog（聚焦清单）</summary>
             <div class="zone-body">
               <div id="todayFocus"></div>
@@ -457,11 +447,11 @@
     </div>
   </div>
 
-  <!-- v8.33 底栏：规划并入 AI 内跳；常驻 今日 | 捕捉 | 洞察 | AI -->
+  <!-- v8.55 底栏五键：对齐小满移动端 今日|规划|捕捉|洞察|AI（与 rail/peach-nav 四视图 + 捕捉） -->
   <nav class="mtab" aria-label="移动端主导航">
     <button type="button" class="mtab-btn on" data-nav="today"><span class="mtab-ic"><span class="gf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span></span>今日</button>
-    <button type="button" class="mtab-btn mtab-fab" id="mtabCapture" title="快速捕捉到收件箱"><span
-        class="mtab-ic"><span class="gf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span></span></button>
+    <button type="button" class="mtab-btn" data-nav="plan"><span class="mtab-ic"><span class="gf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span></span>规划</button>
+    <button type="button" class="mtab-btn mtab-capture" id="mtabCapture" title="快速捕捉到收件箱"><span class="mtab-ic"><span class="gf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span></span>捕捉</button>
     <button type="button" class="mtab-btn" data-nav="insights"><span class="mtab-ic"><span class="gf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="8" rx=".5"/><rect x="12" y="8" width="3" height="11" rx=".5"/><rect x="17" y="13" width="3" height="6" rx=".5"/></svg></span></span>洞察</button>
     <button type="button" class="mtab-btn" data-nav="ai"><span class="mtab-ic"><span class="gf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M5 17l.8 2.2L8 20l-2.2.8L5 23l-.8-2.2L2 20l2.2-.8z"/><path d="M19 14l.6 1.8L21 17l-1.8.6L19 19l-.6-1.8L17 17l1.8-.6z"/></svg></span></span>AI</button>
   </nav>
@@ -491,12 +481,14 @@
   <div class="modal-mask" id="searchModal"></div>
   <!-- 等待 / 阻塞 + 催办日期 -->
   <div class="modal-mask" id="parkModal"></div>
+  <!-- v8.49：今日汇总（全项目 / 单项目排期与叶子） -->
+  <div class="modal-mask" id="todayHubModal"></div>
 
-  <script src="assets/js/gf-tokens.js?v=8.46"></script>
-  <script src="assets/js/gf-demos.js?v=8.46"></script>
-  <script src="assets/js/gf-model.js?v=8.46"></script>
-  <script src="assets/js/gf-ui.js?v=8.46"></script>
-  <script src="assets/js/app.js?v=8.46"></script>
+  <script src="assets/js/gf-tokens.js?v=8.57"></script>
+  <script src="assets/js/gf-demos.js?v=8.57"></script>
+  <script src="assets/js/gf-model.js?v=8.57"></script>
+  <script src="assets/js/gf-ui.js?v=8.57"></script>
+  <script src="assets/js/app.js?v=8.57"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

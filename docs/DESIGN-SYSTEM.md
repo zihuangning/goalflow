@@ -50,9 +50,10 @@
 ### 公共 UI 壳（JS）
 
 - **Modal**：`buildModalHtml` + `openModalMask` + `modalHeadHtml` / `modalFootHtml`；新弹窗禁止手写 `modal-head`。特例：`openSmart`（多轮重渲）、`openGlobalSearch`（`gs-bar`）只统一关闭行为。
+- **脚栏强制靠右（v8.48）**：`.modal-foot` 必须 `justify-content: flex-end`；按钮组右对齐。组内：`ghost/取消` → 中性 → `primary` → `danger`（最右）。经 `modalFootHtml` 的 `buttons` 会自动排序；手写 `.modal-foot` 须自排。禁止脚栏默认贴左。
 - **Fold**：`foldSectionHtml` / `<details class="fold">` + `goalflow.folds`
 - **Empty**：`emptyStateHtml` / `.empty-state`
-- **Row**：`rowChrome`（勾选 + 文案 + meta + ⋯）——今日/收件箱/大石头（`button.rock-chip` 包内层 `.gf-row`）；树编辑器手写 DOM 但顺序对齐 gf-row；主导航图标用静态 `.gf-icon` SVG 或运行时 `gfIcon()`
+- **Row**：`rowChrome`（勾选 + 文案 + meta + ⋯）——今日/收件箱/本周重点（`button.rock-chip` 包内层 `.gf-row`）；树编辑器手写 DOM 但顺序对齐 gf-row；主导航图标用静态 `.gf-icon` SVG 或运行时 `gfIcon()`
 
 ## 按钮
 

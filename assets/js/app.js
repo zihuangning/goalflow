@@ -9,16 +9,8 @@ if (typeof document !== 'undefined') {
     try { mountPeachShellChrome(); } catch (e) { }
     renderAppTitle();
     initDemoSelect();
-    // 主题切换（gf-tokens.js 提供 GoalFlowTheme.THEMES / setTheme；含旧缓存兜底）
-    const thSel = document.getElementById('themeSelect');
-    if (thSel) {
-      thSel.value = GF.theme || 'linear';
-      thSel.onchange = () => {
-        if (GF.setTheme) { GF.setTheme(thSel.value); afterThemeApply(); return; }
-        try { localStorage.setItem('goalflow.theme', thSel.value); } catch (e) { }
-        location.reload();
-      };
-    }
+    // v8.49：仅小满主题；旧 linear/raycast/rpg 缓存由 gf-tokens 迁移为 peach
+    try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e) { }
     // 明暗模式切换（含旧缓存兜底：无 GF.toggleMode 时也能生效）
     const mt = document.getElementById('modeToggle');
     if (mt) {
@@ -31,20 +23,6 @@ if (typeof document !== 'undefined') {
         location.reload();
       };
     }
-    // v6.6 移动端主题循环按钮（替代下拉选择）
-    const tc = document.getElementById('btnThemeCycle');
-    if (tc) {
-      const themeOrder = ['linear', 'peach', 'raycast', 'rpg'];
-      const themeLabels = { linear: 'Linear', peach: '暖桃', raycast: 'Raycast', rpg: 'RPG' };
-      tc.onclick = () => {
-        const cur = document.documentElement.dataset.theme || GF.theme || 'linear';
-        const idx = themeOrder.indexOf(cur);
-        const next = themeOrder[(idx + 1) % themeOrder.length];
-        if (GF.setTheme) { GF.setTheme(next); afterThemeApply(); return; }
-        try { localStorage.setItem('goalflow.theme', next); } catch (e) { }
-        location.reload();
-      };
-    }
     // 主题/模式即时落地后的本地刷新：reload 成功时会被覆盖，被 WebView 拦截时保证 UI 与色板正确
     function afterThemeApply() {
       VE.quick.color = PALETTE_UR[2];
@@ -53,8 +31,6 @@ if (typeof document !== 'undefined') {
       const dm = document.documentElement.dataset.mode;
       const dt = document.documentElement.dataset.theme;
       if (mt) mt.textContent = (dm === 'light') ? '☀' : '☾';
-      if (thSel) thSel.value = dt || 'linear';
-      if (tc) tc.title = '切换界面主题（当前：' + ({ linear: 'Linear', peach: '暖桃', raycast: 'Raycast', rpg: 'RPG' }[dt] || 'Linear') + '）';
       try { mountPeachShellChrome(); } catch (e) { }
       syncTop();
     }
@@ -77,10 +53,7 @@ if (typeof document !== 'undefined') {
     // 全局搜索入口（顶栏按钮 + Ctrl+K / 斜杠快捷键）
     const bSearch = document.getElementById('btnSearch'); if (bSearch) bSearch.onclick = openGlobalSearch;
     const bSearchMore = document.getElementById('btnSearchMore'); if (bSearchMore) bSearchMore.onclick = openGlobalSearch;
-    const peachBk = document.getElementById('peachSideBackup');
-    const bJson = document.getElementById('btnExportJson');
-    if (peachBk && bJson) peachBk.onclick = () => bJson.click();
-    // v8.43：移动 ⋯ 并入 ☰ 抽屉
+    // v8.43：移动 ⋯ 并入 ☰ 抽屉；v8.51：备份只在基础设置
     const sideSearch = document.getElementById('sideSearch');
     if (sideSearch) sideSearch.onclick = () => {
       const dx = document.getElementById('btnDrawerClose');
@@ -93,9 +66,6 @@ if (typeof document !== 'undefined') {
     const sideIcs = document.getElementById('sideExportIcs');
     const sideIcsSrc = document.getElementById('btnExportIcs');
     if (sideIcs && sideIcsSrc) sideIcs.onclick = () => sideIcsSrc.click();
-    const sideImp = document.getElementById('sideImportJson');
-    const sideImpSrc = document.getElementById('btnImportJson');
-    if (sideImp && sideImpSrc) sideImp.onclick = () => sideImpSrc.click();
     // 移动端「⋯ 更多」菜单：展开时把下拉框夹在视口内（避免负偏移跑出页面），点击外部/动作后收起
     const tbMore = document.getElementById('tbMoreMenu');
     if (tbMore) {
@@ -194,6 +164,10 @@ if (typeof document !== 'undefined') {
     bindRit('sideWeekReview', () => openWeekReview());
     bindRit('sideHistory', () => openHistory());   // v8.12 仪式历史
     bindRit('sideSettings', () => openSettingsModal()); // v8.20 基础设置
+    bindRit('sideTodayHub', () => {
+      if (typeof setTodaySubview === 'function' && document.body.classList.contains('today-sub-hub')) setTodaySubview('exec');
+      else openTodayScheduleHub();
+    }); // v8.51 汇总=内联页
     // URL 深链：#/today|plan|insights|history|ai 切视图；#day|week|month|year|all 设尺度并跳到「归纳洞察」
     // #calendar 或 #cal=2026-11-24 → 直接进「归纳洞察 · 日历视角」并选中该日
     const syncViewbar = () => {
@@ -231,16 +205,13 @@ if (typeof document !== 'undefined') {
     document.getElementById('btnDismissBanner').onclick = () => {
       state.meta.bannerDismissedWeek = weekKey(); saveMeta(); renderReviewBanner();
     };
-    const doExport = () => exportBackup();
-    const exJson = document.getElementById('btnExportJson'); if (exJson) exJson.onclick = doExport;
     const icsBtn = document.getElementById('btnExportIcs');
     if (icsBtn) icsBtn.onclick = () => exportICS();
     const syncBtn = document.getElementById('btnSyncTree');
     if (syncBtn) syncBtn.onclick = () => { syncTreeToInput(); alert('已将树形结构同步到左侧文本框。'); };
+    // v8.51：恢复文件选择器仅由设置内「恢复备份」触发
     const fin = document.getElementById('importFile');
-    const importBtn = document.getElementById('btnImportJson');
-    if (importBtn) importBtn.onclick = () => fin.click();
-    fin.onchange = () => { if (fin.files && fin.files[0]) importBackup(fin.files[0]); fin.value = ''; };
+    if (fin) fin.onchange = () => { if (fin.files && fin.files[0]) importBackup(fin.files[0]); fin.value = ''; };
     // sideSettings 由 bindRit 绑定；勿重复
     fsInit();
     if (load()) {
@@ -352,6 +323,7 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     setNodeDeadline, convertDuePlanDate, habitRecurrence, habitTarget, habitDueToday, isRecurringTask, recurringTaskDueToday,
     textMatchesHabitAnchor, habitAnchorFiredToday, markHabitAnchorFired, fireHabitAnchorsFromText, todayProgressCounts,
     resolveTimeConflicts, ensureTodayTimeResolved, todayExecutionPoolFor, backfillAISchedule,
+    nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, todayGreetingText,
     remindAtFromTime, ensureRemindDefaults, workflowColor, WF_COLORS,
     scrubStaleTodayTimes, stampNodeTimeDk, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
     modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal,
@@ -360,7 +332,12 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     inboxFreshDays, prefsRestRemind, prefsChainHighlight, expireStaleInbox, buildDayTimelineBlocks, restMinutesForPomo,
     searchAll, skipTodayMit,
     addInbox, clarifyInbox, inboxPending, planVsActual,
-    archiveWorkflow, unarchiveWorkflow, isWorkflowComplete, activeWorkflows, openCommitCard, togglePomoPause, quickCapture,
+    archiveWorkflow, unarchiveWorkflow, isWorkflowComplete, activeWorkflows,
+    todayWfFilterId, setTodayWfFilter, clearTodayWfFilter, todayWfFilterBlocks,
+    workflowsOrderedForToday, workflowTodayRank, moveWorkflowTodayOrder, applyWorkflowTodayOrderMove,
+    allowOverdueMakeupForWorkflow,
+    todayAggregatedPool, dayPlanFeasibilityAll, todayExecutionPoolFor,
+    openCommitCard, togglePomoPause, quickCapture,
     globalCapacityHours, weekCapGlobal, weekPlanFeasibility, weekCap, dayCap, capacitySettings, winsTotalHours,
     clipWinsToGlobal, clipProjectWinsToGlobals, globalTimeWindows,
     __testState: () => state,

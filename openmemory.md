@@ -36,6 +36,18 @@
 - **v8.44 移动四修：** 底栏⚡→`openQuickCaptureModal`（peach 藏 `#inboxCapture`）；洞察头藏 sub/rhythm；`#btnExport` 迁 `canvas-toolbar` 不压图；晚总结「继续」写明日 `planDate` + 收工态/`todayDoneStreamHtml` 防今日空白；verify-v844
 - **v8.45 桌面五修：** 晚总结 `.rt-body` 去 56vh 防脚栏裁切；`todayProgressCounts` 统一进度/清单 cnt；peach 执行清单补 MIT 行；勾选只圆不叠方；习惯 `anchor` 完成文案命中/`线索到了`→`habitAnchorFired`；verify-v845
 - **v8.46 三修：** 新建项目模板 chip `setForce` 同步名称；`has-inbox-pend`+`revealInboxClarify` 捕捉后露出收件箱（peach 关注卡含 📥）；点进度条/`openProjectOverview` 列未完成+已完成叶子；verify-v846
+- **v8.47 强制排期：** 执行清单（含 MIT）必有空闲 `time`+time−5 闹钟；`packTodayExecSchedule`/`packTomorrowPlanDates`；晨计划打开/确认顺排；晚总结「继续」与保存重排明日 planDate；提前完成 `offerPullForwardAfterEarlyFinish`；verify-v847 + unit-v847
+- **v8.57：** 移动今日五修——①洞察桑基/`canvas-wrap` 默认高度收至 `min(32vh,240px)`；今日「余力」改瘦条（勿与精力流向图混淆）②顶栏问候旁裸数值芯片仅桌面且带「完成/心情/表现」标签，移动不挂③`#peachTodayHead` 进度并入 `#todayMobileStream` 头卡④时间流按执行清单同序，MIT 除外显示「接着做」⑤MIT+时间流合并 `peach-m-card--day`；`verify-v857`（连带更新 v841/843/845/851/853 断言）
+- **v8.56：** 用户文案「大石头」→「本周重点」（数据字段 `rocks` 不变）；`--panel-tint-*` 同色系模块底色分层；`verify-v856`
+- **v8.55：** 移动底栏 **五键**（今日|规划|捕捉|洞察|AI），对齐 `demos/today-lab` 小满 `bottom-nav`；`mtab-capture` 等宽（非 FAB）；`verify-v855`；历史 verify v819/v820/v833 断言同步
+- **v8.54：** P2 `smoke-v853` matchMedia 四象限；P3 `scripts/e2e/` Playwright desktop 1280 + mobile 390（`GF_E2E=1`）；`verify-v854`；**`docs/TEST-CASES.md` 双视口矩阵 T-01–T-12 + 高风险缺口表**；E2E `run.cjs` 须用 **async spawn**（勿 `spawnSync`，否则同进程静态服饿死）；spec 内 `installE2eStorageQuiet` 抑制 `ritualModal`
+- **v8.53：** 今日页双视口测试门禁——`mobile.css` peach hub/pth 防溢出+心情 44px；`verify-v853` 对账 `layout`+`mobile`+`isPeachMobile`/`isMobileLayout`；`TEST-CASES.md` 桌面/移动用例表
+- **v8.52：** 暖桃左栏项目 ▲▼ → `applyWorkflowTodayOrderMove`：`moveWorkflowTodayOrder` 后 `confirmModal` 问是否重排今日执行；确认则 `clearTodayExecTimesForRepack` + `packTodayExecSchedule`；`unit-v852` + `verify-v852`
+- **v8.51：** ①`#peachTodayHead` 一行合并「叶% · 今日 n/m」+进度条；心情打卡/状态/表现；顶栏 `peach-top-chips` ②今日汇总改内联 `#todayHubPanel` + `setTodaySubview`（不再用弹窗）③桃主题隐藏顶栏 `progressChip`；verify-v851
+- **v8.50：** ①点项目=`toggleTodayWfFilter`（今日行动只看该项）②`📊今日汇总` 全量池 + 合并排期 ③链/捕捉/桑基/明暗等；verify-v850
+- **v8.51 设置持久化/称呼可见/备份收敛：** 设置保存强制 `_lastMetaJson=null`+`saveMeta`/`save`；`loadMeta` 对齐缓存并保证 `capacity`；称呼→`renderAppTitle` 写 peach 顶栏槽 + crumb；顶栏/侧栏备份入口删除，只留设置内导出/恢复；verify-v851
+- **v8.49：** ①**今日汇总** `openTodayScheduleHub` / `#sideTodayHub` / `#todayHubModal`（全项目或单项目排期+今日叶）②**仅小满** `gf-tokens` 单主题 + 移除顶栏主题切换 ③**toast ✕** `.toast-close` + 到点提醒 `showTodayAlarm` 固定 duration ④左栏 ✕ 仅移动端（`drawer-head m-only`）；verify-v849
+- **v8.48：** ①弹窗脚栏靠右 ②**今日项目顺序排期**：`prefs.todayWfOrder` + ▲▼；`workflowsOrderedForToday` 分配预算/顺排 time；`todayWfOverdueSlots`（默认1）控制哪几个项目允许「纯逾期」进补做；`todayWfFilter` 与 `activeWorkflowId` 解耦（执行区「🌐/🎯」过滤）；桃卡片 v8.49 改为点开汇总；`unit-v848-today-schedule` + verify-v848
 
 ## User Defined Namespaces
 - （留空）
@@ -45,7 +57,7 @@
 
 | 区域 | 作用 |
 |------|------|
-| 今日行动 `#todayPanel` | **分区去重**（v6.3，v8.11 扩）：头下 `#todayPulse`（v8.29 常驻：进度/下一项/连续/容量/表现，简洁模式也显）→ MIT（唯一，排除溢出）→ 执行清单按时间升序（渲染前 `ensureTodayTimeResolved` 冲突纠偏）→ 🌊 溢出沉底区（超全局日预算降权，v8.11）→ 习惯打卡（recur/habit + 🔥streak）→ ✅ 今日已完成（executionLog 当日，**v8.18 默认折叠**）；有 time 必有 time−5 提醒（MIT 同口径）；清单头有 🗓 顺排提示条；行内 ⏰/时长/时段；`#todayAlarmBar` |
+| 今日行动 `#todayPanel` | **分区去重**（v6.3，v8.11 扩）：头下 `#todayPulse`→ MIT → 执行清单（**v8.47** 渲染前 `packTodayExecSchedule` 空闲顺排含 MIT，再 `ensureTodayTimeResolved`/`ensureRemindDefaults`）→ 🌊 溢出 → 习惯 → ✅ 已完成；有 time 必有 time−5 闹钟；提前完成询问是否前移后续；行内 ⏰/时长；`#todayAlarmBar` |
 | 项目总览 `#projectModal` | 点项目名/进度条打开：整体/分支进度、**未完成+已完成叶子列表**（v8.46）、今日待办、近 7 天执行、习惯连续、KR；入口 🗺 重新规划 + ✎ 设置 |
 | 规划向导 `#planWizardModal` | 必经步骤（【里程碑】【例行】【习惯】【行动】，decomposeSuggestions 预填）→ 生成子节点：里程碑按达成日均排 deadline、例行 recur week、习惯 day+slot、行动 day+30′；新建项目后引导至目标规划 |
 | 多项目 `#wfBar` | **手风琴列表**（v6.2）：独立区块（非 side-ws 内），可多展开；展开 = 项目本地概览（标签/时间段/叶子进度条/树预览/今日待办数），不含视图链接——视图归下方「视图」导航；✎ 设置；＋新建；底部 **项目关系**；展开状态存 `meta.wfExpanded`；**v8.18** 每项左侧 `--wf-color` 色条（`workflowColor`/`WF_COLORS` 无自定义色时按 id 稳定写入） |
@@ -67,7 +79,7 @@
 | 时间审计 v5.5 | `timeAudit(7)` 聚合 executionLog → `#todayAudit`（按工作流/象限 bars）；估/实偏差 `bias=pairAct/pairEst`；`applyCalibratedBuffer` 一键缓冲今日预估 |
 | 回顾→Act | ritual 模板 `next` 字段 → `meta.pendingActions[]`；晨计划「采纳」`adoptPendingAction` 插入当前流根（scale=day）/「跳过」 |
 | WOOP 执行意图 | 叶子 `ifThen` 字段（序列化 v5.5+）；今日行 🛡 行内编辑；晨计划 MIT 缺预案时提示补全 |
-| 周计划仪式 | `meta.weekPlans[wk].rocks[]`；`openWeekPlan` 候选=跨流 im≥4 叶子 top12 选≤5；`#todayRocks` 石头条可勾完成；周一晨自动弹（`weekplan\|wk`） |
+| 周计划仪式 | `meta.weekPlans[wk].rocks[]`；UI 称「本周重点」（v8.56）；`openWeekPlan` 候选=跨流 im≥4 叶子 top12 选≤5；`#todayRocks` 可勾完成；周一晨自动弹（`weekplan\|wk`） |
 | 停滞预警 v5.6 | `stagnationAlerts(7)`：`stagnantDays`=今−(touchedAt\|\|createdAt)，双 null=999；跨流 im≥4 叶 → `#todayStale` 条+晨计划区；「⚡激活到今日」`activateStale` |
 | **v7 收件箱** | `meta.inbox[]`（status: inbox/someday/trashed/clarified + snoozeUntil）；`addInbox` 解析自然语言时间词→`remindAt`；`clarifyInbox` 四选一（→任务插根下 scale=day / ☁以后 / 💤明天 / ×丢）；`#inboxPanel`（今日面板底部）`renderInboxPanel` |
 | **v7 等待/阻塞** | 节点 `status`('waiting'\|'blocked')+`waitNote`；`isNodeParked` → `focusScore` −45/−60、`pickRanked`/`todayExecutionPoolFor` 排除；行内 ⏳/🚫 按钮 + prompt 注明原因；`#todayParked` 暂停条（可见不竞选，↩解除） |
@@ -162,11 +174,16 @@
 
 ## Patterns
 - **移动排版门禁 `@goalflow-mobile-layout`**：改 ≤900 布局 / 修错位·孤行·溢出时必读 `.cursor/skills/goalflow-mobile-layout/`（SKILL + `references/checklist.md`）；规则硬挂 `10-frontend.mdc`；独立手机态、`min-width:0`、禁 `overflow:hidden` 裁内容、触控 40–44px、约 360/900 自检；与 engineering 分工=本 skill 管布局视觉
+- v8.51：**设置=本机权威落盘**——称呼/`global*Wins` 写 `goalfocus.meta.v1`；保存后顶栏必见问候；备份入口只在设置（避免多处不同步）
+- v8.48：**弹窗脚栏强制靠右**——根因 `.modal-foot` 仅 `display:flex` 无 justify → 贴左；修 CSS `flex-end` + `modalFootHtml` 组内排序；手写脚栏（SMART）同步；规则/设计系统硬约束
+- v8.47：**执行项强制空闲排期**——`nextFreeTimeToday` 支持 `dayDk`（明日 planDate 占用）；`packTodayExecSchedule`（MIT 优先、跳过习惯、补闹钟）；晨/渲染挂钩；晚总结 `packTomorrowPlanDates`；提前完成清后续 time 再空闲重排。习惯不强制精确钟点（靠线索）
 - v8.46：**简洁模式藏区例外**——`body.simple-mode` 默认藏 `#zoneAttention`；有待澄清时 `has-inbox-pend` CSS 强制显示 + `revealInboxClarify` 展开并滚到 `#inboxPanel`；peach 关注卡补 📥。**模板预填**用 `setForce`（空值才写的 `set` 换模板名不变）。**进度条→总览叶子清单** `data-peach-po`/`data-po` → `openProjectOverview`
 - v8.43：**移动顶栏只留 ☰**——`.tb-more` ≤900 隐藏；`#sideSearch/#sideMode/#sideExportIcs/#sideImportJson` 进抽屉；能量卡改 `peach-m-card--energy` 置流底；`peachMitInlineHtml` 外显 `🕐 开始`；展开区 `.today-del` 改为 `width:auto`（根因=v8.32 通栏 `width:100%`）；`modalHeadHtml` 加 `.mh-main`，`confirmModal` 强制绑 `.mh-x`
 - v8.42：**桌面 peach 可维护项目**——`renderPeachWorkflowBar` 补 `data-peach-edit`→`openWorkflowMetaModal('edit')`（删除在弹窗）；`#view-today` 取消 760 限宽；MIT `::before` 色条；链路 `chain-on` 单侧金边、`chain-dim` 不用整行 opacity；脉搏 `#todayPulse.today-pulse--head` 置顶（peach 仍用四格 pulse，CSS 藏 head）
-- v8.41：**移动今日去重**——顶栏只留 ☰+唯一 `⋯`（`#btnSearchMore`）；peach-nav 与 mtab 四视图不双挂；四格 `#peachTodayPulse`/`#peachTodaySub` 仅桌面；移动主屏=`peach-m-card`（能量常显→MIT→时间流→关注）+ `peach-exec-all`；`#todayPulse` 瘦成进度条+下一项
-- v8.36：**周/回顾数字同源**——完成统计=跨 `activeWorkflows`；Q2/执行草稿=`timeAuditBetween(periodRange)`；履约历史=`rocksDoneSnapshot`（保存回顾时冻结，避免 habit 复位/事后勾选改写）；删节点清石头必须 `wfId+nodeId`；大石头候选禁止 habit/recur（done 会复位永远勾不上）
+- v8.57：**移动今日 IA**——头卡=`进度(pth)`+余力瘦条；`peach-m-card--day`=MIT+「接着做」时间流（`excludeMit`+`sortTodayExecEntries`）；洞察 `canvas-wrap` `min(32vh,240px)`；顶栏芯片仅桌面带标签
+- v8.41：**移动今日去重**——顶栏只留 ☰+唯一 `⋯`（`#btnSearchMore`）；peach-nav 与 mtab 四视图不双挂；四格 `#peachTodayPulse`/`#peachTodaySub` 仅桌面；移动主屏=`peach-m-card`（v8.57 起余力瘦条+MIT/流同卡）+ `peach-exec-all`；`#todayPulse` 瘦成进度条+下一项
+- v8.56：**用户文案去「大石头」**→「本周重点」；数据/API 仍用 `rocks`/`weekPlans`；模块底色用 `--panel-tint-*`（gold/accent/accent-2/ur 混入 `--panel`）拉开同色系层次，勿再整页同色 `--panel`
+- v8.36：**周/回顾数字同源**——完成统计=跨 `activeWorkflows`；Q2/执行草稿=`timeAuditBetween(periodRange)`；履约历史=`rocksDoneSnapshot`（保存回顾时冻结，避免 habit 复位/事后勾选改写）；删节点清石头必须 `wfId+nodeId`；周重点候选禁止 habit/recur（done 会复位永远勾不上）
 - v8.35：**入口权威表**——视图=rail/mtab；仪式·回顾·历史·设置=侧栏（移动 ☰）；备份/ICS/明暗=顶栏⋯；情境 CTA 可保留（周回顾横幅、AI 新建）。同语义跳转钮禁止再挂第二份（已砍：侧栏四视图、顶栏回顾/设置、规划备份与去AI、aiOpenPlan、闹钟菜单晨晚周历史、progressChipFoot）
 - v8.33：**洞察页滚动卡顿 = 嵌套纵向滚动抢手势**——`#canvasWrap` 在移动端 `overflow-y:hidden` + 默认 `.fit`，上下只交给 `.main-scroll`；原始尺寸仅保留横向 `pan-x`。**占空间帮助文案优先「?」弹层**而非常驻 legend/details。**移动底栏收敛**：规划不再占 mtab，挂 AI 内 `ai-plan-subnav`；`switchView('plan')` 时底栏仍点亮 `ai`（桌面 rail 保留规划）
 - v8.34：**仪式历史整页**——`#view-history` + `renderHistoryView`/`historyTabBodyHtml`；`openHistory` 只切视图不再弹窗；移除 `#historyModal`；verify-v834

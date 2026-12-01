@@ -44,8 +44,8 @@ L.assertFnContains('设置保存晨时间', 'openSettingsModal', 'setRitualMorni
 L.assertFnContains('仪式菜单改进设置', 'renderTodayAlarmBar', 'btnRitualTimes');
 L.assertFnContains('改时间打开设置', 'renderTodayAlarmBar', 'openSettingsModal()');
 
-// ④ 底栏：v8.33 起规划并入 AI（今日|捕捉|洞察|AI）；本文件断言重定向
-L.assertNotContains('底栏不再独立规划键', 'mtab-btn" data-nav="plan"', html);
+// ④ 底栏：v8.55 起恢复五键（今日|规划|捕捉|洞察|AI）
+L.assertContains('底栏有规划键', 'mtab-btn" data-nav="plan"', html);
 L.assertContains('底栏洞察常驻', 'mtab-btn" data-nav="insights"', html);
 L.assertContains('底栏 AI 常驻', 'mtab-btn" data-nav="ai"', html);
 L.assertContains('规划/AI 子导航', 'ai-plan-subnav', html);

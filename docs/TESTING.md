@@ -4,7 +4,7 @@
 
 **相关流程**：用例设计用 `@goalflow-test-case-generator`（评审后再改套件）· 场景顺序见 [`dev/agent-scenario-workflows.md`](./dev/agent-scenario-workflows.md) · Agent 总入口 [`../AGENTS.md`](../AGENTS.md)。
 
-## 四层结构
+## 四层结构（+ 可选 E2E 第 5 层）
 
 ```
 scripts/
@@ -14,11 +14,15 @@ scripts/
 │   ├── verify-v8X.cjs         #   ① 字符串核查
 │   └── smoke-v8X.cjs          #   ② 冒烟：grabFn+stub
 ├── app-scripts.cjs            #   APP_SCRIPT_PARTS 加载顺序（浏览器/bundle/require 共用）
-└── tests/                     # 第 3-4 层：行为测试
-    ├── lib.cjs                #   requireApp() 按 APP_SCRIPT_PARTS 拼接编译
-    ├── run.cjs                #   --with-checks 连 checks
-    ├── unit/                  #   ③ 单元（含 unit-clip-wins / unit-capacity / unit-today-sort 等）
-    └── flow/                  #   ④ 流程旅程
+├── tests/                     # 第 3-4 层：行为测试
+│   ├── lib.cjs                #   requireApp() 按 APP_SCRIPT_PARTS 拼接编译
+│   ├── run.cjs                #   --with-checks 连 checks
+│   ├── unit/                  #   ③ 单元（含 unit-clip-wins / unit-capacity / unit-today-sort 等）
+│   └── flow/                  #   ④ 流程旅程
+└── e2e/                       # 第 5 层（可选）：Playwright 双视口实页
+    ├── run.cjs                #   GF_E2E=1 时启静态服 + npx playwright
+    ├── playwright.config.cjs  #   desktop 1280 / mobile 390
+    └── today-viewport.spec.cjs
 ```
 
 ## 运行
@@ -28,6 +32,8 @@ node scripts/tests/run.cjs                 # 单元 + 流程（约 20 套件）
 node scripts/tests/run.cjs --with-checks   # 再加上 checks 全量守卫
 node scripts/checks/run.cjs                # 只跑 checks
 node scripts/tests/unit/unit-parse.cjs     # 单跑一个套件
+node scripts/checks/smoke-v853.cjs         # 双视口 matchMedia 冒烟
+GF_E2E=1 node scripts/e2e/run.cjs          # 今日页 1280/390 Playwright（首次自动 npm i于 scripts/e2e）
 ```
 
 ## 各层怎么用
@@ -38,8 +44,9 @@ node scripts/tests/unit/unit-parse.cjs     # 单跑一个套件
 | ② smoke 冒烟 | 版本的核心交互场景 | grabFn 抠真实函数体 + stub 依赖，实跑验证行为 |
 | ③ unit 单元 | 纯函数逻辑（解析/评分/进度/习惯） | 直接 require app.js 调导出函数，最真实；断言相对日期，与运行日无关 |
 | ④ flow 流程 | 跨函数用户旅程（增删改查全链路） | 同 smoke 机制，但串联 5-8 步验证数据同步 |
+| ⑤ e2e 双视口（可选） | 今日 hub、导航壳、peachTodayHead 实页 | `GF_E2E=1` + Playwright；默认门禁不跑，发版/大 UI 改动手动启用 |
 
-原则：**unit 管逻辑正确性，flow 管模块间同步，smoke 管版本修复不回退，verify 管结构不被误删**。新功能至少带一层；改 bug 先写复现测试再修。
+原则：**unit 管逻辑正确性，flow 管模块间同步，smoke 管版本修复不回退，verify 管结构不被误删**。新功能至少带一层；改 bug 先写复现测试再修。**暖桃今日**改动建议配 `verify-v853` + `smoke-v853`；视觉/布局大改再加 `GF_E2E=1`。完整 **T-01–T-12 双视口矩阵** 与 **高风险缺口表** 见 [`docs/TEST-CASES.md`](TEST-CASES.md) 文首「暖桃今日 · 双视口」章节。
 
 ## 约定
 

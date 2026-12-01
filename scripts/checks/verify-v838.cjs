@@ -11,7 +11,8 @@ const layoutCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/layou
 console.log('== v8.38 核查 ==');
 
 L.assertContains('peachTodayPulse', 'id="peachTodayPulse"', html);
-L.assertContains('peachSideBackup', 'id="peachSideBackup"', html);
+// v8.51：侧栏备份入口并入「基础设置」
+L.assertContains('设置侧栏仍在', 'id="sideSettings"', html);
 L.assertFnContains('openPeachStreamSheet', 'openPeachStreamSheet', 'psPomo');
 L.assertFnContains('bind stream sheet', 'bindTodayTimelineStream', 'openPeachStreamSheet');
 L.assertContains('renderPeachWorkflowBar', 'renderPeachWorkflowBar', uiJs);

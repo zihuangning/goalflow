@@ -16,7 +16,7 @@ console.log('== v8.45 核查 ==');
 L.assertContains('rt-body 无死 56vh', 'max-height: none', featCss);
 L.assertFnContains('进度统一口径', 'todayProgressCounts', 'openN');
 L.assertFnContains('脉搏用 todayProgressCounts', 'renderTodayPulse', 'todayProgressCounts()');
-L.assertFnContains('peach 脉搏同口径', 'renderPeachTodayPulse', 'todayProgressCounts()');
+L.assertFnContains('peach 进度同口径', 'peachProgressBlockHtml', 'todayProgressCounts()');
 L.assertFnContains('清单 cnt 用 openN', 'renderTodayPanel', 'todayProgressCounts().openN');
 L.assertContains('peach 清单含 MIT 行', 'mitRow: true', uiJs);
 L.assertContains('勾选 appearance none', 'appearance:none', layoutCss);

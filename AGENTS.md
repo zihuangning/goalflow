@@ -52,6 +52,8 @@
 - **期限唯一写入口**：`deadline/deadlineDate/daysLeft/overdue/deadlineText` 只经 `setNodeDeadline`
 - **删除级联**：删节点/项目/整树替换必须走 `purgeNodeRefs` / `purgeWorkflowRefs` / `purgeCurrentTreeRefs`
 - **确认框**：用户确认用 `confirmModal`，禁止依赖原生 `confirm()`（WebView 会吞）
+- **弹窗脚栏**：`.modal-foot` 按钮强制靠右；主操作在组内最右（见 `docs/DESIGN-SYSTEM.md` / `10-frontend.mdc`）
+- **备份入口**：导出/恢复只放「基础设置」；顶栏/侧栏勿再挂第二份
 - **测试**：逻辑变更至少落一层（unit / flow / smoke / verify）；改 bug 先复现测试再修
 - **OpenMemory**：`project_id: zihuangning/goalflow`；改码遵循三阶段（搜 → 做 → 存）；MCP 不可用时只维护 `openmemory.md`
 

@@ -285,8 +285,8 @@ function wfStarted(wf) {
 function heroGlobalCandidates() {
   ensureWorkflows(); flushActiveWorkflow();
   const out = [];
-  activeWorkflows().forEach(wf => {
-    if (_wfOnly && wf.id !== state.activeWorkflowId) return;  // v8.7: 「只看当前项目」过滤
+  workflowsOrderedForToday().forEach(wf => {
+    if (todayWfFilterBlocks(wf.id)) return;  // v8.48: 今日视图过滤（不随 switchWorkflow 变）
     if (!wfStarted(wf)) return;
     const nodes = wf.nodes || [];
     if (!nodes.length) return;
@@ -384,7 +384,7 @@ function prefsRestRemind() {
 }
 function prefsChainHighlight() {
   ensureScoreMeta();
-  return state.meta.prefs.chainHighlight !== false;
+  return state.meta.prefs.chainHighlight === true;
 }
 /* 收件箱保鲜：超 N 天未澄清的 inbox → someday；返回迁出条数。nowMs 供测试注入 */
 function expireStaleInbox(nowMs) {
@@ -561,6 +561,9 @@ function ensureScoreMeta() {
   if (state.meta.prefs.restRemind == null) state.meta.prefs.restRemind = true;
   if (state.meta.prefs.inboxFreshDays == null) state.meta.prefs.inboxFreshDays = 7;
   if (state.meta.prefs.chainHighlight == null) state.meta.prefs.chainHighlight = true;
+  // v8.48: 跨项目今日排期 —— 项目顺序（前=优先占预算/顺排 time）、逾期补做名额
+  if (state.meta.prefs.todayWfOverdueSlots == null) state.meta.prefs.todayWfOverdueSlots = 1;
+  if (!Array.isArray(state.meta.prefs.todayWfOrder)) state.meta.prefs.todayWfOrder = [];
   // v8.23: 今日清单用户置顶（按日）；跨日标记
   if (!state.meta.todayListPins || typeof state.meta.todayListPins !== 'object') state.meta.todayListPins = {};
   // v8.31: 今日 MIT「换一批」跳过集（按日，键 wfId|nodeId）
@@ -610,12 +613,15 @@ let undoTimer = null;
 function showUndoToast(msg, restore) {
   const t = document.getElementById('toast'); if (!t) { restore && 0; return; }
   clearTimeout(undoTimer);
-  t.innerHTML = `<span>${esc(msg)}</span><button type="button" id="toastUndo">撤销</button>`;
+  t.innerHTML = `<span class="toast-msg">${esc(msg)}</span><button type="button" class="toast-undo" id="toastUndo">撤销</button><button type="button" class="toast-close" aria-label="关闭">✕</button>`;
   t.classList.add('show');
+  const hideUndo = () => { clearTimeout(undoTimer); t.classList.remove('show'); };
   t.querySelector('#toastUndo').onclick = () => {
-    clearTimeout(undoTimer); t.classList.remove('show');
+    hideUndo();
     try { restore(); } catch (e) { }
   };
+  const xc = t.querySelector('.toast-close');
+  if (xc) xc.onclick = hideUndo;
   undoTimer = setTimeout(() => t.classList.remove('show'), 10000);
 }
 // v6.9 普通 toast（可自动消失或手动关闭）
@@ -624,12 +630,13 @@ function showToast(msg, duration = 3000) {
   const t = document.getElementById('toast');
   if (!t) return { remove: () => {} };
   clearTimeout(toastTimer);
-  t.innerHTML = `<span>${esc(msg)}</span>`;
+  const hide = () => { clearTimeout(toastTimer); t.classList.remove('show'); };
+  t.innerHTML = `<span class="toast-msg">${esc(msg)}</span><button type="button" class="toast-close" aria-label="关闭">✕</button>`;
+  const x = t.querySelector('.toast-close');
+  if (x) x.onclick = hide;
   t.classList.add('show');
-  if (duration > 0) {
-    toastTimer = setTimeout(() => t.classList.remove('show'), duration);
-  }
-  return { remove: () => { clearTimeout(toastTimer); t.classList.remove('show'); } };
+  if (duration > 0) toastTimer = setTimeout(hide, duration);
+  return { remove: hide };
 }
 function scoreGrade(t) { return t >= 120 ? 'S' : t >= 80 ? 'A' : t >= 40 ? 'B' : t > 0 ? 'C' : '—'; }
 function scoreDoneItem(n) {
@@ -2327,6 +2334,68 @@ function updateWorkflowMeta(id, meta) {
 }
 /* v6.5 目标归档与庆祝：100% 叶子完成的工作流可归档（只读、不进今日汇总） */
 function activeWorkflows() { return (state.workflows || []).filter(w => !w.archived); }
+/* v8.48: 今日视图项目过滤（与 activeWorkflowId 解耦——点项目卡片只过滤展示，不改排期预算顺序） */
+function todayWfFilterId() {
+  try {
+    const v = localStorage.getItem('goalflow.todayWfFilter');
+    if (v) return v;
+    if (localStorage.getItem('goalflow.todayWfOnly') === '1' && state.activeWorkflowId) return state.activeWorkflowId;
+  } catch (e) { }
+  return '';
+}
+function setTodayWfFilter(wfId) {
+  if (!wfId) return;
+  try {
+    localStorage.setItem('goalflow.todayWfFilter', wfId);
+    localStorage.setItem('goalflow.todayWfOnly', '1');
+  } catch (e) { }
+}
+function clearTodayWfFilter() {
+  try {
+    localStorage.removeItem('goalflow.todayWfFilter');
+    localStorage.setItem('goalflow.todayWfOnly', '0');
+  } catch (e) { }
+}
+function todayWfFilterBlocks(wfId) {
+  const f = todayWfFilterId();
+  return !!(f && wfId && f !== wfId);
+}
+/* v8.48: 今日排期项目顺序（prefs.todayWfOrder）；未列出的活跃项目按 workflows 顺序追加 */
+function syncTodayWfOrder() {
+  ensureScoreMeta();
+  const ids = activeWorkflows().map(w => w.id);
+  const order = (state.meta.prefs.todayWfOrder || []).filter(id => ids.includes(id));
+  ids.forEach(id => { if (order.indexOf(id) < 0) order.push(id); });
+  state.meta.prefs.todayWfOrder = order;
+  return order;
+}
+function workflowsOrderedForToday() {
+  const order = syncTodayWfOrder();
+  const map = new Map(activeWorkflows().map(w => [w.id, w]));
+  return order.map(id => map.get(id)).filter(Boolean);
+}
+function workflowTodayRank(wfId) {
+  const order = syncTodayWfOrder();
+  const i = order.indexOf(wfId);
+  return i >= 0 ? i : 999;
+}
+function moveWorkflowTodayOrder(wfId, delta) {
+  const order = syncTodayWfOrder();
+  const i = order.indexOf(wfId);
+  if (i < 0) return false;
+  const j = i + (delta > 0 ? 1 : -1);
+  if (j < 0 || j >= order.length) return false;
+  const t = order[i]; order[i] = order[j]; order[j] = t;
+  state.meta.prefs.todayWfOrder = order;
+  save();
+  return true;
+}
+/* 仅排名前 N 个项目允许「纯逾期」进今日池（低顺位逾期不进补做区） */
+function allowOverdueMakeupForWorkflow(wfId) {
+  ensureScoreMeta();
+  const slots = Math.max(1, Math.min(+(state.meta.prefs.todayWfOverdueSlots) || 1, activeWorkflows().length || 1));
+  return workflowTodayRank(wfId) < slots;
+}
 function wfLeafCountsAll(nodes) {
   const leaves = (nodes || []).filter(n => n.parentId && !((nodes || []).some(c => c.parentId === n.id)));
   return { d: leaves.filter(n => n.done).length, t: leaves.length };
@@ -2484,7 +2553,18 @@ function modalHeadHtml(opts) {
 }
 function modalFootHtml(buttons) {
   if (!buttons || !buttons.length) return '';
-  const html = buttons.map(b => {
+  // v8.48：脚栏右对齐前提下，组内顺序 = 弱化/取消 → 中性 → 主操作 → 危险（最右）
+  const footRank = b => {
+    if (!b) return 1;
+    if (b.danger) return 3;
+    if (b.primary) return 2;
+    if (b.ghost) return 0;
+    return 1;
+  };
+  const ordered = buttons.map((b, i) => ({ b, i }))
+    .sort((a, c) => footRank(a.b) - footRank(c.b) || a.i - c.i)
+    .map(x => x.b);
+  const html = ordered.map(b => {
     const cls = ['gf-btn', b.primary ? 'gf-btn--primary' : '', b.ghost ? 'gf-btn--ghost' : '', b.danger ? 'gf-btn--danger' : '', b.sm ? 'gf-btn--sm' : '']
       .filter(Boolean).join(' ');
     return `<button type="button" class="${cls}" id="${esc(b.id)}">${b.html != null ? b.html : esc(b.label || '')}</button>`;
@@ -4224,6 +4304,7 @@ function render() {
   // 条带
   let ribbons = '', nodesSvg = '';
   const colBottom = {};   // 同列分支标签的已占用底部 y（防碰撞）
+  const colRightBottom = {}; // 退到条带右侧时的纵向占位
   vis.forEach(n => {
     if (!n.parentId) return;
     const p = map[n.parentId]; if (!p) return;
@@ -4269,12 +4350,20 @@ function render() {
     let tx, ty;
     if (isLeaf) { tx = n._x + NODEW + 10; ty = n._y + n._h / 2 - (all.length - 1) * LH / 2 + 4.5; }
     else {
-      // 分支标签放条上方；若与同列上一个标签碰撞则退到右侧
+      // 分支标签放条上方；若与同列上一个标签碰撞则退到右侧（右侧也顺次下移防「第0阶段/第一轮」叠字）
       const topNeed = n._y - 8 - (all.length - 1) * LH;
       const d = n.depth;
-      if (colBottom[d] != null && topNeed < colBottom[d]) { tx = n._x + NODEW + 10; ty = n._y + n._h / 2 - (all.length - 1) * LH / 2 + 4.5; }
-      else { tx = n._x; ty = topNeed; }
-      colBottom[d] = Math.max(colBottom[d] || 0, ty + all.length * LH);
+      const blockH = all.length * LH;
+      if (colBottom[d] != null && topNeed < colBottom[d] + 2) {
+        tx = n._x + NODEW + 10;
+        ty = n._y + n._h / 2 - (all.length - 1) * LH / 2 + 4.5;
+        if (colRightBottom[d] != null && ty < colRightBottom[d] + 4) ty = colRightBottom[d] + 6;
+        colRightBottom[d] = Math.max(colRightBottom[d] || 0, ty + blockH + 2);
+      } else {
+        tx = n._x;
+        ty = topNeed;
+        colBottom[d] = Math.max(colBottom[d] || 0, ty + blockH + 2);
+      }
     }
     let txt = '';
     all.forEach(L => { txt += `<tspan x="${tx}" y="${ty}" class="${L.cls}"${L.col ? ` fill="${L.col}"` : ''}>${esc(L.t)}</tspan>`; ty += LH; });
@@ -5232,7 +5321,9 @@ function renderRhythm() {
 /* ============ 今日行动（执行台 · 跨工作流聚合） ============ */
 /* v8.11: budgetCap 可传——聚合层按全局日容量 dayCapGlobal() 逐项目递减分配，
    避免「N 个项目各排满各自 dayCap → 合计 N×dayCap 必超全局」的结构性超负荷。 */
-function todayExecutionPoolFor(nodes, budgetCap) {
+function todayExecutionPoolFor(nodes, budgetCap, poolOpts) {
+  poolOpts = poolOpts || {};
+  const allowOverdueOnly = poolOpts.allowOverdueMakeup !== false;
   if (!nodes || !nodes.length) return [];
   computeTree(nodes);
   const leaves = nodes.filter(n => n.parentId && n._children.length === 0 && !n.done && !isNodeParked(n));
@@ -5250,8 +5341,9 @@ function todayExecutionPoolFor(nodes, budgetCap) {
     if (n.recur || n.role === 'habit') return habitDueToday(n);
     if (topIds.has(n.id)) return true;
     if (n.scale === 'day') return true;
-    if (n.daysLeft != null && n.daysLeft <= 1) return true;
-    if (n.overdue) return true;
+    // v8.48: 今日/明日到期全项目纳入；负 daysLeft（纯逾期）仅高顺位项目可进补做
+    if (n.daysLeft != null && n.daysLeft >= 0 && n.daysLeft <= 1) return true;
+    if (n.overdue) return allowOverdueOnly;
     if (n.slot) return true;
     // v7.8: 未来日期的计划时间不再把任务拉进今天——只在排到的那天（或未设期限时）出现
     if (n.time && (n.deadlineDate == null || n.daysLeft == null || n.daysLeft <= 0)) return true;
@@ -5287,20 +5379,18 @@ function todayExecutionPoolFor(nodes, budgetCap) {
 }
 /* 习惯分轨候选：习惯只作为「今日到期打卡」进入执行台，不竞选 MIT/英雄卡 */
 function isHabitEntry(ent) { const n = ent.node || ent; return !!(n.recur || n.role === 'habit'); }
-function todayAggregatedPool() {
+function todayAggregatedPool(opts) {
+  opts = opts || {};
+  const respectFilter = opts.respectFilter !== false;
   ensureWorkflows();
   flushActiveWorkflow();
   const items = [];
   // v8.11: 全局日预算递减分配 —— 当前项目优先，后续项目用剩余预算；
   // 合计天然 ≤ dayCapGlobal()，「超负荷」只在单项目就排不下时出现（真超载）。
   let budgetLeft = dayCapGlobal();
-  const wfs = activeWorkflows().slice().sort((a, b) => {  // v6.5: 归档项目不进今日汇总
-    if (a.id === state.activeWorkflowId) return -1;
-    if (b.id === state.activeWorkflowId) return 1;
-    return 0;
-  });
+  const wfs = workflowsOrderedForToday();  // v8.48: 按用户项目顺序分配预算（不再 activeWorkflowId 插队）
   wfs.forEach(wf => {
-    if (_wfOnly && wf.id !== state.activeWorkflowId) return;  // v8.7: 「只看当前项目」过滤
+    if (respectFilter && todayWfFilterBlocks(wf.id)) return;  // v8.7+/8.48: 今日视图过滤
     if (!wfStarted(wf)) return;  // v7.9: 未开始的项目（startDate 在未来）不进今日
     const nodes = wf.nodes || [];
     if (!nodes.length) return;
@@ -5317,7 +5407,9 @@ function todayAggregatedPool() {
       const pinned = nodes.find(n => n.id === state.topPin && !n.done);
       if (pinned) wfTop = pinned;
     }
-    const pool = todayExecutionPoolFor(nodes, budgetLeft);
+    const pool = todayExecutionPoolFor(nodes, budgetLeft, {
+      allowOverdueMakeup: allowOverdueMakeupForWorkflow(wf.id),
+    });
     pool.forEach(n => {
       // 池内实际占用的预算从全局余量扣减（习惯/溢出不计）
       if (!n._overflow && !(n.recur || n.role === 'habit')) budgetLeft -= (n.estimateMinutes || 0);
@@ -5344,11 +5436,13 @@ function dayPlanFeasibilityAll() {
   flushActiveWorkflow();
   let est = 0, count = 0;
   // 与今日池同口径：用 todayExecutionPoolFor 的集合算负荷（不再只算 scale=day）
-  activeWorkflows().forEach(wf => {  // v7.9: 归档+未开始项目不计
+  workflowsOrderedForToday().forEach(wf => {  // v7.9: 归档+未开始项目不计
     if (!wfStarted(wf)) return;
     const nodes = wf.nodes || [];
     if (!nodes.length) return;
-    todayExecutionPoolFor(nodes).forEach(n => {
+    todayExecutionPoolFor(nodes, null, {
+      allowOverdueMakeup: allowOverdueMakeupForWorkflow(wf.id),
+    }).forEach(n => {
       if (n.recur || n.role === 'habit') return; // 习惯不计容量
       ensureEstimate(n, true);
       est += (n.estimateMinutes || 0);

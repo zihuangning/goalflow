@@ -1468,9 +1468,12 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
+  /* v8.48 强制：弹窗脚栏按钮靠右；主操作在组内最右（见 modalFootHtml 排序） */
   .modal-foot {
     padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
     display: flex;
+    justify-content: flex-end;
+    align-items: center;
     gap: 9px;
     flex-wrap: wrap;
     flex-shrink: 0;
@@ -2694,7 +2697,8 @@
     pointer-events: auto;
   }
 
-  .toast button {
+  .toast .toast-msg { flex: 1; min-width: 0; line-height: 1.45; }
+  .toast button.toast-undo {
     border: none;
     background: var(--accent);
     color: #fff;
@@ -2705,6 +2709,18 @@
     cursor: pointer;
     flex-shrink: 0;
   }
+  .toast button.toast-close {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toast button.toast-close:hover { background: var(--panel-strong); color: var(--ink); }
 
   @media(max-width:900px) {
     .toast {
@@ -3101,7 +3117,13 @@ button.ve-more:hover { text-decoration: underline; }
 .rc-acts { display: flex; gap: 4px; flex-shrink: 0; }
 
 /* ===== 收件箱：常驻细捕获条 + 澄清队列（降级） ===== */
-.cap-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 10px 0; border: 1px solid var(--stroke-soft, rgba(255,255,255,.08)); border-radius: 12px; background: var(--panel2, rgba(255,255,255,.02)); }
+.cap-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 10px 0 6px; border: 1px solid var(--stroke-soft, rgba(255,255,255,.08)); border-radius: 12px; background: var(--panel2, rgba(255,255,255,.02)); }
+.cap-fields { display: grid; grid-template-columns: 1.2fr 1fr 0.7fr; gap: 8px; margin: 0 0 12px; }
+.cap-fl { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+.cap-fl .gf-input, .cap-fl .gf-select { font-size: 13px; min-height: 36px; }
+@media (max-width: 640px) {
+  .cap-fields { grid-template-columns: 1fr; }
+}
 .cap-ic { font-size: 14px; flex-shrink: 0; }
 .cap-in { flex: 1; min-width: 0; }
 .cap-pend { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
