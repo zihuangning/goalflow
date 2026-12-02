@@ -157,6 +157,22 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 | 用户规则「前端设计」 | 落地页/品牌页 | **例外**：已有设计系统时保持 Linear 工作台气质 |
 | `@create-design-md` | 从零抽设计文档 | 已有 `DESIGN-SYSTEM.md` 时优先增量，勿平行第二份 |
 
+#### 开源 UI 生成 Skills（已装入本仓 · 2026-12）
+
+完整对照表与恢复命令见 [`ui-open-skills.md`](./ui-open-skills.md)。摘要：
+
+| 用途 | 优先 @ |
+|------|--------|
+| 素材库 / 风格检索 | `@ui-ux-pro-max` |
+| 多方案迭代 | `@oil-ui` |
+| 反模板品牌站 | `@design-taste-frontend` |
+| 审美质检 / 打磨 | `@craft` `@critique` `@harden` 或 `@better-interface` |
+| 设计词汇 / 规范 | `@impeccable` · `@premium-frontend-director` |
+| 场景路由 | `@ui-skills-root`（再 `npx ui-skills get`） |
+| 产品 UI 审计 | `@webapp-ui-skill` `@ux-audit-skill` |
+
+**一律勿**用它们替换主 App `gf-` / peach token。Open Design（文章 #10）体量大，**未**装进仓库。
+
 ### 4.4 测试辅助（可选）
 
 | Skill | 何时用 | 本仓注意 |
@@ -199,7 +215,8 @@ node scripts/tests/run.cjs --with-checks
 | 小功能 / 文案 CSS | `@goalflow-engineering`（或仅 frontend 规则）+ bump `?v=` + 相关 verify |
 | Bug | `@systematic-debugging` + 红测 + `@goalflow-engineering` |
 | 补测试矩阵 | `@goalflow-test-case-generator` → 人审 → 改 `TEST-CASES` / unit\|verify |
-| demos / 对外原型 / PPT / 信息图 | `@huashu-design`（优先）或 `@frontend-design` / `@hallmark`；**勿**直接改主 App 视觉语言 |
+| demos / 对外原型 / PPT / 信息图 | `@huashu-design`（优先）或 `@design-taste-frontend` / `@oil-ui` / `@ui-ux-pro-max`；**勿**直接改主 App 视觉语言 |
+| demo 丑、要质检打磨 | `@craft` `@critique` `@better-interface`；主 App 落地仍映射 `gf-` |
 | 移动错位 / 孤行 / 溢出 / 尺寸失调 | `@goalflow-mobile-layout`（可并用 engineering） |
 | 发版前 | `--with-checks` + `/qa`（可选）+ 更新 `openmemory.md` / PRODUCT-FLOW 版本行 |
 | 竞品调研 | `/browse` 或 Exa；结论写 `docs/research/`，落地仍走工程 skill |
@@ -236,7 +253,7 @@ node scripts/tests/run.cjs --with-checks
 | 本指南 | `docs/dev/project-skills-guide.md` |
 | Agent 入口 | `AGENTS.md` |
 | 场景流程 | `docs/dev/agent-scenario-workflows.md` |
-| 本仓 Skill | `.cursor/skills/goalflow-engineering/` · `goalflow-mobile-layout/` · `goalflow-test-case-generator/` |
+| 本仓 Skill | `.cursor/skills/goalflow-*` · 开源 UI 套件见 [`ui-open-skills.md`](./ui-open-skills.md)（`.agents/skills` + `skills-lock.json`） |
 
 **更新原则**
 
@@ -253,7 +270,7 @@ node scripts/tests/run.cjs --with-checks
 移动布局 → @goalflow-mobile-layout + checklist（360/900）
 出用例 → @goalflow-test-case-generator（人审后再写自动化）
 难 Bug → @systematic-debugging，先红测
-demos / 宣传物料 → @huashu-design（先三方向）；App 内用 gf-
+demos / 宣传物料 → @huashu-design 或 docs/dev/ui-open-skills.md；App 内用 gf-
 浏览器狗粮 → /qa（不替代 node tests）
 完成标准 → tests --with-checks 绿 + 六处 ?v= + 更新 openmemory.md
 ```

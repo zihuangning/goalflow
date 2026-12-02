@@ -1,0 +1,421 @@
+{
+  "version": 2,
+  "skills": {
+    "adapt": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/adapt/SKILL.md",
+      "computedHash": "c791a80506ebb059a676c335cf9c9cd72dec6f3032c9a6f0616678021a937778",
+      "installMode": "copy"
+    },
+    "admin-ui-builder": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/admin-ui-builder/SKILL.md",
+      "computedHash": "691add7d7d3cd62cb36f1af796be367e16a56e96b58c701be62fb3509fb7105d",
+      "installMode": "copy"
+    },
+    "animate": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/animate/SKILL.md",
+      "computedHash": "6a76af195100e28f720d13fb55a454d95630753a79146c207042fd818d087f64",
+      "installMode": "copy"
+    },
+    "audit": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/audit/SKILL.md",
+      "computedHash": "d3094bd19f9f9236b181a1631fb38f5999646d9a20431d20d2c19b4e1c34ccc0",
+      "installMode": "copy"
+    },
+    "better-accessibility": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-accessibility/SKILL.md",
+      "computedHash": "1da0d428695e5bc317101ee09624fea07d56a72db6ca9eee9fe166b57de6c52d",
+      "installMode": "copy"
+    },
+    "better-colors": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-colors/SKILL.md",
+      "computedHash": "6bd97cb922230031c416da89e3e30f31856e7c397d4595c951cced9350a2e0c6",
+      "installMode": "copy"
+    },
+    "better-interface": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-interface/SKILL.md",
+      "computedHash": "42c3d2c444d69a03e6dda656da59e52c6cfafebbf322037b01dd56046e6adf24",
+      "installMode": "copy"
+    },
+    "better-layout": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-layout/SKILL.md",
+      "computedHash": "1c413249d35f92934698279de5de3759ed1a5ec9b8c02f96a972fb0ecb83a95f",
+      "installMode": "copy"
+    },
+    "better-motion": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-motion/SKILL.md",
+      "computedHash": "de38d38bc135d7b8a7a6ad3e146152e140a58954e7a1f50a39af63a95a382ce2",
+      "installMode": "copy"
+    },
+    "better-typography": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-typography/SKILL.md",
+      "computedHash": "4a1b00bc0f9c3c7a83f9cb94dfa67359bdd12e160afc3cd69a01c0c1f6d240ff",
+      "installMode": "copy"
+    },
+    "better-ui": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-ui/SKILL.md",
+      "computedHash": "e9e9bedb426428a6f9d86927b77f14b6acc3d348a7ec9552c071bc2bfb39ca65",
+      "installMode": "copy"
+    },
+    "better-writing": {
+      "source": "jakubkrehel/skills",
+      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "sourceType": "github",
+      "skillPath": "skills/better-writing/SKILL.md",
+      "computedHash": "2a1272ec964d55720f0aa7b95bf198aa488099950f52f4dbd975906438b955af",
+      "installMode": "copy"
+    },
+    "bolder": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/bolder/SKILL.md",
+      "computedHash": "5e3e9cc3f03b4a6cbcb10e55743a5c4f07085741f23758355327b15176959d08",
+      "installMode": "copy"
+    },
+    "brief": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/brief/SKILL.md",
+      "computedHash": "b1d612151da28b614e65f7c2f830abb33534a2414a12a700c54f06f13d53c526",
+      "installMode": "copy"
+    },
+    "clarify": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/clarify/SKILL.md",
+      "computedHash": "47b646d4bedf392cf5117248998ece54cc53ac8701f39a6509bf9ea7d6b33695",
+      "installMode": "copy"
+    },
+    "colorize": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/colorize/SKILL.md",
+      "computedHash": "1d93af5179fa309829e44dd9159c4138e61fb9208d4b769f4d1a62a93ae83b45",
+      "installMode": "copy"
+    },
+    "concept-prototyper": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/concept-prototyper/SKILL.md",
+      "computedHash": "1f5a7a90ebe253bbd90818523ff73896912af9929afd872506069bfd183111b7",
+      "installMode": "copy"
+    },
+    "craft": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/craft/SKILL.md",
+      "computedHash": "a7fa6c5a66b14ed7df89601e1e21ed1acfd544239b402b94ac7748cec4209717",
+      "installMode": "copy"
+    },
+    "critique": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/critique/SKILL.md",
+      "computedHash": "016462a15608551c10417b71ddbcd771f43a979fd5317ac85aa51502dfaa8b0c",
+      "installMode": "copy"
+    },
+    "delight": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/delight/SKILL.md",
+      "computedHash": "8afc4adb4607c9e3d65a207418ebae3811ade74f9d830bd8dc50d5299e72ca6a",
+      "installMode": "copy"
+    },
+    "design-critic-skill": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/design-critic-skill/SKILL.md",
+      "computedHash": "022b961d37e85561854bae5bf7b8ebd163cd56a0c7a98d7a590125095d032086",
+      "installMode": "copy"
+    },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
+      "installMode": "copy"
+    },
+    "distill": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/distill/SKILL.md",
+      "computedHash": "672c2c5edfa471f6b8a34bdf70e3043dc736e378f3eb06d67f6b09a41e5086e7",
+      "installMode": "copy"
+    },
+    "editorial-quality-gate": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/editorial-quality-gate/SKILL.md",
+      "computedHash": "ba6b6c2d25fa960007c172679af9f78c9cd846ec9e7138043e1af9fbf504fdcb",
+      "installMode": "copy"
+    },
+    "existing-site-analyzer": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/existing-site-analyzer/SKILL.md",
+      "computedHash": "ca614e4432bad7eddadf233a183ad1fc754d22fbfb7dacb30587bcec2e53ddfd",
+      "installMode": "copy"
+    },
+    "extract": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/extract/SKILL.md",
+      "computedHash": "9ac0faad5dda1fd166ce72632985ac99bf4fc75c991a99dd5000f354963632cf",
+      "installMode": "copy"
+    },
+    "finalize": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/finalize/SKILL.md",
+      "computedHash": "dedfa6baebb5dfd362c166ec39978a78b3cda48275ceb5014b70bff471da58df",
+      "installMode": "copy"
+    },
+    "friction-log": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/friction-log/SKILL.md",
+      "computedHash": "4fb90264abe1ac2280c312cdc8534137a64f195adcb3fcbfb278fc992519f4ee",
+      "installMode": "copy"
+    },
+    "harden": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/harden/SKILL.md",
+      "computedHash": "f2819b17a33b9fbf661531c9e5c621d0a08407c7a4b48c2ff11559249a4e8686",
+      "installMode": "copy"
+    },
+    "heuristic": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/heuristic/SKILL.md",
+      "computedHash": "8adc02be486943e2debb0e02dc3d53c173e05b209a4203e5e0ab08ac3a4fb4b9",
+      "installMode": "copy"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "commit": "d0a9235405a0e7878f6dc674679806d580fd5d8e",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "computedHash": "234be67eac266e5641ca94c04a1e13a8bc8d811ae6913db63a899cac5fc7fd41",
+      "installMode": "copy"
+    },
+    "oil-ui": {
+      "source": "oil-oil/oil-ui",
+      "commit": "f0febcebb4cefc11069c53bc895c11cb75960f5d",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "3727a83500e638317d1a4f63971424db2ea2be8af96fa5f762308e66d3ef6d12",
+      "installMode": "copy"
+    },
+    "polish": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/polish/SKILL.md",
+      "computedHash": "7b536a0676a5553451fab91f75e600833d7c7ce116d555cc8b957935ba3ba75b",
+      "installMode": "copy"
+    },
+    "premium-frontend-director": {
+      "source": "AVL05/premium-frontend-director",
+      "commit": "88b3446cda027e970455b1bc9b1a8b618e1c8ac2",
+      "sourceType": "github",
+      "skillPath": "skills/premium-frontend-director/SKILL.md",
+      "computedHash": "86faddbd96341c7afdaf88e91e3efe52402fccf8031e29fc2a2f5c76115230c5",
+      "installMode": "copy"
+    },
+    "quieter": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/quieter/SKILL.md",
+      "computedHash": "609dda9d28e6769ca3c796db6e12385d211fdbf9a3ec1161002da64b443aec49",
+      "installMode": "copy"
+    },
+    "redesign": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/redesign/SKILL.md",
+      "computedHash": "6edeefb37579e70841be0e5a0bd0be1563f7bf33050100a0efccfba4a20e919f",
+      "installMode": "copy"
+    },
+    "remember": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/remember/SKILL.md",
+      "computedHash": "5c147f4641135243b9956731af4baf06e72ca07d99db1ab338d13eee5bf4d2f7",
+      "installMode": "copy"
+    },
+    "sddesign": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/sddesign/SKILL.md",
+      "computedHash": "3c32d24090dcbce49294dabd6f6d16a2a089ee9ce3757c5ad83253fd5c7bd7a6",
+      "installMode": "copy"
+    },
+    "senior-ui-ux-orchestrator": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/senior-ui-ux-orchestrator/SKILL.md",
+      "computedHash": "f91f474b90148cb08edeefd0533d9681c6c62c7b90ba17eac89419903123f8c2",
+      "installMode": "copy"
+    },
+    "shape": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/shape/SKILL.md",
+      "computedHash": "ca32eb862c06907b2c3bf6106893e688d13b814e60c6ddadb3bf28da2a17c027",
+      "installMode": "copy"
+    },
+    "start": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/start/SKILL.md",
+      "computedHash": "8495c2cc7a2726122cf0cf7b4ee95077cbf8b313a88c8fe0bbc66b2d16323e5f",
+      "installMode": "copy"
+    },
+    "tokens": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/tokens/SKILL.md",
+      "computedHash": "f04731c25fed5b2594b145959e0f015b9b31cb7af3bd147b91919f87cb69a98e",
+      "installMode": "copy"
+    },
+    "typeset": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/typeset/SKILL.md",
+      "computedHash": "1c5e401e7f07abcefde806fa860fbf7c7b741b17817c6ce284f172b9ad92903a",
+      "installMode": "copy"
+    },
+    "ui-craft": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": "skills/ui-craft/SKILL.md",
+      "computedHash": "77d2028bd1944d77e539914a3f01871fe361f1fc04f6ce1f053b1123d1ceb58a",
+      "installMode": "copy"
+    },
+    "ui-craft-dense-dashboard": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": "skills/ui-craft-dense-dashboard/SKILL.md",
+      "computedHash": "966301437243347e91c0e74dc9d70638542b304e4c5184883d0a2b1b69b23ad3",
+      "installMode": "copy"
+    },
+    "ui-craft-editorial": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": "skills/ui-craft-editorial/SKILL.md",
+      "computedHash": "939dda3cfee613da775114e7085553737d54bb4e60dbdbd75009ea02f00d6395",
+      "installMode": "copy"
+    },
+    "ui-craft-minimal": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": "skills/ui-craft-minimal/SKILL.md",
+      "computedHash": "d348bde6d42b768d38c6cb90eb0d90418d2e899f392f1eb18dd1d4196293c375",
+      "installMode": "copy"
+    },
+    "ui-ux-llm-product-architect": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/ui-ux-llm-product-architect/SKILL.md",
+      "computedHash": "d2ea09321306ec3548c209118f93d7777c338c8bf71392d7f55094f69f11f55e",
+      "installMode": "copy"
+    },
+    "unhappy": {
+      "source": "educlopez/ui-craft",
+      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/unhappy/SKILL.md",
+      "computedHash": "a710e8c9ac698b2e103f0f37f3b678da92363b76dfbea33eef242f652ba864bd",
+      "installMode": "copy"
+    },
+    "ux-audit-skill": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/ux-audit-skill/SKILL.md",
+      "computedHash": "59c5ca821afd36786e1953eed5e6ffb860932c30ca6730ad91cc23cc3d833a5b",
+      "installMode": "copy"
+    },
+    "ux-journey-architect": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/ux-journey-architect/SKILL.md",
+      "computedHash": "fc631ef59c542baab658cbdce30aee5ddc234bef9d1d55dd03a08bc6a5980d09",
+      "installMode": "copy"
+    },
+    "webapp-ui-skill": {
+      "source": "sergekostenchuk/ui-ux-agent-skill-system",
+      "commit": "ddaedd712a37d7523f0ce99f556abe68ded7a315",
+      "sourceType": "github",
+      "skillPath": "core/skills/webapp-ui-skill/SKILL.md",
+      "computedHash": "e50dcaf166de5d5fd15dbd4c0afe9de8bd9d51edd9a74e50c4b472c4b07635bb",
+      "installMode": "copy"
+    }
+  }
+}

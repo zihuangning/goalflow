@@ -78,7 +78,7 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 | 移动排版 / 错位 / 孤行 / 溢出 | `@goalflow-mobile-layout` |
 | 生成可评审用例 | `@goalflow-test-case-generator` |
 | PRD → 脑图大纲 | 本机 `@prd-to-xmind-testcases`（若已装） |
-| UI / demo 视觉 | `docs/DESIGN-SYSTEM.md` + 用户前端设计规则；对外原型/PPT/信息图用 `@huashu-design`（见 `docs/dev/huashu-design-skill.md`）；HTML demo 亦可 `@hallmark` / `@frontend-design` |
+| UI / demo 视觉 | `docs/DESIGN-SYSTEM.md` + 用户前端设计规则；对外原型/PPT/信息图用 `@huashu-design`（见 `docs/dev/huashu-design-skill.md`）；开源 UI Skills 索引 `docs/dev/ui-open-skills.md`（`@ui-ux-pro-max` / `@oil-ui` / `@craft` 等，**勿**重写主 SPA `gf-`） |
 | 质量门禁设计 | 本机 `@ai-quality-governance`（若已装） |
 
 完整用法（触发方式、示例话术、gstack、本机可选、勿用清单）见 [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md)。
