@@ -1,0 +1,380 @@
+[
+  {
+    "dir": "adapt",
+    "name": "adapt\r",
+    "desc": "Responsive layout pass covering breakpoints, touch targets, safe areas, and fluid type. Use when the UI has layout or touch issues on mobile/tablet, when adding a new screen that hasn't been tested across viewports, or when the user says \\\"make it responsive\\\" / \\\"fix mobile layo",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "admin-ui-builder",
+    "name": "admin-ui-builder\r",
+    "desc": "Use when admin/CMS/back-office screens need to be built or specified after admin-ui-orchestrator defines roles, permissions, workflows, and safety gates. Covers tables, forms, editors, moderation queues, dashboards, CRUD surfaces, and state coverage without production destructive",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "animate",
+    "name": "animate\r",
+    "desc": "Motion design pass — adds purposeful animations or removes excessive ones, respecting MOTION_INTENSITY and the project's animation stack. Use when the user asks to add animation, \\\"make it feel smoother\\\", fix janky transitions, or trim motion that's distracting. Invoke when the ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "audit",
+    "name": "audit\r",
+    "desc": "Technical UI audit — a11y, performance, responsive. Produces a prioritized findings table. Invoke when the user asks for audit on their UI, or mentions 'audit' alongside design / UI / frontend work.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "banner-design",
+    "name": "banner-design",
+    "desc": "Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with AI-generated visuals. Actions: design, create, generate banner. Platforms: Facebook, Twitter/X, LinkedIn, YouTube, Instagram, Google Display, website hero, print.",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "better-accessibility",
+    "name": "better-accessibility\r",
+    "desc": "Reviews and fixes keyboard and focus behavior, ARIA, accessible names, forms, screen-reader announcements, motion and zoom against WCAG 2.2.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-colors",
+    "name": "better-colors\r",
+    "desc": "Builds and checks color systems by generating palettes, naming semantic tokens, converting between formats and measuring contrast.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-interface",
+    "name": "better-interface\r",
+    "desc": "Reviews a screen, flow or whole interface across accessibility, layout, writing, typography, color, UI polish and motion, and returns one ranked report.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-layout",
+    "name": "better-layout\r",
+    "desc": "Sets grouping, alignment, reading order, responsive structure and room for translated text, so a layout holds up when it is resized, translated or mirrored.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-motion",
+    "name": "better-motion\r",
+    "desc": "Decides what should animate and builds it, with exact values for duration, easing, scale and distance and recipes for enters, exits, icon swaps, shared layout animation and drag.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-typography",
+    "name": "better-typography\r",
+    "desc": "Sets and reviews how text renders, from the type scale and spacing to font features, wrapping, truncation and punctuation.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-ui",
+    "name": "better-ui\r",
+    "desc": "Polishes surfaces and icons with exact values for border radius, optical alignment, shadows and icon states.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "better-writing",
+    "name": "better-writing\r",
+    "desc": "Writes and reviews interface copy, from labels and errors to empty states and confirmations, so it matches the product's voice and tells people what to do next.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "bolder",
+    "name": "bolder\r",
+    "desc": "Amplify personality — raises layout variance and motion, strengthens typography and one signature detail, without slop. Use when the UI works but feels safe, flat, or \\\"template-y\\\", or when the user says \\\"bolder\\\", \\\"more personality\\\", \\\"more creative\\\", or \\\"make it pop\\\" (st",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "brand",
+    "name": "brand",
+    "desc": "Brand voice, visual identity, messaging frameworks, asset management, brand consistency. Activate for branded content, tone of voice, marketing assets, brand compliance, style guides.",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "brief",
+    "name": "brief\r",
+    "desc": "Write or update the project's durable design brief at .ui-craft/brief.md. Invoke when the user asks for brief on their UI, or mentions 'brief' alongside design / UI / frontend work.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "clarify",
+    "name": "clarify\r",
+    "desc": "UX copy review across buttons, errors, empty states, and form hints — critiques by default, applies only on request. Use when copy feels vague, generic, or AI-sounding, or when the user says \\\"fix the labels\\\", \\\"improve error messages\\\", or \\\"review the copy\\\". Invoke when the u",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "colorize",
+    "name": "colorize\r",
+    "desc": "Color strategy pass — introduces a single accent at 3-5 intentional placements, or reduces an over-colored UI back to 90% neutral. Use when the UI has no color identity, uses blue by default, or is shouting with too many competing accents. Invoke when the user asks for colorize o",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "concept-prototyper",
+    "name": "concept-prototyper\r",
+    "desc": "Turn semantic core, business constraints, and user feedback into a site concept and throwaway wireframe prototype before visual design. Use when a public site project needs a pre-design concept, content hierarchy, concept conflicts, or business-idea feedback before Stitch, Pencil",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "craft",
+    "name": "craft\r",
+    "desc": "One-shot build pipeline for a complete surface from an outcome recipe — inputs (or defaults) → composition → theme → build order → acceptance bar. Use when the user asks for a whole surface (\\\"build me a dashboard\\\", \\\"hazme un dashboard\\\") and expects a shippable result, not com",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "critique",
+    "name": "critique\r",
+    "desc": "Design lens critique covering visual hierarchy, clarity, and anti-slop patterns — produces a findings table, no code edits unless asked. Use when the user wants a design review, says \\\"what's wrong with this UI\\\", or needs a second opinion before a handoff or presentation. Invoke",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "delight",
+    "name": "delight\r",
+    "desc": "Delight pass — adds one or two memorable micro-interactions (copy specificity, hover choreography, state transitions, one signature detail) without decoration or confetti. Use when the UI works but feels generic, or when the user says \\\"make it feel special\\\" / \\\"add some persona",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "design",
+    "name": "design",
+    "desc": "Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini AI), corporate identity program (50 deliverables, CIP mockups), HTML presentations (Chart.js), banner design (22 styles, social/ads/web/print), icon design (15 styles, SVG, G",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "design-critic-skill",
+    "name": "design-critic-skill\r",
+    "desc": "Critique UI visual quality with observable design criteria. Use this skill whenever the user asks for visual critique, design review, polish, hierarchy, spacing, typography, contrast risk, consistency, brand fit, anti-slop review, screenshot critique, Figma frame critique, or a f",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "design-system",
+    "name": "design-system",
+    "desc": "Token architecture, component specifications, and slide generation. Three-layer tokens (primitive→semantic→component), CSS variables, spacing/typography scales, component specs, strategic slide creation. Use for design tokens, systematic design, brand-compliant presentations.",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "design-taste-frontend",
+    "name": "design-taste-frontend\r",
+    "desc": ">-",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "distill",
+    "name": "distill\r",
+    "desc": "Reduction pass — cuts content, structure, visuals, and dead code that doesn't answer a user question or drive an action, respecting CRAFT_LEVEL. Use when the UI feels cluttered, has too many CTAs, walls of text, or decorative noise, or when the user says \\\"simplify this\\\" / \\\"it ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "editorial-quality-gate",
+    "name": "editorial-quality-gate\r",
+    "desc": "Review public site content for editorial quality, source support, prompt residue, duplicate blocks, translation drift, hidden filler, and human usefulness before SEO or LLM-friendly publication. Use this skill when the user asks to quality-gate news briefs, longform explainers, b",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "existing-site-analyzer",
+    "name": "existing-site-analyzer\r",
+    "desc": "Analyze an existing website before improve, redesign, rebuild, or migration decisions. Use when a project has a current URL, local HTML/codebase, screenshots, sitemap, robots, analytics export, asset folder, or legacy site materials and needs a local-first audit with approval-gat",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "extract",
+    "name": "extract\r",
+    "desc": "Refactoring pass — extracts repeated Tailwind class combos and markup into components, and lifts magic values into design tokens. Use when the codebase has obvious duplication, hardcoded hex values or pixel sizes, or when the user says \\\"clean this up\\\" / \\\"extract components\\\" /",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "finalize",
+    "name": "finalize\r",
+    "desc": "Pre-ship gate — runs detector, verifies brief and tokens, applies the 10-pass finish bar, ranks findings by feedback hierarchy. Use when the user wants to ship, merge, or finalize a surface and needs a verdict (READY / NOT READY / BLOCKED) before committing. Invoke when the user ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "friction-log",
+    "name": "friction-log\r",
+    "desc": "File contributor or agent papercuts as GitHub issues labeled friction, or",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "goalflow-engineering",
+    "name": "goalflow-engineering\r",
+    "desc": "GoalFlow 纯前端工程桥接：改 app.js/存储/今日池/删除级联/容量口径时使用。约束 newNode、setNodeDeadline、purge*、confirmModal、?v= bump 与四层测试。",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "goalflow-mobile-layout",
+    "name": "goalflow-mobile-layout\r",
+    "desc": "GoalFlow 移动端网页排版/设计/重构门禁。改 index.html、assets/css、demos 移动态或修复错位、尺寸失调、单独成行、横向溢出时使用。整合触控、换行、min-width:0、独立手机布局与窄屏实测。",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "goalflow-test-case-generator",
+    "name": "goalflow-test-case-generator\r",
+    "desc": "根据需求/页面/函数描述生成可评审测试用例（正常、异常、边界、数据安全四类）；每条标注需求依据与「明确/待确认」。当用户提到「生成测试用例」「测试覆盖」「用例评审」「补矩阵」时使用。",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "harden",
+    "name": "harden\r",
+    "desc": "Production-readiness pass — audits and implements the full non-happy-path matrix: loading skeletons, empty states, error messages, partial data, i18n, offline, permissions, and first-run guidance. Use when preparing a surface for production or when the user says \\\"it crashes on e",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "heuristic",
+    "name": "heuristic\r",
+    "desc": "Produce a scored heuristic critique of the UI using Nielsen's 10 + 6 design laws + optional persona walkthroughs. Outputs a machine-parseable scorecard plus a 0-100 UsabilityScore (the judged companion to the deterministic UICraftScore). Invoke when the user asks for heuristic on",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "impeccable",
+    "name": "impeccable\r",
+    "desc": "Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android scr",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "oil-ui",
+    "name": "oil-ui\r",
+    "desc": "UI/UX design skill for Claude Code, Cursor, Codex & AI coding agents: design, refine, and review frontend interfaces for websites, apps, dashboards, and components with visual direction exploration, 3-direction side-by-side HTML comparison on request, DESIGN.md conflict checks, a",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "polish",
+    "name": "polish\r",
+    "desc": "Final craft pass applying the compound details from the polish checklist — micro-typography, spacing rhythm, hover states, and a signature detail — directly to code. Use when the surface is functionally complete but feels unfinished, or when the user says \\\"polish this\\\" / \\\"it l",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "premium-frontend-director",
+    "name": "premium-frontend-director\r",
+    "desc": "Design and implement distinctive, production-quality frontend experiences with art direction, a documented design system, responsive implementation, browser review, and honest quality gates. Use for premium websites, landing pages, portfolios, dashboards, SaaS interfaces, or visu",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "quieter",
+    "name": "quieter\r",
+    "desc": "Tone down visual noise — lowers variance and motion, simplifies layout and color weight, keeps hierarchy clear. Use when the UI feels loud, busy, or over-designed, or when the user says \\\"quieter\\\", \\\"more restrained\\\", \\\"simpler\\\", or \\\"tone it down\\\". Invoke when the user asks ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "redesign",
+    "name": "redesign\r",
+    "desc": "Redesign an existing site or app without losing what already works — audits the current surface first, classifies what to preserve (brand, IA, SEO, content), picks a refresh/reskin/rebuild scope, then modernizes deliberately. Use when the user says \\\"redesign\\\", \\\"modernize this ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "remember",
+    "name": "remember\r",
+    "desc": "Record a learned design constraint from a correction into the project brief. Invoke when the user asks for remember on their UI, or mentions 'remember' alongside design / UI / frontend work.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "sddesign",
+    "name": "sddesign\r",
+    "desc": "Full spec-driven pipeline — walks brief → tokens → shape (spec) → craft (build) → converge → ship in one guided run. Writes `.ui-craft/spec.md`. Run when starting a net-new surface from scratch. Invoke when the user asks for sddesign on their UI, or mentions 'sddesign' alongside ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "senior-ui-ux-orchestrator",
+    "name": "senior-ui-ux-orchestrator\r",
+    "desc": "Main senior UI/UX orchestration skill. Use this skill whenever the user asks to build, refactor, audit, critique, plan, or validate web app UI, SaaS dashboards, internal tools, landing pages, product pages, screenshots, Figma designs, Figma MCP workflows, design-to-code, code-to-",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "shape",
+    "name": "shape\r",
+    "desc": "Wireframe-first pass — outputs an ASCII layout + state list + content inventory + question list before any code. Use when starting a new screen from scratch or when the user's brief is still ambiguous. Invoke when the user asks for shape on their UI, or mentions 'shape' alongside",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "slides",
+    "name": "slides",
+    "desc": "Create strategic HTML presentations with Chart.js, design tokens, responsive layouts, copywriting formulas, and contextual slide strategies.",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "start",
+    "name": "start\r",
+    "desc": "Front door. Reads the current project (framework, tokens, brief, spec, harness) and reports what ui-craft can do right now, then routes you to the right next step. Run this first if you're new or unsure where to begin. No code changes. Invoke when the user asks for start on their",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "tokens",
+    "name": "tokens\r",
+    "desc": "Audit or establish the project's 3-layer token spine. Invoke when the user asks for tokens on their UI, or mentions 'tokens' alongside design / UI / frontend work.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "typeset",
+    "name": "typeset\r",
+    "desc": "Typography pass covering font choice, modular scale, tracking, leading, weight hierarchy, and micro-typography details. Use when fonts feel generic (default Inter with no reason), the scale is ad hoc, hierarchy is flat, or the user says \\\"fix the typography\\\" / \\\"the text doesn't",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ui-craft",
+    "name": "ui-craft\r",
+    "desc": "Use for UI design and implementation work to avoid generic AI-looking interfaces. Provides anti-slop rules, a required discovery phase before coding, and guidance for layout, typography, color, motion, accessibility, dashboards, tables, landing pages, theming, and polish. Trigger",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ui-craft-dense-dashboard",
+    "name": "ui-craft-dense-dashboard\r",
+    "desc": "Dense dashboard / admin / Bloomberg / Retool / data-heavy internal tools. Locked knobs: CRAFT=7, MOTION=3, DENSITY=9. IBM Plex + mono numbers, semantic palette, 4/8px grid, sparklines, tabular-nums. Trigger on: dashboard, admin panel, data-dense, analytics, Bloomberg-like, Retool",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ui-craft-editorial",
+    "name": "ui-craft-editorial\r",
+    "desc": "Editorial / magazine / long-form / Medium / Substack / content-heavy UIs. Locked knobs: CRAFT=9, MOTION=4, DENSITY=3. Serif display + humanist body, wide reading column, drop caps, OpenType. Trigger on: editorial, magazine, long-form, blog, Medium-like, Substack-like.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ui-craft-minimal",
+    "name": "ui-craft-minimal\r",
+    "desc": "Minimal / clean / Linear / Notion / Vercel / whitespace-heavy UIs. Locked knobs: CRAFT=8, MOTION=3, DENSITY=2. Monochrome + one accent, Inter/Geist, hairline borders over shadows. Trigger on: minimal, clean, Linear-like, Notion-like, Vercel-like, whitespace-heavy.",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ui-skills-root",
+    "name": "ui-skills-root\r",
+    "desc": "Use before UI-related work to select the smallest useful UI Skills context through the ui-skills CLI.",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "ui-styling",
+    "name": "ui-styling",
+    "desc": "Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces, implementing design systems, creating responsive layouts, adding accessib",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "ui-ux-llm-product-architect",
+    "name": "ui-ux-llm-product-architect\r",
+    "desc": "Senior product UI/UX architecture for designing, editing, auditing, and validating websites, web apps, mobile apps, dashboards, SaaS, ecommerce, landing pages, forms, flows, and design systems for both human users and AI/LLM agents. Use when the user asks about UI, UX, user journ",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ui-ux-pro-max",
+    "name": "ui-ux-pro-max",
+    "desc": "Comprehensive design guide for web, mobile, and desktop applications. Contains 67 styles, 161 color palettes, 57 font pairings, 99 UX guidelines, and 25 chart types across 22 technology stacks.",
+    "from": ".cursor/skills"
+  },
+  {
+    "dir": "unhappy",
+    "name": "unhappy\r",
+    "desc": "State-first design pass — inventories and implements all non-happy states (loading, empty, error, partial, conflict, offline) before the happy path, and refactors impossible boolean state to proper state machines. Use when starting a new screen, reviewing an existing one for edge",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ux-audit-skill",
+    "name": "ux-audit-skill\r",
+    "desc": "Audit existing UI screens, URLs, screenshots, Figma frames, HTML/CSS/React code, dashboards, mobile flows, and landing pages for UX, accessibility, responsive behavior, visual hierarchy, conversion blockers, state coverage, and regression risk. Use this skill whenever the user as",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "ux-journey-architect",
+    "name": "ux-journey-architect\r",
+    "desc": "Map user journeys, onboarding paths, entry points, first actions, trust points, accessibility risks, and SEO/LLM handoffs for public websites without redesigning the visual system. Use this skill when the user asks how new readers, returning users, project reviewers, community me",
+    "from": ".agents/skills"
+  },
+  {
+    "dir": "webapp-ui-skill",
+    "name": "webapp-ui-skill\r",
+    "desc": "Build, refactor, audit, and validate dense web application UI. Use this skill whenever the user asks for SaaS dashboards, admin panels, CRM screens, internal tools, tables, filters, settings flows, data-heavy workflows, empty/loading/error states, responsive app screens, accessib",
+    "from": ".agents/skills"
+  }
+]

@@ -159,7 +159,7 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 
 #### 开源 UI 生成 Skills（已装入本仓 · 2026-12）
 
-完整对照表与恢复命令见 [`ui-open-skills.md`](./ui-open-skills.md)。摘要：
+**完整「用法 × 使用范围 × 禁止」**见 [`ui-open-skills.md`](./ui-open-skills.md)（逐 skill 表 + 场景速查）。摘要：
 
 | 用途 | 优先 @ |
 |------|--------|

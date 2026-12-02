@@ -11,7 +11,7 @@
 - **场景工作流:** `docs/dev/agent-scenario-workflows.md`（新功能/Bug/测试/UI）
 - **Skill 指南:** `docs/dev/project-skills-guide.md`（本仓必用 + 本机可选 + gstack + 场景速查 + 勿用清单；含示例话术）
 - **花叔 Design:** 本机 `@huashu-design`（`~\.cursor\skills\huashu-design`，496 文件齐全）；用法 `docs/dev/huashu-design-skill.md`；demos/宣传物料用，勿重写主 SPA `gf-`
-- **开源 UI Skills（2026-12）：** 已装 Pro Max / ui-craft / oil-ui / impeccable / taste / better-* / agent-system 精选等 → `.agents/skills` + `.cursor/skills` junction；锁 `skills-lock.json`；索引 `docs/dev/ui-open-skills.md`；**Open Design 未装仓**；仅 demos/物料，禁换主壳
+- **开源 UI Skills（2026-12）：** 已装 Pro Max / ui-craft / oil-ui / impeccable / taste / better-* / agent-system 精选等 → `.agents/skills` + `.cursor/skills` junction；锁 `skills-lock.json`；**用法与适用范围真源** `docs/dev/ui-open-skills.md`；**Open Design 未装仓**；仅 demos/物料，禁换主壳
 - **桥接 Skill:** `@goalflow-engineering` · `@goalflow-mobile-layout`（移动排版/错位/孤行门禁）· `@goalflow-test-case-generator`（需求依据/待确认，对齐四层测试）
 - **自检关键词:** `.cursor/hooks/RULES_CHECKLIST.md`（`前端检查` / `测试检查` / `工程检查`）
 - **勿迁入:** Flutter/Go/商店/Firebase 技能与第二套测试驾驶舱；思想对齐知行仓，执行真源仍是本仓 node scripts
