@@ -571,6 +571,32 @@ function ensureScoreMeta() {
   if (state.meta.lastTodayDk == null) state.meta.lastTodayDk = '';
   // v8.45：习惯触发线索「今日已触发」标记（dk|wfId|nodeId）
   if (!state.meta.habitAnchorFired || typeof state.meta.habitAnchorFired !== 'object') state.meta.habitAnchorFired = {};
+  // v8.60：旅程提示关闭态（不入 prefs，避免被误当功能开关）
+  if (!state.meta.journey || typeof state.meta.journey !== 'object') state.meta.journey = {};
+}
+
+function ensureJourneyMeta() {
+  ensureScoreMeta();
+  if (!state.meta.journey || typeof state.meta.journey !== 'object') state.meta.journey = {};
+  return state.meta.journey;
+}
+function dismissJourneyHint(key) {
+  const j = ensureJourneyMeta();
+  if (key) j[key] = true;
+  saveMeta();
+}
+function journeyFirstWeek() {
+  ensureScoreMeta();
+  const seen = state.meta.firstSeenAt;
+  if (!seen) return true;
+  return (Date.now() - seen) < 7 * 86400000;
+}
+function journeyNeedsFirstWeekBackup() {
+  ensureScoreMeta();
+  if (state.meta.lastBackupAt) return false;
+  const j = ensureJourneyMeta();
+  if (j.firstBackupTipDismissed) return false;
+  return journeyFirstWeek();
 }
 
 /* v7.7: 期限措辞的唯一出口。旧代码两处各写一份「剩余 N 天 / 已逾期 N 天」，
@@ -2290,6 +2316,7 @@ function switchWorkflow(id) {
   if (!id || id === state.activeWorkflowId) return;
   flushActiveWorkflow();
   state.activeWorkflowId = id;
+  try { setTodayWfFilter(id); } catch (e) { }
   applyActiveWorkflow();
   syncTreeToInput();
   save();
@@ -2339,9 +2366,9 @@ function todayWfFilterId() {
   try {
     const v = localStorage.getItem('goalflow.todayWfFilter');
     if (v) return v;
-    if (localStorage.getItem('goalflow.todayWfOnly') === '1' && state.activeWorkflowId) return state.activeWorkflowId;
   } catch (e) { }
-  return '';
+  // v8.72：今日行动默认只看当前编辑项目（无「全部项目」展示态）
+  return state.activeWorkflowId || '';
 }
 function setTodayWfFilter(wfId) {
   if (!wfId) return;
@@ -2434,7 +2461,7 @@ function openArchiveCelebrate(w) {
     style: 'max-width:440px',
     bodyClass: '',
     body: `<div style="text-align:center;padding:18px">
-      <p style="color:var(--muted);font-size:13px;margin:0 0 14px">完成仪式的闭环，会强化「我能做成事」的自我效能。项目已移入归档区（侧栏底部），只读可查，不再进入今日汇总。</p>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 14px">完成晨晚复盘会强化「我能做成事」的自我效能。项目已移入归档区（侧栏底部），只读可查，不再进入今日汇总。</p>
       <button type="button" class="gf-btn gf-btn--primary" id="archClose">收下这份完成</button>
     </div>`,
     footHtml: ''
@@ -2580,9 +2607,80 @@ function buildModalHtml(opts) {
   const foot = opts.footHtml != null ? opts.footHtml : modalFootHtml(opts.buttons);
   const bodyCls = opts.bodyClass != null ? opts.bodyClass : 'wfm-body';
   const styleAttr = opts.style ? ` style="${esc(opts.style)}"` : '';
-  return `<div class="modal${wide}${extra}" role="dialog"${styleAttr}>${modalHeadHtml({
+  return `<div class="modal${wide}${extra}" role="dialog" aria-modal="true"${styleAttr}>${modalHeadHtml({
     icon: opts.icon, title: opts.title, titleHtml: opts.titleHtml, sub: opts.sub, subHtml: opts.subHtml, closeId
   })}${bodyCls ? `<div class="${bodyCls}">${body}</div>` : body}${foot}</div>`;
+}
+/* v8.61：弹窗焦点陷阱 + Esc + 关闭后还原焦点 */
+function modalFocusableEls(root) {
+  if (!root) return [];
+  const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return Array.from(root.querySelectorAll(sel)).filter(el => {
+    try { return el.offsetParent !== null || el.getClientRects().length > 0; } catch (e) { return true; }
+  });
+}
+function bindActivateKeys(el, fn) {
+  if (!el || el._gfActKeys) return;
+  el._gfActKeys = true;
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    fn(e);
+  });
+}
+function bindPseudoButton(el, onClick) {
+  if (!el || el._gfPsBtn) return;
+  el._gfPsBtn = true;
+  el.addEventListener('click', onClick);
+  bindActivateKeys(el, onClick);
+}
+function attachModalA11y(overlay, opts) {
+  opts = opts || {};
+  const dialog = overlay && overlay.querySelector('[role="dialog"]');
+  if (!dialog) return () => {};
+  dialog.setAttribute('aria-modal', 'true');
+  const prevFocus = document.activeElement;
+  const onKey = e => {
+    if (e.key === 'Escape' && typeof opts.onEscape === 'function') {
+      e.preventDefault();
+      e.stopPropagation();
+      opts.onEscape();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const stops = modalFocusableEls(dialog);
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+  document.addEventListener('keydown', onKey, true);
+  setTimeout(() => {
+    const stops = modalFocusableEls(dialog);
+    const prefer = opts.focusSelector ? dialog.querySelector(opts.focusSelector) : null;
+    const target = prefer || stops.find(el => el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')
+      || stops.find(el => !el.classList.contains('mh-x'))
+      || stops[0];
+    if (target) try { target.focus(); } catch (e) { }
+    else {
+      dialog.setAttribute('tabindex', '-1');
+      try { dialog.focus(); } catch (e2) { }
+    }
+  }, 0);
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    if (prevFocus && typeof prevFocus.focus === 'function') {
+      try { if (prevFocus.isConnected) prevFocus.focus(); } catch (e) { }
+    }
+  };
 }
 /* 打开遮罩弹窗：写入 HTML、绑定关闭钮与点遮罩关闭。返回 {overlay, close}。 */
 function openModalMask(maskId, html, opts) {
@@ -2592,7 +2690,9 @@ function openModalMask(maskId, html, opts) {
   overlay.innerHTML = html;
   if (opts.displayBlock) overlay.style.display = 'block';
   else overlay.classList.add('show');
+  let teardownA11y = () => {};
   const close = () => {
+    teardownA11y();
     overlay.classList.remove('show');
     if (opts.displayBlock) overlay.style.display = 'none';
     overlay.innerHTML = '';
@@ -2604,7 +2704,10 @@ function openModalMask(maskId, html, opts) {
   if (opts.backdrop !== false) {
     overlay.onclick = e => { if (e.target === overlay) close(); };
   }
-  return { overlay, close };
+  if (opts.escape !== false) {
+    teardownA11y = attachModalA11y(overlay, { onEscape: close, focusSelector: opts.focusSelector || null });
+  }
+  return { overlay, close, teardownA11y };
 }
 /* 折叠块：审计/停滞/已完成等共用 */
 function foldSectionHtml(opts) {
@@ -2707,8 +2810,7 @@ function confirmModal(opts) {
     const done = v => {
       if (settled) return;
       settled = true;
-      api.overlay.classList.remove('show');
-      api.overlay.innerHTML = '';
+      api.close();
       resolve(v);
     };
     const ok = api.overlay.querySelector('#cfmOk');
@@ -3761,6 +3863,7 @@ function renderCanvas() {
   }
   if (state.viewMode === 'network') renderNetwork();
   else render();
+  try { if (typeof syncMobileCanvasWrapHeight === 'function') syncMobileCanvasWrapHeight(); } catch (e) { }
 }
 function renderKanban(box) {
   getCachedTree(state.nodes);
@@ -4156,7 +4259,7 @@ function calDetailHtml(dlMap) {
     (isToday
       ? `<button type="button" class="gf-btn gf-btn--sm" data-caltoday>☀ 去今日</button><button type="button" class="gf-btn gf-btn--sm" data-rit="morning">🌅 晨计划</button><button type="button" class="gf-btn gf-btn--sm" data-rit="evening">🌙 晚总结</button>`
       : `<button type="button" class="gf-btn gf-btn--sm" data-caldim="${dateKey()}" title="切回今天">☀ 回今日</button>` +
-        `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" data-rit="evening" title="仪式写入的是今天，与所选日期无关">🌙 今日仪式</button>`) +
+        `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" data-rit="evening" title="晚总结写入的是今天，与所选日期无关">🌙 今日复盘</button>`) +
     `<span class="cal-hint2">点条目 = 跳到规划树并高亮；到期项的「★ 钉为Top1」= 手工固定当下最重要（再点 📌 取消）</span></div>`;
 }
 function bindCalendar(box) {
@@ -4976,11 +5079,23 @@ function renderBackupTip() {
   ensureScoreMeta();
   const t = state.meta.lastBackupAt;
   const days = t ? Math.floor((Date.now() - t) / 86400000) : 999;
+  // v8.60：首周轻提示（重提示仍在 journey 条 + 设置高亮）；满 7 天未备份走原强提醒
+  if (t && days < 7) { box.innerHTML = ''; return; }
+  if (!t && journeyNeedsFirstWeekBackup()) {
+    box.innerHTML = `<div class="soft-tip tip-backup tip-backup--lite">💾 <span>数据只在本浏览器。首周建议去 <b>⚙ 基础设置 → 导出备份</b> 留一份 JSON（换机/清缓存用）。</span>
+      <button type="button" class="gf-btn gf-btn--sm" id="btnBkOpenSet">去设置</button>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnBkLiteDismiss">知道了</button></div>`;
+    const openSet = box.querySelector('#btnBkOpenSet');
+    if (openSet) openSet.onclick = () => { try { openSettingsModal({ highlightBackup: true }); } catch (e) { openSettingsModal(); } renderBackupTip(); };
+    const dis = box.querySelector('#btnBkLiteDismiss');
+    if (dis) dis.onclick = () => { dismissJourneyHint('firstBackupTipDismissed'); renderBackupTip(); try { renderTodayJourneyBar(); } catch (e) { } };
+    return;
+  }
   if (days < 7) { box.innerHTML = ''; return; }
   box.innerHTML = `<div class="soft-tip tip-backup">💾 <span>${t ? `已经 <b>${days} 天</b>没备份了` : '还<b>从未备份</b>过'}——你的目标数据只存在这个浏览器里，建议每周备份一次。</span>
     <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="btnBkNow">立即备份 JSON</button></div>`;
   const b = box.querySelector('#btnBkNow');
-  if (b) b.onclick = () => { exportBackup(); renderBackupTip(); };
+  if (b) b.onclick = () => { exportBackup(); renderBackupTip(); try { renderTodayJourneyBar(); } catch (e) { } };
 }
 function burnoutSignal() {
   ensureScoreMeta();
@@ -5014,12 +5129,18 @@ function renderOnboard() {
     <div class="ob-tt">👋 欢迎使用目标流——已为你载入一套示例数据，可以随便点、随便改</div>
     <div class="ob-steps">
       <div class="ob-step"><b>1</b><span>每天只住「☀ 今日」：从 MIT 开始 → 🍅 番茄 → 勾选完成，评分自动累积。</span></div>
-      <div class="ob-step"><b>2</b><span>想换自己的目标？去「🎯 规划」视图把整段计划粘进文本框，一键解析成目标树。</span></div>
-      <div class="ob-step"><b>3</b><span>在今日面板顶部设好 🌅晨计划 / 🌙晚总结 时间，仪式每天到点来找你。</span></div>
+      <div class="ob-step"><b>2</b><span>想换自己的目标？去「规划」粘贴并解析，或在 ☰ 项目里「＋ 新建」。</span></div>
+      <div class="ob-step"><b>3</b><span>设晨/晚提醒：☰ 侧栏「每日节奏」或桌面今日头部的闹钟条；时间也可在 ⚙ 基础设置里改。</span></div>
+      <div class="ob-step"><b>4</b><span>数据在本机：⚙ 基础设置 → 导出备份（JSON），换浏览器前务必留一份。</span></div>
     </div>
     <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="btnObOk">知道了，开始</button>
   </div>`;
-  box.querySelector('#btnObOk').onclick = () => { state.meta.onboarded = true; saveMeta(); renderOnboard(); };
+  box.querySelector('#btnObOk').onclick = () => {
+    state.meta.onboarded = true;
+    saveMeta();
+    renderOnboard();
+    try { renderTodayJourneyBar(); } catch (e) { }
+  };
 }
 
 /* ============ 事前验尸（Premortem · 目标级风险） ============ */

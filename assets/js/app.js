@@ -42,11 +42,13 @@ if (typeof document !== 'undefined') {
         canvasWrap.classList.toggle('fit');
         btnFit.classList.toggle('on', canvasWrap.classList.contains('fit'));
         btnFit.textContent = canvasWrap.classList.contains('fit') ? '↔ 原始尺寸' : '↔ 适应宽度';
+        try { syncMobileCanvasWrapHeight(); } catch (e) { }
       };
     }
     // v8.33：图例「?」+ 规划/AI 子导航；移动端默认适应宽度，避免图区纵向嵌套滚动
     try { bindCanvasHelp(); } catch (e) { }
     try { bindAiPlanSubnav(); } catch (e) { }
+    try { bindInsightsSubnav(); } catch (e) { }
     try { ensureMobileCanvasFit(); } catch (e) { }
     // v6.4 移动端快速捕捉入口
     const mtabCap = document.getElementById('mtabCapture'); if (mtabCap) mtabCap.onclick = quickCapture;
@@ -223,7 +225,15 @@ if (typeof document !== 'undefined') {
     }
     else {
       // v6.3 新手引导：首次使用（无任何已存数据）自动载入示例 + 显示三步引导卡
-      try { loadDemo(); switchView('today', { silent: true }); }
+      try {
+        ensureScoreMeta();
+        if (!state.meta.firstSeenAt) state.meta.firstSeenAt = Date.now();
+        ensureJourneyMeta();
+        state.meta.journey.startedWithDemo = true;
+        saveMeta();
+        loadDemo();
+        switchView('today', { silent: true });
+      }
       catch (e) { afterChange(); }
     }
     window.goalflowStorageReport = storageReport;
@@ -323,7 +333,9 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     setNodeDeadline, convertDuePlanDate, habitRecurrence, habitTarget, habitDueToday, isRecurringTask, recurringTaskDueToday,
     textMatchesHabitAnchor, habitAnchorFiredToday, markHabitAnchorFired, fireHabitAnchorsFromText, todayProgressCounts,
     resolveTimeConflicts, ensureTodayTimeResolved, todayExecutionPoolFor, backfillAISchedule,
-    nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, todayGreetingText,
+    nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, ensureMitLeadsSchedule,
+    todaySchedulePoolAll, todayMergedScheduleEntries, resolveTodayStreamMit, todayTimelineStreamEntries,
+    renderTodayTimelineStreamHtml, todayGreetingText,
     remindAtFromTime, ensureRemindDefaults, workflowColor, WF_COLORS,
     scrubStaleTodayTimes, stampNodeTimeDk, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
     modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal,

@@ -38,6 +38,25 @@
 - **v8.45 桌面五修：** 晚总结 `.rt-body` 去 56vh 防脚栏裁切；`todayProgressCounts` 统一进度/清单 cnt；peach 执行清单补 MIT 行；勾选只圆不叠方；习惯 `anchor` 完成文案命中/`线索到了`→`habitAnchorFired`；verify-v845
 - **v8.46 三修：** 新建项目模板 chip `setForce` 同步名称；`has-inbox-pend`+`revealInboxClarify` 捕捉后露出收件箱（peach 关注卡含 📥）；点进度条/`openProjectOverview` 列未完成+已完成叶子；verify-v846
 - **v8.47 强制排期：** 执行清单（含 MIT）必有空闲 `time`+time−5 闹钟；`packTodayExecSchedule`/`packTomorrowPlanDates`；晨计划打开/确认顺排；晚总结「继续」与保存重排明日 planDate；提前完成 `offerPullForwardAfterEarlyFinish`；verify-v847 + unit-v847
+- **v8.63 今日顶栏收口：** 完整年月日星期 + 今日 n/m + **焦点项目叶%进度条**（`peachProjectFocusWfId` 过滤优先）；`workflowLeafProgress`；侧栏时间流 `respectFilter:false` 全项目；去掉移动重复日期/`#todayLine` peach 隐藏；`verify-v863`
+- **v8.62 今日顶栏信息架构：** `peachTopTodayStripHtml` 在 `peachTopbarSlot` 紧挨搜索（日期·今日进度·心情·状态·表现）；`#peachTodayHead`/`peachProjectProgressHtml` 仅当前项目叶%；移动头卡去重复进度、`#btnSearchMore` 顶栏常显；`verify-v862`
+- **v8.61 UX 审计落地（a11y）：** `openModalMask` → `attachModalA11y`（`aria-modal`、Tab 陷阱、Esc、还原焦点）；`syncNavAria`/`aria-current`；rail `aria-label` + `.ric` 40px；`bindPseudoButton`/`bindActivateKeys`（项目进度条/peach 卡）；搜索弹窗同源；`aria-busy` 切视图；`verify-v861`
+- **v8.71 时间流口径：** `todaySchedulePoolAll`（全项目 `respectFilter:false`+顺排）供侧栏/移动时间流与「今日汇总」共用；执行清单仍可单项目过滤 · `verify-v871`
+- **v8.72–8.73 今日过滤与时间流：** 执行区默认恒 `todayWfFilterId`（无「全部项目」、无 `todayWfOnlyBtn`）；`toggleTodayWfFilter` 再点不清；`openTodayScheduleHub` 不清过滤；右侧时间流 `todaySchedulePoolAll` + `todayMergedScheduleEntries`（与汇总同源）；`renderTodayHubPanel` 末尾 `refreshTodayAsideTimeline` · `verify-v872` / `unit-v859`
+- **v8.75 时间流 MIT：** 全项目流仅 **#1 顺位项目** 可带 MIT（`resolveTodayStreamMit`）；`node.id+wfId` 配对防多标；`todayTimelineStreamEntries` 把 MIT **位首**、其余按时间 · `verify-v875` / `unit-v875-timeline-mit`
+- **v8.69 洞察内 Tab：** 移动 `ins-subnav`（精力图/四象限/完成历史）· `setInsightsSubTab`+`goalflow.insTab` · `verify-v869`
+- **v8.74 洞察 Tab 桌面同构：** `ins-subnav` 去 `m-only`，样式+`ins-tab-*` 互斥在 `layout.css` · 顺序 **回顾｜精力图｜四象限** · 默认 `history` · `verify-v874`
+- **v8.76 今日四修：** 汇总 `thub-mit`+`peachMitInlineHtml` · 设置空闲时段读 `global*Wins` 直存、空行不拦保存 · 左栏「叶子清单」→ `openProjectOverview` · `verify-v876`
+- **v8.77 时间流 MIT：** `todayTimelineStreamEntries` 恒将 `state.topId` 提至第一格（真实时刻不变）· `resolveTodayStreamMit` 与全局 MIT 同源 · `verify-v876`/unit 更新
+- **v8.78 文案与关注区：** 用户可见「仪式」→每日节奏/晨晚提醒/晨晚记录/复盘清单 · `buildPeachAttentionAsideHtml` 常驻（含逾期预览+空态）· `verify-v878`
+- **v8.68 移动洞察图：** `#view-insights` 头 grid（title/双下拉/适应宽）· `canvas-title-row` 禁 flex-grow · 图区 order2+min 42vh · 脚栏 order3 · `syncMobileCanvasWrapHeight` floor 168 · `verify-v868`
+- **v8.67 移动三修：** peach 移动未固定 MIT 时跟「最早计划时间」· 顶栏 grid+概况卡 · MIT `peach-mit-hd` 卡结构 · `verify-v867` + `unit-v867-mobile-mit-time`
+- **v8.66 移动四修：** 顶栏移动双行（去日期）· MIT 左 `peach-t-check` + 右「操作|专注」· 洞察 `spacer-min` 隐藏 + `syncMobileCanvasWrapHeight` · `verify-v866`
+- **v8.64 移动五修：** peach 移动藏 `#todayJourneyBar`/`#peachTodayHead`/底部分区框；单卡「时间流」；快速捕捉 `minimal` 无项目；洞察 canvas `22vh` 上限；AI 页去 `ai-plan-subnav`、底栏 `navOn=name`；`verify-v864`
+- **v8.65 今日五修：** 顶栏 `allWorkflowsLeafProgress` 全项目汇总（无 `peach-top-wf`）；设置清空时段同步 `global*Hours=0`；`peachProjectProgressHtml` 跟 `activeWorkflowId`；规划/AI 视图点左栏项目 `switchWorkflow`；`verify-v865`
+- **v8.70 时间流列表：** 去掉全天 `tl-rail` /「未排开始」分区；恢复 `peach-timeline` 竖向列表；MIT 固定首位、**仅首项** `headMit` 加重样式；移动端同卡单列表（无重复 MIT 头块）；`verify-v870`
+- **v8.71 今日三修：** `#peachTodayHead` 用 `peachProjectFocusWfId()`（侧栏「只看」与中部一致）；peach `inboxCapture` 无项目行；执行清单 MIT 进 `sortTodayExecEntries` 不强行置顶重复行；`ensureMitLeadsSchedule`（`app.js` 导出供测）；`unit-v871-mit-exec-order`；`verify-v871`
+- **v8.60 UX 旅程：** ①`#onboardCard` 仪式/备份文案对齐侧栏 IA ②`#todayJourneyBar`（换目标 CTA / 多项目口诀 / 移动「仪式历史」/ 简洁模式首周备份）③`#planJourneyHint` 示例 vs 自建分岔 ④首周 `renderBackupTip` 轻提示 + 设置 `wfm-section--journey-em` ⑤汇总 `thub-scope-mnemonic`；`verify-v860`
 - **v8.59：** ①晨间「保持计划」vs「去调整」分流（保持才 `packTodayExecSchedule`；调整进执行清单+提示）②`toggleTodayWfFilter` 在 `today-sub-hub` 时先 `setTodaySubview('exec')`，修「今日汇总后点项目主页不变」；`unit-v859` + `verify-v859`
 - **v8.58：** peach **深色真暗黑**（炭底 `#12100e`/`#24201d` + 桃点缀，`color-scheme:dark`；废止「略深米色」假深色）；浅色回调 demos 小满暖桃（`#f6ede9`/`#d88e73`，副色 `#c9957e` 减砖红）；panel-tint 略降；`gf-tokens.js` 双模式色板同步；`verify-v858`
 - **v8.57：** 移动今日五修——①洞察桑基/`canvas-wrap` 默认高度收至 `min(32vh,240px)`；今日「余力」改瘦条（勿与精力流向图混淆）②顶栏问候旁裸数值芯片仅桌面且带「完成/心情/表现」标签，移动不挂③`#peachTodayHead` 进度并入 `#todayMobileStream` 头卡④时间流按执行清单同序，MIT 除外显示「接着做」⑤MIT+时间流合并 `peach-m-card--day`；`verify-v857`（连带更新 v841/843/845/851/853 断言）

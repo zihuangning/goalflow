@@ -66,7 +66,7 @@ L.eq('甲逾期叶进池', poolA.map(n => n.id), ['a1']);
 L.eq('乙逾期叶不进池', poolB.map(n => n.id), []);
 
 ensureDomStub();
-const agg = app.todayAggregatedPool();
+const agg = app.todayAggregatedPool({ respectFilter: false });
 L.truthy('汇总池含甲不含乙逾期', agg.some(e => e.node.id === 'a1') && !agg.some(e => e.node.id === 'b1'));
 
 // 顺排：高顺位项目先占 time

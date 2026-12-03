@@ -2585,6 +2585,81 @@
     color: var(--ink-2);
   }
 
+  .soft-tip.tip-backup--lite {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    border-style: dashed;
+  }
+
+  .today-journey-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 10px;
+    min-width: 0;
+  }
+
+  .journey-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--stroke-soft);
+    background: color-mix(in srgb, var(--bg1) 88%, transparent);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .journey-strip--own {
+    border-color: color-mix(in srgb, var(--gold) 35%, transparent);
+    background: color-mix(in srgb, var(--gold) 6%, transparent);
+  }
+
+  .journey-strip .journey-x {
+    margin-left: auto;
+    min-width: 36px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .journey-link {
+    border: none;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .plan-journey-hint:empty {
+    display: none;
+  }
+
+  .journey-plan-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--stroke-soft);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .wfm-section--journey-em {
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+
   /* 新手引导卡 */
   .ob-card {
     margin-bottom: 12px;

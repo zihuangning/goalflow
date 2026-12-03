@@ -30,11 +30,17 @@ L.assertNotContains('不再常驻 legend-details', 'legend-details', html);
 
 // 3) 规划并入 AI（移动）
 L.assertContains('规划页子导航', 'data-ai-plan="plan"', html);
-L.assertContains('AI 页子导航', 'data-ai-plan="ai"', html);
-// v8.35：AI 页去重复「目标规划」按钮，移动端靠 ai-plan-subnav 互跳
+// v8.64：底栏五键外置；AI 页不再嵌规划子 Tab
+{
+  const aiStart = html.indexOf('id="view-ai"');
+  const aiEnd = html.indexOf('</section>', aiStart);
+  const aiSec = aiStart >= 0 ? html.slice(aiStart, aiEnd) : '';
+  L.assertNotContains('AI 页无子导航', 'ai-plan-subnav', aiSec);
+}
 L.assertNotContains('AI 页不再重复开规划按钮', 'id="aiOpenPlan"', html);
 L.assertContains('ai-plan-subnav 样式', '.ai-plan-subnav', mobCss);
-L.assertFnContains('规划时底栏点亮 AI', 'switchView', "name === 'plan') ? 'ai'");
+L.assertFnContains('底栏与视图一致', 'switchView', 'const navOn = name');
+L.assertNotContains('规划不再偷亮 AI', "name === 'plan') ? 'ai'", uiJs);
 L.assertFnContains('syncAiPlanSubnav', 'syncAiPlanSubnav', 'dataset.aiPlan');
 L.assertContains('init 绑子导航', 'bindAiPlanSubnav()', appJs);
 // 底栏：v8.55 五键（今日|规划|捕捉|洞察|AI）

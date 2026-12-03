@@ -9,6 +9,9 @@ const path = require('path');
 const L = require('./lib.cjs');
 
 const features = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/features.css'), 'utf8');
+const html = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
+const uiJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-ui.js'), 'utf8');
+const modelJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-model.js'), 'utf8');
 
 console.log('== v8.7 核查 ==');
 
@@ -20,14 +23,15 @@ L.assertFnContains('模板走 AI 带兜底', 'openWorkflowMetaModal', 'autoDecom
 L.assertContains('弹窗模板区提示 AI 分解', '创建时 AI 按模板方向分解');
 
 // ② 工作流过滤
-L.assertContains('_wfOnly 持久化读取', "localStorage.getItem('goalflow.todayWfOnly')");
+L.assertContains('_wfOnly 持久化写入', "localStorage.setItem('goalflow.todayWfOnly'", modelJs);
+L.assertFnContains('默认回落 active 项目', 'todayWfFilterId', 'state.activeWorkflowId', modelJs);
 L.assertFnContains('toggleTodayWfOnly 写过滤', 'toggleTodayWfOnly', 'setTodayWfFilter');
 L.assertFnContains('toggleTodayWfOnly 触发重渲染', 'toggleTodayWfOnly', 'afterChange()');
 L.assertFnContains('英雄卡候选过滤', 'heroGlobalCandidates', 'todayWfFilterBlocks(wf.id)');
 L.assertFnContains('今日汇总池过滤', 'todayAggregatedPool', 'todayWfFilterBlocks(wf.id)');
-L.assertContains('头部过滤开关按钮', 'id="todayWfOnlyBtn"');
-L.assertContains('开关接线（重绑）', 'wfOnlyEl.onclick = () => toggleTodayWfOnly()');
-L.assertContains('开关样式', '.today-wfonly.on', features);
+L.assertNotContains('无头部过滤开关（v8.72+ 默认单项目）', 'todayWfOnlyBtn', html);
+L.assertFnContains('点项目只 set 不清', 'toggleTodayWfFilter', 'setTodayWfFilter(wfId)', uiJs);
+L.assertContains('开关样式（历史）', '.today-wfonly.on', features);
 
 // ③ planDate 未来排除
 L.assertFnContains('今日池排除未来 planDate', 'todayExecutionPoolFor', "if (pdk && pdk > dateKey()) return false;");

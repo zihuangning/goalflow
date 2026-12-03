@@ -17,7 +17,7 @@ console.log('\n== v8.55 移动今日信息架构 ==');
 L.assertContains('进度块工厂', 'function peachProgressBlockHtml', uiJs);
 L.assertContains('移动藏独立进度头', 'if (isPeachMobile()) { box.hidden = true; box.innerHTML = \'\'; return; }', uiJs);
 L.assertContains('顶栏移动不挂裸芯片', 'if (!isPeachMobile())', uiJs);
-L.assertContains('时间流可排 MIT', 'excludeMit', uiJs);
+L.assertContains('时间流首项 MIT', 'headMit', uiJs);
 L.assertContains('MIT+安排同卡', 'peach-m-card--day', uiJs);
 L.assertContains('余力瘦条', 'peach-energy-slim', uiJs);
 L.assertContains('标签完成芯片', '完成 ${pc.doneN}', uiJs);

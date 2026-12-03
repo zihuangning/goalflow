@@ -239,6 +239,7 @@ C backfill 本批纠偏：AI 直给两个 9:00→写库前纠成 09:00/09:40。
 | unit-v852-today-wf-order-repack | 8 | 顺位移动 / 可选重排 / confirmRepack 钩 / 边界 |
 | unit-clip-wins | 8 | clipWinsToGlobal 项目窗 ⊆ 全局 |
 | unit-today-sort | 13 | scrubStaleTodayTimes / sortTodayExecEntries 置顶与时间序 |
+| unit-v871-mit-exec-order | 6 | MIT 与同伴同池时间升序；ensureMitLeadsSchedule 前移/不改；全池单调（补 v8.71 UI 拆池漏测） |
 | smoke-v8.2 | 15 | 排期回填 5 场景实跑 |
 | smoke-v8.7 | 10 | 今日池 6 场景实跑 |
 | smoke-v8.8 | 17 | 自动排时 5 场景+删除级联实跑 |

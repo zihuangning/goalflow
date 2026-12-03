@@ -6,7 +6,8 @@ function syncSimpleModeClass() {
   ensureScoreMeta();
   document.body.classList.toggle('simple-mode', prefsSimpleMode());
 }
-function openSettingsModal() {
+function openSettingsModal(opts) {
+  opts = opts || {};
   if (!document.getElementById('settingsModal')) return;
   ensureScoreMeta();
   const c = capacitySettings();
@@ -76,7 +77,7 @@ function openSettingsModal() {
       </div>
 
       <div class="wfm-section" id="setRitualSection">
-        <h4>⏰ 仪式与通知</h4>
+        <h4>⏰ 晨晚提醒</h4>
         <div class="wfm-2col">
           <label class="wfm-row"><span>🌅 晨计划</span><input id="setRitualMorning" type="time" class="gf-input" value="${esc((state.meta.ritual && state.meta.ritual.morning) || '')}"></label>
           <label class="wfm-row"><span>🌙 晚总结</span><input id="setRitualEvening" type="time" class="gf-input" value="${esc((state.meta.ritual && state.meta.ritual.evening) || '')}"></label>
@@ -121,9 +122,9 @@ function openSettingsModal() {
         <div class="hint">用于目标拆解 / SMART 评估。密钥只存浏览器 localStorage，不出机。</div>
       </div>
 
-      <div class="wfm-section" id="setBackupSection">
+      <div class="wfm-section${opts.highlightBackup || journeyNeedsFirstWeekBackup() ? ' wfm-section--journey-em' : ''}" id="setBackupSection">
         <h4>💾 数据安全 · 备份与恢复</h4>
-        <div class="hint" style="margin-bottom:8px">备份入口只在设置里。滚动快照最近 ${SNAP_KEEP} 份（每小时一份）；也可导出 JSON / 绑定本地文件做多设备同步。</div>
+        <div class="hint" style="margin-bottom:8px">备份入口只在设置里。滚动快照最近 ${SNAP_KEEP} 份（每小时一份）；也可导出 JSON / 绑定本地文件做多设备同步。${journeyNeedsFirstWeekBackup() ? ' <b>首周建议至少导出一次 JSON。</b>' : ''}</div>
         <div class="set-snap-list" id="setSnapList"></div>
         <div class="set-fs-row">
           <span class="set-fs-status" id="setFsStatus">检测中…</span>
@@ -157,7 +158,7 @@ function openSettingsModal() {
     wide: true,
     icon: '⚙',
     title: '基础设置',
-    sub: '资料 · 外观 · 空闲时段 · 仪式 · AI · 数据',
+    sub: '资料 · 外观 · 空闲时段 · 晨晚 · AI · 数据',
     closeId: 'setClose',
     bodyClass: 'wfm-body set-body',
     body,
@@ -184,18 +185,24 @@ function openSettingsModal() {
   };
   const readWins = (listEl) => {
     const wins = [];
-    let bad = false;
     listEl.querySelectorAll('.wfm-win-row').forEach(row => {
       const s = row.querySelector('.wfm-win-s').value;
       const hrs = parseFloat(row.querySelector('.wfm-win-m').value);
       if (!s && !hrs) return;
-      if (!s || !(hrs > 0)) { bad = true; return; }
+      if (!s || !(hrs > 0)) return;
       wins.push({ start: s, mins: Math.round(hrs * 60) });
     });
-    return bad ? null : wins;
+    return wins;
   };
-  bindWinList(overlay.querySelector('#setWdWinsList'), overlay.querySelector('#setWdWinAdd'), wdWins);
-  bindWinList(overlay.querySelector('#setWeWinsList'), overlay.querySelector('#setWeWinAdd'), weWins);
+  const capStore = (state.meta && state.meta.capacity) || {};
+  const wdInit = Array.isArray(capStore.globalWorkdayWins) && capStore.globalWorkdayWins.length
+    ? capStore.globalWorkdayWins.map(w => ({ start: parseAIStart(w && w.start) || (w && w.start) || '', mins: +(w && w.mins) || 0 }))
+    : wdWins;
+  const weInit = Array.isArray(capStore.globalWeekendWins) && capStore.globalWeekendWins.length
+    ? capStore.globalWeekendWins.map(w => ({ start: parseAIStart(w && w.start) || (w && w.start) || '', mins: +(w && w.mins) || 0 }))
+    : weWins;
+  bindWinList(overlay.querySelector('#setWdWinsList'), overlay.querySelector('#setWdWinAdd'), wdInit);
+  bindWinList(overlay.querySelector('#setWeWinsList'), overlay.querySelector('#setWeWinAdd'), weInit);
 
   let pickedPomo = pomoDef;
   overlay.querySelectorAll('#setPomoOpts [data-pomo]').forEach(b => {
@@ -237,15 +244,11 @@ function openSettingsModal() {
 
     const wd = readWins(overlay.querySelector('#setWdWinsList'));
     const we = readWins(overlay.querySelector('#setWeWinsList'));
-    if (wd === null || we === null) {
-      showToast('⚠️ 空闲时段：每行都要填「开始时间 + 时长」，不用的行请删掉');
-      return;
-    }
     state.meta.capacity.globalWorkdayWins = wd;
     state.meta.capacity.globalWeekendWins = we;
-    // 同步派生小时（旧代码路径 / 备份可读）
-    state.meta.capacity.globalWorkdayHours = winsTotalHours(wd);
-    state.meta.capacity.globalWeekendHours = winsTotalHours(we);
+    // 同步派生小时（旧代码路径 / 备份可读）；v8.65 清空时段时归零回落字段，避免仍读旧 global*Hours
+    state.meta.capacity.globalWorkdayHours = wd.length ? winsTotalHours(wd) : 0;
+    state.meta.capacity.globalWeekendHours = we.length ? winsTotalHours(we) : 0;
 
     const dn = overlay.querySelector('#setDisplayName');
     state.meta.profile.displayName = dn ? String(dn.value || '').trim().slice(0, 24) : '';
@@ -328,7 +331,100 @@ function openSettingsModal() {
     else showToast('⚠️ 找不到恢复入口');
   };
   overlay.onclick = e => { if (e.target === overlay) close(); };
+  if (opts.highlightBackup || journeyNeedsFirstWeekBackup()) {
+    setTimeout(() => {
+      const sec = overlay.querySelector('#setBackupSection');
+      if (sec) try { sec.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+    }, 120);
+  }
 }
+
+/* v8.60 UX 旅程：今日执行区常驻条（简洁模式也可见）——换自己的目标 / 多项目口诀 / 移动历史入口 */
+function renderTodayJourneyBar() {
+  const box = document.getElementById('todayJourneyBar');
+  if (!box) return;
+  if (_todaySubview === 'hub') { box.innerHTML = ''; return; }
+  // v8.64：peach 移动走时间流卡，不在执行区堆旅程条
+  if (typeof isPeachMobile === 'function' && isPeachMobile()) { box.innerHTML = ''; return; }
+  ensureScoreMeta();
+  const j = ensureJourneyMeta();
+  const parts = [];
+  const showOwnGoals = state.meta.onboarded && state.meta.journey && state.meta.journey.startedWithDemo && !j.ownGoalsDismissed;
+  if (showOwnGoals) {
+    parts.push(`<div class="journey-strip journey-strip--own">
+      <span>示例玩腻了？换成你的目标：粘贴到「规划」或 ☰ 里新建项目。</span>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="journeyGoPlan">去规划</button>
+      <button type="button" class="gf-btn gf-btn--sm" id="journeyOpenDrawer" title="打开项目与工具">☰ 项目</button>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyOwnDismiss" title="不再显示">✕</button>
+    </div>`);
+  }
+  if (!j.scopeHintDismissed) {
+    const fid = todayWfFilterId();
+    const fw = fid ? workflowById(fid) : null;
+    const scopeLbl = fw ? (fw.name || '当前项目') : '当前项目';
+    parts.push(`<div class="journey-strip journey-strip--scope">
+      <span class="journey-scope-txt" title="多项目时如何理解今日池"><b>执行区只看「${esc(scopeLbl)}」</b> · 点侧栏项目名可切换 · <button type="button" class="journey-link" id="journeyOpenHub">📊 今日汇总</button> = 全项目排期全貌</span>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyScopeDismiss" title="不再显示口诀">✕</button>
+    </div>`);
+  }
+  if (typeof isMobileLayout === 'function' && isMobileLayout()) {
+    parts.push(`<div class="journey-strip journey-strip--history m-only">
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="journeyHist">📜 晨晚记录</button>
+      <span class="hint">晨/晚/周回顾记录 · 深链 #/history</span>
+    </div>`);
+  }
+  // 简洁模式藏「需要关注」时，首周备份提示改走此条
+  if (journeyNeedsFirstWeekBackup() && prefsSimpleMode()) {
+    parts.push(`<div class="journey-strip journey-strip--backup">
+      <span>首周提醒：数据只在本机，去 ⚙ 导出 JSON 备份。</span>
+      <button type="button" class="gf-btn gf-btn--sm" id="journeyBkSet">去设置</button>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyBkDismiss">知道了</button>
+    </div>`);
+  }
+  box.innerHTML = parts.join('');
+  const gp = box.querySelector('#journeyGoPlan');
+  if (gp) gp.onclick = () => switchView('plan');
+  const dr = box.querySelector('#journeyOpenDrawer');
+  if (dr) dr.onclick = () => {
+    const btn = document.getElementById('btnDrawer');
+    if (btn) btn.click();
+  };
+  const od = box.querySelector('#journeyOwnDismiss');
+  if (od) od.onclick = () => { dismissJourneyHint('ownGoalsDismissed'); renderTodayJourneyBar(); };
+  const hub = box.querySelector('#journeyOpenHub');
+  if (hub) hub.onclick = (e) => { e.preventDefault(); openTodayScheduleHub(); };
+  const sd = box.querySelector('#journeyScopeDismiss');
+  if (sd) sd.onclick = () => { dismissJourneyHint('scopeHintDismissed'); renderTodayJourneyBar(); };
+  const hist = box.querySelector('#journeyHist');
+  if (hist) hist.onclick = () => openHistory();
+  const bk = box.querySelector('#journeyBkSet');
+  if (bk) bk.onclick = () => openSettingsModal({ highlightBackup: true });
+  const bkd = box.querySelector('#journeyBkDismiss');
+  if (bkd) bkd.onclick = () => { dismissJourneyHint('firstBackupTipDismissed'); renderTodayJourneyBar(); renderBackupTip(); };
+}
+
+function renderPlanJourneyHint() {
+  const box = document.getElementById('planJourneyHint');
+  if (!box) return;
+  const j = ensureJourneyMeta();
+  if (j.planBranchDismissed) { box.innerHTML = ''; return; }
+  const demo = !!(state.meta.journey && state.meta.journey.startedWithDemo);
+  const hasTree = (state.nodes || []).length > 1;
+  if (!demo && hasTree) { box.innerHTML = ''; return; }
+  const body = demo
+    ? '当前多半是示例数据：可以继续在「今日」练两天；要正式开工 → 在下方粘贴你的计划并点「解析」，或清空后重来。'
+    : '还没有目标树：先把年度计划粘进文本框 →「解析并生成」→ 按向导补里程碑/习惯；执行仍回到「今日」。';
+  box.innerHTML = `<div class="journey-plan-hint">
+    <span>${esc(body)}</span>
+    ${demo ? '<button type="button" class="gf-btn gf-btn--sm" id="planHintToday">回今日练手</button>' : ''}
+    <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="planHintDismiss" title="不再显示">✕</button>
+  </div>`;
+  const pt = box.querySelector('#planHintToday');
+  if (pt) pt.onclick = () => switchView('today');
+  const pd = box.querySelector('#planHintDismiss');
+  if (pd) pd.onclick = () => { dismissJourneyHint('planBranchDismissed'); renderPlanJourneyHint(); };
+}
+
 /* 今日行级 CRUD：直接改目标 wf.nodes，不切换当前流（避免覆盖规划文本框） */
 function editTodayNode(wfId, id, text) {
   const w = workflowById(wfId);
@@ -453,7 +549,7 @@ function openHabitEditor(wfId, nodeId, taskMode) {
     if (rec.type === 'weekly' && !(rec.days || []).length) { showToast('⚠️ 请至少选择一天'); return; }
     const tpw = rec.type === 'timesPerWeek' ? rec.times
       : rec.type === 'weekly' ? rec.days.length
-      : rec.type === 'weekdays' ? 5 : rec.type === 'weekends' ? 2 : rec.type === 'daily' ? 7 : 0;
+        : rec.type === 'weekdays' ? 5 : rec.type === 'weekends' ? 2 : rec.type === 'daily' ? 7 : 0;
     const time = $('hbTime').value || '';
     const est = clamp(+$('hbEst').value || 10, 1, 999);
     const anchor = ($('hbAnchor').value || '').trim();
@@ -495,8 +591,8 @@ function toggleTodayWfFilter(wfId) {
   if (!wfId) return;
   // v8.59：汇总内联页藏了执行清单——点项目「只看」必须先退回 exec，否则主页看起来「点了没变」
   if (_todaySubview === 'hub') setTodaySubview('exec');
-  if (todayWfFilterId() === wfId) clearTodayWfFilter();
-  else setTodayWfFilter(wfId);
+  // v8.72：再点同一项目不恢复「全部」（执行区恒为单项目过滤）
+  setTodayWfFilter(wfId);
   afterChange();
 }
 function renderTodayCtxBar(entries) {
@@ -879,7 +975,7 @@ function addInbox(text, opts) {
   const dl = parseDeadline(text);
   const it = {
     id: 'ib' + Date.now() + Math.floor(Math.random() * 1000),
-    text, status: 'inbox',     wfId: (opts && opts.wfId) || '', createdAt: Date.now(),
+    text, status: 'inbox', wfId: (opts && opts.wfId) || '', createdAt: Date.now(),
     deadline: dl.label || '', deadlineDate: dl.date ? dl.date.getTime() : null,
     remindAt: (opts && opts.remindAt) || null, est: (opts && opts.est) || parseEstimateMinutes(text),
     planTime: (opts && opts.planTime) || '',
@@ -962,8 +1058,12 @@ function captureInboxFromText(v, extra) {
     planTime: extra.time || '',
   });
 }
-function captureFieldsHtml(prefix) {
+function captureFieldsHtml(prefix, opts) {
+  opts = opts || {};
   prefix = prefix || 'ib';
+  if (opts.minimal) {
+    return '<p class="hint cap-hint-min">澄清成任务时再选项目；现在只进收件箱。</p>';
+  }
   const defs = captureQuickDefaults();
   const wfOpts = (state.workflows || []).filter(w => !w.archived)
     .map(w => `<option value="${w.id}"${w.id === defs.wfId ? ' selected' : ''}>${esc(w.name || '项目')}</option>`).join('');
@@ -989,15 +1089,20 @@ function readCaptureExtras(root, prefix) {
 function renderInboxCapture() {
   const box = document.getElementById('inboxCapture'); if (!box) return;
   const pend = inboxPending();
+  const peachMin = isPeachTheme();
+  const capPh = peachMin
+    ? '想到就写一句——先进收件箱，澄清成任务时再选项目'
+    : '想到什么就写：会自动带上右侧默认项目 / 时间 / 估时';
   box.innerHTML = `<div class="cap-bar">
     <span class="cap-ic">📥</span>
-    <input class="gf-input cap-in" id="ibQuick" placeholder="想到什么就写：会自动带上右侧默认项目 / 时间 / 估时">
+    <input class="gf-input cap-in" id="ibQuick" placeholder="${esc(capPh)}">
     <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="ibAdd">捕获</button>
     ${pend.length ? `<button type="button" class="cap-pend" id="capPend" title="去「需要关注 · 收件箱」批量澄清">待澄清 ${pend.length} ›</button>` : '<span class="cap-zero">已清空</span>'}
-  </div>${captureFieldsHtml('ib')}`;
+  </div>${captureFieldsHtml('ib', peachMin ? { minimal: true } : {})}`;
   const inp = box.querySelector('#ibQuick');
   const doAdd = () => {
-    const item = captureInboxFromText(inp.value, readCaptureExtras(box, 'ib'));
+    const extra = peachMin ? Object.assign({}, captureQuickDefaults(), readCaptureExtras(box, 'ib')) : readCaptureExtras(box, 'ib');
+    const item = captureInboxFromText(inp.value, extra);
     if (!item) { if (inp) inp.focus(); return; }
     inp.value = '';
     revealInboxClarify();
@@ -1098,7 +1203,7 @@ function renderTodayAlarmBar() {
   // v8.35：晨/晚/周/历史入口只留侧栏；闹钟条菜单只留通知权限 + 改到点时间（不再与侧栏仪式重复）
   bar.innerHTML = `<label class="alarm-set" title="早上到点弹窗：制订 / 调整今日活动">🌅<input type="time" id="ritualMorning" value="${esc(r.morning || '')}"></label>
     <label class="alarm-set" title="晚上到点弹窗：自动评分与今日总结">🌙<input type="time" id="ritualEvening" value="${esc(r.evening || '')}"></label>
-    <label class="alarm-toggle" title="关闭后不再弹晨/晚仪式与页面横幅提醒（不影响任务本身）">
+    <label class="alarm-toggle" title="关闭后不再弹晨/晚引导页与页面横幅提醒（不影响任务本身）">
       <input type="checkbox" id="ritualOn" ${r.on !== false ? 'checked' : ''}>
       <span>${r.on !== false ? '🔔' : '🔕'}</span>
     </label>
@@ -1137,7 +1242,7 @@ function renderTodayAlarmBar() {
     } else if (perm === 'granted') {
       alert('桌面通知已授权。\n\n浏览器出于安全考虑，不允许网页自己撤销权限。如需关闭：\n点地址栏左侧的 🔒 图标 → 网站设置 → 通知 → 选「拦截」，然后刷新本页。\n\n只想安静一会儿的话，直接取消勾选左边的「到点提醒」即可，页面内横幅也会一起停掉。');
     } else {
-      alert('通知已被拒绝，网页无法自行恢复。\n\n请手动操作：\n点地址栏左侧的 🔒 图标 → 网站设置 → 通知 → 选「允许」，然后刷新本页。\n\n在此期间勾选「到点提醒」仍会使用页面内横幅提醒，不会漏掉晨/晚仪式。');
+      alert('通知已被拒绝，网页无法自行恢复。\n\n请手动操作：\n点地址栏左侧的 🔒 图标 → 网站设置 → 通知 → 选「允许」，然后刷新本页。\n\n在此期间勾选「到点提醒」仍会使用页面内横幅提醒，不会漏掉晨/晚引导。');
     }
   };
   const mi = document.getElementById('ritualMorning');
@@ -1159,6 +1264,7 @@ function renderTodayAlarmBar() {
    简洁模式下折叠区被藏时仍常驻，避免「今日空空」的错觉 */
 function renderTodayPulse() {
   const box = document.getElementById('todayPulse'); if (!box) return;
+  if (isPeachTheme()) { box.innerHTML = ''; return; }
   // v8.45：与执行清单同一口径 todayProgressCounts（完成 + 未溢出待办）
   const pc = todayProgressCounts();
   const doneN = pc.doneN, leftN = pc.openN, totalN = pc.totalN, left = pc.open;
@@ -1195,12 +1301,12 @@ function renderTodayPulse() {
   ].filter(Boolean).join(' · ');
   box.innerHTML =
     `<div class="pulse-cell pulse-progress" title="今日已完成 / 清单待办（不含溢出，与执行清单一致）${metaTitle ? ' · ' + metaTitle : ''}">` +
-      `<span class="pulse-k">进度 ${doneN}/${totalN || '—'}${capOver ? ' · ' + esc(capTxt) : ''}</span>` +
-      `<span class="pulse-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` +
+    `<span class="pulse-k">进度 ${doneN}/${totalN || '—'}${capOver ? ' · ' + esc(capTxt) : ''}</span>` +
+    `<span class="pulse-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` +
     `</div>` +
     `<div class="pulse-cell pulse-next" title="${esc(nextTitle || metaTitle || '下一项待办')}">` +
-      `<span class="pulse-k">下一项</span>` +
-      `<span class="pulse-v">${esc(nextTxt)}</span>` +
+    `<span class="pulse-k">下一项</span>` +
+    `<span class="pulse-v">${esc(nextTxt)}</span>` +
     `</div>`;
 }
 
@@ -1235,7 +1341,7 @@ function showTodayAlarm(message, type = 'info') {
   // 1. 显示 toast 通知（带 ✕ 关闭；到点提醒默认 12s，success 稍长）
   const dur = type === 'success' ? 10000 : type === 'error' ? 15000 : 12000;
   showToast(message, dur);
-  
+
   // 2. 尝试浏览器桌面通知（已授权 且「到点提醒」总开关开着才发）
   if (remindersOn() && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     try {
@@ -1248,7 +1354,7 @@ function showTodayAlarm(message, type = 'info') {
       console.warn('Notification failed:', e);
     }
   }
-  
+
   // 3. 在页头显示临时横幅（5秒后自动消失）
   const topbar = document.querySelector('header.topbar');
   if (topbar) {
@@ -1280,7 +1386,7 @@ function renderTodayPanel() {
         closeBtn.onclick = (e) => {
           e.stopPropagation();
           flowIndicator.style.display = 'none';
-          try { localStorage.setItem('goalflow.flowSeen', '1'); } catch (e) {}
+          try { localStorage.setItem('goalflow.flowSeen', '1'); } catch (e) { }
         };
       }
     }
@@ -1314,16 +1420,17 @@ function renderTodayPanel() {
     renderBackupTip();
     renderBurnoutTip();
     renderOnboard();
+    renderTodayJourneyBar();
     try { renderPeachTodayPulse(); renderPeachTodaySub(); renderTodayAside([], null, null); } catch (e) { }
     return;
   }
+  // v8.71：顺排必须覆盖全项目（与今日汇总一致），再看执行区是否按项目过滤
+  let poolFull = todaySchedulePoolAll();
   let pool = todayAggregatedPool();
-  // v8.47：执行清单（含 MIT）缺开始时间 → 先塞进空闲空隙，再纠偏/补闹钟
-  try { packTodayExecSchedule({ pool, quiet: true }); pool = todayAggregatedPool(); } catch (e) { }
   // v8.11: 渲染前时间冲突纠偏 —— 不论来源（AI/手动/导入/跨天转换），今日叶子时间不许重叠；
   // 须在 ensureRemindDefaults 之前（提醒时间以纠偏后的 time 为准）
   ensureTodayTimeResolved(pool);
-  // MIT 与 syncTop 同源：优先取 syncTop 选出的 Top1，保证「当下最重要」全页一致
+  // MIT 与 syncTop 同源：优先取 syncTop 选出的 Top1，保证「当下最重要」全页一致（mitEntry 可能尚未算出）
   // topId 不在今日池（如周尺度主线）也直接展示，保证两处一致
   // v7.9: MIT 节点可能属于其他项目（全局英雄卡）——byId 只查当前项目会漏，改用跨项目查找
   const topWfId = state.topWfId || state.activeWorkflowId;
@@ -1367,6 +1474,7 @@ function renderTodayPanel() {
   renderBackupTip();
   renderBurnoutTip();
   renderOnboard();
+  renderTodayJourneyBar();
   // 教学条只保留 flowIndicator 一条；有目标后隐藏静态 hint，避免双重 onboarding
   if (hint) hint.style.display = 'none';
   renderTodayAlarmBar();
@@ -1382,8 +1490,14 @@ function renderTodayPanel() {
   const isHabitEnt = ent => !!(ent.node.recur || ent.node.role === 'habit');
   const mitId = mitEntry ? mitEntry.node.id : null;
   const matchCtx = ent => !_ctxFilter || (ent.node.tags || []).includes(_ctxFilter);
-  const taskPool = pool.filter(ent => !isHabitEnt(ent) && ent.node.id !== mitId && matchCtx(ent));
-  const habitPool = pool.filter(ent => isHabitEnt(ent) && ent.node.id !== mitId && matchCtx(ent));
+  let taskPool = pool.filter(ent => !isHabitEnt(ent) && matchCtx(ent));
+  if (mitEntry && mitId && !isHabitEnt(mitEntry) && matchCtx(mitEntry)) {
+    const fid = todayWfFilterId();
+    if ((!fid || mitEntry.wfId === fid) && !taskPool.some(e => e.node && e.node.id === mitId)) {
+      taskPool.push(mitEntry);
+    }
+  }
+  const habitPool = pool.filter(ent => isHabitEnt(ent) && matchCtx(ent));
   renderTodayCtxBar(pool.filter(ent => ent.node.id !== mitId));
   if (slots) {
     // v8.23: 置顶 → 有 time 升序 → 未设时间 → 逾期补做 → 溢出（统一走 sortTodayExecEntries）
@@ -1405,21 +1519,16 @@ function renderTodayPanel() {
       return on ? { chainOn: true } : { chainDim: true };
     };
     // v8.48: 过滤仅影响展示；排期预算按 prefs.todayWfOrder
-    const _filtId = todayWfFilterId();
-    const _filtWf = _filtId ? workflowById(_filtId) : null;
-    const _filtName = (_filtWf && _filtWf.name) || '当前项目';
-    const _wfOnly = todayWfOnlyOn();
-    const wfOnlyBtn = `<button type="button" class="today-wfonly${_wfOnly ? ' on' : ''}" id="todayWfOnlyBtn" title="${_wfOnly ? ('正在只看「' + esc(_filtName) + '」——点击恢复跨全部项目') : '默认跨全部项目——点击按当前编辑项目过滤展示'}">${_wfOnly ? '🎯 过滤中' : '🌐 全部项目'}</button>`;
     const chainBtn = `<button type="button" class="today-chain-tog${prefsChainHighlight() ? ' on' : ''}" id="todayChainTog" title="${prefsChainHighlight() ? '目标链高亮开：链上点亮、链外压暗——点击关闭' : '开启目标链高亮（Goalloom 式：看见「为什么做」）'}">${prefsChainHighlight() ? '链 · 开' : '链 · 关'}</button>`;
     const peachDesk = isPeachTheme() && !isPeachMobile();
     const rowSkin = peachDesk ? { peachSkin: true } : {};
     let sh = '';
     if (peachDesk) {
       sh = `<div class="peach-section peach-section--exec"><h3 class="peach-sec-h"><span>执行清单</span><span class="peach-sec-sub">点 ⋯ 番茄 / 改时 / 更多</span></h3>` +
-        `<div class="peach-sec-tools">${wfOnlyBtn}${chainBtn}<button type="button" class="help-icon" id="todayExecHelp" title="排序说明">❓</button><span style="flex:1"></span><button type="button" class="today-add" data-add="task" data-add-wf="${state.activeWorkflowId}">＋ 任务</button></div>` +
+        `<div class="peach-sec-tools">${chainBtn}<button type="button" class="help-icon" id="todayExecHelp" title="排序说明">❓</button><span style="flex:1"></span><button type="button" class="today-add" data-add="task" data-add-wf="${state.activeWorkflowId}">＋ 任务</button></div>` +
         `<div class="peach-sec-list">`;
     } else {
-      sh = `<div class="today-block-h">📋 今日执行 · 按时间 <span class="cnt">${execCount}</span><button type="button" class="help-icon" id="todayExecHelp" title="排序规则 · 点击展开/收起说明">❓</button>${wfOnlyBtn}${chainBtn}<span style="flex:1"></span><button type="button" class="today-add" data-add="task" data-add-wf="${state.activeWorkflowId}" title="新增今日任务">＋ 任务</button><button type="button" class="today-add" data-add="habit" data-add-wf="${state.activeWorkflowId}" title="新增每日习惯">＋ 习惯</button></div>`;
+      sh = `<div class="today-block-h">📋 今日执行 · 按时间 <span class="cnt">${execCount}</span><button type="button" class="help-icon" id="todayExecHelp" title="排序规则 · 点击展开/收起说明">❓</button>${chainBtn}<span style="flex:1"></span><button type="button" class="today-add" data-add="task" data-add-wf="${state.activeWorkflowId}" title="新增今日任务">＋ 任务</button><button type="button" class="today-add" data-add="habit" data-add-wf="${state.activeWorkflowId}" title="新增每日习惯">＋ 习惯</button></div>`;
     }
     // v8.31: 轻量日时间轴（仅有 time 的条目）
     try { sh += renderTodayTimelineHtml(pool, mitId) || ''; } catch (e) { }
@@ -1454,8 +1563,6 @@ function renderTodayPanel() {
           mit.innerHTML = renderPeachMitHeroHtml(mitEntry);
           bindPeachMitHero(mit);
         }
-        // v8.45：时间流有 MIT 时，执行清单也要能勾选到同一条（英雄卡之外再落一行）
-        sh += todayRowHtml(mitEntry, Object.assign({ peachSkin: true, mitRow: true, micro: true, pomo: true }, rowChainOpts(mitEntry)));
       } else if (mitEntry && !isPeachTheme()) {
         // v8.13 英雄卡去重：番茄时长下拉 / 📌取消固定 / 📊得分分解，从英雄卡迁入 MIT 区（不再整卡重复展示）
         const mitN = mitEntry.node;
@@ -1504,6 +1611,10 @@ function renderTodayPanel() {
           const opts = Object.assign({}, rowChainOpts(ent), rowSkin);
           if (ent.node.id === nextTopId) opts.nextTop = true;
           if (pinSet.has(k)) opts.listPinned = true;
+          if (mitId && ent.node.id === mitId) {
+            opts.mitRow = true;
+            if (peachDesk) { opts.micro = true; opts.pomo = true; }
+          }
           return div + todayRowHtml(ent, opts);
         }).join('');
       } else if (!habitPool.length) {
@@ -1554,8 +1665,6 @@ function renderTodayPanel() {
     slots.classList.toggle('peach-slots', !!peachDesk);
     slots.innerHTML = sh;
     // v8.7: 工作流过滤开关接线（innerHTML 重建后需重绑）
-    const wfOnlyEl = slots.querySelector('#todayWfOnlyBtn');
-    if (wfOnlyEl) wfOnlyEl.onclick = () => toggleTodayWfOnly();
     const chainTog = slots.querySelector('#todayChainTog');
     if (chainTog) chainTog.onclick = () => toggleChainHighlightPref();
     // v8.14: ❓ 可点击展开/收起排序说明（原只有 hover title——移动端无 hover，桌面用户也习惯点击）
@@ -1592,10 +1701,10 @@ function renderTodayPanel() {
     // v8.18: 今日已完成默认折叠（FOLD_DEFAULT.done=false）——完成后清单太长抢执行区注意力
     const doneRows = doneEntries.length
       ? doneEntries.map(en => {
-          const dsc = scoreOfDoneEntry(en, scoreLogToday);
-          const hm = en.t ? (() => { const dt = new Date(en.t); return pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()); })() : '';
-          return `<div class="today-done-row">${hm ? `<span class="today-meta done-hm" title="完成时刻 · 列表按完成先后排序">${hm}</span>` : ''}<b>${esc(en.text)}</b>${en.wfName ? `<span class="today-meta wf-tag">${esc(en.wfName)}</span>` : ''}${en.act ? `<span class="today-meta">实计 ${en.act}′</span>` : ''}${dsc ? `<span class="today-meta done-score" title="完成得分 · ${esc(dsc.reason || '按重要度/期限/时长加权')}">${dsc.score >= 0 ? '+' : ''}${dsc.score}分</span>` : ''}</div>`;
-        }).join('')
+        const dsc = scoreOfDoneEntry(en, scoreLogToday);
+        const hm = en.t ? (() => { const dt = new Date(en.t); return pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()); })() : '';
+        return `<div class="today-done-row">${hm ? `<span class="today-meta done-hm" title="完成时刻 · 列表按完成先后排序">${hm}</span>` : ''}<b>${esc(en.text)}</b>${en.wfName ? `<span class="today-meta wf-tag">${esc(en.wfName)}</span>` : ''}${en.act ? `<span class="today-meta">实计 ${en.act}′</span>` : ''}${dsc ? `<span class="today-meta done-score" title="完成得分 · ${esc(dsc.reason || '按重要度/期限/时长加权')}">${dsc.score >= 0 ? '+' : ''}${dsc.score}分</span>` : ''}</div>`;
+      }).join('')
       : '<div class="empty-state">✅ 完成后会显示在这里</div>';
     list.innerHTML = foldSectionHtml({
       fold: 'done', open: foldOpen('done'), cls: 'today-done-fold',
@@ -1605,7 +1714,7 @@ function renderTodayPanel() {
     bindFoldPersist(list, 'done');
   }
   bindTodayPanel(mit); bindTodayPanel(micro); bindTodayPanel(slots); bindTodayPanel(list);
-  try { renderTodayAside(pool, mitId, mitEntry); } catch (e) { }
+  try { renderTodayAside(poolFull, mitId, mitEntry); } catch (e) { }
 }
 /* ============ 今日三区：状态摘要 / 提醒角标 / 折叠记忆 ============ */
 function zoneOpenPref(id, def) {
@@ -1684,7 +1793,7 @@ function updateTodayZones() {
   }
 }
 /* ============ 多视图导航（今日 / 规划 / 洞察） ============ */
-const VIEWS = { today: '今日行动', plan: '目标规划', insights: '归纳洞察', history: '仪式历史', ai: 'AI 分析' };
+const VIEWS = { today: '今日行动', plan: '目标规划', insights: '归纳洞察', history: '晨晚记录', ai: 'AI 分析' };
 function currentView() {
   try { const v = localStorage.getItem('goalflow.view'); if (VIEWS[v]) return v; } catch (e) { }
   return 'today';
@@ -1710,6 +1819,38 @@ function ensureMobileCanvasFit() {
     wrap.classList.add('fit');
     if (btn) { btn.classList.add('on'); btn.textContent = '↔ 原始尺寸'; }
   }
+  syncMobileCanvasWrapHeight();
+}
+function syncMobileCanvasWrapHeight() {
+  if (!isMobileLayout()) return;
+  const wrap = document.getElementById('canvasWrap');
+  const svg = document.getElementById('diagram-svg');
+  if (!wrap) return;
+  if (!svg || svg.style.display === 'none') {
+    wrap.style.minHeight = '0';
+    return;
+  }
+  try {
+    const h = svg.getBoundingClientRect().height;
+    const floor = 168;
+    const cap = 320;
+    if (wrap.classList.contains('fit')) {
+      wrap.style.minHeight = h > 12
+        ? `${Math.min(Math.max(Math.ceil(h) + 4, floor), cap)}px`
+        : `${floor}px`;
+    } else {
+      wrap.style.minHeight = h > 12 ? `${Math.max(Math.ceil(h) + 4, floor)}px` : `${floor}px`;
+    }
+  } catch (e) { wrap.style.minHeight = ''; }
+}
+function syncNavAria(navOn) {
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    const on = b.dataset.nav === navOn;
+    if (b.getAttribute('role') === 'tab') {
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    } else if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
 }
 function switchView(name, opts) {
   if (!VIEWS[name]) name = 'today';
@@ -1718,11 +1859,13 @@ function switchView(name, opts) {
   const targetView = document.querySelector(`.main-scroll .view[data-view="${name}"]`);
   if (targetView && !opts?.silent) {
     targetView.classList.add('loading');
+    targetView.setAttribute('aria-busy', 'true');
   }
   document.querySelectorAll('.main-scroll .view').forEach(v => v.classList.toggle('on', v.dataset.view === name));
-  // v8.33：移动端在「规划」时底栏仍点亮 AI（规划从 AI 内进入）
-  const navOn = (isMobileLayout() && name === 'plan') ? 'ai' : name;
+  // v8.64：底栏五键已外置规划/AI，视图与高亮一一对应
+  const navOn = name;
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === navOn));
+  syncNavAria(navOn);
   syncAiPlanSubnav(name);
   // v8.18: body[data-view] 供移动端 CSS 按视图减负（今日藏大标题，顶栏常显迷你标题）
   try { document.body.dataset.view = name; } catch (e) { }
@@ -1737,13 +1880,25 @@ function switchView(name, opts) {
   // 此时 .view.on 已切好，补渲染的是可见状态的 DOM，不必再等一帧
   if (_viewStale[name]) renderViewGroup(name);
   if (name === 'insights') {
+    try { setInsightsSubTab(insightsSubTabPref()); } catch (e) { }
     try { ensureMobileCanvasFit(); } catch (e) { }
     // 切回洞察时重绘，避免隐藏态尺寸错乱导致滚动异常
-    requestAnimationFrame(() => { try { renderCanvas(); renderQuadrant(); } catch (e) { } });
+    requestAnimationFrame(() => {
+      try {
+        const tab = insightsSubTabPref();
+        if (tab === 'flow') { renderCanvas(); syncMobileCanvasWrapHeight(); }
+        else if (tab === 'quad') renderQuadrant();
+        else if (tab === 'history') renderCompletionHistory();
+        else { renderCanvas(); renderQuadrant(); syncMobileCanvasWrapHeight(); }
+      } catch (e) { }
+    });
   }
   // v6.8 渲染完成后移除加载状态
   if (targetView) {
-    setTimeout(() => targetView.classList.remove('loading'), 300);
+    setTimeout(() => {
+      targetView.classList.remove('loading');
+      targetView.removeAttribute('aria-busy');
+    }, 300);
   }
 }
 function bindCanvasHelp() {
@@ -1775,6 +1930,46 @@ function bindAiPlanSubnav() {
     b.onclick = () => switchView(b.dataset.aiPlan === 'plan' ? 'plan' : 'ai');
   });
 }
+const INS_SUB_TABS = { flow: 1, quad: 1, history: 1 };
+function insightsSubTabPref() {
+  try {
+    const t = localStorage.getItem('goalflow.insTab');
+    if (t && INS_SUB_TABS[t]) return t;
+  } catch (e) { }
+  return 'history';
+}
+function setInsightsSubTab(tab) {
+  if (!INS_SUB_TABS[tab]) tab = 'history';
+  const view = document.getElementById('view-insights');
+  if (!view) return;
+  view.classList.remove('ins-tab-flow', 'ins-tab-quad', 'ins-tab-history');
+  view.classList.add('ins-tab-' + tab);
+  document.querySelectorAll('[data-ins-tab]').forEach(b => {
+    const on = b.dataset.insTab === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  try { localStorage.setItem('goalflow.insTab', tab); } catch (e) { }
+  const qp = document.getElementById('quadPanel');
+  const hp = document.getElementById('historyPanel');
+  if (tab === 'quad' && qp && qp.tagName === 'DETAILS') qp.open = true;
+  if (tab === 'history' && hp && hp.tagName === 'DETAILS') hp.open = true;
+  if (tab === 'flow') {
+    try { ensureMobileCanvasFit(); renderCanvas(); syncMobileCanvasWrapHeight(); } catch (e) { }
+  } else if (tab === 'quad') {
+    try { renderQuadrant(); } catch (e) { }
+  } else if (tab === 'history') {
+    try { renderCompletionHistory(); } catch (e) { }
+  }
+}
+function bindInsightsSubnav() {
+  document.querySelectorAll('[data-ins-tab]').forEach(b => {
+    if (b._boundIns) return;
+    b._boundIns = true;
+    b.onclick = () => setInsightsSubTab(b.dataset.insTab);
+  });
+  try { setInsightsSubTab(insightsSubTabPref()); } catch (e) { }
+}
 function scrollToToday() { switchView('today'); }
 /* v8.46：捕捉后打开「需要关注 → 收件箱」，避免简洁模式藏区导致找不到入口 */
 function revealInboxClarify() {
@@ -1799,9 +1994,9 @@ function openQuickCaptureModal() {
   const html = buildModalHtml({
     icon: '⚡',
     title: '快速捕捉',
-    sub: '丢进收件箱，稍后在「需要关注」里澄清成任务',
+    sub: '一句话进收件箱；澄清成任务时再选项目',
     closeId: 'qcClose',
-    body: `<input class="gf-input" id="qcInput" placeholder="如：给 Anna 回电话 明天下午3点" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:16px;min-height:44px;margin-bottom:10px">${captureFieldsHtml('qc')}`,
+    body: `<input class="gf-input" id="qcInput" placeholder="如：给 Anna 回电话 明天下午3点" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:16px;min-height:44px;margin-bottom:6px">${captureFieldsHtml('qc', { minimal: true })}`,
     buttons: [
       { id: 'qcAdd', label: '捕获', primary: true },
       { id: 'qcCancel', label: '取消' },
@@ -1929,18 +2124,24 @@ function locateNode(wfId, id, opts) {
 function openGlobalSearch() {
   const overlay = document.getElementById('searchModal');
   if (!overlay) return;
-  overlay.innerHTML = `<div class="modal search-modal" role="dialog" aria-label="全局搜索">
+  overlay.innerHTML = `<div class="modal search-modal" role="dialog" aria-modal="true" aria-label="全局搜索">
     <div class="gs-bar"><span class="gs-ic">🔍</span><input id="gsInput" class="gs-input" placeholder="搜索任务 / 项目 / 收件箱… 回车捕获新事项 · ⌘/Ctrl+K" autocomplete="off"><button type="button" class="gs-x" id="gsClose" aria-label="关闭">×</button></div>
     <div class="gs-results" id="gsResults"></div>
     <div class="gs-foot" id="gsFoot"></div>
   </div>`;
   overlay.classList.add('show');
+  const close = () => {
+    teardownA11y();
+    overlay.classList.remove('show');
+    overlay.innerHTML = '';
+  };
+  let teardownA11y = attachModalA11y(overlay, { onEscape: close, focusSelector: '#gsInput' });
   const inp = overlay.querySelector('#gsInput');
   const results = overlay.querySelector('#gsResults');
   const foot = overlay.querySelector('#gsFoot');
-  const close = () => { overlay.classList.remove('show'); overlay.innerHTML = ''; };
   const gsX = overlay.querySelector('#gsClose');
   if (gsX) gsX.onclick = close;
+  overlay.onclick = e => { if (e.target === overlay) close(); };
   let active = -1, current = [];
   const paint = () => {
     results.querySelectorAll('.gs-row').forEach((r, i) => r.classList.toggle('on', i === active));
@@ -2119,12 +2320,55 @@ function isSchedulableExecLeaf(n) {
   if (typeof isRecurringTask === 'function' && isRecurringTask(n)) return false;
   return true;
 }
+/* v8.71：MIT 不应晚于池中更早的开始时间——前移到下一个可用空隙 */
+function ensureMitLeadsSchedule(mitEntry, pool) {
+  const mitN = mitEntry && mitEntry.node;
+  if (!mitN || !mitN.time || mitN.done) return false;
+  const mitM = hmToMin(mitN.time);
+  if (!isFinite(mitM)) return false;
+  let earliest = null;
+  (pool || []).forEach(e => {
+    if (!e || !e.node || e.node.done || !e.node.time || e.node.id === mitN.id) return;
+    const m = hmToMin(e.node.time);
+    if (!isFinite(m)) return;
+    if (earliest == null || m < earliest) earliest = m;
+  });
+  if (earliest == null || mitM <= earliest) return false;
+  const wfId = mitEntry.wfId || state.activeWorkflowId;
+  const wins = wfTimeWindows(wfId);
+  const dayStart = wins.length ? hmToMin(wins[0].start) : 8 * 60;
+  let hm = nextFreeTimeToday(wfId, mitN.estimateMinutes || 30, { excludeIds: [mitN.id], nowMin: dayStart });
+  if (!hm || hmToMin(hm) >= mitM) {
+    hm = nextFreeTimeToday(wfId, mitN.estimateMinutes || 30, { excludeIds: [mitN.id] });
+  }
+  if (!hm) return false;
+  if (hmToMin(hm) >= mitM) return false;
+  mitN.time = hm;
+  try { stampNodeTimeDk(mitN); } catch (e) { mitN.timeDk = dateKey(); }
+  try { ensureRemindDefaults([mitN]); } catch (e2) { }
+  return true;
+}
+/* v8.71：与「今日汇总」同源——全项目池 + 静默顺排（不受今日只看单项目过滤） */
+function todaySchedulePoolAll(opts) {
+  opts = opts || {};
+  let pool = [];
+  try {
+    pool = todayAggregatedPool({ respectFilter: false }) || [];
+    if (!opts.skipPack) {
+      packTodayExecSchedule({ pool, quiet: opts.quiet !== false });
+      pool = todayAggregatedPool({ respectFilter: false }) || [];
+    }
+  } catch (e) { pool = []; }
+  return pool;
+}
 /* v8.47：给今日执行池（含 MIT）补空闲不重叠 time，并 ensureRemindDefaults（time−5 闹钟） */
 function packTodayExecSchedule(opts) {
   opts = opts || {};
   const quiet = !!opts.quiet;
   let pool = opts.pool;
-  try { if (!pool) pool = todayAggregatedPool(); } catch (e) { pool = []; }
+  try {
+    if (!pool) pool = todayAggregatedPool(opts.respectFilter === true ? {} : { respectFilter: false });
+  } catch (e) { pool = []; }
   const topWfId = state.topWfId || state.activeWorkflowId;
   const topNode = state.topId ? (nodeInWorkflow(topWfId, state.topId) || byId(state.topId)) : null;
   const ents = [];
@@ -2140,6 +2384,10 @@ function packTodayExecSchedule(opts) {
   (pool || []).forEach(pushEnt);
   const need = ents.filter(e => !e.node.time);
   need.sort((a, b) => {
+    if (topNode) {
+      if (a.node.id === topNode.id) return -1;
+      if (b.node.id === topNode.id) return 1;
+    }
     const ra = workflowTodayRank(a.wfId), rb = workflowTodayRank(b.wfId);
     if (ra !== rb) return ra - rb;
     return focusScore(b.node) - focusScore(a.node);
@@ -2573,10 +2821,10 @@ function renderSmart() {
     const est = n.estimateMinutes ? `约 ${n.estimateMinutes} 分钟` : '未估时';
     // v7.7: 时段用节点词表 DAY_SLOTS，不再用 energyLog 的 am/pm/eve
     const slot = n.slot ? ('🕐 ' + slotLabelOf(n.slot)) : '';
-    const smartDots = ['s','m','a','r','tb'].map(k => {
+    const smartDots = ['s', 'm', 'a', 'r', 'tb'].map(k => {
       const v = ev[k] || 1;
       const colors = ['var(--err)', 'var(--warn)', 'var(--ok)'];
-      return `<span class="smart-dot" style="background:${colors[v-1]}" title="${['具体','可衡量','可达','相关','时限'][['s','m','a','r','tb'].indexOf(k)]}: ${v}/3"></span>`;
+      return `<span class="smart-dot" style="background:${colors[v - 1]}" title="${['具体', '可衡量', '可达', '相关', '时限'][['s', 'm', 'a', 'r', 'tb'].indexOf(k)]}: ${v}/3"></span>`;
     }).join('');
     const item = document.createElement('div'); item.className = 'smart-item';
     item.innerHTML = `<div class="si-tt">
@@ -2620,7 +2868,7 @@ function getAIHistory() {
   } catch (e) { return []; }
 }
 function saveAIHistory(history) {
-  try { localStorage.setItem(AI_HISTORY_KEY, JSON.stringify(history)); } catch (e) {}
+  try { localStorage.setItem(AI_HISTORY_KEY, JSON.stringify(history)); } catch (e) { }
 }
 function addAIHistoryEntry(entry) {
   const history = getAIHistory();
@@ -2948,7 +3196,7 @@ function initAIDecomposeHandlers() {
     keyInput.onchange = () => {
       const key = keyInput.value.trim();
       LLM_KEY = key;
-      try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) {}
+      try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) { }
       showToast(key ? '✅ API Key 已保存' : '🗑 API Key 已清除');
     };
   }
@@ -2964,7 +3212,7 @@ function initAIDecomposeHandlers() {
       } else {
         const newSkill = skillInput.value.trim();
         if (newSkill) {
-          try { localStorage.setItem('goalflow.aiSkill', newSkill); } catch (e) {}
+          try { localStorage.setItem('goalflow.aiSkill', newSkill); } catch (e) { }
           showToast('✅ Skill 已保存');
         }
         skillInput.readOnly = true;
@@ -2983,7 +3231,7 @@ function initAIDecomposeHandlers() {
       });
       if (!ok) return;
       skillInput.value = AI_DECOMPOSE_SYSTEM;
-      try { localStorage.removeItem('goalflow.aiSkill'); } catch (e) {}
+      try { localStorage.removeItem('goalflow.aiSkill'); } catch (e) { }
       showToast('↺ 已恢复默认 Skill');
     };
   }
@@ -3298,7 +3546,7 @@ function trimLogs() {
   });
   m.logsTrimmedAt = todayKey;
   if (n) console.info('[GoalFlow] 滚动裁剪逐日明细 ' + n + ' 条（保留最近 ' + LOG_KEEP_DAYS + ' 天）');
-    saveMeta();
+  saveMeta();
 }
 function workflowsPayload(activeNodes) {
   ensureWorkflows();
@@ -3370,7 +3618,7 @@ function storageReport() {
   return rows;
 }
 function load() {
-        loadMeta();
+  loadMeta();
   const sources = [
     [LS_WORKFLOWS, '主存储 v2'],
     [LS_WORKFLOWS_BAK, '镜像备份'],
@@ -3384,9 +3632,9 @@ function load() {
       applyWorkflowsData(res);
       if (key !== LS_WORKFLOWS) save(); // 迁移/恢复到主键
       if (label !== '主存储 v2') console.info('[GoalFlow] 已从「' + label + '」恢复数据');
-        return true;
-      }
+      return true;
     }
+  }
   try {
     let s = localStorage.getItem(LS_KEY);
     if (!s) s = localStorage.getItem(LS_KEY_LEGACY);
@@ -3635,28 +3883,22 @@ function renderAppTitle() {
     if (crumb) crumb.textContent = APP_TITLE[name] || '今日行动';
   }
   const ms = document.getElementById('abMiniSub'); if (ms) ms.textContent = mini;
-  // peach 顶栏：问候；桌面才挂带标签芯片（移动并入「今日」卡，避免「下午好旁三个看不懂的数」）
+  // v8.62：peach 今日 → 顶栏槽紧凑条（时间/进度/心情/状态/表现），紧挨搜索
   const peachSlot = document.getElementById('peachTopbarSlot');
   if (peachSlot && isPeachTheme()) {
-    peachSlot.querySelectorAll('.peach-greet,.peach-top-chips').forEach(n => n.remove());
+    peachSlot.querySelectorAll('.peach-greet,.peach-top-chips,.peach-top-today').forEach(n => n.remove());
     if (name === 'today') {
-      let chips = '';
-      if (!isPeachMobile()) {
-        try {
-          const pc = todayProgressCounts();
-          const g = todayScore() || {};
-          ensureScoreMeta();
-          const bucket = typeof energyBucketNow === 'function' ? energyBucketNow() : 'eve';
-          const curE = ((state.meta.energyLog || {})[dateKey()] || {})[bucket] || 0;
-          const mood = curE ? ['😫', '🥱', '😐', '🙂', '🔥'][curE - 1] : '—';
-          chips = `<span class="peach-top-chip" title="今日清单进度">完成 ${pc.doneN}/${pc.totalN || '—'}</span>` +
-            `<span class="peach-top-chip" title="心情 · 当前时段">心情 ${mood}</span>` +
-            `<span class="peach-top-chip" title="今日表现">表现 ${esc(g.grade || '—')}</span>`;
-        } catch (e) { }
-      }
-      const greetHtml = greet ? `<span class="peach-greet" title="设置里可改称呼">${esc(greet)}</span>` : '';
-      const chipHtml = chips ? `<span class="peach-top-chips">${chips}</span>` : '';
-      peachSlot.insertAdjacentHTML('afterbegin', greetHtml + chipHtml);
+      try {
+        const host = document.createElement('div');
+        host.innerHTML = peachTopTodayStripHtml();
+        const strip = host.firstElementChild;
+        if (strip) {
+          const actions = peachSlot.querySelector('.topbar-actions');
+          if (actions) peachSlot.insertBefore(strip, actions);
+          else peachSlot.insertBefore(strip, peachSlot.firstChild);
+          bindPeachProgressMood(strip);
+        }
+      } catch (e) { }
     }
     try { mountPeachShellChrome(); } catch (e) { }
   }
@@ -4065,7 +4307,7 @@ function ritualTemplate(cycle, draft, last) {
     { k: 'exec', label: '④ 执行 / 偏差反馈', hint: '自动汇总近 7 天完成与估实差异，可改', type: 'area', def: draft.exec },
     { k: 'wins', label: '附加 · 本周小赢', type: 'area', def: draft.wins },
     { k: 'next', label: '⑤ 下周期调整行动', hint: '每行一条——保存后进入晨计划待确认（PDCA 的 Act）', type: 'area', def: last.next || '' },
-    { k: 'commit', label: '封坛 · 一句承诺', type: 'area' },
+    { k: 'commit', label: '收尾 · 一句承诺', type: 'area' },
   ];
 }
 function reviewCycleLabel(c) { return c === 'week' ? '周回顾' : c === 'month' ? '月回顾' : '季回顾'; }
@@ -4122,27 +4364,27 @@ function openReview(cycle) {
     </div>
     <div class="wr-tabs">
       <button type="button" class="wr-tab on" data-tab="stats">📊 ${pr.label}分析</button>
-      <button type="button" class="wr-tab" data-tab="ritual">🕯 仪式模板</button>
+      <button type="button" class="wr-tab" data-tab="ritual">📝 复盘清单</button>
     </div>
     <div class="wr-pane on" data-pane="stats">
       ${(() => {
-        // v6.5 承诺卡对照：周回顾开篇先展示「你当时承诺了什么」
-        if (cycle !== 'week') return '';
-        const wk = weekKey();
-        const plan = (state.meta.weekPlans || {})[wk];
-        if (!plan || !(plan.rocks || []).length) return '';
-        // 打开回顾时仍用 live；保存后历史读 rocksDoneSnapshot
-        const rows = plan.rocks.map(r => {
-          const stRock = rockDoneFromSnapOrLive(r, null);
-          return `<li class="${stRock.done ? 'ok' : 'miss'}">${stRock.done ? '✅' : '○'} ${esc(stRock.text || r.text)}</li>`;
-        }).join('');
-        const doneN = plan.rocks.filter(r => rockDoneFromSnapOrLive(r, null).done).length;
-        return `<div class="wr-commit${doneN === plan.rocks.length ? ' all' : ''}">
+      // v6.5 承诺卡对照：周回顾开篇先展示「你当时承诺了什么」
+      if (cycle !== 'week') return '';
+      const wk = weekKey();
+      const plan = (state.meta.weekPlans || {})[wk];
+      if (!plan || !(plan.rocks || []).length) return '';
+      // 打开回顾时仍用 live；保存后历史读 rocksDoneSnapshot
+      const rows = plan.rocks.map(r => {
+        const stRock = rockDoneFromSnapOrLive(r, null);
+        return `<li class="${stRock.done ? 'ok' : 'miss'}">${stRock.done ? '✅' : '○'} ${esc(stRock.text || r.text)}</li>`;
+      }).join('');
+      const doneN = plan.rocks.filter(r => rockDoneFromSnapOrLive(r, null).done).length;
+      return `<div class="wr-commit${doneN === plan.rocks.length ? ' all' : ''}">
           <div class="wr-commit-h">📜 本周承诺卡 · 履约 ${doneN}/${plan.rocks.length}${plan.committedAt ? ' · 承诺于 ' + new Date(plan.committedAt).toLocaleDateString() : ''}</div>
           ${plan.intent ? `<div class="wr-commit-intent">「${esc(plan.intent)}」</div>` : ''}
           <ul class="wr-commit-list">${rows}</ul>
         </div>`;
-      })()}
+    })()}
       <div class="wr-stats-grid">
         <div class="wr-stat"><div class="wr-k">${pr.label}完成（叶子）</div><div class="wr-v">${st.total}</div><div class="wr-h">带完成时间戳的叶子</div></div>
         <div class="wr-stat"><div class="wr-k">核心象限占比</div><div class="wr-v gold">${st.corePct}%</div><div class="wr-h">完成项里重要不紧急</div></div>
@@ -4154,12 +4396,12 @@ function openReview(cycle) {
       <div class="wr-bar-row"><span class="wr-lbl">核心</span><div class="wr-bar"><i style="width:${st.coreVsFire.corePct}%;background:${PALETTE_UR[0]}"></i></div><span class="wr-num">${st.coreVsFire.core}</span></div>
       <div class="wr-bar-row"><span class="wr-lbl">救火</span><div class="wr-bar"><i style="width:${st.coreVsFire.firePct}%;background:${PALETTE_UR[4]}"></i></div><span class="wr-num">${st.coreVsFire.fire}</span></div>
       ${(() => {
-        // v8.36: Q2 与回顾同窗（日历周/月/季），不再用滚动近 N 天
-        const a = (st.range && st.range.start) ? timeAuditBetween(st.range.start, st.range.end) : timeAudit(7);
-        const tgt = (state.meta && state.meta.q2Target) || 50;
-        const p = a.catTotal ? Math.round((a.byCat.core || 0) / a.catTotal * 100) : 0;
-        return a.catTotal ? `<div class="wr-bar-row" title="${esc(st.label || pr.label)}实际投入（执行记录）中 Q2 重要不紧急占比"><span class="wr-lbl">Q2 时间</span><div class="wr-bar"><i style="width:${p}%;background:${p >= tgt ? 'var(--ur3)' : 'var(--ur4)'}"></i></div><span class="wr-num">${p}% / 目标 ${tgt}%</span></div>` : '';
-      })()}
+      // v8.36: Q2 与回顾同窗（日历周/月/季），不再用滚动近 N 天
+      const a = (st.range && st.range.start) ? timeAuditBetween(st.range.start, st.range.end) : timeAudit(7);
+      const tgt = (state.meta && state.meta.q2Target) || 50;
+      const p = a.catTotal ? Math.round((a.byCat.core || 0) / a.catTotal * 100) : 0;
+      return a.catTotal ? `<div class="wr-bar-row" title="${esc(st.label || pr.label)}实际投入（执行记录）中 Q2 重要不紧急占比"><span class="wr-lbl">Q2 时间</span><div class="wr-bar"><i style="width:${p}%;background:${p >= tgt ? 'var(--ur3)' : 'var(--ur4)'}"></i></div><span class="wr-num">${p}% / 目标 ${tgt}%</span></div>` : '';
+    })()}
       ${okrHtml}
       ${movedHtml}
       ${reviewChecklistHtml()}
@@ -4171,16 +4413,16 @@ function openReview(cycle) {
     </div>
     <div class="wr-pane" data-pane="ritual">
       <div class="chat wr-ritual">${ritual.map(q => {
-    if (q.type === 'check') return `<label class="wr-check"><input type="checkbox" data-k="${q.k}" ${q.checked ? 'checked' : ''}><span><b>${q.label}</b><br><span class="wr-hint">${q.hint || ''}</span></span></label>`;
-    return `<label class="wr-field"><span class="wr-fl">${q.label}</span>${q.hint ? `<span class="wr-hint">${q.hint}</span>` : ''}
+      if (q.type === 'check') return `<label class="wr-check"><input type="checkbox" data-k="${q.k}" ${q.checked ? 'checked' : ''}><span><b>${q.label}</b><br><span class="wr-hint">${q.hint || ''}</span></span></label>`;
+      return `<label class="wr-field"><span class="wr-fl">${q.label}</span>${q.hint ? `<span class="wr-hint">${q.hint}</span>` : ''}
           <textarea data-k="${q.k}" rows="2">${esc(last[q.k] || q.def || '')}</textarea></label>`;
-  }).join('')}</div>
+    }).join('')}</div>
     </div>`;
   const html = buildModalHtml({
     wide: true,
     icon: '📋',
     title: reviewCycleLabel(cycle),
-    sub: `分析 → 仪式 · ${pr.label} · ${pr.key}`,
+    sub: `分析 → 复盘清单 · ${pr.label} · ${pr.key}`,
     closeId: 'wrClose',
     bodyClass: '',
     body: wrBody,
@@ -4944,10 +5186,10 @@ function historyTabBodyHtml(tab) {
         <div class="his-meta">★ 重点履约 <b>${doneN}/${p.rocks.length}</b>${full ? ' · 全部兑现 🎉' : ''}</div>
         ${p.intent ? `<div class="his-quote">「${esc(p.intent)}」</div>` : ''}
         <ul class="his-rocks">${p.rocks.map((r, i) => {
-          const s = statuses[i];
-          const mark = s.missing ? '🗑' : (s.done ? '✅' : '○');
-          return `<li>${mark} ${esc(s.text || r.text)}${s.missing ? '<span class="his-dim">（已从树移除）</span>' : ''}</li>`;
-        }).join('')}</ul>
+        const s = statuses[i];
+        const mark = s.missing ? '🗑' : (s.done ? '✅' : '○');
+        return `<li>${mark} ${esc(s.text || r.text)}${s.missing ? '<span class="his-dim">（已从树移除）</span>' : ''}</li>`;
+      }).join('')}</ul>
       </div>`;
     }).join('') : '<div class="hint">还没有周计划记录——周一早上到点自动弹，或侧栏「🗓 周计划」随时选出本周重点。</div>';
   }
@@ -4960,7 +5202,7 @@ function historyTabBodyHtml(tab) {
     return `<div class="his-day">
       <div class="his-date">${reviewCycleLabel(r.cycle)} · ${esc(r.period || r.week || '')}<span class="his-time">${r.savedAt ? new Date(r.savedAt).toLocaleDateString() + ' 保存' : ''}</span></div>
       ${snap.total !== undefined ? `<div class="his-meta">完成 ${snap.total} 项 · 核心象限占比 ${snap.corePct}%</div>` : ''}
-      ${answers ? `<details class="his-det"><summary>🕯 仪式问答</summary>${answers}</details>` : ''}
+      ${answers ? `<details class="his-det"><summary>📝 复盘记录</summary>${answers}</details>` : ''}
     </div>`;
   }).join('') : '<div class="hint">还没有保存过周期回顾——侧栏「◔ 周回顾」可切换周 / 月 / 季，保存后在这里留档。</div>';
 }
@@ -5043,7 +5285,7 @@ function renderSidebar() {
 // （如删除/新建项目后某面板在空数据态抛错 → 四象限等后续面板全部不更新，表现为「没同步更新」）
 const VIEW_GROUP = {
   today: () => [syncTop, renderFocus, renderMetricsStrip, renderPlanShareStrip, renderTodayPanel, renderReviewBanner, updateTodayZones],
-  plan: () => [renderSmart, renderTreeEditor],
+  plan: () => [renderSmart, renderTreeEditor, renderPlanJourneyHint],
   insights: () => [renderRhythm, renderQuadrant, renderCanvas, renderCompletionHistory],
   history: () => [renderHistoryView],
   ai: () => [renderAIView, renderSmart],
@@ -5053,6 +5295,14 @@ function renderViewGroup(name) {
   const get = VIEW_GROUP[name]; if (!get) return;
   _viewStale[name] = false;
   get().forEach(fn => { try { fn(); } catch (e) { console.error('[renderViewGroup]', name, fn && fn.name, e); } });
+}
+/* v8.67：今日池里最早「计划时间」的未完成项（移动时间流 MIT 与时刻对齐） */
+function earliestTimedTodayCandidate(cands) {
+  const timed = (cands || []).filter(c => c && c.node && !c.node.done && c.node.time && !c.node._overflow);
+  if (!timed.length) return null;
+  timed.sort((a, b) => hmToMin(a.node.time) - hmToMin(b.node.time)
+    || String(a.node.id).localeCompare(String(b.node.id)));
+  return timed[0];
 }
 /* topId 必须在任何视图下都是最新的：英雄卡、桑基金线、侧栏 ★ 都读它 */
 function syncTop() {
@@ -5073,6 +5323,15 @@ function syncTop() {
     }
   }
   if (!topC) topC = noHabit[0] || pool[0] || null;
+  // v8.67：移动 peach 时间轴 —— 未手动固定时 MIT 跟「最早开始时间」一致，避免上方 13:00、下方 11:00 分裂
+  if (!state.topPin && topC && isPeachMobile()) {
+    const earliest = earliestTimedTodayCandidate(pool);
+    if (earliest) {
+      const curMin = topC.node.time ? hmToMin(topC.node.time) : 99999;
+      const earMin = hmToMin(earliest.node.time);
+      if (earMin < curMin) topC = earliest;
+    }
+  }
   state.topId = topC ? topC.node.id : null;
   state.topWfId = topC ? topC.wfId : null;
 }
@@ -5255,7 +5514,123 @@ function openPeachStreamSheet(wfId, nodeId) {
     afterChange();
   };
 }
-/* v8.55：进度/心情块 HTML（桌面独立卡 + 移动并入「今日」头） */
+/* v8.63：今日过滤视图下的焦点项目（顶栏不用；中部项目条用 activeWorkflowId） */
+function peachProjectFocusWfId() {
+  const fid = typeof todayWfFilterId === 'function' ? todayWfFilterId() : '';
+  if (fid) return fid;
+  return state.activeWorkflowId;
+}
+function allWorkflowsLeafProgress() {
+  let done = 0, total = 0;
+  (state.workflows || []).forEach(w => {
+    const nodes = w.nodes || [];
+    if (!nodes.length) return;
+    try {
+      computeTree(nodes);
+      const root = nodes.find(n => !n.parentId) || nodes[0];
+      if (!root) return;
+      const k = wfLeafCounts(nodes, root);
+      done += k.d || 0;
+      total += k.t || 0;
+    } catch (e) { }
+  });
+  if (!total) return null;
+  return { done, total, pct: Math.round(done / total * 100) };
+}
+function workflowLeafProgress(wfId) {
+  const w = workflowById(wfId);
+  if (!w || !(w.nodes || []).length) return null;
+  const nodes = w.nodes;
+  try {
+    computeTree(nodes);
+    const root = nodes.find(n => !n.parentId) || nodes[0];
+    if (!root) return null;
+    const k = wfLeafCounts(nodes, root);
+    if (!k.t) return null;
+    return { done: k.d, total: k.t, pct: Math.round(k.d / k.t * 100) };
+  } catch (e) { return null; }
+}
+/* v8.65：顶栏——完整日期 + 全项目汇总（今日/叶/容量/心情），不随项目切换变化 */
+function peachTopTodayStripHtml() {
+  const mobile = isPeachMobile();
+  const d0 = today0();
+  const wd = ['日', '一', '二', '三', '四', '五', '六'][d0.getDay()];
+  const timeLbl = `${d0.getFullYear()}年${d0.getMonth() + 1}月${d0.getDate()}日 · 星期${wd}`;
+  const pc = todayProgressCounts();
+  const doneN = pc.doneN, totalN = pc.totalN;
+  const todayPct = totalN ? Math.min(100, Math.round(doneN / totalN * 100)) : 0;
+  const alp = allWorkflowsLeafProgress();
+  const leafPct = alp ? alp.pct : 0;
+  const leafFrac = alp ? `${alp.done}/${alp.total}` : '—';
+  let capTxt = '—', capOver = false;
+  try {
+    const d = dayPlanFeasibilityAll();
+    capOver = !!d.over;
+    capTxt = d.over ? `偏紧 +${d.est - d.cap}′` : `余 ${Math.max(0, d.cap - d.est)}′`;
+  } catch (e) { }
+  let grade = '—', scoreN = '';
+  try {
+    const g = todayScore() || {};
+    grade = g.grade || '—';
+    if (g.total != null) scoreN = String(g.total);
+  } catch (e) { }
+  let streak = 0;
+  try { streak = (completionStreaks() || {}).cur || 0; } catch (e) { }
+  ensureScoreMeta();
+  const bucket = typeof energyBucketNow === 'function' ? energyBucketNow() : 'eve';
+  const curE = ((state.meta.energyLog || {})[dateKey()] || {})[bucket] || 0;
+  const faces = ['😫', '🥱', '😐', '🙂', '🔥'];
+  const eb = (typeof ENERGY_BUCKETS !== 'undefined' ? ENERGY_BUCKETS : []).find(b => b[0] === bucket);
+  const bucketLbl = eb ? eb[1] : '此刻';
+  const moodBtns = faces.map((f, i) =>
+    `<button type="button" class="peach-top-mood${curE === i + 1 ? ' on' : ''}" data-energy="${i + 1}" title="${bucketLbl} · ${i + 1} 分">${f}</button>`).join('');
+  if (mobile) {
+    return `<div class="peach-top-today peach-top-today--m2" aria-label="今日概况（全项目汇总）">
+      <div class="peach-top-row peach-top-row--a">
+        <span class="peach-top-today-n" title="今日清单进度（全项目）">今日 <b>${doneN}/${totalN || '—'}</b><small>${todayPct}%</small></span>
+        <span class="peach-top-sep" aria-hidden="true">·</span>
+        <span class="peach-top-leaf" title="全部项目树叶完成度">全叶 <b>${leafPct}%</b><small>${leafFrac}</small></span>
+        <span class="peach-top-bar peach-top-bar--leaf" aria-hidden="true"><i style="width:${leafPct}%"></i></span>
+      </div>
+      <div class="peach-top-row peach-top-row--b">
+        <span class="peach-top-moods" title="心情打卡">${moodBtns}</span>
+        <span class="peach-top-meta">
+          <span class="peach-top-cap${capOver ? ' warn' : ''}" title="今日可做完性">${esc(capTxt)}</span>
+          <span class="peach-top-grade" title="今日表现分">${esc(grade)}${scoreN ? ` ${scoreN}` : ''}</span>
+        </span>
+      </div>
+    </div>`;
+  }
+  return `<div class="peach-top-today" aria-label="今日概况（全项目汇总）">
+    <span class="peach-top-time" title="今天">${esc(timeLbl)}</span>
+    <span class="peach-top-today-n" title="今日清单进度（全项目）">今日 <b>${doneN}/${totalN || '—'}</b><small>${todayPct}%</small></span>
+    <span class="peach-top-leaf" title="全部项目树叶完成度">全叶 <b>${leafPct}%</b><small>${leafFrac}</small>
+      <span class="peach-top-bar" aria-hidden="true"><i style="width:${leafPct}%"></i></span>
+    </span>
+    <span class="peach-top-moods" title="心情打卡">${moodBtns}</span>
+    <span class="peach-top-cap${capOver ? ' warn' : ''}" title="今日可做完性">状态 ${esc(capTxt)}</span>
+    <span class="peach-top-grade" title="今日表现分">表现 ${esc(grade)}${scoreN ? ` ${scoreN}` : ''}</span>
+    ${streak ? `<span class="peach-top-streak" title="连续打卡">连续 ${streak}天</span>` : ''}
+  </div>`;
+}
+/* v8.71：中部进度跟随「只看」过滤，否则当前编辑项目 */
+function peachProjectProgressHtml() {
+  const wfId = peachProjectFocusWfId();
+  const w = workflowById(wfId);
+  const name = (w && w.name) ? w.name : '当前项目';
+  const lp = workflowLeafProgress(wfId);
+  const pct = lp ? lp.pct : 0;
+  const frac = lp ? `${lp.done}/${lp.total}` : '—';
+  const col = w ? workflowColor(w) : 'var(--accent)';
+  return `<div class="pth-card pth-card--project" aria-label="当前项目进度">
+    <div class="pth-line pth-line--main">
+      <span class="pth-k pth-k--wf" title="${esc(name)}">🎯 ${esc(name.length > 18 ? name.slice(0, 18) + '…' : name)}</span>
+      <span class="pth-k">叶 <b>${pct}%</b><small>${frac}</small></span>
+      <span class="pth-bar" style="--pth-accent:${esc(col)}" aria-hidden="true"><i style="width:${pct}%"></i></span>
+    </div>
+  </div>`;
+}
+/* v8.55：进度/心情块 HTML（汇总 hub 等仍可用全量块） */
 function peachProgressBlockHtml(opts) {
   opts = opts || {};
   const pc = todayProgressCounts();
@@ -5325,11 +5700,11 @@ function renderPeachTodayHead() {
   if (pulseLegacy) { pulseLegacy.hidden = true; pulseLegacy.innerHTML = ''; }
   if (!box) return;
   if (!isPeachTheme()) { box.hidden = true; box.innerHTML = ''; return; }
-  // v8.55：移动端进度并入 #todayMobileStream 头卡，避免与「今日」卡叠两层
+  // v8.64：移动时间流已承载进度；中部项目条与顶栏重复
   if (isPeachMobile()) { box.hidden = true; box.innerHTML = ''; return; }
+  if (document.body.classList.contains('today-sub-hub')) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
-  box.innerHTML = peachProgressBlockHtml({ embedded: false });
-  bindPeachProgressMood(box);
+  box.innerHTML = peachProjectProgressHtml();
 }
 function renderPeachTodayPulse() {
   renderPeachTodayHead();
@@ -5390,17 +5765,25 @@ function bindPeachMitHero(root) {
 function peachMitInlineHtml(mitEntry) {
   if (!mitEntry || !mitEntry.node) return '';
   const mitN = mitEntry.node;
-  const timeLbl = mitN.time ? String(mitN.time).slice(0, 5) : '';
+  const timeLbl = mitN.time ? String(mitN.time).slice(0, 5) : '未排时';
   const estLbl = mitN.estimateMinutes != null ? `${mitN.estimateMinutes}′` : '';
-  const metaBits = [timeLbl ? `🕐 ${timeLbl}` : '🕐 未排开始', mitEntry.wfName, estLbl].filter(Boolean);
-  return `<div class="peach-mit-inline peach-mit-inline--compact">
-    <div class="ph-lbl">MIT · 当下最重要</div>
-    <div class="ph-title">${esc(mitN.text || '')}</div>
-    <div class="ph-meta peach-mit-time">${esc(metaBits.join(' · '))}</div>
-    <div class="peach-hero-chips" style="margin-top:8px">
-      <button type="button" class="peach-chip primary" data-peach-pomo="${mitN.id}" data-wf="${mitEntry.wfId}">专注 25′</button>
-      <button type="button" class="peach-chip" data-peach-stream-open="${mitN.id}" data-wf="${mitEntry.wfId}">操作</button>
-      <button type="button" class="peach-chip" data-peach-done="${mitN.id}" data-wf="${mitEntry.wfId}">${mitN.done ? '撤销' : '勾完'}</button>
+  const metaBits = [mitEntry.wfName, estLbl].filter(Boolean);
+  const doneCls = mitN.done ? ' done' : '';
+  return `<div class="peach-mit-inline peach-mit-inline--compact" role="group" aria-label="MIT">
+    <div class="peach-mit-hd">
+      <span class="peach-mit-lbl">当下最重要</span>
+      <span class="peach-mit-time-hm">${esc(timeLbl)}</span>
+    </div>
+    <div class="peach-t-item peach-t-item--mit-row mit${doneCls}">
+      <button type="button" class="peach-t-check" data-peach-done="${mitN.id}" data-wf="${mitEntry.wfId}" aria-label="${mitN.done ? '撤销完成' : '标记完成'}" aria-pressed="${mitN.done ? 'true' : 'false'}"></button>
+      <div class="peach-t-body">
+        <div class="peach-t-title"><span class="peach-t-mit-tag">MIT</span>${esc(mitN.text || '')}</div>
+        ${metaBits.length ? `<div class="peach-t-meta">${esc(metaBits.join(' · '))}</div>` : ''}
+      </div>
+      <div class="peach-t-actions">
+        <button type="button" class="peach-chip" data-peach-stream-open="${mitN.id}" data-wf="${mitEntry.wfId}">操作</button>
+        <button type="button" class="peach-chip primary" data-peach-pomo="${mitN.id}" data-wf="${mitEntry.wfId}">专注</button>
+      </div>
     </div>
   </div>`;
 }
@@ -5410,59 +5793,70 @@ function bindPeachMobileChrome(root) {
   bindPeachProgressMood(root);
   root.querySelectorAll('[data-peach-stream-open]').forEach(b => b.onclick = () => openPeachStreamSheet(b.dataset.wf, b.dataset.peachStreamOpen));
 }
-function renderTodayTimelineStreamHtml(pool, mitId, opts) {
-  opts = opts || {};
-  const excludeMit = !!opts.excludeMit;
-  const items = [];
-  const seen = new Set();
-  const pushEnt = (ent, markMit) => {
-    if (!ent || !ent.node || ent.node.done) return;
-    const id = ent.node.id;
-    if (excludeMit && mitId && id === mitId) return;
-    if (seen.has(id)) return;
-    seen.add(id);
-    const isMit = !!(mitId && id === mitId) || !!markMit;
-    const time = ent.node.time
-      ? String(ent.node.time).slice(0, 5)
-      : (isMit ? 'MIT' : '未排时');
-    const isHabit = !!(ent.node.recur || ent.node.role === 'habit');
-    const est = ent.node.est != null ? `${ent.node.est}′` : (ent.node.estimateMinutes != null ? `${ent.node.estimateMinutes}′` : '');
-    const meta = [ent.wfName, est, isHabit ? '习惯' : '', ent.node._overflow ? '溢出' : '', isMit ? 'MIT' : '']
-      .filter(Boolean).join(' · ');
-    items.push({
-      id, wfId: ent.wfId, time, text: ent.node.text || '',
-      meta, mit: isMit, done: !!ent.node.done,
-    });
-  };
-  // v8.55：与执行清单同序（置顶→有时→重要度），避免时间流只剩 MIT 一条
-  let ordered = [];
-  try {
-    ordered = sortTodayExecEntries((pool || []).filter(e => e && e.node && !e.node.done), {
-      pins: todayListPinsFor(),
-    });
-  } catch (e) {
-    ordered = (pool || []).filter(e => e && e.node && !e.node.done);
-  }
-  if (mitId && !excludeMit) {
-    const mitEnt = ordered.find(x => x.node && x.node.id === mitId)
-      || (pool || []).find(x => x.node && x.node.id === mitId);
-    if (mitEnt) pushEnt(mitEnt, true);
-    else {
-      const twf = state.topWfId || state.activeWorkflowId;
-      const n = nodeInWorkflow(twf, mitId) || byId(mitId);
-      if (n && !n.done) {
-        pushEnt({ node: n, wfId: twf, wfName: (workflowById(twf) || {}).name || '' }, true);
-      }
+/* v8.72：与「今日汇总 · 今日排期」同序同滤（全项目、有开始时间、未完成） */
+function todayMergedScheduleEntries(pool) {
+  return (pool || [])
+    .filter(e => e && e.node && e.node.time && !e.node.done)
+    .sort((a, b) => String(a.node.time).localeCompare(String(b.node.time))
+      || String(a.wfName || '').localeCompare(String(b.wfName || ''))
+      || String(a.node.id).localeCompare(String(b.node.id)));
+}
+/* v8.75：全项目时间流 MIT —— 仅 #1 顺位项目 + 全局 top 同源；id 跨项目可重复故必须 wfId 配对 */
+function primaryTodayWorkflowId() {
+  const wfs = typeof workflowsOrderedForToday === 'function' ? workflowsOrderedForToday() : [];
+  const w = (wfs || []).find(x => x && !x.archived && wfStarted(x));
+  return w ? w.id : (state.activeWorkflowId || '');
+}
+function resolveTodayStreamMit(pool) {
+  const poolArr = pool || [];
+  const topWfId = state.topWfId || state.activeWorkflowId;
+  const topId = state.topId;
+  const pkg = (mitId, mitWfId, mitEntry) => ({ mitId, mitWfId, mitEntry });
+  if (topId) {
+    const ent = poolArr.find(e => e && e.node && e.node.id === topId && e.wfId === topWfId && e.node.time && !e.node.done);
+    if (ent) return pkg(topId, topWfId, ent);
+    const topNode = nodeInWorkflow(topWfId, topId) || byId(topId);
+    if (topNode && !topNode.done && topNode.time) {
+      return pkg(topId, topWfId, {
+        node: topNode, wfId: topWfId, wfName: (workflowById(topWfId) || {}).name || '',
+      });
     }
   }
-  ordered.forEach(ent => pushEnt(ent, false));
-  if (!items.length) return '';
-  return items.map(it => `<button type="button" class="peach-t-item${it.mit ? ' mit' : ''}${it.done ? ' done' : ''}"
-    data-stream-id="${esc(it.id)}" data-stream-wf="${esc(it.wfId)}">
-    <div class="peach-t-time">${esc(it.time)}</div>
-    <div class="peach-t-title">${esc(it.text)}</div>
-    ${it.meta ? `<div class="peach-t-meta">${esc(it.meta)}</div>` : ''}
-  </button>`).join('');
+  return pkg(null, null, null);
+}
+/* v8.77：MIT 在时间流第一格展示（时刻仍显示真实 plan time）；其余按时间 */
+function todayTimelineStreamEntries(pool, mitId, mitWfId) {
+  const entries = todayMergedScheduleEntries(pool);
+  if (!mitId || !mitWfId) return entries;
+  const idx = entries.findIndex(e => e && e.node && e.node.id === mitId && e.wfId === mitWfId);
+  if (idx <= 0) return entries;
+  const out = entries.slice();
+  out.splice(idx, 1);
+  out.unshift(entries[idx]);
+  return out;
+}
+function renderTodayTimelineStreamHtml(pool, mitId, opts) {
+  opts = opts || {};
+  let mitWfId = opts.mitWfId || null;
+  if (!mitId || !mitWfId) {
+    const r = resolveTodayStreamMit(pool);
+    mitId = r.mitId;
+    mitWfId = r.mitWfId;
+  }
+  const entries = todayTimelineStreamEntries(pool, mitId, mitWfId);
+  if (!entries.length) return '';
+  return entries.map(ent => {
+    const n = ent.node;
+    const isMit = !!(mitId && mitWfId && n.id === mitId && ent.wfId === mitWfId);
+    const est = n.estimateMinutes != null ? `${n.estimateMinutes}′` : '';
+    const meta = [ent.wfName, est, n._overflow ? '溢出' : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="peach-t-item${isMit ? ' mit' : ''}"
+    data-stream-id="${esc(n.id)}" data-stream-wf="${esc(ent.wfId)}">
+    <div class="peach-t-time">${esc(String(n.time).slice(0, 5))}</div>
+    <div class="peach-t-title">${isMit ? '<span class="peach-t-mit-tag">MIT</span> ' : ''}${esc(n.text || '')}</div>
+    ${meta ? `<div class="peach-t-meta">${esc(meta)}</div>` : ''}
+  </button>`;
+  }).join('');
 }
 /* v8.44：今夜已总结？用于收工态（避免晚总结后今日流空白） */
 function eveningWrappedToday() {
@@ -5499,7 +5893,61 @@ function bindTodayTimelineStream(root) {
     };
   });
 }
+/* v8.72：汇总/自动排程后侧栏时间流与「今日排期」同源（hub 子视图不跑 renderTodayPanel 时也要刷新） */
+function refreshTodayAsideTimeline() {
+  if (!isPeachTheme()) return;
+  try {
+    const pool = todaySchedulePoolAll({ quiet: true });
+    const topWfId = state.topWfId || state.activeWorkflowId;
+    const topNode = state.topId ? (nodeInWorkflow(topWfId, state.topId) || byId(state.topId)) : null;
+    const mitId = topNode && !topNode.done ? topNode.id : null;
+    let mitEntry = mitId ? pool.find(x => x.node && x.node.id === mitId) : null;
+    if (!mitEntry && topNode && !topNode.done) {
+      mitEntry = { node: topNode, wfId: topWfId, wfName: (workflowById(topWfId) || {}).name || '' };
+    }
+    renderTodayAside(pool, mitId, mitEntry);
+  } catch (e) { console.error('[refreshTodayAsideTimeline]', e); }
+}
+/* v8.78：右栏/移动「需要关注」常驻（空态也显示）；预览含逾期+停滞+暂停+收件箱 */
+function buildPeachAttentionAsideHtml(opts) {
+  opts = opts || {};
+  const lim = { od: 2, stale: 2, parked: 2, inbox: 3, ...opts.limits };
+  const cards = [];
+  let totalN = 0;
+  try {
+    const _so = attentionStaleOverdue();
+    const od = _so.od || [];
+    const stale = _so.stale || [];
+    const parked = parkedEntries();
+    const inbox = inboxPending();
+    totalN = od.length + stale.length + parked.length + inbox.length;
+    od.slice(0, lim.od).forEach(a => {
+      const meta = a.node && a.node.overdue ? '已逾期' : '临近到期';
+      cards.push(`<div class="peach-attn-card peach-attn-card--od"><b>🚨 ${esc((a.node && a.node.text) || '逾期项')}</b>${esc(meta)} · ${esc(a.wfName || '')}</div>`);
+    });
+    stale.slice(0, lim.stale).forEach(a => {
+      const meta = a.days >= 999 ? '从未激活' : `${a.days} 天无动静`;
+      cards.push(`<div class="peach-attn-card"><b>${esc((a.node && a.node.text) || '停滞项')}</b>${esc(meta)} · ${esc(a.wfName || '')}</div>`);
+    });
+    parked.slice(0, lim.parked).forEach(p => {
+      cards.push(`<div class="peach-attn-card"><b>${esc((p.node && p.node.text) || '暂停中')}</b>${esc(p.node && p.node.waitNote ? p.node.waitNote : '等待 / 阻塞')}</div>`);
+    });
+    inbox.slice(0, lim.inbox).forEach(it => {
+      cards.push(`<div class="peach-attn-card peach-attn-card--inbox" data-peach-inbox="1"><b>📥 ${esc((it.text || '').slice(0, 28) || '待澄清')}</b>点此去收件箱澄清</div>`);
+    });
+  } catch (e) { }
+  const body = cards.length
+    ? cards.join('') + (totalN > cards.length
+      ? `<p class="hint peach-attn-more-n">另有 ${totalN - cards.length} 项</p>`
+      : '')
+    : '<p class="hint peach-attn-empty">✨ 暂无逾期、停滞、暂停或待澄清</p>';
+  return `<p class="peach-aside-lbl">需要关注</p>${body}
+    <button type="button" class="peach-attn-more" id="peachExpandAttn">查看全部关注区</button>`;
+}
 function renderTodayAside(pool, mitId, mitEntry) {
+  try {
+    pool = todaySchedulePoolAll({ quiet: true });
+  } catch (e) { pool = pool || []; }
   const asideE = document.getElementById('todayAsideEnergy');
   const asideT = document.getElementById('todayAsideTimeline');
   const asideA = document.getElementById('todayAsideAttn');
@@ -5534,33 +5982,18 @@ function renderTodayAside(pool, mitId, mitEntry) {
       <span class="peach-segs peach-segs--slim" aria-hidden="true">${segs}</span>
     </div>`;
   const energyHtml = `<p class="peach-aside-lbl">今日余力</p>${energyCardInner}`;
-  const streamInner = renderTodayTimelineStreamHtml(pool, mitId);
+  const streamMit = resolveTodayStreamMit(pool);
+  const streamInner = renderTodayTimelineStreamHtml(pool, streamMit.mitId, { mitWfId: streamMit.mitWfId });
   const streamHtml = streamInner
-    ? `<p class="peach-aside-lbl">时间流</p><div class="peach-timeline">${streamInner}</div>`
-    : '<p class="peach-aside-lbl">时间流</p><p class="hint">给任务设「计划时间」后会出现在这里</p>';
+    ? `<p class="peach-aside-lbl">时间流 · 全项目</p><div class="peach-timeline">${streamInner}</div>`
+    : '<p class="peach-aside-lbl">时间流 · 全项目</p><p class="hint">给任务设「计划时间」后会出现在这里（汇总全部项目）</p>';
   let attnHtml = '';
-  try {
-    const _so = attentionStaleOverdue();
-    const parked = parkedEntries().slice(0, 2);
-    const stale = (_so.stale || []).slice(0, 2);
-    const inbox = inboxPending().slice(0, 3);
-    const cards = [];
-    // v8.46：peach 关注卡补收件箱（简洁模式藏 #zoneAttention 时仍能看见入口）
-    inbox.forEach(it => {
-      cards.push(`<div class="peach-attn-card peach-attn-card--inbox" data-peach-inbox="1"><b>📥 ${esc((it.text || '').slice(0, 28) || '待澄清')}</b>点此去收件箱澄清</div>`);
-    });
-    stale.forEach(a => {
-      const meta = a.days >= 999 ? '从未激活' : `${a.days} 天无动静`;
-      cards.push(`<div class="peach-attn-card"><b>${esc((a.node && a.node.text) || '停滞项')}</b>${esc(meta)} · ${esc(a.wfName || '')}</div>`);
-    });
-    parked.forEach(p => cards.push(`<div class="peach-attn-card"><b>${esc((p.node && p.node.text) || '暂停中')}</b>${esc(p.node && p.node.waitNote ? p.node.waitNote : '等待 / 阻塞')}</div>`));
-    if (cards.length) {
-      attnHtml = `<p class="peach-aside-lbl">需要关注</p>${cards.join('')}
-        <button type="button" class="peach-attn-more" id="peachExpandAttn">展开全部关注区</button>`;
-    }
-  } catch (e) { }
+  try { attnHtml = buildPeachAttentionAsideHtml(); } catch (e) { attnHtml = ''; }
   if (asideE) asideE.innerHTML = energyHtml;
-  if (asideT) { asideT.innerHTML = streamHtml; bindTodayTimelineStream(asideT); }
+  if (asideT) {
+    asideT.innerHTML = streamHtml;
+    bindTodayTimelineStream(asideT);
+  }
   if (asideA) asideA.innerHTML = attnHtml;
   if (asideA) {
     asideA.querySelectorAll('[data-peach-inbox]').forEach(el => {
@@ -5590,9 +6023,8 @@ function renderTodayAside(pool, mitId, mitEntry) {
   const narrowDesk = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1100px)').matches;
   if (mobile) {
     if (isPeachMobile()) {
-      const d0 = today0();
-      const wd = ['日', '一', '二', '三', '四', '五', '六'][d0.getDay()];
-      const scopeLbl = todayWfOnlyOn() ? '过滤视图' : '全部项目';
+      const scopeLbl = '全项目（与今日汇总）';
+      const timedN = todayMergedScheduleEntries(pool).length;
       let mitBlk = peachMitInlineHtml(mitEnt);
       const doneHtml = todayDoneStreamHtml();
       let doneN = 0;
@@ -5614,15 +6046,16 @@ function renderTodayAside(pool, mitId, mitEntry) {
           <div class="ph-title">完成 ${doneN} 项 · 干得漂亮</div>
         </div>`;
       }
-      // v8.55：MIT 头下接「其余安排」同卡；排除 MIT 避免与上方重复只剩一条的错觉
-      const restInner = renderTodayTimelineStreamHtml(pool, mitId, { excludeMit: true });
+      const streamMit = resolveTodayStreamMit(pool);
+      const streamInner = renderTodayTimelineStreamHtml(pool, streamMit.mitId, { mitWfId: streamMit.mitWfId });
       let streamCount = 0;
       try {
         streamCount = (pool || []).filter(e => e && e.node && !e.node.done).length;
       } catch (e) { }
       let tlSec;
-      if (restInner) {
-        tlSec = `<div class="peach-timeline peach-timeline--rest">${restInner}</div>`;
+      if (streamInner) {
+        tlSec = `<div class="peach-timeline">${streamInner}</div>`;
+        mitBlk = '';
       } else if (doneHtml && !mitBlk) {
         tlSec = `<div class="peach-timeline">${doneHtml}</div>` +
           (wrapped ? '<p class="hint">今晚已总结 · 上面是今日完成记录</p>' : '<p class="hint">今日待办已清空 · 上面是完成记录</p>');
@@ -5631,32 +6064,21 @@ function renderTodayAside(pool, mitId, mitEntry) {
       } else {
         tlSec = '<p class="hint">暂无其它安排 · 点下方「查看全部任务」可新增</p>';
       }
-      const restN = Math.max(0, streamCount - (mitEnt && mitEnt.node && !mitEnt.node.done ? 1 : 0));
-      const dayTitle = doneHtml && !mitBlk && !restInner ? '今日完成' : '今日安排';
-      const daySub = restInner
-        ? `MIT + ${restN} 项 · 点条目操作`
-        : (doneHtml && !mitBlk ? `${doneN} 项` : (mitBlk ? '先做 MIT' : '点条目操作'));
-      const progHtml = peachProgressBlockHtml({
-        embedded: true,
-        remainHtml: energySlimHtml,
-      });
-      // v8.55：头卡含进度+瘦余力；MIT 与时间流合并；去掉占屏「能量大卡」
+      const streamTitle = doneHtml && !mitBlk && !streamInner ? '今日完成' : '时间流';
+      const streamSub = [
+        scopeLbl,
+        streamInner ? `已排 ${timedN} · 池内 ${streamCount} 项` : (doneHtml && !mitBlk ? `${doneN} 项` : (mitBlk ? '先做 MIT' : '')),
+        todayWfOnlyOn() ? '清单仍只看单项目' : '',
+        tipTxt,
+      ].filter(Boolean).join(' · ');
+      // v8.64：单卡时间流，去掉重复的「今日安排」头卡
       mobile.innerHTML =
-        `<div class="peach-m-card peach-m-card--head">` +
-          `<div class="peach-m-card-h"><h2>今日</h2><p>星期${wd} · ${esc(scopeLbl)}</p></div>` +
-          progHtml +
-          (tipTxt ? `<div class="peach-m-tip peach-m-tip--slim">${esc(tipTxt)}</div>` : '') +
+        `<div class="peach-m-card peach-m-card--day peach-m-card--stream">` +
+        `<div class="peach-m-card-h"><h2>${streamTitle}</h2><p>${esc(streamSub)}</p></div>` +
+        (mitBlk || (!streamInner && !doneHtml ? '<p class="hint">暂无 MIT——从规划生成或新增任务</p>' : '')) +
+        tlSec +
         `</div>` +
-        `<div class="peach-m-card peach-m-card--day">` +
-          `<div class="peach-m-card-h peach-m-card-h--row"><h3>${dayTitle}</h3><span class="peach-m-card-sub">${esc(daySub)}</span></div>` +
-          (mitBlk || (!restInner && !doneHtml ? '<p class="hint">暂无 MIT——从规划生成或新增任务</p>' : '')) +
-          (restInner
-            ? `<div class="peach-day-rest-h">接着做</div>${tlSec}`
-            : tlSec) +
-        `</div>` +
-        (attnHtml
-          ? `<div class="peach-m-card peach-m-card--attn"><details class="peach-m-fold"><summary>需要关注</summary>${attnHtml}</details></div>`
-          : '');
+        `<div class="peach-m-card peach-m-card--attn"><details class="peach-m-fold" open><summary>需要关注</summary>${attnHtml}</details></div>`;
       mobile.hidden = false;
       bindTodayTimelineStream(mobile);
       bindPeachMobileChrome(mobile);
@@ -5894,15 +6316,32 @@ function setTodaySubview(mode) {
   const hub = document.getElementById('todayHubPanel');
   const sideBtn = document.getElementById('sideTodayHub');
   if (hub) {
-    if (_todaySubview === 'hub') { hub.removeAttribute('hidden'); renderTodayHubPanel(); }
-    else hub.setAttribute('hidden', '');
+    if (_todaySubview === 'hub') {
+      hub.removeAttribute('hidden');
+      renderTodayHubPanel();
+    } else hub.setAttribute('hidden', '');
   }
   if (sideBtn) sideBtn.classList.toggle('on', _todaySubview === 'hub');
   try { renderPeachTodayHead(); } catch (e) { }
   try { renderAppTitle(); } catch (e) { }
+  try { renderTodayJourneyBar(); } catch (e) { }
+}
+function resolveTodayMitEntry(pool) {
+  const topWfId = state.topWfId || state.activeWorkflowId;
+  const topNode = state.topId ? (nodeInWorkflow(topWfId, state.topId) || byId(state.topId)) : null;
+  const poolArr = pool || [];
+  return poolArr.find(x => x.node && x.node.id === state.topId)
+    || (topNode && !topNode.done ? { node: topNode, wfId: topWfId, wfName: (workflowById(topWfId) || {}).name || '' } : null)
+    || poolArr.find(x => x.isWfTop && !x.node._overflow && !x.node.done)
+    || poolArr.find(x => x.node && !x.node._overflow && !x.node.done)
+    || null;
 }
 function bindTodayHubPanel(root) {
   if (!root) return;
+  try { bindPeachMitHero(root); } catch (e) { }
+  root.querySelectorAll('[data-peach-stream-open]').forEach(b => {
+    b.onclick = () => openPeachStreamSheet(b.dataset.wf, b.dataset.peachStreamOpen);
+  });
   root.querySelectorAll('[data-thub-filter]').forEach(b => {
     b.onclick = (e) => {
       e.preventDefault();
@@ -5927,37 +6366,38 @@ function renderTodayHubPanel() {
   ensureWorkflows();
   flushActiveWorkflow();
   let pool = [];
-  try {
-    const full = todayAggregatedPool({ respectFilter: false }) || [];
-    packTodayExecSchedule({ pool: full, quiet: true });
-    pool = todayAggregatedPool({ respectFilter: false }) || [];
-  } catch (e) { pool = []; }
+  try { pool = todaySchedulePoolAll(); } catch (e) { pool = []; }
   const d = dayPlanFeasibilityAll();
   const wfs = (typeof workflowsOrderedForToday === 'function' ? workflowsOrderedForToday() : state.workflows.filter(w => !w.archived))
     .filter(w => w && !w.archived && wfStarted(w));
   const merged = todayHubMergedScheduleHtml(pool);
+  const mitEntry = resolveTodayMitEntry(pool);
+  const mitBlk = mitEntry ? peachMitInlineHtml(mitEntry) : '<p class="hint thub-mit-empty">暂无 MIT——算法会在今日池里自动钉选当下最重要</p>';
   const blocks = wfs.length
     ? wfs.map(w => todayHubWfBlockHtml(w, pool)).join('')
     : '<p class="hint">暂无进行中的项目——在左侧新建或检查项目开始日期</p>';
+  const filt = todayWfFilterId();
+  const filtWf = filt ? workflowById(filt) : null;
+  const scopeNote = `执行区只看「${(filtWf && filtWf.name) || '当前项目'}」· 本页汇总全项目`;
   root.innerHTML = `<div class="thub-page">
     <div class="thub-page-hd">
       <h2>📊 今日汇总</h2>
-      <p class="hint">全项目排期与今日池 · 预估 ${d.est}′ / 日容量 ${fmtHours(d.cap)}h · ${d.count} 叶${d.over ? ` · 超出 ${d.est - d.cap}′` : ''}</p>
+      <p class="hint thub-scope-mnemonic" title="多项目口径">${scopeNote} · 点项目块「只看」可收窄执行清单 · 预估 ${d.est}′ / 日容量 ${fmtHours(d.cap)}h · ${d.count} 叶${d.over ? ` · 超出 ${d.est - d.cap}′` : ''}</p>
       <div class="thub-page-tools">
         <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="thubBackExec">↩ 返回执行清单</button>
         <button type="button" class="gf-btn gf-btn--sm" id="thubPack">⏩ 自动排程</button>
       </div>
     </div>
     <div class="thub-cap${d.over ? ' over' : ''}"><span>今日可做完性</span><b>${d.over ? '偏紧' : '可承载'}</b><span class="thub-cap-n">${d.est}′ / ${fmtHours(d.cap)}h</span></div>
+    <section class="thub-mit">${mitBlk}</section>
     <section class="thub-merged"><div class="thub-sub">今日排期（按时间 · 全项目）</div><div class="thub-sched thub-sched--merged">${merged}</div></section>
   ${blocks}
   </div>`;
   bindTodayHubPanel(root);
+  try { refreshTodayAsideTimeline(); } catch (e) { }
 }
 function todayHubMergedScheduleHtml(pool) {
-  const rows = (pool || [])
-    .filter(e => e && e.node && e.node.time && !e.node.done)
-    .sort((a, b) => String(a.node.time).localeCompare(String(b.node.time)) || String(a.wfName || '').localeCompare(String(b.wfName || '')));
+  const rows = todayMergedScheduleEntries(pool);
   if (!rows.length) return '<p class="hint">暂无开始时间——点「自动排程」或在执行清单里设开始时间</p>';
   return rows.map(e => {
     const n = e.node;
@@ -5991,7 +6431,6 @@ function todayHubWfBlockHtml(wf, pool) {
   </section>`;
 }
 function openTodayScheduleHub() {
-  clearTodayWfFilter();
   setTodaySubview('hub');
   switchView('today', { silent: true });
 }
@@ -6052,7 +6491,7 @@ function renderPeachWorkflowBar() {
     }
     try { todayN = todayExecutionPoolFor(nodes).length; } catch (e) { todayN = 0; }
     const col = workflowColor(w);
-    html += `<div class="peach-proj${active ? ' on' : ''}${filt ? ' filt' : ''}" data-peach-wf="${w.id}" role="button" tabindex="0" style="--wf-color:${col}" title="点击：今日行动只看本项目（再点取消）· 汇总请看「📊 今日汇总」">
+    html += `<div class="peach-proj${active ? ' on' : ''}${filt ? ' filt' : ''}" data-peach-wf="${w.id}" role="button" tabindex="0" style="--wf-color:${col}" title="点击切换今日行动到此项目 · 全项目排期见「📊 今日汇总」">
       <div class="peach-proj-hd">
         <span class="peach-proj-rank" title="今日排期顺位（越靠前越先占时间与逾期补做名额）">#${rank + 1}</span>
         <button type="button" class="peach-proj-rank-btn" data-peach-rank-up="${w.id}" title="排期更靠前">▲</button>
@@ -6063,7 +6502,7 @@ function renderPeachWorkflowBar() {
       <div class="peach-proj-bar" data-peach-po="${w.id}" role="button" tabindex="0" title="查看完成 / 未完成叶子"><i style="width:${p}%;background:${col}"></i></div>
       <div class="peach-proj-meta"><span data-peach-po="${w.id}" role="button" title="查看完成 / 未完成叶子">${done}/${total || '—'}</span><span>今日 ${todayN}</span></div>
       <div class="peach-proj-acts">
-        <button type="button" class="peach-proj-plan" data-peach-plan="${w.id}">规划树</button>
+        <button type="button" class="peach-proj-plan" data-peach-plan="${w.id}">叶子清单</button>
         ${complete ? `<button type="button" class="peach-proj-arch" data-peach-arch="${w.id}" title="叶子全部完成 · 归档">🏆 归档</button>` : ''}
       </div>
     </div>`;
@@ -6071,10 +6510,17 @@ function renderPeachWorkflowBar() {
   html += `<button type="button" class="gf-btn gf-btn--sm wf-add" id="wfAdd" style="width:100%;margin-top:6px">＋ 新建项目</button>`;
   bar.innerHTML = html;
   bar.querySelectorAll('[data-peach-wf]').forEach(card => {
-    card.onclick = (e) => {
+    const pick = (e) => {
       if (e.target.closest('[data-peach-plan],[data-peach-edit],[data-peach-arch],[data-peach-po],[data-peach-rank-up],[data-peach-rank-dn],.peach-proj-rank-btn')) return;
+      const view = currentView();
+      if (view === 'plan' || view === 'ai') {
+        switchWorkflow(card.dataset.peachWf);
+        return;
+      }
       toggleTodayWfFilter(card.dataset.peachWf);
     };
+    card.onclick = pick;
+    bindActivateKeys(card, pick);
   });
   bar.querySelectorAll('[data-peach-rank-up]').forEach(b => {
     b.onclick = async (e) => {
@@ -6092,19 +6538,20 @@ function renderPeachWorkflowBar() {
   });
   // v8.46：点进度条 / 完成数 → 项目总览（含完成/未完成叶子）
   bar.querySelectorAll('[data-peach-po]').forEach(b => {
-    b.onclick = (e) => {
+    bindPseudoButton(b, (e) => {
       e.stopPropagation();
       const id = b.dataset.peachPo;
       switchWorkflow(id);
       openProjectOverview(id);
-    };
+    });
   });
   bar.querySelectorAll('[data-peach-plan]').forEach(b => {
-    b.onclick = (e) => {
+    bindPseudoButton(b, (e) => {
       e.stopPropagation();
-      switchWorkflow(b.dataset.peachPlan);
-      switchView('plan');
-    };
+      const id = b.dataset.peachPlan;
+      switchWorkflow(id);
+      openProjectOverview(id);
+    });
   });
   // v8.42：暖桃左栏补回编辑/删除入口（删除在项目设置弹窗内）
   bar.querySelectorAll('[data-peach-edit]').forEach(b => {
@@ -6121,6 +6568,13 @@ function renderPeachWorkflowBar() {
   });
   const add = document.getElementById('wfAdd');
   if (add) add.onclick = () => openWorkflowMetaModal('create');
+  try {
+    const onView = document.querySelector('.main-scroll .view.on');
+    if (onView && onView.dataset.view === 'today') {
+      renderPeachTodayHead();
+      renderAppTitle();
+    }
+  } catch (e) { }
 }
 function renderWorkflowBar() {
   const bar = document.getElementById('wfBar');
@@ -6208,7 +6662,9 @@ function renderWorkflowBar() {
   bar.innerHTML = html;
   bar.querySelectorAll('[data-wft]').forEach(b => b.onclick = e => { e.stopPropagation(); toggleWfExpanded(b.dataset.wft); });
   bar.querySelectorAll('[data-wfs]').forEach(b => b.onclick = e => { e.preventDefault(); switchWorkflow(b.dataset.wfs); openProjectOverview(b.dataset.wfs); });
-  bar.querySelectorAll('[data-po]').forEach(b => b.onclick = e => { e.stopPropagation(); switchWorkflow(b.dataset.po); openProjectOverview(b.dataset.po); });
+  bar.querySelectorAll('[data-po]').forEach(b => {
+    bindPseudoButton(b, e => { e.stopPropagation(); switchWorkflow(b.dataset.po); openProjectOverview(b.dataset.po); });
+  });
   bar.querySelectorAll('[data-wfe]').forEach(b => b.onclick = e => { e.stopPropagation(); openWorkflowMetaModal('edit', b.dataset.wfe); });
   bar.querySelectorAll('[data-wfa]').forEach(b => b.onclick = e => { e.stopPropagation(); archiveWorkflow(b.dataset.wfa); });
   bar.querySelectorAll('[data-wfu]').forEach(b => b.onclick = e => { e.stopPropagation(); unarchiveWorkflow(b.dataset.wfu); });

@@ -93,7 +93,7 @@ L.eq('过滤到乙', app.todayWfFilterId(), 'wfB');
 L.truthy('汇总面板隐藏', hubEl._hidden);
 
 app.toggleTodayWfFilter('wfB');
-L.eq('再点取消过滤', app.todayWfFilterId(), '');
+L.eq('再点同一项目仍保持过滤', app.todayWfFilterId(), 'wfB');
 L.truthy('仍留在 exec', !bodyClass.contains('today-sub-hub'));
 
 process.exit(L.summary('unit-v859-hub-filter-exit') ? 1 : 0);

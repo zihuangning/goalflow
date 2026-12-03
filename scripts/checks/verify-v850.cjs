@@ -11,10 +11,11 @@ const appJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/app.js'), 'utf8');
 const featCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/features.css'), 'utf8');
 
 console.log('== v8.50 今日过滤 vs 汇总 ==');
-L.assertFnContains('汇总全量池', 'openTodayScheduleHub', 'respectFilter: false', uiJs);
-L.assertFnContains('合并排期', 'todayHubMergedScheduleHtml', 'thub-wf-tag', uiJs);
+L.assertFnContains('汇总入口', 'openTodayScheduleHub', "setTodaySubview('hub')", uiJs);
+L.assertFnNotContains('汇总不清过滤', 'openTodayScheduleHub', 'clearTodayWfFilter', uiJs);
+L.assertFnContains('合并排期', 'todayHubMergedScheduleHtml', 'todayMergedScheduleEntries', uiJs);
 L.assertFnContains('点项目过滤', 'renderPeachWorkflowBar', 'toggleTodayWfFilter', uiJs);
-L.assertContains('汇总清过滤', 'clearTodayWfFilter', appJs);
+L.assertContains('清过滤仍导出', 'clearTodayWfFilter', appJs);
 
 console.log('\n== v8.50 链 / 捕捉 / 桑基 ==');
 L.assertFnContains('链默认关', 'prefsChainHighlight', 'chainHighlight === true', modelJs);
