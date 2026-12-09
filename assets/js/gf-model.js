@@ -2723,19 +2723,34 @@ function foldSectionHtml(opts) {
   </details>`;
 }
 /* 导航/工具栏内联图标（stroke 随 currentColor；HTML 静态页可复制同名 path） */
+/* Kubai 线性静态 SVG（MIT · kubai-icons-static svg-line）；源文件 assets/icons/kubai-line/ */
+const GF_KUBAI_LINE_INNER = {
+  today: '<path d="M8.25 12A3.75 3.75 0 1 1 15.75 12A3.75 3.75 0 1 1 8.25 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.3 12L21 12M17.869 17.869L18.364 18.364M12 20.3L12 21M6.131 17.869L5.636 18.364M3.7 12L3 12M6.131 6.131L5.636 5.636M12 3.7L12 3M17.869 6.131L18.364 5.636" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  plan: '<path d="M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 12A5 5 0 1 1 17 12A5 5 0 1 1 7 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12A2 2 0 1 1 14 12A2 2 0 1 1 10 12Z" fill="currentColor"/>',
+  insights: '<path d="M4 20L20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 17L7 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="round"/><path d="M12 17L12 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="round"/><path d="M17 17L17 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="round"/>',
+  ai: '<path d="M9.441 8.114C10.084 5.831 10.319 5 11 5C11.681 5 11.916 5.831 12.559 8.114L13.154 10.224C13.211 10.424 13.25 10.565 13.343 10.657C13.435 10.75 13.576 10.789 13.776 10.846L15.886 11.441C18.169 12.084 19 12.319 19 13C19 13.681 18.169 13.916 15.886 14.559L13.776 15.154C13.576 15.211 13.435 15.25 13.343 15.343C13.25 15.435 13.211 15.576 13.154 15.776L12.559 17.886C11.916 20.169 11.681 21 11 21C10.319 21 10.084 20.169 9.441 17.886L8.846 15.776C8.789 15.576 8.75 15.435 8.657 15.343C8.565 15.25 8.424 15.211 8.224 15.154L6.114 14.559C3.831 13.916 3 13.681 3 13C3 12.319 3.831 12.084 6.114 11.441L8.224 10.846C8.424 10.789 8.565 10.75 8.657 10.657C8.75 10.565 8.789 10.424 8.846 10.224Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.396 3.148C18.646 2.314 18.739 2 19 2C19.261 2 19.354 2.314 19.604 3.148L19.835 3.923C19.858 4 19.875 4.054 19.91 4.09C19.946 4.125 20 4.142 20.077 4.165L20.852 4.396C21.686 4.646 22 4.739 22 5C22 5.261 21.686 5.354 20.852 5.604L20.077 5.835C20 5.858 19.946 5.875 19.91 5.91C19.875 5.946 19.858 6 19.835 6.077L19.604 6.852C19.354 7.686 19.261 8 19 8C18.739 8 18.646 7.686 18.396 6.852L18.165 6.077C18.142 6 18.125 5.946 18.09 5.91C18.054 5.875 18 5.858 17.923 5.835L17.148 5.604C16.314 5.354 16 5.261 16 5C16 4.739 16.314 4.646 17.148 4.396L17.923 4.165C18 4.142 18.054 4.125 18.09 4.09C18.125 4.054 18.142 4 18.165 3.923Z" fill="currentColor"/>',
+  capture: '<path d="M13.25 6.905C13.452 4.405 13.528 3.469 12.832 3.2C12.135 2.931 11.562 3.675 10.031 5.66L5.836 11.101C4.913 12.298 4.462 12.882 4.736 13.441C5.011 14 5.75 14 7.261 14L11 14L10.75 17.095C10.548 19.595 10.472 20.531 11.168 20.8C11.865 21.069 12.438 20.325 13.969 18.34L18.164 12.899C19.087 11.702 19.538 11.118 19.264 10.559C18.989 10 18.25 10 16.739 10L13 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  more: '<path d="M3 12A2 2 0 1 1 7 12A2 2 0 1 1 3 12Z" fill="currentColor"/><path d="M10 12A2 2 0 1 1 14 12A2 2 0 1 1 10 12Z" fill="currentColor"/><path d="M17 12A2 2 0 1 1 21 12A2 2 0 1 1 17 12Z" fill="currentColor"/>'
+};
+const GF_ICON_LEGACY = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  plan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  insights: '<path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="8" rx=".5"/><rect x="12" y="8" width="3" height="11" rx=".5"/><rect x="17" y="13" width="3" height="6" rx=".5"/>',
+  ai: '<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M5 17l.8 2.2L8 20l-2.2.8L5 23l-.8-2.2L2 20l2.2-.8z"/><path d="M19 14l.6 1.8L21 17l-1.8.6L19 19l-.6-1.8L17 17l1.8-.6z"/>',
+  capture: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+  more: '<circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
+};
 function gfIcon(name, opts) {
   opts = opts || {};
   const extra = opts.cls ? ' ' + String(opts.cls).trim() : '';
-  const paths = {
-    today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
-    plan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
-    insights: '<path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="8" rx=".5"/><rect x="12" y="8" width="3" height="11" rx=".5"/><rect x="17" y="13" width="3" height="6" rx=".5"/>',
-    ai: '<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M5 17l.8 2.2L8 20l-2.2.8L5 23l-.8-2.2L2 20l2.2-.8z"/><path d="M19 14l.6 1.8L21 17l-1.8.6L19 19l-.6-1.8L17 17l1.8-.6z"/>',
-    capture: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
-    more: '<circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
-  };
-  const body = paths[name] || paths.more;
-  return `<span class="gf-icon${extra}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg></span>`;
+  const useLegacy = opts.legacy === true;
+  const kubaiBody = !useLegacy && GF_KUBAI_LINE_INNER[name];
+  const body = kubaiBody || GF_ICON_LEGACY[name] || GF_ICON_LEGACY.more;
+  const kubaiCls = kubaiBody ? ' gf-icon--kubai' : '';
+  const rootStroke = kubaiBody
+    ? ''
+    : ' stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+  return `<span class="gf-icon${kubaiCls}${extra}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"${rootStroke}>${body}</svg></span>`;
 }
 function isLightMode() {
   try { return document.documentElement.dataset.mode === 'light'; } catch (e) { return false; }

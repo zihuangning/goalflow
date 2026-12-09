@@ -49,6 +49,7 @@
 - **v8.76 今日四修：** 汇总 `thub-mit`+`peachMitInlineHtml` · 设置空闲时段读 `global*Wins` 直存、空行不拦保存 · 左栏「叶子清单」→ `openProjectOverview` · `verify-v876`
 - **v8.77 时间流 MIT：** `todayTimelineStreamEntries` 恒将 `state.topId` 提至第一格（真实时刻不变）· `resolveTodayStreamMit` 与全局 MIT 同源 · `verify-v876`/unit 更新
 - **v8.78 文案与关注区：** 用户可见「仪式」→每日节奏/晨晚提醒/晨晚记录/复盘清单 · `buildPeachAttentionAsideHtml` 常驻（含逾期预览+空态）· `verify-v878`
+- **v8.79 Kubai 线稿（A/B/C）：** `GF_KUBAI_LINE_INNER`+`gfIcon` 主导航 6 枚 · `assets/icons/kubai-line/` · `demos/kubai-icons-lab.html` · `docs/dev/kubai-icons-rollout.md` · 不做全站分层动效（D）· `verify-v879` / `unit-v879-gficon-kubai`
 - **v8.68 移动洞察图：** `#view-insights` 头 grid（title/双下拉/适应宽）· `canvas-title-row` 禁 flex-grow · 图区 order2+min 42vh · 脚栏 order3 · `syncMobileCanvasWrapHeight` floor 168 · `verify-v868`
 - **v8.67 移动三修：** peach 移动未固定 MIT 时跟「最早计划时间」· 顶栏 grid+概况卡 · MIT `peach-mit-hd` 卡结构 · `verify-v867` + `unit-v867-mobile-mit-time`
 - **v8.66 移动四修：** 顶栏移动双行（去日期）· MIT 左 `peach-t-check` + 右「操作|专注」· 洞察 `spacer-min` 隐藏 + `syncMobileCanvasWrapHeight` · `verify-v866`

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoalFlow · Kubai 线性图标实验室</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --peach-bg:#fdf6f0;--peach-card:#fffaf6;--peach-line:#f0e4d8;--peach-text:#3d342c;--peach-muted:#8a7d72;
+  --peach-accent:#e8917a;--peach-accent-d:#d47058;
+}
+@media(prefers-color-scheme:dark){
+  :root{--peach-bg:#1a1614;--peach-card:#221e1b;--peach-line:#3a332d;--peach-text:#f5ebe3;--peach-muted:#a8988c;--peach-accent:#f0a48e;--peach-accent-d:#e8917a;}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--peach-bg);color:var(--peach-text);min-height:100vh;padding:clamp(20px,4vw,48px)}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-family:"Noto Serif SC",serif;font-size:clamp(1.5rem,3vw,1.9rem);margin-bottom:8px}
+.lead{color:var(--peach-muted);line-height:1.65;margin-bottom:20px;max-width:60ch;font-size:14.5px}
+.meta{font-size:13px;margin-bottom:28px}.meta a{color:var(--peach-accent-d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{background:var(--peach-card);border:1px solid var(--peach-line);border-radius:14px;padding:16px 12px;text-align:center}
+.tile img{width:28px;height:28px;color:var(--peach-text)}
+.tile .lbl{font-size:12px;margin-top:10px;font-weight:500}
+.tile .sub{font-size:11px;color:var(--peach-muted);margin-top:4px}
+@media(prefers-reduced-motion:no-preference){
+  .tile{transition:transform .2s ease,border-color .2s}
+  .tile:hover{border-color:var(--peach-accent);transform:translateY(-2px)}
+  .tile:hover img{animation:kubai-pulse .45s ease}
+}
+@keyframes kubai-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.note{margin-top:28px;padding:14px 16px;border-radius:12px;border:1px dashed var(--peach-line);font-size:13px;line-height:1.65;color:var(--peach-muted)}
+.note b{color:var(--peach-text)}
+.compare{margin-top:32px}
+.compare h2{font-size:15px;margin-bottom:12px}
+.pair{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--peach-line);font-size:13px}
+.pair span{flex:1;color:var(--peach-muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kubai 线性图标 · 暖桃对照</h1>
+  <p class="lead">阶段 B 实验页：主 App 已接入静态线稿（v8.79 <code>gfIcon</code>）。此处用 jsDelivr <code>kubai-icons-static/svg-line</code> 预览语义映射；悬停为轻量缩放，尊重 <code>prefers-reduced-motion</code>。</p>
+  <p class="meta"><a href="../index.html">← 正式应用</a> · <a href="today-lab/index.html">四 Tab Demo</a> · <a href="https://icons.kubai.design/icons/" target="_blank" rel="noopener">Kubai 图标站</a></p>
+  <div class="grid" id="grid"></div>
+  <div class="note"><b>阶段 D 不做</b>：不在此页接入分层动态引擎或全站 kubai 蓝。动效语义见图标站悬停；主路径保持 <code>currentColor</code> + 本地 SVG。</div>
+  <section class="compare">
+    <h2>语义 → 文件名</h2>
+    <div class="pair"><strong>今日</strong><span>sun</span><img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line/sun.svg" width="24" height="24" alt=""></div>
+    <div class="pair"><strong>规划</strong><span>target</span><img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line/target.svg" width="24" height="24" alt=""></div>
+    <div class="pair"><strong>洞察</strong><span>chart-bar</span><img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line/chart-bar.svg" width="24" height="24" alt=""></div>
+    <div class="pair"><strong>AI</strong><span>sparkles</span><img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line/sparkles.svg" width="24" height="24" alt=""></div>
+    <div class="pair"><strong>捕获</strong><span>zap</span><img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line/zap.svg" width="24" height="24" alt=""></div>
+    <div class="pair"><strong>更多</strong><span>more-horizontal</span><img src="https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line/more-horizontal.svg" width="24" height="24" alt=""></div>
+  </section>
+</div>
+<script>
+const CDN='https://cdn.jsdelivr.net/npm/kubai-icons-static@0/svg-line';
+const items=[
+  {lbl:'今日',sub:'sun',file:'sun'},
+  {lbl:'规划',sub:'target',file:'target'},
+  {lbl:'洞察',sub:'chart-bar',file:'chart-bar'},
+  {lbl:'AI',sub:'sparkles',file:'sparkles'},
+  {lbl:'捕获',sub:'zap',file:'zap'},
+  {lbl:'更多',sub:'more-horizontal',file:'more-horizontal'},
+];
+document.getElementById('grid').innerHTML=items.map(i=>`<div class="tile"><img src="${CDN}/${i.file}.svg" width="28" height="28" alt=""><div class="lbl">${i.lbl}</div><div class="sub">${i.sub}</div></div>`).join('');
+</script>
+</body>
+</html>

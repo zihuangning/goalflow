@@ -212,6 +212,20 @@ npx ui-skills get <slug>
 
 ---
 
+## 5.1 Kubai Icons（线性 · 已落地 A/B/C）
+
+| 项 | 说明 |
+|----|------|
+| **Skill** | 本机 `.cursor/skills/kubai-icons`（`git clone kubai087/kubai-icons`，体积大，可选入 git） |
+| **真源文档** | [`kubai-icons-rollout.md`](./kubai-icons-rollout.md)（语义缺口表 · 不做 D） |
+| **主 App** | `gfIcon()` 默认 `GF_KUBAI_LINE_INNER`；静态副本 `assets/icons/kubai-line/`；`{ legacy: true }` 回退 |
+| **Demo** | `demos/kubai-icons-lab.html`（CDN 线稿 + 暖桃 token，禁动主壳） |
+| **禁止** | 全站 kubai 分层动态引擎 / 默认蓝换 peach token |
+
+对话可 `@kubai-icons` 搜名；主路径改图标后跑 `node scripts/dev/kubai-line-paths-snippet.cjs` 同步内联。
+
+---
+
 ## 6. 安装位置与恢复
 
 | 路径 | 作用 |
