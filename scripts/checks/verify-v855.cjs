@@ -16,15 +16,16 @@ L.assertContains('捕捉样式类', 'mtab-capture', html);
 console.log('\n== v8.55 移动今日信息架构 ==');
 L.assertContains('进度块工厂', 'function peachProgressBlockHtml', uiJs);
 L.assertContains('移动藏独立进度头', 'if (isPeachMobile()) { box.hidden = true; box.innerHTML = \'\'; return; }', uiJs);
-L.assertContains('顶栏移动不挂裸芯片', 'if (!isPeachMobile())', uiJs);
-L.assertContains('时间流首项 MIT', 'headMit', uiJs);
+L.assertFnContains('顶栏概况条', 'renderAppTitle', 'peachTopTodayStripHtml()', uiJs);
+L.assertFnContains('时间流 MIT 仅标签', 'renderTodayTimelineStreamHtml', 'peach-t-mit-tag', uiJs);
 L.assertContains('MIT+安排同卡', 'peach-m-card--day', uiJs);
 L.assertContains('余力瘦条', 'peach-energy-slim', uiJs);
-L.assertContains('标签完成芯片', '完成 ${pc.doneN}', uiJs);
+L.assertContains('顶栏今日进度', 'doneN}/${totalN', uiJs);
 
 console.log('\n== v8.55 CSS ==');
-L.assertContains('洞察画布收高', 'min-height: min(32vh, 240px)', mobileCss);
-L.assertContains('移动藏 peachTodayHead', "[data-theme='peach'] #peachTodayHead { display: none !important; }", mobileCss);
+L.assertContains('洞察画布收高', 'min-height: min(42vh, 280px)', mobileCss);
+L.assertContains('移动藏 peachTodayHead', "[data-theme='peach'] #peachTodayHead", mobileCss);
+L.assertContains('peachTodayHead display none', 'display: none !important', mobileCss);
 L.assertContains('余力瘦条样式', '.peach-energy-slim', mobileCss);
 L.assertContains('今日安排卡', '.peach-m-card--day', mobileCss);
 

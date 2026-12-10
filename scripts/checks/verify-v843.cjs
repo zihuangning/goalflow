@@ -20,7 +20,7 @@ L.assertContains('移动藏 tb-more', '.tb-more { display: none', mobileCss);
 L.assertFnContains('余力并入头卡', 'renderTodayAside', 'peach-energy-slim');
 L.assertFnContains('MIT+安排同卡', 'renderTodayAside', 'peach-m-card--day');
 L.assertFnContains('MIT 显示开始时间', 'peachMitInlineHtml', 'peach-mit-time');
-L.assertFnContains('未排开始文案', 'peachMitInlineHtml', '未排开始');
+L.assertFnContains('未排时文案', 'peachMitInlineHtml', '未排时');
 (/today-del[\s\S]{0,120}width:\s*auto/.test(mobileCss) ? L.ok : L.bad)('删除钮非通栏 width:auto', '');
 L.assertContains('mh-main 可收缩', '.modal-head .mh-main', featCss);
 L.assertContains('modalHead 用 mh-main', 'mh-main', modelJs);

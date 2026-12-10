@@ -15,7 +15,7 @@ L.assertFnContains('可排叶子判定', 'isSchedulableExecLeaf', "role === 'hab
 L.assertFnContains('今日空闲顺排', 'packTodayExecSchedule', 'ensureRemindDefaults');
 L.assertFnContains('明日 planDate 顺排', 'packTomorrowPlanDates', 'tomorrowMit');
 L.assertFnContains('提前完成询问', 'offerPullForwardAfterEarlyFinish', '调整后续');
-L.assertFnContains('渲染前补排期', 'renderTodayPanel', 'packTodayExecSchedule');
+L.assertFnContains('渲染前全项目顺排', 'renderTodayPanel', 'todaySchedulePoolAll');
 L.assertFnContains('晨计划补排期', 'openRitualModal', 'packTodayExecSchedule');
 L.assertFnContains('晚总结重排明日', 'openRitualModal', 'packTomorrowPlanDates');
 L.assertFnContains('继续用空闲明日', 'openRitualModal', "dayDk: tmr");

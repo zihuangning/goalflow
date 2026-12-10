@@ -10,7 +10,7 @@ const mobCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/mobile.c
 
 console.log('== v8.67 移动 MIT 时刻 ==');
 L.assertFnContains('最早排时候选', 'earliestTimedTodayCandidate', 'hmToMin(a.node.time)', uiJs);
-L.assertFnContains('移动同步 MIT', 'syncTop', 'isPeachMobile');
+L.assertFnContains('syncTop 用全局池', 'syncTop', 'heroGlobalCandidates(schedulePool)');
 L.assertFnContains('MIT 头行', 'peachMitInlineHtml', 'peach-mit-hd');
 
 console.log('\n== v8.67 顶栏网格 ==');

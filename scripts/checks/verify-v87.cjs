@@ -1,6 +1,6 @@
 /* v8.7 四项修复 —— 常驻字符串核查。
    ① 选模板也进 AI 分析（除非模板自带 date/start 具体时间）：templateHasSchedule + 合成目标文本
-   ② 今日视图「只看当前项目」过滤：_wfOnly 持久化 + heroGlobalCandidates/todayAggregatedPool 双过滤 + 头部开关
+   ② 今日视图项目过滤：持久化，只影响执行清单，不改变全局 MIT
    ③ 今日执行混入明天任务：todayExecutionPoolFor 最前排除 planDate > 今天的节点
    ④ 顶栏计数口径：renderAppTitle 改 todayAggregatedPool + executionLog 完成数（原只算当前项目且 done 恒 0）
    运行：node scripts/checks/verify-v87.cjs */
@@ -27,8 +27,11 @@ L.assertContains('_wfOnly 持久化写入', "localStorage.setItem('goalflow.toda
 L.assertFnContains('默认回落 active 项目', 'todayWfFilterId', 'state.activeWorkflowId', modelJs);
 L.assertFnContains('toggleTodayWfOnly 写过滤', 'toggleTodayWfOnly', 'setTodayWfFilter');
 L.assertFnContains('toggleTodayWfOnly 触发重渲染', 'toggleTodayWfOnly', 'afterChange()');
-L.assertFnContains('英雄卡候选过滤', 'heroGlobalCandidates', 'todayWfFilterBlocks(wf.id)');
-L.assertFnContains('今日汇总池过滤', 'todayAggregatedPool', 'todayWfFilterBlocks(wf.id)');
+L.assertFnContains('全局 MIT 候选不受项目过滤', 'heroGlobalCandidates', 'todayAggregatedPool({ respectFilter: false })');
+L.assertFnContains('全项目排期池不受项目过滤', 'todaySchedulePoolAll', 'todayAggregatedPool({ respectFilter: false })');
+L.assertFnContains('项目筛选仅应用于执行清单', 'renderTodayPanel', 'poolFull.filter(ent => !todayWfFilterBlocks(ent.wfId))');
+L.assertFnContains('MIT 从未筛选的完整池读取', 'renderTodayPanel', 'resolveTodayStreamMit(poolFull)');
+L.assertFnContains('聚合池按调用方口径过滤', 'todayAggregatedPool', 'if (respectFilter && todayWfFilterBlocks(wf.id)) return;');
 L.assertNotContains('无头部过滤开关（v8.72+ 默认单项目）', 'todayWfOnlyBtn', html);
 L.assertFnContains('点项目只 set 不清', 'toggleTodayWfFilter', 'setTodayWfFilter(wfId)', uiJs);
 L.assertContains('开关样式（历史）', '.today-wfonly.on', features);
@@ -36,7 +39,7 @@ L.assertContains('开关样式（历史）', '.today-wfonly.on', features);
 // ③ planDate 未来排除
 L.assertFnContains('今日池排除未来 planDate', 'todayExecutionPoolFor', "if (pdk && pdk > dateKey()) return false;");
 L.assertFnContains('排除判断在其他纳入条款之前', 'todayExecutionPoolFor', '拉回今天，表现为「今日执行混进明天/后天的任务且没有时间」');
-L.assertFnContains('成功提醒只数有 time 的叶子', 'insertAITasks', 'collected.filter(n => n.time).length');
+L.assertFnContains('成功提醒只数有 time 的叶子', 'insertAITasks', 'collected.filter(n => n.time && !parents.has(n.id)).length');
 
 // ④ 顶栏计数口径
 L.assertFnContains('顶栏用全局汇总池', 'renderAppTitle', 'todayAggregatedPool()');

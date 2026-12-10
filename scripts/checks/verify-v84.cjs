@@ -17,12 +17,13 @@ const mobile = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/mobile.c
 console.log('== v8.4 核查 ==');
 
 // ① AI 报错可见
-L.assertFnContains('autoDecomposeGoal 写 AI 历史（via:create）', 'autoDecomposeGoal', "via: 'create'");
+L.assertFnContains('autoDecomposeGoal 写 AI 历史（via:create）', 'autoDecomposeGoal', "via: opts.via || 'create'");
 L.assertFnContains('autoDecomposeGoal 失败也落历史', 'autoDecomposeGoal', 'addAIHistoryEntry(historyEntry)');
 // v8.6 起失败改弹窗（showAIErrorModal 内含「已记入 AI 视图 · 使用历史」），不再 toast
 L.assertFnContains('autoDecomposeGoal 失败指引看历史（v8.6 起为弹窗）', 'autoDecomposeGoal', 'showAIErrorModal(reason, historyEntry.rawSnippet');
-L.assertContains('btnAIDecompose 失败用 lastLLMError 具体原因', "historyEntry.error = lastLLMError() || 'AI 调用失败");
-L.assertContains('空 tasks 抛错（不再无声成功 0 个任务）', 'AI 未能从该目标拆出任务——请把目标描述得更具体可衡量');
+L.assertFnContains('btnAIDecompose 统一走 autoDecomposeGoal', 'initAIDecomposeHandlers', 'await autoDecomposeGoal(goal');
+L.assertFnContains('LLM 失败用 lastLLMError 具体原因', 'autoDecomposeGoal', "failAndRollback(lastLLMError() || 'AI 调用失败");
+L.assertFnContains('空/无效 tasks 拒收', 'autoDecomposeGoal', 'validAITaskBatch(parsed.tasks)');
 L.assertContains('parse 失败附原始返回片段', "historyEntry.rawSnippet = String(result).slice(0, 300)");
 L.assertContains('历史失败行内联错误摘要', 'ai-history-err');
 L.assertContains('详情弹窗展示原始片段', 'ai-history-raw');
@@ -60,7 +61,8 @@ L.assertFnContains('新建弹窗模板区（仅 isNew）', 'openWorkflowMetaModa
 L.assertFnContains('chips 点击预填表单', 'openWorkflowMetaModal', 'overlay.dataset.tpl = tpl.id');
 L.assertFnContains('chips 预填窗口段', 'openWorkflowMetaModal', '(tpl.preset.wins || []).map(winRowHtml)');
 L.assertFnContains('保存分支模板优先于 AI', 'openWorkflowMetaModal', 'applyWorkflowTemplate(tpl, meta)');
-L.assertFnContains('applyWorkflowTemplate 走 insertAITasks（兜底排期生效）', 'applyWorkflowTemplate', 'insertAITasks(root.id, tpl.tasks, meta.startDate)');
+L.assertFnContains('模板走统一的生成和保存事务', 'applyWorkflowTemplate', 'replaceTreeWithAITasks(root, tpl.tasks, meta.startDate)');
+L.assertFnContains('整树生成仍走 insertAITasks 兜底排期', 'replaceTreeWithAITasks', 'insertAITasks(root.id, tasks, anchor)');
 L.assertContains('模板 chips 样式', '.wfm-tpl-chip.on', features);
 
 process.exit(L.summary('verify-v84') ? 1 : 0);

@@ -119,8 +119,9 @@ function mkRoot() {
 // ---- purgeNodeRefs 双键 ----
 {
   st.meta = st.meta || {};
+  const wk = app.weekKey();
   st.meta.weekPlans = {
-    '2026-11-23': {
+    [wk]: {
       rocks: [
         { wfId: 'w1', nodeId: 'n1', text: '本流' },
         { wfId: 'w2', nodeId: 'n1', text: '他流同 id' },
@@ -129,7 +130,7 @@ function mkRoot() {
     }
   };
   app.purgeNodeRefs('w1', new Set(['n1']));
-  const left = st.meta.weekPlans['2026-11-23'].rocks;
+  const left = st.meta.weekPlans[wk].rocks;
   L.eq('purge 只清本流 n1', left.map(r => r.wfId + '|' + r.nodeId), ['w2|n1', 'w1|n2']);
 }
 

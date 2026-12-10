@@ -1,19 +1,7 @@
 /* 今日页 · 桌面 / 移动双视口旅程
    依赖：@playwright/test（npx，非仓库 npm 依赖）
    由 scripts/e2e/run.cjs 在本地静态服上启动 */
-const fs = require('fs');
-const path = require('path');
 const { test, expect } = require('@playwright/test');
-
-/** 每次导航前读戳（避免 worker 启动早于 run.cjs 写 .e2e-base） */
-function resolveE2eBase() {
-  const stamp = path.join(__dirname, '.e2e-base');
-  try {
-    const t = fs.readFileSync(stamp, 'utf8').trim();
-    if (t.startsWith('http')) return t;
-  } catch (e) { /* ignore */ }
-  return process.env.GF_BASE_URL || `http://127.0.0.1:${+(process.env.GF_E2E_PORT || 4173)}`;
-}
 
 /** 抑制晨/晚仪式与周计划弹窗，避免遮罩挡住 hub 点击 */
 async function installE2eStorageQuiet(page) {
@@ -66,7 +54,7 @@ async function ensureSideHubVisible(page, testInfo) {
   await expect(hubBtn).toBeVisible();
 }
 
-/** 应用脚本初始化完成（失败时用 peachTodayHead 作二次信号） */
+/** 应用脚本初始化完成（移动桃用 .peach-top-today；桌面可能仍有 #peachTodayHead） */
 async function waitAppBoot(page) {
   try {
     await page.waitForFunction(
@@ -77,6 +65,8 @@ async function waitAppBoot(page) {
   } catch (e) {
     await page.waitForFunction(
       () => {
+        const topN = document.querySelector('.peach-top-today .peach-top-today-n');
+        if (topN && (topN.textContent || '').trim().length > 0) return true;
         const h = document.getElementById('peachTodayHead');
         return h && !h.hidden && (h.innerHTML || '').length > 10;
       },
@@ -91,12 +81,25 @@ test.describe('今日页双视口', () => {
     page.on('pageerror', (err) => { console.error('[pageerror]', err.message); });
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
     await installE2eStorageQuiet(page);
-    const base = resolveE2eBase();
-    await page.goto(`${base}/index.html`, { waitUntil: 'commit', timeout: 90000 });
+    await page.goto('/index.html', { waitUntil: 'commit', timeout: 90000 });
   });
 
   test('桃主题加载', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'peach');
+  });
+
+  test('底栏 · 点规划高亮规划（v8.64 navOn=name）', async ({ page }, testInfo) => {
+    await waitAppBoot(page);
+    const plan = page.locator('nav.mtab .mtab-btn[data-nav="plan"]');
+    if (testInfo.project.name !== 'mobile') {
+      test.skip();
+      return;
+    }
+    await expect(plan).toBeVisible();
+    await plan.click();
+    await expect(plan).toHaveClass(/on/);
+    await expect(page.locator('nav.mtab .mtab-btn[data-nav="ai"]')).not.toHaveClass(/on/);
+    await expect(page.locator('#view-plan')).toHaveClass(/on/);
   });
 
   test('导航壳 · 桌面顶栏 Tab vs 移动底栏', async ({ page }, testInfo) => {
@@ -129,18 +132,30 @@ test.describe('今日页双视口', () => {
     await expect(page.locator('#todayPanel')).toBeVisible();
   });
 
-  test('顶栏总览 #peachTodayHead 渲染', async ({ page }) => {
+  test('顶栏全项目总览与桌面当前项目进度分开', async ({ page }, testInfo) => {
     await waitAppBoot(page);
-    await expect(page.locator('#peachTodayHead')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('#peachTodayHead .pth-line--main')).toContainText(/今日/);
+    const top = page.locator('.peach-top-today');
+    await expect(top.locator('.peach-top-today-n')).toContainText('今日');
+    await expect(top.locator('.peach-top-leaf')).toContainText('全叶');
+    const project = page.locator('#peachTodayHead [aria-label="当前项目进度"]');
+    if (testInfo.project.name === 'mobile') await expect(project).toBeHidden();
+    else await expect(project).toBeVisible();
   });
 
   test('移动 · 心情钮触控尺寸', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile', '仅移动');
     await waitAppBoot(page);
-    const btn = page.locator('#peachTodayHead .pth-mood-btn').first();
-    await expect(btn).toBeVisible();
-    const box = await btn.boundingBox();
-    expect(box && box.height >= 40 && box.width >= 40).toBeTruthy();
+    await dismissRitualModalIfOpen(page);
+    const btn = page.locator('.peach-top-today .peach-top-mood').first();
+    for (const width of [360, 390, 900]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(btn).toBeVisible();
+      const box = await btn.boundingBox();
+      expect(box && box.height >= 40 && box.width >= 40, `${width}px 的触控尺寸`).toBeTruthy();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    await dismissRitualModalIfOpen(page);
+    await btn.click({ timeout: 5000 });
+    await expect(btn).toHaveClass(/on/);
   });
 });

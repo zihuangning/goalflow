@@ -15,7 +15,7 @@ L.assertNotContains('顶栏单项目块', 'peach-top-wf-name', uiJs);
 L.assertContains('清空时段归零', 'wd.length ? winsTotalHours(wd) : 0', uiJs);
 L.assertNotContains('无全天轴', 'renderPeachDayTimelineRailHtml', uiJs);
 L.assertContains('时间流列表', 'peach-timeline">${streamInner}', uiJs);
-L.assertContains('首项 MIT', 'headMit', uiJs);
+L.assertFnContains('MIT 标签', 'renderTodayTimelineStreamHtml', 'peach-t-mit-tag', uiJs);
 L.assertContains('规划视图切项目', "view === 'plan' || view === 'ai'", uiJs);
 L.assertContains('中部跟 activeWorkflow', 'state.activeWorkflowId', uiJs);
 L.assertContains('MIT 列表样式', '.peach-t-item.mit{', layoutCss);

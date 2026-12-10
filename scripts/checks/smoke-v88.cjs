@@ -7,7 +7,14 @@ const L = require('./lib.cjs');
 console.log('== v8.8 冒烟 ==');
 
 const pad = n => String(n).padStart(2, '0');
+// 固定本地 18:00，覆盖 promoteNodeToToday 不传 nowMin 的真实分支，不改进程时钟。
+class FixedDate extends Date {
+  constructor(...args) { super(...(args.length ? args : [2026, 10, 25, 18])); }
+  static now() { return new FixedDate().getTime(); }
+}
 const stubs = {
+  Date: FixedDate,
+  TODAY: new FixedDate(2026, 10, 25),
   hmToMin: hm => { const p = String(hm).split(':'); return (+p[0]) * 60 + (+p[1] || 0); },
   minToHm: m => pad(Math.floor(m / 60)) + ':' + pad(m % 60),
   esc: s => String(s == null ? '' : s),
@@ -41,18 +48,32 @@ const stubs = {
     ],
     meta: {
       capacity: { wf1: { wins: [{ start: '19:00', mins: 180 }] } },
-      weekPlans: { '2026-W48': { rocks: [{ wfId: 'wf1', text: '石头A' }, { wfId: 'wf2', text: '石头B' }] } },
-      pendingActions: [{ wfId: 'wf1', text: 'a' }, { wfId: 'wf2', text: 'b' }],
+      weekPlans: {
+        '2026-11-23': { rocks: [
+          { wfId: 'wf1', nodeId: 'n1', text: '石头A' },
+          { wfId: 'wf2', nodeId: 'n1', text: '石头B' },
+          { nodeId: 'n1', text: '历史旧档，无项目归属' },
+        ] },
+        '2026-11-16': { rocks: [{ wfId: 'wf1', nodeId: 'n1', text: '往周石头' }] },
+      },
+      pendingActions: [
+        { wfId: 'wf1', status: 'pending', text: 'a' },
+        { wfId: 'wf2', status: 'pending', text: 'b' },
+        { wfId: 'wf1', status: 'adopted', text: '已采纳记录' },
+      ],
       tomorrowMit: { wfId: 'wf1', text: 'x' },
       planShare: { wf1: 30, wf2: 40 },
       habitStreaks: { 'wf1|n1': { cur: 3 }, 'wf2|n2': { cur: 5 } },
     },
     topWfId: 'wf1',
+    pomo: { wfId: 'wf2', nodeId: 'n1', active: true },
   },
 };
 
-// v8.9: deleteWorkflow 的清理块抽成 purgeWorkflowRefs（与 clearAll 共用），需一并提取
-const ctx = L.buildCtx(['nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflowRefs', 'deleteWorkflow'], stubs);
+const ctx = L.buildCtx([
+  'activeWorkflows', 'wfStarted', 'weekKey',
+  'nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflowRefs', 'deleteWorkflow',
+], stubs);
 
 // ---- nextFreeTimeToday ----
 // A：窗口 19:00–22:00 无占用，now=18:00 → 19:00
@@ -87,6 +108,28 @@ const ctx = L.buildCtx(['nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflo
   const got = ctx.nextFreeTimeToday('wf1', 30, 20 * 60);
   got === '20:00' ? L.ok('空闲E 现在 20:00 → 20:00（不排过去）') : L.bad('空闲E', got);
 }
+// F：只跳过本项目正在改时的节点，另一项目同 ID 的占用仍保留。
+{
+  const [a, b] = stubs.state.workflows;
+  a.nodes = [{ id: 'same', time: '20:10', estimateMinutes: 30 }];
+  b.nodes = [{ id: 'same', time: '19:00', estimateMinutes: 60 }];
+  const got = ctx.nextFreeTimeToday('wf1', 30, { nowMin: 18 * 60, excludeIds: ['same'] });
+  got === '20:10' ? L.ok('空闲F 排除本项目同 ID，仍避让另一项目 → 20:10') : L.bad('空闲F', got);
+  const unchanged = a.nodes[0].time === '20:10' && b.nodes[0].time === '19:00';
+  unchanged ? L.ok('空闲查找不改写已有计划') : L.bad('空闲查找不改写已有计划');
+}
+// G：未开始或已归档的项目不占用今天的空闲窗口。
+{
+  const occupied = [{ id: 'x', time: '19:00', estimateMinutes: 60 }];
+  stubs.state.workflows.push(
+    { id: 'archived', archived: true, nodes: occupied },
+    { id: 'future', startDate: '2026-11-26', nodes: occupied },
+  );
+  stubs.state.workflows.slice(0, 2).forEach(w => { w.nodes = []; });
+  const got = ctx.nextFreeTimeToday('wf1', 30, 18 * 60);
+  stubs.state.workflows.splice(2);
+  got === '19:00' ? L.ok('空闲G 归档和未开始项目不占今日窗口') : L.bad('空闲G', got);
+}
 
 // ---- promoteNodeToToday：自动排时间 + 撤回恢复 ----
 {
@@ -98,11 +141,11 @@ const ctx = L.buildCtx(['nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflo
   stubs.state.nodes = stubs.state.workflows[0].nodes;
   const n = stubs.state.nodes.find(x => x.id === 'n1');
   ctx.promoteNodeToToday('n1');
-  const okPromote = n.scale === 'day' && n.time === '19:00' && n.planDate === '';
+  const okPromote = n.scale === 'day' && n.time === '19:00' && n.timeDk === stubs.dateKey() && n.planDate === '';
   okPromote ? L.ok('提到今天 → scale=day · 自动排 19:00 · planDate 清空') : L.bad('提到今天', `scale=${n.scale} time=${n.time} planDate=${n.planDate}`);
   // 撤回
   if (typeof stubs.__lastUndo === 'function') stubs.__lastUndo();
-  const okUndo = n.scale === 'week' && n.time === '' && n.planDate === '2026-11-28T19:00';
+  const okUndo = n.scale === 'week' && n.time === '' && n.timeDk === '' && n.planDate === '2026-11-28T19:00';
   okUndo ? L.ok('撤回 → scale/time/planDate 全部还原') : L.bad('撤回', `scale=${n.scale} time=${n.time} planDate=${n.planDate}`);
 }
 
@@ -111,15 +154,21 @@ const ctx = L.buildCtx(['nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflo
   // 删 wf1：rocks/pendingActions/tomorrowMit/planShare/capacity/habitStreaks/topWfId 全清理，wf2 不受影响
   await ctx.deleteWorkflow('wf1');
   const s = stubs.state;
+  const rocks = s.meta.weekPlans['2026-11-23'].rocks;
+  const actions = s.meta.pendingActions;
   const checks = [
     ['workflows 剩 wf2', s.workflows.length === 1 && s.workflows[0].id === 'wf2'],
-    ['rocks 清 wf1 留 wf2', s.meta.weekPlans['2026-W48'].rocks.length === 1 && s.meta.weekPlans['2026-W48'].rocks[0].wfId === 'wf2'],
-    ['pendingActions 清 wf1', s.meta.pendingActions.length === 1 && s.meta.pendingActions[0].wfId === 'wf2'],
+    ['本周重点清 wf1，保留 wf2 同 ID 和无归属旧记录', rocks.length === 2 && rocks.some(r => r.wfId === 'wf2' && r.nodeId === 'n1') && rocks.some(r => !r.wfId)],
+    ['往周重点保留', s.meta.weekPlans['2026-11-16'].rocks.some(r => r.wfId === 'wf1')],
+    ['只清 wf1 待确认行动，保留历史及其他项目', actions.length === 2
+      && actions.some(a => a.wfId === 'wf2' && a.status === 'pending')
+      && actions.some(a => a.wfId === 'wf1' && a.status === 'adopted')],
     ['tomorrowMit 已清', !s.meta.tomorrowMit],
     ['planShare 清 wf1 留 wf2', !s.meta.planShare.wf1 && s.meta.planShare.wf2 === 40],
     ['capacity 清 wf1', !s.meta.capacity.wf1],
     ['habitStreaks 清 wf1| 前缀', !s.meta.habitStreaks['wf1|n1'] && !!s.meta.habitStreaks['wf2|n2']],
     ['topWfId 已清', s.topWfId === null],
+    ['wf2 同 ID 的专注绑定保留', s.pomo.wfId === 'wf2' && s.pomo.nodeId === 'n1'],
   ];
   checks.forEach(([name, ok]) => ok ? L.ok('删除清理 · ' + name) : L.bad('删除清理 · ' + name, JSON.stringify({ rocks: s.meta.weekPlans, meta: s.meta }).slice(0, 120)));
 
@@ -133,6 +182,7 @@ const ctx = L.buildCtx(['nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflo
   await ctx.deleteWorkflow('wf2');
   const rebuilt = s.workflows.length === 1 && s.workflows[0].id === 'wf_new' && s.workflows[0].name === '默认目标' && s.workflows[0].nodes.length === 0;
   rebuilt ? L.ok('删空重建空白默认目标') : L.bad('删空重建', JSON.stringify(s.workflows));
+  (s.pomo.wfId === null && s.pomo.nodeId === null ? L.ok : L.bad)('删除专注所属项目才解除绑定', JSON.stringify(s.pomo));
 
   process.exit(L.summary('smoke-v88') ? 1 : 0);
 })().catch(e => { L.bad('deleteWorkflow 冒烟异常', e.message); process.exit(L.summary('smoke-v88') ? 1 : 0); });

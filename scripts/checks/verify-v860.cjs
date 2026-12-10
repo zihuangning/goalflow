@@ -14,7 +14,7 @@ L.assertContains('今日旅程条', 'todayJourneyBar', html);
 L.assertContains('规划分岔', 'planJourneyHint', html);
 
 console.log('\n== v8.60 新手引导文案 ==');
-L.assertContains('侧栏仪式', '侧栏「仪式」', modelJs);
+L.assertContains('侧栏每日节奏', '侧栏「每日节奏」', modelJs);
 L.assertContains('导出备份', '导出备份', modelJs);
 L.assertContains('换目标 CTA', 'renderTodayJourneyBar', uiJs);
 L.assertContains('移动历史', 'journeyHist', uiJs);

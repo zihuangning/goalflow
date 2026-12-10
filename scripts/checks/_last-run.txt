@@ -1,0 +1,2153 @@
+﻿
+=== node --check assets/js/gf-model.js ===
+✓ node --check assets/js/gf-model.js
+
+=== node --check assets/js/gf-ui.js ===
+✓ node --check assets/js/gf-ui.js
+
+=== node --check assets/js/app.js ===
+✓ node --check assets/js/app.js
+
+=== index.html 资源版本号一致 ===
+  版本 v8.83 × 6 处
+✓ index.html 资源版本号一致
+
+=== smoke-v810 ===
+== v8.10 冒烟 ==
+  ✓ 勾选 · entries +1
+  ✓ 勾选 · byWorkflow wf1=1
+  ✓ 勾选 · completedCount=1
+  ✓ 勾选 · dailyCompletions=1
+  ✓ 勾选 · entry 标 habit（role=habit）
+  ✓ 勾选 · 习惯更新以 true 调用
+  ✓ 勾选 · 出口 saveMeta 被调（stub 掉的 appendScore 不再代劳）
+  ✓ 取消 · entries 回滚为 0
+  ✓ 取消 · byWorkflow 回退 0
+  ✓ 取消 · completedCount 回退 0
+  ✓ 取消 · dailyCompletions 回退
+  ✓ 取消 · done/doneAt 复位
+  ✓ 取消 · 习惯更新以 false 调用
+  ✓ 取消 · 出口 saveMeta 被调（F1：streak 回滚不落盘修复）
+  ✓ 再勾再取消 · n1 的记录被删
+  ✓ 再勾再取消 · 别的节点记录保留
+  ✓ 再勾再取消 · completedCount=1（只回退一条）
+  ✓ 换天 · 返回 true
+  ✓ 换天 · save+afterChange 各一次
+  ✓ 换天 · 到期 planDate 转 time（p1）
+  ✓ 换天 · 未来 planDate 不动（p2）
+  ✓ 换天 · 已完成节点不动（p3）
+  ✓ 换天 · 别的目标流也一起转（q1）
+  ✓ 同一天 · 返回 false
+  ✓ 同一天 · 不落盘不重渲染
+  ✓ 跨流删除 · 经 deleteNode 级联
+  ✓ 跨流删除 · 临时切到 wf2 再切回 wf1
+  ✓ 跨流删除 · 当前流还原
+  ✓ 同流删除 · 经 deleteNode
+  ✓ 同流删除 · 不触发切换
+  ✓ 根保护 · 根节点不可删
+  ✓ 旧档加载 · 报告异常计划与悬空引用
+  ✓ 旧档加载 · 不改写任何存储键
+  ✓ 旧档再次保存 · 原值与合法编辑共存
+  ✓ 旧档再次保存 · 保留周重点、预选、习惯历史和项目设置原值
+  ✓ 快照拒绝完整备份 · 提示原因，不确认、不应用、不落盘
+  ✓ 快照取消 · 询问一次，不改树、引用或存储，不重渲染
+  ✓ 快照确认 · 目标树应用到内存与磁盘并重渲染
+  ✓ 快照确认 · 仅解除本次替换造成的活动悬空引用
+  ✓ 快照确认 · 保留历史与当前记录
+  ✓ 快照写出 · 只有目标树，没有完整备份字段
+  ✓ 备份拒绝：镜像不一致 · 提示原因，不确认、不应用、不落盘
+  ✓ 备份拒绝：meta 活动引用不存在 · 提示原因，不确认、不应用、不落盘
+  ✓ 备份取消 · 询问一次，内存与磁盘不变，不重渲染
+  ✓ 备份落盘失败 · 回滚内存与全部存储键，不重渲染
+  ✓ 备份落盘失败 · 展示错误，不提示已恢复
+  ✓ 备份重试确认 · 新工作流与活动树一起生效并重渲染
+  ✓ 备份重试确认 · 新 meta 整体替换旧 meta 并落盘
+  ✓ 备份重试确认 · 工作日与周末全局时段不算孤儿项目
+
+[smoke-v810] 49 通过, 0 失败
+✓ smoke-v810
+
+=== smoke-v82 ===
+== v8.2 冒烟 ==
+  ✓ parseAIStart('7') = '07:00'
+  ✓ parseAIStart('19点') = '19:00'
+  ✓ parseAIStart('19点30分') = '19:30'
+  ✓ parseAIStart('7:30pm') = '19:30'
+  ✓ parseAIStart('19.30') = '19:30'
+  ✓ parseAIStart('19:30') = '19:30'
+  ✓ parseAIStart('') = ''
+  ✓ wfTimeWindows 读 wins 数组 → 19:00–22:00
+  ✓ wfTimeWindows 兼容旧 winStart/winEnd
+  ✓ wfTimeWindows 无配置 → 空数组（全天可排）
+  ✓ 场景A 顺排同一遍 bump → 19:00/19:40/20:20
+  ✓ 场景B 顺接已排块 → 20:40/21:20
+  ✓ 场景C 窗口满换次日 → a=今天19:00, b=2026-11-26T19:00
+  ✓ 场景D recur 补窗口起点 19:00
+  ✓ 场景E anchor 字符串容忍 → 19:00
+
+[smoke-v82] 15 通过, 0 失败
+✓ smoke-v82
+
+=== smoke-v853 ===
+✗ smoke-v853
+== v8.54 冒烟 · 双视口分支 ==
+  ✓ A 桌面桃 · isPeachMobile=false · isMobileLayout=false
+  ✓ B 移动桃 · isPeachMobile=true · isMobileLayout=true
+  ✓ C 移动非桃 · 仅 isMobileLayout=true
+  ✓ D 桌面非桃 · 全非移动桃
+  ✓ E matchMedia 异常 · 移动探测 false，主题仍可读
+  ✗ F 移动规划底栏 AI — switchView 内未找到: navOn = (isMobileLayout() && name === 'plan') ? 'ai'
+
+[smoke-v853] 5 通过, 1 失败
+失败项:
+  - F 移动规划底栏 AI — switchView 内未找到: navOn = (isMobileLayout() && name === 'plan') ? 'ai'
+
+
+=== smoke-v87 ===
+== v8.7 冒烟 ==
+  ✓ 场景A 排期=明天（planDate）→ 不进今日池
+  ✓ 场景B 明天到期（无 planDate）→ 仍进今日池
+  ✓ 场景C 今日有 time → 进今日池
+  ✓ 场景D planDate=今天 → 不排除
+  ✓ 场景E planDate=昨天+逾期 → 仍进今日池补救
+  ✓ 场景F 排期=后天+快赢估时 → 仍不进今日池
+  ✓ templateHasSchedule 无时间 → false
+  ✓ templateHasSchedule 嵌套 children 含 date → true
+  ✓ templateHasSchedule 含 start → true
+  ✓ templateHasSchedule null → false
+
+[smoke-v87] 10 通过, 0 失败
+✓ smoke-v87
+
+=== smoke-v88 ===
+== v8.8 冒烟 ==
+  ✓ 空闲A 无占用 → 窗口起点 19:00
+  ✓ 空闲B 顺接已排块 → 19:40
+  ✓ 空闲C 跨项目占用 → 20:10
+  ✓ 空闲D 窗口满 → null
+  ✓ 空闲E 现在 20:00 → 20:00（不排过去）
+  ✓ 空闲F 排除本项目同 ID，仍避让另一项目 → 20:10
+  ✓ 空闲查找不改写已有计划
+  ✓ 空闲G 归档和未开始项目不占今日窗口
+  ✓ 提到今天 → scale=day · 自动排 19:00 · planDate 清空
+  ✓ 撤回 → scale/time/planDate 全部还原
+  ✓ 删除清理 · workflows 剩 wf2
+  ✓ 删除清理 · 本周重点清 wf1，保留 wf2 同 ID 和无归属旧记录
+  ✓ 删除清理 · 往周重点保留
+  ✓ 删除清理 · 只清 wf1 待确认行动，保留历史及其他项目
+  ✓ 删除清理 · tomorrowMit 已清
+  ✓ 删除清理 · planShare 清 wf1 留 wf2
+  ✓ 删除清理 · capacity 清 wf1
+  ✓ 删除清理 · habitStreaks 清 wf1| 前缀
+  ✓ 删除清理 · topWfId 已清
+  ✓ 删除清理 · wf2 同 ID 的专注绑定保留
+  ✓ 取消删除 → 项目保留
+  ✓ 删空重建空白默认目标
+  ✓ 删除专注所属项目才解除绑定
+
+[smoke-v88] 23 通过, 0 失败
+✓ smoke-v88
+
+=== smoke-v89 ===
+== v8.9 冒烟 ==
+  ✓ 删除级联 · n1 子树已删（留 root+n4）
+  ✓ 删除级联 · topId 指向 n2 → 已清
+  ✓ 删除级联 · topPin 指向 n3 → 已清
+  ✓ 删除级联 · 番茄钟 nodeId n3 → 已解绑
+  ✓ 删除级联 · 大石头 n2 已清（留 n4 + 别项目）
+  ✓ 删除级联 · 明晚预选 n3 → 已清
+  ✓ 删除级联 · 习惯打卡 wf1|n2 已清（留 n4 + 别项目）
+  ✓ 撤销还原 · n1 子树还原（5 节点）
+  ✓ 撤销还原 · topId/topPin 还原
+  ✓ 撤销还原 · 大石头 n2 还原（3 块）
+  ✓ 撤销还原 · 明晚预选还原
+  ✓ 撤销还原 · 习惯打卡 wf1|n2 还原
+  ✓ 整树替换 · 新树就位（m1 根）
+  ✓ 整树替换 · 大石头全清（旧树 n2/n4 失效；别项目 x9 的 rocks 也按 nodeId 清——x9 不在旧树故保留）
+  ✓ 整树替换 · 明晚预选已清
+  ✓ 整树替换 · wf1 习惯打卡全清（别项目保留）
+  ✓ 整树替换 · 置顶已清
+  ✓ 整树替换 · 番茄钟 nodeId 已解绑
+  ✓ 采纳行动 · 状态置 adopted
+  ✓ 采纳行动 · 叶子已追加
+  ✓ 采纳行动 · 同流触发 afterChange（v8.9 修复点）
+  ✓ 采纳行动 · 同流不触发 switchWorkflow
+  ✓ 清空取消 → 一切保留
+  ✓ 清空全部 · 重建空白默认项目
+  ✓ 清空全部 · 大石头清空
+  ✓ 清空全部 · 习惯打卡清空
+  ✓ 清空全部 · 明晚预选清空
+  ✓ 清空全部 · 待办行动清空
+  ✓ 清空全部 · planShare/capacity 清空
+  ✓ 清空全部 · topWfId 清空
+  ✓ 清空全部 · 番茄钟解绑
+  ✓ 清空撤销 · 工作流还原 ×2
+  ✓ 清空撤销 · 大石头还原
+  ✓ 清空撤销 · 习惯打卡还原
+  ✓ 清空撤销 · 明晚预选还原
+
+[smoke-v89] 35 通过, 0 失败
+✓ smoke-v89
+
+=== verify-v810 ===
+== v8.10 核查 ==
+  ✓ setNodeDone 出口统一 saveMeta
+  ✓ setNodeDone 勾选仍更新习惯
+  ✓ setNodeDone 取消仍回滚习惯
+  ✓ updateHabitStreak 取消回退 cur-1
+  ✓ updateHabitStreak 回退 lastDate 到昨天
+  ✓ updateHabitStreak 不再直接清零
+  ✓ removeExecutionLogEntry 从尾部找最新一条
+  ✓ removeExecutionLogEntry 回退 byWorkflow
+  ✓ removeExecutionLogEntry 回退 completedCount
+  ✓ removeExecutionLogEntry 回退 dailyCompletions
+  ✓ removeExecutionLogEntry 只删一条
+  ✓ setNodeDone 取消按项目回滚
+  ✓ convertDuePlanDate 抽出共用
+  ✓ normalizeNode 复用 convertDuePlanDate
+  ✓ refreshTodayIfNeeded 同日且已滚过则跳过
+  ✓ refreshTodayIfNeeded 刷新 TODAY
+  ✓ refreshTodayIfNeeded 委托 rollover
+  ✓ refreshTodayIfNeeded 重渲染
+  ✓ rollover 全流转 planDate
+  ✓ rollover 脏则 save
+  ✓ 30s 轮询挂跨午夜检查
+  ✓ 唤醒补跑挂跨午夜检查
+  ✓ beforeunload 补 saveMeta
+  ✓ importBackupText 为 async
+  ✓ 备份恢复用页内确认
+  ✓ 备份恢复不再原生 confirm
+  ✓ 备份恢复走严格解析
+  ✓ 备份校验目标树及活动项目镜像
+  ✓ 完整备份校验配套 meta
+  ✓ 备份确认后应用校验完成的数据
+  ✓ 恢复数据通过同一保存入口提交
+  ✓ 保存使用批量提交
+  ✓ 精力打卡后 afterChange 全链
+  ✓ deleteTodayNode 走 deleteNode
+  ✓ deleteTodayNode 跨流临时切换
+  ✓ deleteTodayNode 切回原流
+  ✓ deleteTodayNode 不再直改 w.nodes
+  ✓ restoreSnapshot 为 async
+  ✓ 快照恢复用页内确认
+  ✓ 快照恢复不再原生 confirm
+  ✓ 旧目标树读取报告异常
+  ✓ 旧 meta 读取报告异常
+  ✓ 快照以仅目标树模式校验
+  ✓ 快照确认后走同一恢复入口
+  ✓ 快照序列化走目标树
+  ✓ 增量解引用只检查此次新增异常
+  ✓ 完整备份替换 meta 时跳过旧树解引用
+  ✓ 晚总结明天继续走 setNodeDeadline
+  ✓ 晚总结改期走 setNodeDeadline
+  ✓ 晚总结不再手搓期限字段
+  ✓ 晚总结不再手搓 dl 字段
+  ✓ index.html 版本号为当前滚动版（8.83）
+  ✓ index.html 无残留 8.10
+  ✓ index.html 无残留 8.9
+
+[verify-v810] 54 通过, 0 失败
+✓ verify-v810
+
+=== verify-v811 ===
+✗ verify-v811
+== v8.11 核查 ==
+  ✓ resolveTimeConflicts 占用尾+间隔模型
+  ✓ resolveTimeConflicts 重叠判定
+  ✓ resolveTimeConflicts 出日界保持原样
+  ✓ resolveTimeConflicts 返回 moves
+  ✓ ensureTodayTimeResolved dirty 才落盘
+  ✓ 查看今日不顺延既有排期
+  ✓ renderToday 提醒默认值仍在
+  ✓ backfill 避让项目已占用
+  ✓ backfill 旧 time 计入占用
+  ✓ backfill 旧 planDate 计入占用
+  ✓ backfill 尾部本批纠偏
+  ✓ todayExecutionPoolFor 预算参数
+  ✓ todayAggregatedPool 全局预算递减
+  ✗ todayAggregatedPool 当前项目优先 — todayAggregatedPool 内未找到: if (a.id === state.activeWorkflowId) return -1;
+  ✓ todayAggregatedPool 池内占用扣减
+  ✗ todayAggregatedPool 预算传入池 — todayAggregatedPool 内未找到: todayExecutionPoolFor(nodes, budgetLeft)
+  ✓ 溢出任务留在池里
+  ✓ syncTop 用共享 MIT 候选
+  ✓ 全局 MIT 候选排除溢出
+  ✓ renderToday 走统一排序
+  ✓ 溢出沉底在 sortTodayExecEntries
+  ✓ renderToday 溢出分隔行
+  ✓ todayRowHtml 溢出行 class
+  ✓ todayRowHtml 溢出标记
+  ✗ 晨计划预览只列预算内 — 未找到: pool.filter(ent => !ent.node._overflow).slice(0, 6)
+  ✓ CSS 溢出降权
+  ✓ CSS 顺排提示条样式
+  ✓ renderToday 顺排提示条
+  ✓ 顺排提示条只要叶子
+  ✓ todayCapacity 超出分钟数
+  ✓ 晨计划副标题带超出数
+  ✓ 状态摘要带超出数
+  ✓ todayCapacity title 说清口径
+  ✓ 导出 resolveTimeConflicts
+
+[verify-v811] 31 通过, 3 失败
+失败项:
+  - todayAggregatedPool 当前项目优先 — todayAggregatedPool 内未找到: if (a.id === state.activeWorkflowId) return -1;
+  - todayAggregatedPool 预算传入池 — todayAggregatedPool 内未找到: todayExecutionPoolFor(nodes, budgetLeft)
+  - 晨计划预览只列预算内 — 未找到: pool.filter(ent => !ent.node._overflow).slice(0, 6)
+
+
+=== verify-v812 ===
+== v8.12 核查 ==
+  ✓ ensureScoreMeta 兜底 morningPlans
+  ✓ 晨计划打开即快照
+  ✓ 快照含 MIT 与预选标记
+  ✓ 快照含清单/容量/待确认
+  ✓ 快照注释说明语义
+  ✓ summarizeScoreEntries 纯函数聚合
+  ✓ scoreForDk 按 dk 读 scoreLog
+  ✓ todayScore 委托 scoreForDk
+  ✓ todayScore 不再自带聚合
+  ✓ historyMorningDays 倒序
+  ✓ historyEveningDays 并集三日志
+  ✓ historyEveningDays 回收 eveningDispo 日期前缀
+  ✓ historyEveningDays 处置计数三态
+  ✓ historyWeekPlans 读 weekPlans
+  ✓ historyWeekPlans committedAt 回落 savedAt
+  ✓ historyReviews 合并三周期存储
+  ✓ historyReviews 按 savedAt 倒序
+  ✓ dkWeekLabel 输出周几
+  ✓ 历史内容挂 historyPageBody
+  ✓ openHistory 切到 history 视图
+  ✓ openHistory/tab 内容含 data-htab
+  ✓ 历史大石头履约快照优先否则 live
+  ✓ 历史已移除石头标注
+  ✓ 晨计划空态引导
+  ✓ 晚回顾展示三件好事
+  ✓ 回顾仪式问答折叠
+  ✓ closeHistory 离开历史页
+  ✓ 侧栏历史按钮
+  ✓ 历史整页容器
+  ✓ 历史页 body
+  ✓ bindRit 绑 sideHistory
+  ✓ 闹钟条不再重复历史入口
+  ✓ his-day 卡片样式
+  ✓ his-live 进行中标记样式
+  ✓ his-quote 引用样式
+  ✓ 导出 summarizeScoreEntries
+  ✓ 导出 historyEveningDays
+  ✓ 导出 openHistory
+
+[verify-v812] 38 通过, 0 失败
+✓ verify-v812
+
+=== verify-v813 ===
+== v8.13 核查 ==
+  ✓ renderHero 函数已移除
+  ✓ 英雄卡番茄按钮已移除
+  ✓ 英雄卡编辑表单已移除
+  ✓ 英雄卡执行栈已移除
+  ✓ index.html 无 #hero 元素
+  ✓ heroWrap 保留（pomoBar/metricsStrip 容器）
+  ✓ 番茄进度条保留
+  ✓ 度量条保留
+  ✓ startPomo 不再回渲英雄卡
+  ✓ finishPomo 不再回渲英雄卡
+  ✓ VIEW_GROUP today 以 syncTop 开头
+  ✓ syncTop 仍用全局候选
+  ✓ 今日面板先用全局池裁定 MIT
+  ✓ MIT 区时长下拉
+  ✓ 90′ 深潜选项保留（v8.17 起带「深潜」中文）
+  ✓ MIT 番茄 option value=90
+  ✓ 行内 🍅 读下拉时长并传任务双键
+  ✓ 行内 🍅 不再写死 25
+  ✓ 🍅 按钮提示时长来源
+  ✓ MIT 区取消固定按钮
+  ✓ btnUnpinTop 绑定在 renderTodayPanel
+  ✓ MIT 得分折叠
+  ✓ 得分分解复用 focusScoreParts
+  ✓ 冲刺 pill 迁移
+  ✓ 节奏 pill 迁移
+  ✓ pickNextTopId 排除溢出
+  ✓ pickNextTopId 排除 MIT 自身
+  ✓ pickNextTopId 按算法分取最高
+  ✓ todayRowHtml 支持 nextTop 选项
+  ✓ todayRowHtml ② 徽章
+  ✓ 计算次重要时只排除池内的 MIT
+  ✓ 清单 MIT 匹配项目和节点双键
+  ✓ renderTodayPanel 行传 nextTop
+  ✓ next-top 行样式
+  ✓ ② 徽章样式
+  ✓ MIT 头行样式
+  ✓ 得分折叠样式
+  ✓ 时长下拉样式
+  ✓ 取消固定样式
+  ✓ 导出 pickNextTopId
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v813] 41 通过, 0 失败
+✓ verify-v813
+
+=== verify-v814 ===
+✗ verify-v814
+== v8.14 核查 ==
+  ✓ metricsStrip 已迁入 zoneStatus（heroWrap 之后）
+  ✗ heroWrap 只剩番茄进度条 — 未找到: <div class="pomo-bar" id="pomoBar" aria-live="polite"></div>
+          </div>
+  ✓ hero-wrap 空闲零高度（:has 渐进增强）
+  ✓ ② 行显示算法分
+  ✓ ② 分数来自 focusScoreParts
+  ✓ ② 分数 title 带分解（v8.15 改名优先级分）
+  ✓ 已完成区查单项得分
+  ✓ 已完成行完成时刻
+  ✓ 已完成行单项得分
+  ✓ scoreOfDoneEntry 只认 done 记录
+  ✓ scoreOfDoneEntry 按 nodeId 匹配
+  ✓ scoreOfDoneEntry 倒序取最新
+  ✓ scoreOfDoneEntry 脏数据安全
+  ✓ ❓ 改为按钮
+  ✓ ❓ 绑定在 renderTodayPanel
+  ✓ ❓ 点击插入说明行
+  ✓ ❓ 说明含排序规则
+  ✓ ❓ 说明含计划时间
+  ✓ ❓ 再点收起
+  ✓ ② 分数样式
+  ✓ 完成时刻样式
+  ✓ 单项得分样式
+  ✓ 帮助按钮样式
+  ✓ 说明行样式
+  ✓ 导出 scoreOfDoneEntry
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v814] 25 通过, 1 失败
+失败项:
+  - heroWrap 只剩番茄进度条 — 未找到: <div class="pomo-bar" id="pomoBar" aria-live="polite"></div>
+          </div>
+
+
+=== verify-v815 ===
+== v8.15 核查 ==
+  ✓ 角标数停滞条目（v8.16 起经去重组合）
+  ✓ 角标数暂停条目
+  ✓ 角标数待澄清条目
+  ✓ 提示类只留备份/倦怠（周回顾单独算）
+  ✓ 角标不再把 onboard 欢迎卡计入
+  ✓ 角标 title 写明构成（v8.16 起含🚨逾期）
+  ✓ 全清空插入空态节点
+  ✓ 空态文案
+  ✓ 空态样式
+  ✓ 角标悬停提示手势
+  ✓ MIT 折叠改「优先级」
+  ✓ MIT 折叠不再叫「得分」
+  ✓ MIT 折叠 summary 带口径 title
+  ✓ ② 行改「优先 N」
+  ✓ ② 行 title 写明非完成评价
+  ✓ ts-label 改「今日表现分」
+  ✓ ts-label title 与优先级分互指
+  ✓ ts-label 不再叫「今日总评分」
+  ✓ 晚安总结同步改「今日表现分」
+  ✓ statusSum 摘要改「表现分」
+  ✓ statusSum title 说口径
+  ✓ 催办 chip title 说口径
+  ✓ 停滞 chip title 说口径
+  ✓ chip 超 3 条补「等」
+  ✓ 需要关注 summary 带 title
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v815] 26 通过, 0 失败
+✓ verify-v815
+
+=== verify-v816 ===
+== v8.16 核查 ==
+  ✓ 周预算 summary 按 global 分支
+  ✓ 无全局配置显示引导行
+  ✓ 引导行指向⚙设置
+  ✓ 无全局时改用本项目口径判定
+  ✓ 弹窗全局分支加 global 守卫
+  ✓ 引导行样式
+  ✓ Top3 行传 showToday
+  ✓ 立即做行传 showToday
+  ✓ 核心投入行传 showToday
+  ✓ 已在今日显示标记而非按钮
+  ✓ 在今日判定含已排时间
+  ✓ 在今日标记样式
+  ✓ 条内不再有叶子 pill（页头常驻）
+  ✓ 本周动量仍在今日状态
+  ✓ 本周动量 title 写明跨项目口径
+  ✓ v8.17 起今日不再展指标折叠
+  ✓ overdueLeaves 排除 recur/habit
+  ✓ overdueLeaves 跨活跃项目
+  ✓ splitStaleOverdue 逾期优先去重
+  ✓ splitStaleOverdue 脏数据防御
+  ✓ 组合函数供两处同口径
+  ✓ 停滞区改「停滞·逾期」
+  ✓ 逾期行显示逾期天数
+  ✓ 停滞区两组都空才清空
+  ✓ 角标计入逾期
+  ✓ 角标 title 构成含逾期
+  ✓ 空态文案补逾期
+  ✓ 逾期行样式
+  ✓ 导出 splitStaleOverdue
+  ✓ 导出 overdueLeaves
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v816] 31 通过, 0 失败
+✓ verify-v816
+
+=== verify-v817 ===
+== v8.17 核查 ==
+  ✓ projectKrNodes 仅 role===KR
+  ✓ projectKrNodes 排除已完成
+  ✓ 今日 metrics 只留本周完成
+  ✓ 今日不再有指标折叠
+  ✓ 今日不再扫 targetNum 当指标
+  ✓ 项目总览承接 KR
+  ✓ 总览 KR 区标题
+  ✓ 总览说明非今日
+  ✓ 总览信心打卡仍可点
+  ✓ meta 检查覆盖项目带宽与容量
+  ✓ meta 检查用存活项目辨认悬空引用
+  ✓ 启动走读档诊断
+  ✓ 启动不直接清旧档引用
+  ✓ 行内番茄带「专注」
+  ✓ 更多按钮带中文
+  ✓ 微动作带中文
+  ✓ 预案带中文
+  ✓ 等待带中文
+  ✓ 阻塞带中文
+  ✓ 标签带中文
+  ✓ 删除带中文
+  ✓ 番茄条进度中文
+  ✓ 番茄条结束带⏹
+  ✓ 时长下拉标准
+  ✓ 时长下拉长专注
+  ✓ 时长下拉深潜
+  ✓ mobile §46 溢出整顿
+  ✓ main/zone 防横向溢出
+  ✓ 番茄条任务名 100% 折行
+  ✓ 今日行 min-width:0
+  ✓ 动作按钮可折行
+  ✓ 桌面 pomo-task 截断
+  ✓ 项目总览 KR 行样式
+  ✓ 导出 projectKrNodes
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v817] 35 通过, 0 失败
+✓ verify-v817
+
+=== verify-v818 ===
+== v8.18 核查 ==
+  ✓ FOLD_DEFAULT.done=false
+  ✓ 已完成包进 fold details
+  ✓ 已完成 fold=done
+  ✓ foldSectionHtml 写 data-fold
+  ✓ 已完成 bindFoldPersist
+  ✓ switchView 写 body data-view
+  ✓ mobile §47 顶部减负
+  ✓ 今日藏大标题
+  ✓ 今日常显迷你标题
+  ✓ 空番茄收起 heroWrap
+  ✓ 藏闹钟状态句
+  ✓ WF_COLORS 调色板
+  ✓ workflowColor 函数
+  ✓ normalize 空色写入默认
+  ✓ 侧栏写 --wf-color
+  ✓ wf-item 左色条
+  ✓ active 用项目色
+  ✓ active 略提亮底色
+  ✓ remindAtFromTime 纯函数
+  ✓ 缺 remindAt 补 time-5
+  ✓ 非手动随 time 同步
+  ✓ 手改提醒打标
+  ✓ MIT 并入 remindNodes
+  ✓ 序列化 _remindManual
+  ✓ 导出 remindAtFromTime
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v818] 26 通过, 0 失败
+✓ verify-v818
+
+=== verify-v819 ===
+✗ verify-v819
+== v8.19 核查 ==
+  ✓ 抽屉不再重复视图组
+  ✓ rail 仍有今日入口
+  ✗ 抽屉仪式常显 — 未找到: class="slabel">仪式
+  ✓ 侧栏晨计划常显
+  ✓ 顶栏不再有 btnProjects
+  ✓ 明暗进 tb-drop
+  ✗ 主题区 d-only — 未找到: class="topbar-theme d-only"
+  ✓ layout 移动藏 d-only
+  ✓ mobile §48 降级
+  ✓ 藏估时
+  ✓ 藏微动作
+  ✓ 藏预案
+  ✓ 藏等待
+  ✓ 藏删除以外深度动作仍可删
+  ✓ 藏 MIT 得分折叠
+  ✓ 藏 →今天
+  ✓ 藏闹钟时间控件
+  ✓ 设置含仪式时间区
+  ✓ 设置保存晨时间
+  ✓ 仪式菜单改进设置
+  ✓ 改时间打开设置
+  ✓ 底栏有规划键
+  ✓ 底栏洞察常驻
+  ✓ 底栏 AI 常驻
+  ✓ 规划/AI 子导航
+  ✓ 不再有更多 sheet
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v819] 25 通过, 2 失败
+失败项:
+  - 抽屉仪式常显 — 未找到: class="slabel">仪式
+  - 主题区 d-only — 未找到: class="topbar-theme d-only"
+
+
+=== verify-v82 ===
+== v8.2 核查 ==
+  ✓ backfillAISchedule 存在且用多窗口
+  ✓ 兜底：缺 date 从 max(今天,anchor) 顺排
+  ✓ 兜底：定 date 与放 start 同一遍 bump（v8.2 二次避让修复）
+  ✓ 兜底：当日任务写 time，未来写 planDate
+  ✓ insertAITasks 最外层调用兜底
+  ✓ ensureRemindDefaults 存在
+  ✓ _remindOff 换天重置
+  ✓ setNodeRemind 清空记 _remindOff 当天不回填
+  ✓ MIT 候选与今日执行共享汇总池
+  ✓ 汇总池仍从各项目今日执行池取任务
+  ✓ MIT 仍排除溢出任务
+  ✓ wfTimeWindows 读 wins 数组
+  ✓ wfTimeWindows 兼容旧 winStart/winEnd
+  ✓ readWins 读取 wfmWinsList 行（局部箭头函数）
+  ✓ 项目弹窗多窗口容器
+  ✓ 项目弹窗添加窗口按钮
+  ✓ wfm-win-row 样式
+  ✓ buildAIDecomposeInput 注入多段窗口文本
+  ✓ showAIOverlay helper 存在
+  ✓ autoDecomposeGoal 用 overlay 不用 toast
+  ✓ parseAIStart 兼容 19点/7:30pm/19.30/裸小时
+
+[verify-v82] 21 通过, 0 失败
+✓ verify-v82
+
+=== verify-v820 ===
+== v8.20 核查 ==
+  ✓ mh-x 最小触控
+  ✓ mh-x 边框按钮感
+  ✓ 搜索关闭钮
+  ✓ 归档关闭 closeId
+  ✓ mh-x 多为 button
+  ✓ 侧栏基础设置
+  ✓ 设置分组标题
+  ✓ profile 初始化
+  ✓ 设置含显示名
+  ✓ 设置含个人资料
+  ✓ 保存显示名
+  ✓ 绑定 sideSettings
+  ✓ mobile §49
+  ✓ 藏闹钟条
+  ✓ 仪式抽屉常显
+  ✓ 底栏今日
+  ✓ 底栏规划
+  ✓ 底栏洞察
+  ✓ 底栏 AI
+  ✓ 捕捉键
+  ✓ 规划挂 AI 子导航
+  ✓ 无更多 sheet
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v820] 23 通过, 0 失败
+✓ verify-v820
+
+=== verify-v821 ===
+✗ verify-v821
+== v8.21 核查 ==
+  ✓ 无 todayBrief 节点
+  ✓ 无 renderTodayBrief
+  ✗ 顶栏问候 — renderAppTitle 内未找到: 早上好
+  ✓ 顶栏待办文案
+  ✓ 顶栏已完成文案
+  ✓ abMini 写问候
+  ✓ 移动 ab-mini 问候样式
+  ✗ 设置外观主题 — openSettingsModal 内未找到: setTheme
+  ✓ 设置明暗
+  ✓ 设置默认番茄
+  ✓ 设置 AI Key
+  ✓ 设置通知权限
+  ✓ 设置关于版本
+  ✓ 设置导出备份入口
+  ✓ prefs.pomoMinutes 落盘
+  ✓ ensureScoreMeta 兜底 prefs
+  ✓ 设置宽弹窗
+  ✓ 设置滚动区
+  ✓ 番茄选项样式
+  ✓ globalTimeWindows 工作日键
+  ✓ globalTimeWindows 周末键
+  ✓ 旧小时迁移
+  ✓ winsTotalHours
+  ✓ 设置工作日时段列表
+  ✓ 设置周末时段列表
+  ✓ 保存写 wins
+  ✗ 派生小时同步 — openSettingsModal 内未找到: globalWorkdayHours = winsTotalHours(wd)
+  ✓ 容量读时段
+  ✓ 项目窗口回落全局
+  ✓ 全局容量白名单含工作日与周末 wins
+  ✓ 容量诊断排除全局键，不当成孤儿项目
+  ✓ MIT 番茄读 prefs
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v821] 30 通过, 3 失败
+失败项:
+  - 顶栏问候 — renderAppTitle 内未找到: 早上好
+  - 设置外观主题 — openSettingsModal 内未找到: setTheme
+  - 派生小时同步 — openSettingsModal 内未找到: globalWorkdayHours = winsTotalHours(wd)
+
+
+=== verify-v822 ===
+== v8.22 核查 ==
+  ✓ modalHeadHtml
+  ✓ modalFootHtml
+  ✓ buildModalHtml
+  ✓ openModalMask
+  ✓ foldSectionHtml
+  ✓ emptyStateHtml
+  ✓ v8.21/22 注释
+  ✓ confirm 走 buildModalHtml
+  ✓ confirm 走 openModalMask
+  ✓ AI 结果走 buildModalHtml
+  ✓ AI 结果走 openModalMask
+  ✓ AI 失败走 buildModalHtml
+  ✓ AI 失败走 openModalMask
+  ✓ 归档庆祝走 buildModalHtml
+  ✓ 归档庆祝走 openModalMask
+  ✓ 承诺卡走 buildModalHtml
+  ✓ 承诺卡走 openModalMask
+  ✓ 空态 helper 调用
+  ✓ 折叠 helper 调用
+  ✓ 今日无流走 emptyStateHtml
+  ✓ 已完成走 foldSectionHtml
+  ✓ 导出 buildModalHtml
+  ✓ 导出 emptyStateHtml
+  ✓ 导出 confirmModal
+  ✓ modalHeadHtml 含标题与关闭钮
+  ✓ buildModalHtml 结构完整
+  ✓ foldSectionHtml 默认收起
+  ✓ emptyStateHtml 含按钮 onclick
+  ✓ index.html 版本号一致且 ≥4 处（8.83 ×6）
+
+[verify-v822] 29 通过, 0 失败
+✓ verify-v822
+
+=== verify-v823 ===
+== v8.23 核查 ==
+  ✓ scrubStaleTodayTimes
+  ✓ stampNodeTimeDk
+  ✓ sortTodayExecEntries
+  ✓ toggleTodayListPin
+  ✓ rolloverTodayState
+  ✓ timeDk 字段
+  ✓ lastTodayDk meta
+  ✓ todayListPins meta
+  ✓ convertDue 盖章 timeDk
+  ✓ refresh 走 rollover
+  ✓ renderToday 走 rollover
+  ✓ renderToday 走 sortTodayExecEntries
+  ✓ 行内置顶按钮
+  ✓ 绑定置顶
+  ✓ 行内改时进入统一写入口
+  ✓ 统一改时盖当天日期
+  ✓ 时间流改时进入同一写入口
+  ✓ 置顶行样式
+  ✓ 导出 scrub
+  ✓ 导出 sortTodayExecEntries
+  ✓ 新建项目跳规划用 confirmModal
+  ✓ 树删节点用 confirmModal
+  ✓ 换父用 confirmModal
+  ✓ Skill 重置用 confirmModal
+  ✓ reparentNode 为 async
+  ✓ 树删不再原生 confirm
+  ✓ 树删走 confirmModal
+  ✓ drop 调用 void reparentNode
+  ✓ promote 走 setNodeDeadline
+  ✓ promote 不再手搓今天五字段
+  ✓ appendActionLeaf 走 setNodeDeadline
+  ✓ 里程碑向导走 setNodeDeadline
+  ✓ 设置走 buildModalHtml
+  ✓ 设置走 openModalMask settingsModal
+  ✓ 容量一览 hasGlobal 分支
+  ✓ 无全局引导配置空闲时段
+  ✓ warn 全局文案空闲合计
+  ✓ 导出 globalCapacityHours
+  ✓ 导出 weekPlanFeasibility
+  ✓ 导出 __testState
+  ✓ scrub 清非今日 timeDk
+  ✓ index.html 版本号一致且 ≥4 处（当前 8.83 ×6）
+
+[verify-v823] 42 通过, 0 失败
+✓ verify-v823
+
+=== verify-v824 ===
+== v8.24 核查 ==
+  ✓ 存在 assets/js/gf-model.js
+  ✓ 存在 assets/js/gf-ui.js
+  ✓ 存在 assets/js/app.js
+  ✓ index.html 引用 gf-tokens.js
+  ✓ index.html 引用 gf-demos.js
+  ✓ index.html 引用 gf-model.js
+  ✓ index.html 引用 gf-ui.js
+  ✓ index.html 引用 app.js
+  ✓ showApiKeyPrompt 用 buildModalHtml
+  ✓ showApiKeyPrompt 用 openModalMask
+  ✓ viewHistoryDetail 用 buildModalHtml
+  ✓ viewHistoryDetail 用 openModalMask
+  ✓ openParkEditor 用 buildModalHtml
+  ✓ openParkEditor 用 openModalMask
+  ✓ openPlanWizard 用 buildModalHtml
+  ✓ openPlanWizard 用 openModalMask
+  ✓ openProjectSwitcher 用 buildModalHtml
+  ✓ openProjectSwitcher 用 openModalMask
+  ✓ openProjectOverview 用 buildModalHtml
+  ✓ openProjectOverview 用 openModalMask
+  ✓ openWeekPlan 用 buildModalHtml
+  ✓ openWeekPlan 用 openModalMask
+  ✓ showDecomposeGuide 用 buildModalHtml
+  ✓ showDecomposeGuide 用 openModalMask
+  ✓ openHabitEditor 用 buildModalHtml
+  ✓ openHabitEditor 用 openModalMask
+  ✓ openWorkflowMetaModal 用 buildModalHtml
+  ✓ openWorkflowMetaModal 用 openModalMask
+  ✓ openRitualModal 用 buildModalHtml
+  ✓ openRitualModal 用 openModalMask
+  ✓ openReview 用 buildModalHtml
+  ✓ openReview 用 openModalMask
+  ✓ openHistory 切整页视图
+  ✓ renderHistoryView 页内渲染
+  ✓ openSmart 仍有 modal-head（特例）
+  ✓ openGlobalSearch 自定义 gs
+  ✓ modal-head 仅 helper+openSmart 函数体
+  ✓ DESIGN-SYSTEM 已改为三视图+MIT
+  ✓ DESIGN 含存储键规范
+  ✓ DESIGN 含快捷键表
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ requireApp 导出壳+解析
+
+[verify-v824] 42 通过, 0 失败
+✓ verify-v824
+
+=== verify-v826 ===
+== v8.26 核查 ==
+  ✓ rowChrome 定义
+  ✓ todayRowHtml 走 rowChrome
+  ✓ 收件箱行走 rowChrome
+  ✓ 四象限空态 emptyStateHtml
+  ✓ 桑基空态 showCanvasEmpty
+  ✓ 洞察画布空态
+  ✓ zoneStatus 默认折叠
+  ✓ zoneAttention 默认折叠
+  ✓ zone 记忆键
+  ✓ gf-row CSS
+  ✓ gf-row-check
+  ✓ index.html 版本 ≥8.26（当前 8.83）
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 导出 rowChrome
+  ✓ requireApp 导出 rowChrome
+  ✓ rowChrome 结构
+
+[verify-v826] 16 通过, 0 失败
+✓ verify-v826
+
+=== verify-v828 ===
+== v8.28 核查 ==
+  ✓ ensureScoreMeta 兜底 simpleMode
+  ✓ syncSimpleModeClass
+  ✓ 设置简洁模式开关
+  ✓ 保存 simpleMode
+  ✓ 今日区强制收折
+  ✓ svgGold 助手
+  ✓ 桑基金渐变
+  ✓ 桑基噪音色
+  ✓ 审计噪音色
+  ✓ 导出 PNG 用 cssVar
+  ✓ fold summary aria-expanded
+  ✓ zone toggle aria
+  ✓ 全局 focus-visible
+  ✓ 简洁模式 CSS
+  ✓ 弹窗动效
+  ✓ 勾选动效
+  ✓ 设置关于快捷键
+  ✓ 洞察时间线空态
+  ✓ openmemory Architecture 含拆分脚本
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ requireApp 导出 prefsSimpleMode
+
+[verify-v828] 21 通过, 0 失败
+✓ verify-v828
+
+=== verify-v829 ===
+== v8.29 核查 ==
+  ✓ 简洁模式不藏 inboxCapture
+  ✓ 简洁模式不整藏 heroWrap
+  ✓ 简洁模式不整藏 heroWrap 单行
+  ✓ 空 hero 才藏（保留进行中番茄）
+  ✓ 仍藏次级 zone
+  ✓ 项目设置无工作日小时输入
+  ✓ 项目设置无周末小时输入
+  ✓ 项目预算由 wins 派生
+  ✓ 模板不再填小时字段
+  ✓ AGENTS.md 六处 ?v= + 拆分脚本
+  ✓ 00-project-core 六处 ?v= + 拆分脚本
+  ✓ 今日脉搏 DOM
+  ✓ renderTodayPulse 定义
+  ✓ 脉搏含进度/下一项
+  ✓ 简洁模式仍显脉搏
+  ✓ renderTodayPanel 调脉搏
+  ✓ 四象限 details
+  ✓ 历史 details
+  ✓ 洞察折叠 summary 类
+  ✓ 四象限默认折叠绑定
+  ✓ 历史默认折叠绑定
+  ✓ AI 枢纽面板
+  ✓ AI 使用条
+  ✓ AI 新建项目 CTA
+  ✓ AI SMART 建议位
+  ✓ AI 上下文位
+  ✓ renderAIView 填 usage strip
+  ✓ AI CTA 打开新建项目
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+
+[verify-v829] 29 通过, 0 失败
+✓ verify-v829
+
+=== verify-v83 ===
+== v8.3 核查 ==
+  ✓ 尾部逻辑包 if (!_collected)
+  ✓ 递归层跳过：v8.3 注释
+  ✓ warnIfOverCapacity/showTodayAlarm 均在 !collected 块内
+  ✓ body 桌面基础字号 15px
+  ✓ 迁移签名：原 12.5px 档抬为 13.5px
+  ✓ 迁移签名：layout 原 8.5px 档抬为 9.5px
+  ✓ 桌面规则无 ≤9px 字号（+1 档迁移完成，移动端块不动）
+  ✓ tickReminders 走 showTodayAlarm 三通道
+  ✓ tickReminders 不再裸 new Notification
+  ✓ showTodayAlarm 保留系统通知通道
+  ✓ showTodayAlarm 页头横幅兜底
+  ✓ ⏰ 填时间时权限 default 引导授权
+
+[verify-v83] 12 通过, 0 失败
+✓ verify-v83
+
+=== verify-v830 ===
+== v8.30 核查 ==
+  ✓ gfIcon 定义
+  ✓ svgDimStroke 定义
+  ✓ render 用 svgDimStroke
+  ✓ app exports gfIcon
+  ✓ 大石头 rowChrome
+  ✓ 石头勾选用 ✓/○
+  ✓ 石头 chip 不用 emoji 勾
+  ✓ 树 more aria-expanded 初始
+  ✓ 树 more 切换 aria
+  ✓ 导航 gf-icon 静态 SVG
+  ✓ 侧栏仪式仍用 emoji 晨
+  ✓ MIT 无 emoji 头
+  ✓ 优先级折叠无 📊
+  ✓ 简洁模式不藏 inboxCapture
+  ✓ 简洁模式不整藏 heroWrap
+  ✓ 空 hero 才藏
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+
+[verify-v830] 17 通过, 0 失败
+✓ verify-v830
+
+=== verify-v831 ===
+== v8.31 核查 ==
+  ✓ skipTodayCandidate
+  ✓ filterUnskippedCandidates
+  ✓ ancestorChainIds
+  ✓ expireStaleInbox
+  ✓ buildDayTimelineBlocks
+  ✓ restMinutesForPomo
+  ✓ todaySkips meta 默认
+  ✓ prefs.restRemind 默认
+  ✓ prefs.inboxFreshDays 默认
+  ✓ skipTodayMit UI
+  ✓ syncTop 过滤跳过
+  ✓ 换一批按钮
+  ✓ searchAll
+  ✓ 搜索 →今天
+  ✓ chainFocusIdSet
+  ✓ chainBreadcrumbHtml
+  ✓ renderTodayTimelineHtml
+  ✓ offerPomoRest
+  ✓ finishPomo 调休息
+  ✓ afterChange 保鲜
+  ✓ 设置休息开关
+  ✓ 设置保鲜天数
+  ✓ CSS mit-skip
+  ✓ CSS chain-dim
+  ✓ CSS timeline
+  ✓ CSS tl-block
+  ✓ app exports skipTodayCandidate
+  ✓ app exports expireStaleInbox
+  ✓ app exports searchAll
+  ✓ app exports buildDayTimelineBlocks
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.31
+
+[verify-v831] 32 通过, 0 失败
+✓ verify-v831
+
+=== verify-v832 ===
+== v8.32 核查 ==
+  ✓ todayPulse 仍在今日视图
+  ✓ todayPulse 在 todayPanel 之前（置顶）
+  ✓ 不再双写 progressChipFoot
+  ✓ renderProgress 不再写 foot
+  ✓ 开始时间字段标签
+  ✓ 提醒字段块
+  ✓ today-time-field 样式
+  ✓ 移动更多两列 timing
+  ✓ 移动删除通栏
+  ✓ modal-foot flex-shrink
+  ✓ modal-head flex-shrink
+  ✓ wfm-body min-height 0
+  ✓ po-body flex 可滚
+  ✓ 移动取消 set-body max-height
+  ✓ ≤900 弹窗可滚规则
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.32
+
+[verify-v832] 17 通过, 0 失败
+✓ verify-v832
+
+=== verify-v833 ===
+== v8.33 核查 ==
+  ✓ 移动 canvas 禁纵向滚动
+  ✓ fit 模式 touch-action
+  ✓ 切洞察默认适应宽度
+  ✓ init 绑 ensureMobileCanvasFit
+  ✓ 帮助按钮
+  ✓ 帮助弹层
+  ✓ 弹层内图例
+  ✓ canvas-help-btn 样式
+  ✓ canvas-help-pop 样式
+  ✓ bindCanvasHelp
+  ✓ init 绑 canvas help
+  ✓ 不再常驻 legend-details
+  ✓ 规划页子导航
+  ✓ AI 页无子导航
+  ✓ AI 页不再重复开规划按钮
+  ✓ ai-plan-subnav 样式
+  ✓ 底栏与视图一致
+  ✓ 规划不再偷亮 AI
+  ✓ syncAiPlanSubnav
+  ✓ init 绑子导航
+  ✓ mtab 有规划
+  ✓ mtab 有 AI
+  ✓ mtab 有洞察
+  ✓ mtab 捕捉
+  ✓ rail 仍有规划
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.33
+
+[verify-v833] 27 通过, 0 失败
+✓ verify-v833
+
+=== verify-v834 ===
+✗ verify-v834
+== v8.34 核查 ==
+  ✓ 历史视图 section
+  ✓ 历史视图 data-view
+  ✓ 历史页 tabs
+  ✓ 历史页 body
+  ✓ 不再保留 historyModal
+  ✗ VIEWS 含 history — 未找到: history: '仪式历史'
+  ✓ VIEW_GROUP.history
+  ✓ _viewStale.history
+  ✓ renderHistoryView 定义
+  ✓ openHistory 切视图
+  ✓ sideHistory 高亮
+  ✓ 历史页 CSS
+  ✓ 滚动版 ≥8.34 ×≥6
+
+[verify-v834] 12 通过, 1 失败
+失败项:
+  - VIEWS 含 history — 未找到: history: '仪式历史'
+
+
+=== verify-v835 ===
+== v8.35 核查 ==
+  ✓ 侧栏无视图组标题
+  ✓ 侧栏无 data-nav today
+  ✓ rail 仍有今日
+  ✓ mtab 仍有今日
+  ✓ 顶栏无 btnWeekReview
+  ✓ 顶栏无 btnSettings
+  ✓ 侧栏周回顾权威
+  ✓ 侧栏设置权威
+  ✓ 横幅仍可开回顾
+  ✓ 规划无备份 JSON2
+  ✓ 规划无去 AI 按钮
+  ✓ AI 无 aiOpenPlan
+  ✓ AI 子导航仍在
+  ✓ 备份在设置内
+  ✓ 闹钟菜单无晨计划项
+  ✓ 闹钟菜单无晨计划按钮
+  ✓ 闹钟菜单无晚总结
+  ✓ 闹钟菜单无周回顾条
+  ✓ 闹钟菜单无历史
+  ✓ 通知菜单文案
+  ✓ 无 progressChipFoot
+  ✓ renderProgress 不再写 foot
+  ✓ 脉搏仍在
+  ✓ today-pulse head/foot 样式
+  ✓ app 不再绑 btnWeekReview
+  ✓ app 不再绑 btnExportJson2
+  ✓ bindRit sideSettings
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.35
+
+[verify-v835] 29 通过, 0 失败
+✓ verify-v835
+
+=== verify-v836 ===
+== v8.36 核查 ==
+  ✓ 跨流聚合 activeWorkflows
+  ✓ 跨流标记
+  ✓ 周期树内判定
+  ✓ timeAuditBetween 存在
+  ✓ timeAudit 委托 Between
+  ✓ autoWeekDraft 同窗审计
+  ✓ openReview Q2 同窗
+  ✓ 履约快照函数
+  ✓ 快照或 live
+  ✓ wrSave 写快照
+  ✓ wrSave 写回 weekPlans
+  ✓ historyWeekPlans 合并回顾快照
+  ✓ 历史 tab 优先快照
+  ✓ purge 双键
+  ✓ 候选排除 habit
+  ✓ 候选排除 recur
+  ✓ 导出 timeAuditBetween
+  ✓ 导出 rocksDoneSnapshot
+  ✓ 导出 purgeNodeRefs
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.36
+
+[verify-v836] 21 通过, 0 失败
+✓ verify-v836
+
+=== verify-v837 ===
+== v8.37 核查 ==
+  ✓ index #todayAside
+  ✓ index #todayMobileStream
+  ✓ index peach-topbar
+  ✓ peach 默认主题
+  ✓ tokens.css peach theme
+  ✓ gf-tokens THEMES.peach
+  ✓ layout peach-body grid
+  ✓ layout hide rail peach
+  ✓ layout peach timeline
+  ✓ renderTodayAside
+  ✓ renderTodayTimelineStreamHtml
+  ✓ renderTodayPanel 调 aside
+  ✓ mountPeachShellChrome
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.37
+
+[verify-v837] 15 通过, 0 失败
+✓ verify-v837
+
+=== verify-v838 ===
+== v8.38 核查 ==
+  ✓ peachTodayPulse
+  ✓ 设置侧栏仍在
+  ✓ openPeachStreamSheet
+  ✓ bind stream sheet
+  ✓ renderPeachWorkflowBar
+  ✓ renderPeachMitHeroHtml
+  ✓ peachExecAll mobile fold
+  ✓ hide sideHistory peach
+  ✓ mobile mit off
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.38
+
+[verify-v838] 11 通过, 0 失败
+✓ verify-v838
+
+=== verify-v839 ===
+== v8.39 核查 ==
+  ✓ peachTodaySub
+  ✓ peach sections
+  ✓ habits section
+  ✓ peach-slots toggle
+  ✓ today-row--peach skin
+  ✓ peach row css
+  ✓ view-today max
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.39
+  ✓ no motion.div hack
+
+[verify-v839] 10 通过, 0 失败
+✓ verify-v839
+
+=== verify-v84 ===
+== v8.4 核查 ==
+  ✓ autoDecomposeGoal 写 AI 历史（via:create）
+  ✓ autoDecomposeGoal 失败也落历史
+  ✓ autoDecomposeGoal 失败指引看历史（v8.6 起为弹窗）
+  ✓ btnAIDecompose 失败用 lastLLMError 具体原因
+  ✓ 空 tasks 抛错（不再无声成功 0 个任务）
+  ✓ parse 失败附原始返回片段
+  ✓ 历史失败行内联错误摘要
+  ✓ 详情弹窗展示原始片段
+  ✓ showAIOverlay 分步演出
+  ✓ 演出停最后一步等真实返回
+  ✓ remove 清理定时器
+  ✓ ai-step 样式（working/done/spin）
+  ✓ ai-step 完成勾
+  ✓ deleteWorkflow 无「至少保留一个」拦截
+  ✓ 不再 alert 至少保留
+  ✓ 删空重建空白项目
+  ✓ active 框 = 灰框+左竖条
+  ✓ active 不再整圈 accent
+  ✓ .wfm-body flex:1+overflow:auto（modal-foot 不再被裁）
+  ✓ WF_TEMPLATES 常量存在
+  ✓ 模板含学习考试
+  ✓ 模板含健康健身
+  ✓ 模板含副业产品
+  ✓ 模板含读书写作
+  ✓ 新建弹窗模板区（仅 isNew）
+  ✓ chips 点击预填表单
+  ✓ chips 预填窗口段
+  ✓ 保存分支模板优先于 AI
+  ✓ applyWorkflowTemplate 走 insertAITasks（兜底排期生效）
+  ✓ 模板 chips 样式
+
+[verify-v84] 30 通过, 0 失败
+✓ verify-v84
+
+=== verify-v840 ===
+== v8.40 核查 ==
+  ✓ stream sheet closeId
+  ✓ openModal mh-x fallback
+  ✓ peach mobile hide topbar
+  ✓ peach nav hidden or touch
+  ✓ peach modal z
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.40
+
+[verify-v840] 7 通过, 0 失败
+✓ verify-v840
+
+=== verify-v841 ===
+== v8.41 核查 ==
+  ✓ btnSearchMore in ⋯
+  ✓ btnSearch 桌面 d-only
+  ✓ wire btnSearchMore
+  ✓ pulse→head
+  ✓ mobile hide head
+  ✓ mobile 余力瘦条
+  ✓ slim pulse progress
+  ✓ hide peach-nav mobile
+  ✓ peach-m-card style
+  ✓ slim pulse grid
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.41
+
+[verify-v841] 12 通过, 0 失败
+✓ verify-v841
+
+=== verify-v842 ===
+== v8.42 核查 ==
+  ✓ peach 项目编辑钮
+  ✓ peach 编辑打开设置
+  ✓ peach-proj-edit 样式
+  ✓ MIT 左色条
+  ✓ 今日铺满中栏
+  ✓ 链路 chain-on 去 inset 重影
+  ✓ 链路 dim 不用整体 opacity
+  ✓ 脉搏 head 类
+  ✓ 脉搏 head 样式
+  ✓ 脉搏在执行区之前
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.42
+
+[verify-v842] 12 通过, 0 失败
+✓ verify-v842
+
+=== verify-v843 ===
+✗ verify-v843
+== v8.43 核查 ==
+  ✓ 抽屉搜索
+  ✓ 抽屉明暗
+  ✓ wire sideSearch
+  ✓ 移动藏 tb-more
+  ✓ 余力并入头卡
+  ✓ MIT+安排同卡
+  ✓ MIT 显示开始时间
+  ✗ 未排开始文案 — peachMitInlineHtml 内未找到: 未排开始
+  ✓ 删除钮非通栏 width:auto
+  ✓ mh-main 可收缩
+  ✓ modalHead 用 mh-main
+  ✓ confirm 绑 mh-x
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.43
+
+[verify-v843] 13 通过, 1 失败
+失败项:
+  - 未排开始文案 — peachMitInlineHtml 内未找到: 未排开始
+
+
+=== verify-v844 ===
+✗ verify-v844
+== v8.44 核查 ==
+  ✓ 快速捕捉弹层
+  ✓ quickCapture 走弹层
+  ✓ 晚总结收工检测
+  ✓ 完成记录进时间流
+  ✗ 晚总结继续→planDate — 未找到: planDate = dateKey(addDays(today0(), 1))
+  ✓ peach 收工态文案
+  ✓ 导出工具条
+  ✓ btnExport 存在
+  ✓ btnExport 在 canvasWrap 之前（不叠在图上）
+  ✓ ex-btn 非 absolute 叠层
+  ✓ 洞察藏副文案
+  ✓ 洞察藏节奏条
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.44
+
+[verify-v844] 13 通过, 1 失败
+失败项:
+  - 晚总结继续→planDate — 未找到: planDate = dateKey(addDays(today0(), 1))
+
+
+=== verify-v845 ===
+✗ verify-v845
+== v8.45 核查 ==
+  ✓ rt-body 无死 56vh
+  ✓ 进度统一口径
+  ✓ 脉搏用 todayProgressCounts
+  ✓ peach 进度同口径
+  ✓ 清单 cnt 用 openN
+  ✗ peach 清单含 MIT 行 — 未找到: mitRow: true
+  ✓ 勾选 appearance none
+  ✓ 勾选圆形在 input
+  ✓ 线索匹配
+  ✓ 完成触发线索
+  ✓ 线索到了按钮
+  ✓ 导出 fireHabitAnchorsFromText
+  ✓ newNode 含 anchor
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.45
+
+[verify-v845] 14 通过, 1 失败
+失败项:
+  - peach 清单含 MIT 行 — 未找到: mitRow: true
+
+
+=== verify-v846 ===
+== v8.46 核查 ==
+  ✓ 模板切换强制写名称
+  ✓ has-inbox-pend CSS 例外
+  ✓ 待澄清强制展开关注区
+  ✓ 捕捉后揭示收件箱
+  ✓ 快速捕捉弹层走揭示
+  ✓ peach 关注卡含收件箱
+  ✓ 总览含未完成叶子
+  ✓ 总览含已完成叶子
+  ✓ peach 进度条可点总览
+  ✓ 经典进度条可点总览
+  ✓ 叶子列表样式
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.46
+
+[verify-v846] 13 通过, 0 失败
+✓ verify-v846
+
+=== verify-v847 ===
+✗ verify-v847
+== v8.47 核查 ==
+  ✓ 空闲查找支持 dayDk
+  ✓ 可排叶子判定
+  ✓ 今日空闲顺排
+  ✓ 明日 planDate 顺排
+  ✓ 提前完成询问
+  ✗ 渲染前补排期 — renderTodayPanel 内未找到: packTodayExecSchedule
+  ✓ 晨计划补排期
+  ✓ 晚总结重排明日
+  ✓ 继续用空闲明日
+  ✓ 导出 packTodayExecSchedule
+  ✓ 勾选后询问前移
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.47
+
+[verify-v847] 12 通过, 1 失败
+失败项:
+  - 渲染前补排期 — renderTodayPanel 内未找到: packTodayExecSchedule
+
+
+=== verify-v848 ===
+== v8.48 弹窗脚栏 ==
+  ✓ modal-foot justify flex-end
+  ✓ modalFootHtml 排序
+  ✓ 前端规则写明靠右
+  ✓ 设计系统写明靠右
+  ✓ SMART 手写脚栏存在
+  ✓ SMART 脚栏：关闭在采用之前
+
+== v8.48 今日排期顺序 ==
+  ✓ 今日顺序 prefs
+  ✓ 汇总按顺序
+  ✓ 逾期补做名额
+  ✓ 汇总池用顺序
+  ✓ 顺排按项目顺位
+  ✓ 测试导出排期 API
+  ✓ 桃主题点项过滤
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.48
+
+[verify-v848] 15 通过, 0 失败
+✓ verify-v848
+
+=== verify-v849 ===
+✗ verify-v849
+== v8.49 今日汇总 ==
+  ✓ 汇总入口
+  ✓ 汇总弹层
+  ✗ openTodayScheduleHub — openTodayScheduleHub 内未找到: todayHubWfBlockHtml
+  ✗ 点项目开汇总 — renderPeachWorkflowBar 内未找到: openTodayScheduleHub
+  ✓ 侧栏绑定
+
+== v8.49 仅小满 ==
+  ✓ DEFAULT peach
+  ✓ tokens 无 linear THEMES
+  ✓ index 无 linear 选项
+  ✓ 内联 peach
+
+== v8.49 toast 关闭 ==
+  ✓ toast close
+  ✓ toast-close 样式
+  ✓ 到点提醒 duration
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.49
+
+[verify-v849] 12 通过, 2 失败
+失败项:
+  - openTodayScheduleHub — openTodayScheduleHub 内未找到: todayHubWfBlockHtml
+  - 点项目开汇总 — renderPeachWorkflowBar 内未找到: openTodayScheduleHub
+
+
+=== verify-v85 ===
+== v8.5 核查 ==
+  ✓ 打开弹窗即清 dataset.tpl（v8.5 修复）
+  ✓ 再点已选 chip 可取消模板
+  ✓ 取消后回到 AI 分解路径提示
+  ✓ showAIResultModal 存在
+  ✓ 排期预览读真实节点（time/planDate 归一）
+  ✓ 今日安排走今日执行池
+  ✓ 今日安排按 time 排序滤 _overflow
+  ✓ 弹窗按钮跳任务树
+  ✓ 弹窗按钮跳今日
+  ✓ autoDecomposeGoal 成功弹窗（替代 toast+跳转）
+  ✓ btnAIDecompose 成功弹窗
+  ✓ applyWorkflowTemplate 成功弹窗
+  ✓ air-row 弹窗样式
+
+[verify-v85] 13 通过, 0 失败
+✓ verify-v85
+
+=== verify-v850 ===
+== v8.50 今日过滤 vs 汇总 ==
+  ✓ 汇总入口
+  ✓ 汇总不清过滤
+  ✓ 合并排期
+  ✓ 点项目过滤
+  ✓ 清过滤仍导出
+
+== v8.50 链 / 捕捉 / 桑基 ==
+  ✓ 链默认关
+  ✓ 链仅同项目压暗
+  ✓ 捕捉默认字段
+  ✓ cap-fields 样式
+  ✓ 桑基右侧防撞
+  ✓ 明暗 setMode
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.50
+
+[verify-v850] 13 通过, 0 失败
+✓ verify-v850
+
+=== verify-v851 ===
+✗ verify-v851
+== v8.51 今日汇总内联 ==
+  ✓ 内联面板
+  ✓ setTodaySubview
+  ✓ openHub 内联
+  ✓ hub 模式 CSS
+
+== v8.51 顶部一行 ==
+  ✓ peachTodayHead
+  ✓ 进度主行
+  ✗ head 调进度块 — renderPeachTodayHead 内未找到: peachProgressBlockHtml
+  ✓ 桃隐藏顶栏叶%
+  ✓ 版本 ≥ 8.51
+
+[verify-v851] 8 通过, 1 失败
+失败项:
+  - head 调进度块 — renderPeachTodayHead 内未找到: peachProgressBlockHtml
+
+
+=== verify-v852 ===
+== v8.52 项目顺位确认重排 ==
+  ✓ applyWorkflowTodayOrderMove
+  ✓ 暖桃 rank 走 apply
+  ✓ 测试导出
+  ✓ 版本 ≥ 8.52
+
+[verify-v852] 4 通过, 0 失败
+✓ verify-v852
+
+=== verify-v853 ===
+== v8.53 断点口径一致 ==
+  ✓ isPeachMobile 900
+  ✓ isMobileLayout 900
+
+== 桌面 · 今日汇总/执行切换 ==
+  ✓ hub 显示规则
+  ✓ hub 藏执行区
+  ✓ hub 藏旧脉搏
+  ✓ pth 可折行
+
+== 移动 · 桃今日 hub/顶栏 ==
+  ✓ 移动 hub min-width
+  ✓ 移动 pth 触控
+  ✓ 移动 thub 防溢出
+  ✓ 移动藏旧脉搏块
+
+== 双视口共用 JS ==
+  ✓ hub 顶栏返回
+  ✓ setTodaySubview body
+  ✓ 侧栏汇总
+  ✓ 内联 hub 容器
+  ✓ 内联总览头
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.53
+
+[verify-v853] 17 通过, 0 失败
+✓ verify-v853
+
+=== verify-v854 ===
+== v8.54 P2 smoke ==
+  ✓ smoke matchMedia
+  ✓ smoke 六场景
+
+== v8.54 P3 e2e ==
+  ✓ GF_E2E 门禁
+  ✓ e2e package.json
+  ✓ 双 project
+  ✓ hub 旅程
+  ✓ E2E base 戳
+  ✓ 移动触控走现用顶栏按钮
+  ✓ 移动触控检查 40px 下限
+  ✓ TESTING 文档
+
+[verify-v854] 10 通过, 0 失败
+✓ verify-v854
+
+=== verify-v855 ===
+✗ verify-v855
+== v8.55 底栏五键 ==
+  ✓ 捕捉键
+  ✓ 捕捉样式类
+  ✓ 底栏序 规划→捕捉→洞察
+
+== v8.55 移动今日信息架构 ==
+  ✓ 进度块工厂
+  ✓ 移动藏独立进度头
+  ✗ 顶栏移动不挂裸芯片 — 未找到: if (!isPeachMobile())
+  ✗ 时间流首项 MIT — 未找到: headMit
+  ✓ MIT+安排同卡
+  ✓ 余力瘦条
+  ✗ 标签完成芯片 — 未找到: 完成 ${pc.doneN}
+
+== v8.55 CSS ==
+  ✗ 洞察画布收高 — 未找到: min-height: min(32vh, 240px)
+  ✗ 移动藏 peachTodayHead — 未找到: [data-theme='peach'] #peachTodayHead { display: none !important; }
+  ✓ 余力瘦条样式
+  ✓ 今日安排卡
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.55
+
+[verify-v855] 11 通过, 5 失败
+失败项:
+  - 顶栏移动不挂裸芯片 — 未找到: if (!isPeachMobile())
+  - 时间流首项 MIT — 未找到: headMit
+  - 标签完成芯片 — 未找到: 完成 ${pc.doneN}
+  - 洞察画布收高 — 未找到: min-height: min(32vh, 240px)
+  - 移动藏 peachTodayHead — 未找到: [data-theme='peach'] #peachTodayHead { display: none !important; }
+
+
+=== verify-v856 ===
+== v8.56 本周重点文案 ==
+  ✓ 周计划标题
+  ✓ 保存按钮
+  ✓ 今日条标签
+  ✓ 空态标题
+  ✓ 晨间提示
+  ✓ 承诺卡重点
+  ✓ gf-ui 用户串无「大石头」
+
+== v8.56 panel-tint ==
+  ✓ tint 变量 focus
+  ✓ tint 变量 rocks
+  ✓ tint 变量 insight
+  ✓ MIT 用 focus
+  ✓ 执行用 exec
+  ✓ 习惯用 habit
+  ✓ 规划用 plan
+  ✓ 洞察用 insight
+  ✓ AI 用 ai
+  ✓ 历史用 history
+  ✓ 石头条用 rocks
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.56
+
+[verify-v856] 20 通过, 0 失败
+✓ verify-v856
+
+=== verify-v857 ===
+✗ verify-v857
+== v8.57 移动今日信息架构 ==
+  ✓ 进度块工厂
+  ✓ 移动藏独立进度头
+  ✗ 顶栏移动不挂裸芯片 — 未找到: if (!isPeachMobile())
+  ✗ 时间流首项 MIT — 未找到: headMit
+  ✓ MIT+安排同卡
+  ✓ 余力瘦条
+  ✗ 标签完成芯片 — 未找到: 完成 ${pc.doneN}
+
+== v8.57 CSS ==
+  ✗ 洞察画布收高 — 未找到: min-height: min(32vh, 240px)
+  ✗ 移动藏 peachTodayHead — 未找到: [data-theme='peach'] #peachTodayHead { display: none !important; }
+  ✓ 余力瘦条样式
+  ✓ 今日安排卡
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.57
+
+[verify-v857] 8 通过, 5 失败
+失败项:
+  - 顶栏移动不挂裸芯片 — 未找到: if (!isPeachMobile())
+  - 时间流首项 MIT — 未找到: headMit
+  - 标签完成芯片 — 未找到: 完成 ${pc.doneN}
+  - 洞察画布收高 — 未找到: min-height: min(32vh, 240px)
+  - 移动藏 peachTodayHead — 未找到: [data-theme='peach'] #peachTodayHead { display: none !important; }
+
+
+=== verify-v858 ===
+== v8.58 peach 深色暗黑 ==
+  ✓ dark color-scheme
+  ✓ dark 禁止 color-scheme:light
+  ✓ dark 炭底 bg0
+  ✓ dark 面板
+  ✓ dark 浅字
+  ✓ dark 桃点缀
+  ✓ dark peach-soft
+
+== v8.58 浅色暖桃减红 ==
+  ✓ light 小满底
+  ✓ light 面板
+  ✓ light 主题桃
+  ✓ light 副色少砖红
+  ✓ light 无旧砖红 #c97b62
+  ✓ 基色小满底
+
+== v8.58 JS 色板同步 ==
+  ✓ JS dark accent
+  ✓ JS dark smartGap
+  ✓ JS light accent2
+  ✓ JS 无旧砖红 #c97b62
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.58
+
+[verify-v858] 19 通过, 0 失败
+✓ verify-v858
+
+=== verify-v859 ===
+== v8.59 晨间按钮分流 ==
+  ✓ 保持模式
+  ✓ 调整模式
+  ✓ 保持会排程
+  ✓ 保持 toast
+  ✓ 调整 toast
+
+== v8.59 汇总点项目 ==
+  ✓ 过滤先退 hub
+  ✓ 导出 setTodaySubview
+  ✓ 导出 toggleTodayWfFilter
+  ✓ 单元覆盖
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.59
+
+[verify-v859] 11 通过, 0 失败
+✓ verify-v859
+
+=== verify-v86 ===
+== v8.6 核查 ==
+  ✓ 模板走 AI 分解（带 fallbackTpl）
+  ✓ 模板自带具体时间才直接套用
+  ✓ autoDecomposeGoal 第三参 opts
+  ✓ 失败回落模板（silent 不双弹窗）
+  ✓ applyWorkflowTemplate 支持 silent
+  ✓ insertAITasks 字符串 anchor 归一化
+  ✓ backfillAISchedule 防御归一化
+  ✓ showAIErrorModal 存在
+  ✓ 错误弹窗含原始片段
+  ✓ 错误弹窗去 AI 历史按钮
+  ✓ 错误弹窗回滚说明
+  ✓ 错误弹窗模板兜底说明
+  ✓ failAndRollback 用弹窗替代 toast
+  ✓ failAndRollback 不再 toast
+  ✓ aierr 样式
+  ✓ panelAIDecompose 已移除
+  ✓ aiGoalInput 已移除
+  ✓ btnAIDecompose 已移除
+  ✓ panelAIHistory 保留
+  ✓ panelAIConfigDetails 保留
+  ✓ panelSMART 保留
+  ✓ reuseHistoryEntry 无输入框时复制剪贴板
+
+[verify-v86] 22 通过, 0 失败
+✓ verify-v86
+
+=== verify-v860 ===
+✗ verify-v860
+== v8.60 结构 ==
+  ✓ 今日旅程条
+  ✓ 规划分岔
+
+== v8.60 新手引导文案 ==
+  ✗ 侧栏仪式 — 未找到: 侧栏「仪式」
+  ✓ 导出备份
+  ✓ 换目标 CTA
+  ✓ 移动历史
+  ✓ 汇总口诀
+  ✓ 规划分岔渲染
+  ✓ 首周 demo 标记
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.60
+
+[verify-v860] 10 通过, 1 失败
+失败项:
+  - 侧栏仪式 — 未找到: 侧栏「仪式」
+
+
+=== verify-v861 ===
+== v8.61 弹窗 a11y ==
+  ✓ attachModalA11y
+  ✓ buildModalHtml aria-modal
+  ✓ openModalMask teardown
+  ✓ 搜索弹窗 aria-modal
+
+== v8.61 导航 ==
+  ✓ syncNavAria
+  ✓ aria-current
+  ✓ rail 今日 aria-label
+  ✓ ric 40px 宽
+  ✓ ric 40px 高
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.61
+
+[verify-v861] 11 通过, 0 失败
+✓ verify-v861
+
+=== verify-v862 ===
+== v8.62 顶栏今日条 ==
+  ✓ peachTopTodayStripHtml
+  ✓ peachProjectProgressHtml
+  ✓ 中部项目进度
+  ✓ 移动单卡时间流
+
+== v8.62 样式 ==
+  ✓ 顶栏今日 CSS
+  ✓ 移动保留搜索
+  ✓ 移动藏中部项目头
+  ✓ 移动藏项目头 display
+  ✓ 版本 ≥ 8.62
+
+[verify-v862] 9 通过, 0 失败
+✓ verify-v862
+
+=== verify-v863 ===
+== v8.63 今日顶栏/时间流 ==
+  ✓ peachProjectFocusWfId
+  ✓ workflowLeafProgress
+  ✓ 侧栏全项目池
+  ✓ 时间流标签
+  ✓ 完整日期
+  ✓ 移动时间流单卡
+  ✓ 版本 ≥ 8.63
+
+[verify-v863] 7 通过, 0 失败
+✓ verify-v863
+
+=== verify-v864 ===
+✗ verify-v864
+== v8.64 移动 UX ==
+  ✓ peach 移动藏旅程条
+  ✓ 快速捕捉极简
+  ✓ 捕捉弹窗 minimal
+  ✓ 时间流标题
+  ✓ 双今日安排头卡
+  ✗ 洞察缩高 — 未找到: min(22vh, 168px)
+  ✓ nav 一致
+  ✓ AI 无子导航
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.64
+
+[verify-v864] 9 通过, 1 失败
+失败项:
+  - 洞察缩高 — 未找到: min(22vh, 168px)
+
+
+=== verify-v865 ===
+✗ verify-v865
+== v8.65 今日汇总/时间流/规划 ==
+  ✓ 顶栏全叶汇总
+  ✓ 顶栏不用单项目条
+  ✓ 顶栏单项目块
+  ✓ 清空时段归零
+  ✓ 无全天轴
+  ✓ 时间流列表
+  ✗ 首项 MIT — 未找到: headMit
+  ✓ 规划视图切项目
+  ✓ 中部跟 activeWorkflow
+  ✓ MIT 列表样式
+  ✓ index.html ≥6 处 ?v=（当前 8.83）
+  ✓ 版本 ≥ 8.65
+
+[verify-v865] 11 通过, 1 失败
+失败项:
+  - 首项 MIT — 未找到: headMit
+
+
+=== verify-v866 ===
+== v8.66 移动顶栏 ==
+  ✓ 移动双行顶栏
+  ✓ 移动无日期
+
+== v8.66 MIT 行 ==
+  ✓ MIT 左圆勾
+  ✓ 专注最右
+  ✓ MIT 行样式
+
+== v8.66 洞察图 ==
+  ✓ 藏 spacer
+  ✓ sync 高度
+  ✓ 版本 ≥ 8.66
+
+[verify-v866] 8 通过, 0 失败
+✓ verify-v866
+
+=== verify-v867 ===
+✗ verify-v867
+== v8.67 移动 MIT 时刻 ==
+  ✓ 最早排时候选
+  ✗ 移动同步 MIT — syncTop 内未找到: isPeachMobile
+  ✓ MIT 头行
+
+== v8.67 顶栏网格 ==
+  ✓ 顶栏 display:grid
+  ✓ slot contents
+  ✓ 顶栏 meta 行
+  ✓ 版本 ≥ 8.67
+
+[verify-v867] 6 通过, 1 失败
+失败项:
+  - 移动同步 MIT — syncTop 内未找到: isPeachMobile
+
+
+=== verify-v868 ===
+== v8.68 洞察布局 ==
+  ✓ canvas-panel flex
+  ✓ title-row 不撑高
+  ✓ 图区 order 2
+  ✓ toolbar order 3
+  ✓ zoombarSelect 移动
+  ✓ 图区高度下限
+  ✓ 版本 ≥ 8.68
+
+[verify-v868] 7 通过, 0 失败
+✓ verify-v868
+
+=== verify-v869 ===
+✗ verify-v869
+== v8.69 洞察子 Tab ==
+  ✓ 子导航 HTML
+  ✓ 三键
+  ✓ 四象限键
+  ✓ 历史键
+  ✓ setInsightsSubTab
+  ✓ 绑定
+  ✓ app 绑定
+  ✗ 移动互斥显示 — 未找到: ins-tab-flow #quadPanel
+  ✓ 版本 ≥ 8.69
+
+[verify-v869] 8 通过, 1 失败
+失败项:
+  - 移动互斥显示 — 未找到: ins-tab-flow #quadPanel
+
+
+=== verify-v87 ===
+== v8.7 核查 ==
+  ✓ templateHasSchedule 存在（递归查 children）
+  ✓ 模板自带时间直接套用
+  ✓ 模板无描述合成目标文本
+  ✓ 模板走 AI 带兜底
+  ✓ 弹窗模板区提示 AI 分解
+  ✓ _wfOnly 持久化写入
+  ✓ 默认回落 active 项目
+  ✓ toggleTodayWfOnly 写过滤
+  ✓ toggleTodayWfOnly 触发重渲染
+  ✓ 全局 MIT 候选不受项目过滤
+  ✓ 全项目排期池不受项目过滤
+  ✓ 项目筛选仅应用于执行清单
+  ✓ MIT 从未筛选的完整池读取
+  ✓ 聚合池按调用方口径过滤
+  ✓ 无头部过滤开关（v8.72+ 默认单项目）
+  ✓ 点项目只 set 不清
+  ✓ 开关样式（历史）
+  ✓ 今日池排除未来 planDate
+  ✓ 排除判断在其他纳入条款之前
+  ✓ 成功提醒只数有 time 的叶子
+  ✓ 顶栏用全局汇总池
+  ✓ 顶栏完成数取 executionLog
+  ✓ 顶栏不再只算当前项目
+  ✓ 顶栏完成数不再恒 0
+
+[verify-v87] 24 通过, 0 失败
+✓ verify-v87
+
+=== verify-v870 ===
+== v8.70 时间流列表 ==
+  ✓ 无 rail
+  ✓ 无未排分区
+  ✓ MIT 行加重
+  ✓ 侧栏列表
+  ✓ 版本 ≥ 8.70
+
+[verify-v870] 5 通过, 0 失败
+✓ verify-v870
+
+=== verify-v871 ===
+== v8.71 今日三修 ==
+  ✓ 中部跟焦点
+  ✓ peach 捕捉极简
+  ✓ MIT 时间领先
+  ✓ peach 清单不重复 MIT 行
+  ✓ 版本 ≥ 8.71
+
+[verify-v871] 5 通过, 0 失败
+✓ verify-v871
+
+=== verify-v872 ===
+== v8.72 时间流 = 今日汇总排期 ==
+  ✓ 合并排期条目
+  ✓ 汇总用合并条目
+  ✓ 时间流用合并条目
+  ✓ 侧栏刷新默认用全项目池
+  ✓ 汇总刷新侧栏流
+  ✓ 汇总入口不清过滤
+  ✓ 项目卡再点不清
+  ✓ 无「过滤中」按钮
+  ✓ 测试导出 todayMergedScheduleEntries
+  ✓ 测试导出 todaySchedulePoolAll
+  ✓ 版本 ≥ 8.73
+
+[verify-v872] 11 通过, 0 失败
+✓ verify-v872
+
+=== verify-v874 ===
+== v8.74 洞察子 Tab（回顾首位 · 桌面同构）==
+  ✓ 子导航非仅移动
+  ✓ 回顾标签
+  ✓ 回顾文案
+  ✓ 回顾在精力图前
+  ✓ 精力图在四象限前
+  ✓ 默认回顾
+  ✓ 桌面互斥
+  ✓ 桌面子导航
+  ✓ 版本 ≥ 8.74
+
+[verify-v874] 9 通过, 0 失败
+✓ verify-v874
+
+=== verify-v875 ===
+== v8.75 时间流 MIT ==
+  ✓ wfId 配对
+  ✓ 时间流不重排 MIT
+  ✓ todayTimelineStreamEntries 不 unshift
+  ✓ 导出 resolveTodayStreamMit
+  ✓ 版本 ≥ 8.75
+
+[verify-v875] 5 通过, 0 失败
+✓ verify-v875
+
+=== verify-v876 ===
+== v8.76 今日汇总/MIT/设置/侧栏 ==
+  ✓ 汇总 MIT
+  ✓ 汇总 MIT 块
+  ✓ 时间流遵守真实时序
+  ✓ 时间流不靠清单置顶
+  ✓ 设置读存 wins 数组
+  ✓ 空闲保存不拦全表单
+  ✓ 叶子清单
+  ✓ 叶子清单入口
+  ✓ 汇总 MIT 样式
+  ✓ 版本 ≥ 8.77
+
+[verify-v876] 10 通过, 0 失败
+✓ verify-v876
+
+=== verify-v878 ===
+== v8.78 文案 + 关注区 ==
+  ✓ 侧栏每日节奏
+  ✓ 侧栏无仪式
+  ✓ 复盘清单
+  ✓ 关注区构建
+  ✓ 移动关注常驻
+  ✓ 晨晚记录
+  ✓ onboard 每日节奏
+  ✓ 版本 ≥ 8.78
+
+[verify-v878] 8 通过, 0 失败
+✓ verify-v878
+
+=== verify-v879 ===
+== v8.79 Kubai line icons ==
+  ✓ GF_KUBAI_LINE_INNER
+  ✓ gfIcon kubai 类
+  ✓ legacy 回退
+  ✓ 静态 sun.svg 存在
+  ✓ rollout 文档
+  ✓ demo 实验室
+  ✓ kubai hover css
+  ✓ 版本 ≥ 8.79
+
+[verify-v879] 8 通过, 0 失败
+✓ verify-v879
+
+=== verify-v88 ===
+== v8.8 核查 ==
+  ✓ 空闲排程在所有活跃项目中查占用
+  ✓ 查看排期只补缺，不移动已有计划
+  ✓ 时间流读取实际排期顺序
+  ✓ nextFreeTimeToday 用项目窗口
+  ✓ nextFreeTimeToday 块间 10 分钟缓冲
+  ✓ nextFreeTimeToday 不排过去时间
+  ✓ promoteNodeToToday 自动分配时间
+  ✓ promoteNodeToToday 字段快照
+  ✓ promoteNodeToToday 撤回 toast
+  ✓ promoteNodeToToday 撤回恢复快照
+  ✓ promoteNodeToToday 窗口满提示
+  ✓ clarifyInbox 备选也自动排时间
+  ✓ clarifyInbox 撤回=移除叶子+回待澄清
+  ✓ deleteWorkflow 调共用清理
+  ✓ 按项目清理本周重点
+  ✓ 只清理被删项目待确认的行动
+  ✓ 清理 tomorrowMit
+  ✓ 清理 planShare
+  ✓ 清理 capacity
+  ✓ 清理 habitStreaks
+  ✓ 清理 topWfId
+  ✓ confirmModal 存在（Promise 弹窗）
+  ✓ confirmModal 用 smartModal
+  ✓ deleteWorkflow 用 confirmModal
+  ✓ deleteWorkflow 不再原生 confirm
+  ✓ 确认弹窗样式
+  ✓ 危险按钮样式
+  ✓ 删除结果系统通知
+  ✓ sysNotify 存在（granted 才发）
+  ✓ sysNotify tag 固定防堆叠
+  ✓ sysNotifyOptIn 存在（default 才显示）
+  ✓ AI 结果弹窗系统通知
+  ✓ AI 结果弹窗 opt-in
+  ✓ AI 失败弹窗系统通知
+  ✓ AI 失败弹窗 opt-in
+  ✓ VIEW_GROUP today 为函数数组
+  ✓ renderViewGroup 逐个 try
+  ✓ afterChange 全链容错
+  ✓ afterChange safe 包装 syncTop
+
+[verify-v88] 39 通过, 0 失败
+✓ verify-v88
+
+=== verify-v880 ===
+== v8.80 今日四修 ==
+  ✓ 全局 MIT 对齐最早时刻
+  ✓ 无时刻 MIT 独立展示
+  ✓ 汇总侧栏共用排期池
+  ✓ startPomo 显式节点
+  ✓ 项目选中框
+  ✓ 今日只看金框
+  ✓ 版本 ≥ 8.80
+
+[verify-v880] 7 通过, 0 失败
+✓ verify-v880
+
+=== verify-v881 ===
+== v8.81 排程排序契约 ==
+  ✓ compareHm 用于执行排序
+  ✓ merged 用 compareHm
+  ✓ todayTimelineStreamEntries 不重排 MIT
+  ✓ syncTop 不写任务时刻
+  ✓ 查看池默认 skipMitLead
+  ✓ 导出 compareHm
+  ✓ 版本 ≥ 8.81
+
+[verify-v881] 7 通过, 0 失败
+✓ verify-v881
+
+=== verify-v89 ===
+== v8.9 核查 ==
+  ✓ purgeNodeRefs 按双键清本周重点
+  ✓ purgeNodeRefs 备份大石头
+  ✓ purgeNodeRefs 清明晚预选
+  ✓ purgeNodeRefs 备份明晚预选
+  ✓ purgeNodeRefs 习惯打卡按 wfId| 前缀
+  ✓ purgeNodeRefs 清习惯打卡
+  ✓ restoreNodeRefs 还原大石头
+  ✓ restoreNodeRefs 还原明晚预选
+  ✓ restoreNodeRefs 还原习惯打卡
+  ✓ deleteNode 记录被删节点的所属项目
+  ✓ deleteNode 级联清理（带备份）
+  ✓ deleteNode undo 还原引用
+  ✓ deleteNode 番茄钟按双键解绑
+  ✓ deleteNode 保存 meta
+  ✓ purgeCurrentTreeRefs 清旧树引用
+  ✓ purgeCurrentTreeRefs 清失效置顶
+  ✓ purgeCurrentTreeRefs 番茄钟按双键解绑
+  ✓ doParse 替换前清引用
+  ✓ AI 分解替换前清引用
+  ✓ 模板应用替换前清引用
+  ✓ doParse 保存 meta
+  ✓ purgeWorkflowRefs 番茄钟解绑
+  ✓ purgeWorkflowRefs 清大石头
+  ✓ purgeWorkflowRefs 只清待确认行动
+  ✓ purgeWorkflowRefs 清习惯打卡
+  ✓ 向导重生成级联清理
+  ✓ clearAll 用 confirmModal
+  ✓ clearAll 不再原生 confirm
+  ✓ clearAll 快照含 meta
+  ✓ clearAll 清全部流引用
+  ✓ clearAll undo 恢复含 meta 的快照
+  ✓ clearAll 保存失败恢复快照
+  ✓ clearAll 不在原子保存前删主档
+  ✓ adoptPendingAction 同流 afterChange
+  ✓ finishPomo 按专注双键查找任务
+  ✓ finishPomo 评分归入专注所属项目
+  ✓ renderPomoBar 跨项目兜底
+
+[verify-v89] 37 通过, 0 失败
+✓ verify-v89
+
+========================================
+❌ 共 19 个环节失败

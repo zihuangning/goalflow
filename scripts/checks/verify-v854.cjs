@@ -19,7 +19,8 @@ L.assertContains('e2e package.json', '@playwright/test', fs.readFileSync(path.jo
 L.assertContains('双 project', "name: 'desktop'", fs.readFileSync(path.join(L.ROOT, 'scripts/e2e/playwright.config.cjs'), 'utf8'));
 L.assertContains('hub 旅程', 'today-sub-hub', e2eSpec);
 L.assertContains('E2E base 戳', '.e2e-base', e2eRun);
-L.assertContains('移动触控', 'pth-mood-btn', e2eSpec);
+L.assertContains('移动触控走现用顶栏按钮', '.peach-top-today .peach-top-mood', e2eSpec);
+L.assertContains('移动触控检查 40px 下限', 'box.height >= 40 && box.width >= 40', e2eSpec);
 L.assertContains('TESTING 文档', 'GF_E2E', testing);
 
 process.exit(L.summary('verify-v854') ? 1 : 0);

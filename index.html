@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <script>try { var d = document.documentElement; d.dataset.theme = 'peach'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark'; try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e2) { } } catch (e) { document.documentElement.dataset.theme = 'peach'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=8.79">
+  <link rel="stylesheet" href="assets/css/main.css?v=8.88">
 </head>
 
 <body>
@@ -155,14 +155,14 @@
           </div>
           <!-- ══ 视图 1：今日行动（默认主页） ══ -->
           <section class="view on" id="view-today" data-view="today">
+            <!-- 专注计时在执行清单和今日汇总之间共用 -->
+            <div class="hero-wrap" id="heroWrap">
+              <div class="pomo-bar" id="pomoBar" aria-live="polite"></div>
+            </div>
             <!-- v8.51：今日汇总内联页（非弹窗） -->
             <div id="todayHubPanel" class="today-hub-panel" hidden></div>
             <!-- v8.62：仅当前项目叶子进度；时间/心情/状态/今日进度在 peach 顶栏紧挨搜索 -->
             <div id="peachTodayHead" class="peach-today-head" hidden aria-live="polite"></div>
-            <!-- v8.13 英雄卡已移除（与今日行动 MIT 重复）：保留番茄进度条；v8.14 度量条迁入「📊 今日状态」区 -->
-            <div class="hero-wrap today-exec-only" id="heroWrap">
-              <div class="pomo-bar" id="pomoBar" aria-live="polite"></div>
-            </div>
             <!-- v8.42：进度脉搏改置顶（桌面一眼看到完成感；peach 仍用上方四格 peachTodayPulse，本条 CSS 隐藏） -->
             <div class="today-pulse today-pulse--head" id="todayPulse" aria-live="polite"></div>
 
@@ -553,11 +553,11 @@
   <!-- v8.49：今日汇总（全项目 / 单项目排期与叶子） -->
   <div class="modal-mask" id="todayHubModal"></div>
 
-  <script src="assets/js/gf-tokens.js?v=8.79"></script>
-  <script src="assets/js/gf-demos.js?v=8.79"></script>
-  <script src="assets/js/gf-model.js?v=8.79"></script>
-  <script src="assets/js/gf-ui.js?v=8.79"></script>
-  <script src="assets/js/app.js?v=8.79"></script>
+  <script src="assets/js/gf-tokens.js?v=8.88"></script>
+  <script src="assets/js/gf-demos.js?v=8.88"></script>
+  <script src="assets/js/gf-model.js?v=8.88"></script>
+  <script src="assets/js/gf-ui.js?v=8.88"></script>
+  <script src="assets/js/app.js?v=8.88"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

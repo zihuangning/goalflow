@@ -26,7 +26,9 @@ L.assertFnContains('renderToday 走 rollover', 'renderTodayPanel', 'rolloverToda
 L.assertFnContains('renderToday 走 sortTodayExecEntries', 'renderTodayPanel', 'sortTodayExecEntries');
 L.assertFnContains('行内置顶按钮', 'todayRowHtml', 'data-todaypin');
 L.assertFnContains('绑定置顶', 'bindTodayPanel', 'toggleTodayListPin');
-L.assertFnContains('改 time 盖章', 'bindTodayPanel', 'stampNodeTimeDk');
+L.assertFnContains('行内改时进入统一写入口', 'bindTodayPanel', 'setTodayTaskTime');
+L.assertFnContains('统一改时盖当天日期', 'setTodayTaskTime', 'stampNodeTimeDk(n)');
+L.assertFnContains('时间流改时进入同一写入口', 'openTodayTaskTimeEditor', 'setTodayTaskTime');
 
 L.assertContains('置顶行样式', '.today-row.is-list-pinned', css);
 L.assertContains('导出 scrub', 'scrubStaleTodayTimes,', L.APP_JS);

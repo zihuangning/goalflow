@@ -172,29 +172,31 @@ if (typeof document !== 'undefined') {
     }); // v8.51 汇总=内联页
     // URL 深链：#/today|plan|insights|history|ai 切视图；#day|week|month|year|all 设尺度并跳到「归纳洞察」
     // #calendar 或 #cal=2026-11-24 → 直接进「归纳洞察 · 日历视角」并选中该日
-    const syncViewbar = () => {
-      document.querySelectorAll('#viewbar button').forEach(x => x.classList.toggle('on', x.dataset.view === state.viewMode));
-      if (viewbarSelect) viewbarSelect.value = state.viewMode;
-    };
-    try {
+    const applyHashRoute = () => {
       const raw = (location.hash || '').replace(/^#\/?/, '');
+      if (Object.prototype.hasOwnProperty.call(VIEWS, raw)) {
+        switchView(raw, { silent: true });
+        return true;
+      }
       const calM = raw.match(/^cal=(\d{4})-(\d{2})-(\d{2})$/);
+      if (calM && dateKey(new Date(+calM[1], +calM[2] - 1, +calM[3])) !== raw.slice(4)) return false;
       if (raw === 'calendar' || calM) {
         state.viewMode = 'calendar';
         if (calM) {
           calSelDk = raw.slice(4); calMonth = new Date(+calM[1], +calM[2] - 1, 1);
-          // 深链指向具体某一天：直接落到该月的网格，否则 scale='all' 只会看到年度概览
           state.scale = 'month';
         }
-        syncViewbar();
-        switchView('insights', { silent: true });
-      }
-      else if (VIEWS[raw]) switchView(raw, { silent: true });
-      else if (['all', 'day', 'week', 'month', 'year'].includes(raw)) { state.scale = raw; switchView('insights', { silent: true }); }
-      else switchView(currentView(), { silent: true });
-    } catch (e) { switchView('today', { silent: true }); }
-    document.querySelectorAll('#zoombar button[data-scale]').forEach(b => b.classList.toggle('on', b.dataset.scale === state.scale));
-    if (zoombarSelect) zoombarSelect.value = state.scale;
+      } else if (['all', 'day', 'week', 'month', 'year'].includes(raw)) state.scale = raw;
+      else return false;
+      document.querySelectorAll('#viewbar button').forEach(b => b.classList.toggle('on', b.dataset.view === state.viewMode));
+      document.querySelectorAll('#zoombar button[data-scale]').forEach(b => b.classList.toggle('on', b.dataset.scale === state.scale));
+      if (viewbarSelect) viewbarSelect.value = state.viewMode;
+      if (zoombarSelect) zoombarSelect.value = state.scale;
+      // 日历和尺度链接都指向画布；保留原片段，复制或刷新后仍指向同一位置。
+      setInsightsSubTab('flow');
+      switchView('insights', { silent: true });
+      return true;
+    };
     const keyIn = document.getElementById('llmKey');
     if (keyIn) {
       try { const k = localStorage.getItem(LLM_KEY_STORAGE); if (k) keyIn.value = k; } catch (e) { }
@@ -216,9 +218,9 @@ if (typeof document !== 'undefined') {
     if (fin) fin.onchange = () => { if (fin.files && fin.files[0]) importBackup(fin.files[0]); fin.value = ''; };
     // sideSettings 由 bindRit 绑定；勿重复
     fsInit();
-    if (load()) {
-      // v8.17: 启动即清已删项目的 planShare/capacity/打卡孤儿（不只在恢复备份时）
-      try { reconcileRefsAfterRestore(); } catch (e) { }
+    const loaded = load();
+    reconcileTodayWfFilter();
+    if (loaded) {
       // v8.23: 隔夜重开也要换日清陈旧 time（不只靠 30s 轮询）
       try { rolloverTodayState(); } catch (e) { }
       afterChange();
@@ -231,13 +233,14 @@ if (typeof document !== 'undefined') {
         ensureJourneyMeta();
         state.meta.journey.startedWithDemo = true;
         saveMeta();
-        loadDemo();
-        switchView('today', { silent: true });
+        loadDemo({ keepView: true });
       }
       catch (e) { afterChange(); }
     }
+    if (!applyHashRoute()) switchView(loaded ? currentView() : 'today', { silent: true });
+    window.addEventListener('hashchange', applyHashRoute);
     window.goalflowStorageReport = storageReport;
-    window.addEventListener('beforeunload', () => { try { save(); saveMeta(); } catch (e) { } });
+    // 编辑入口负责提交；退出时全量保存会用旧标签页的内存覆盖新存档。
     setInterval(() => { refreshTodayIfNeeded(); tickReminders(); tickRitualAlarms(); }, 30000);
     // v6.2 移动端兜底：锁屏/切后台会挂起定时器，页面重新可见时立即补跑提醒与仪式闹钟（弹窗式闹钟）
     // v8.10: wakeCheck 先跑 refreshTodayIfNeeded —— 隔夜唤醒先换「今天」再补提醒，否则提醒与面板各认各的日期
@@ -327,19 +330,19 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     scoreDoneItem, scorePomoItem, scoreGrade, todayScore, scoreForDk, summarizeScoreEntries,
     dkWeekLabel, historyMorningDays, historyEveningDays, historyWeekPlans, historyReviews, openHistory,
     timeAudit, timeAuditBetween, rocksDoneSnapshot, rockDoneFromSnapOrLive, weekPlanCandidates, adoptPendingAction,
-    purgeNodeRefs, restoreNodeRefs,
+    purgeNodeRefs, restoreNodeRefs, purgeWorkflowRefs, purgeCurrentTreeRefs, setNodeDone, appendScore, completionByDay,
     stagnationAlerts, stagnantDays, energyCurve, energyBucketNow, logEnergy,
     focusScoreParts, pickNextTopId, scoreOfDoneEntry, splitStaleOverdue, overdueLeaves, projectKrNodes, isNodeParked, isNodeWaiting, isNodeBlocked, habitStrength, habitWeekLog,
     setNodeDeadline, convertDuePlanDate, habitRecurrence, habitTarget, habitDueToday, isRecurringTask, recurringTaskDueToday,
     textMatchesHabitAnchor, habitAnchorFiredToday, markHabitAnchorFired, fireHabitAnchorsFromText, todayProgressCounts,
     resolveTimeConflicts, ensureTodayTimeResolved, todayExecutionPoolFor, backfillAISchedule,
     nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, ensureMitLeadsSchedule,
-    todaySchedulePoolAll, todayMergedScheduleEntries, resolveTodayStreamMit, todayTimelineStreamEntries,
+    syncTop, todaySchedulePoolAll, todayMergedScheduleEntries, resolveTodayStreamMit, todayTimelineStreamEntries,
     renderTodayTimelineStreamHtml, todayGreetingText,
     remindAtFromTime, ensureRemindDefaults, workflowColor, WF_COLORS,
-    scrubStaleTodayTimes, stampNodeTimeDk, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
+    scrubStaleTodayTimes, stampNodeTimeDk, compareHm, hmToMin, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
     modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal,
-    prefsSimpleMode, syncSimpleModeClass,
+    prefsSimpleMode, ensureScoreMeta, ensureDeviceId, ensureSyncMeta, bumpSyncRevision, syncSimpleModeClass,
     ancestorChainIds, todaySkipKey, todaySkipsFor, isTodaySkipped, skipTodayCandidate, filterUnskippedCandidates,
     inboxFreshDays, prefsRestRemind, prefsChainHighlight, expireStaleInbox, buildDayTimelineBlocks, restMinutesForPomo,
     searchAll, skipTodayMit,
@@ -350,9 +353,10 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     workflowsOrderedForToday, workflowTodayRank, moveWorkflowTodayOrder, applyWorkflowTodayOrderMove,
     allowOverdueMakeupForWorkflow,
     todayAggregatedPool, dayPlanFeasibilityAll, todayExecutionPoolFor,
-    openCommitCard, togglePomoPause, quickCapture,
+    openCommitCard, togglePomoPause, startPomo, stopPomo, quickCapture,
     globalCapacityHours, weekCapGlobal, weekPlanFeasibility, weekCap, dayCap, capacitySettings, winsTotalHours,
     clipWinsToGlobal, clipProjectWinsToGlobals, globalTimeWindows,
+    save, saveMeta, setStoredMeta,
     __testState: () => state,
     GoalFlowTheme: typeof GoalFlowTheme !== 'undefined' ? GoalFlowTheme : GF,
   };

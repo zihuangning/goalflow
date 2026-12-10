@@ -10,13 +10,13 @@ const stubs = {
   esc: s => String(s == null ? '' : s),
   today0: () => new Date(2026, 10, 25),
   recomputeSchedule: () => {},
-  save: () => {}, saveMeta: () => {}, afterChange: () => { stubs.__afterChange++; },
+  save: () => true, saveMeta: () => true, afterChange: () => { stubs.__afterChange++; },
   showToast: () => {}, showUndoToast: (msg, restore) => { stubs.__lastUndo = restore; },
   ensureScoreMeta: () => {},
   ensureWorkflows: () => {},
   workflowById: id => (stubs.state.workflows || []).find(w => w.id === id),
   switchWorkflow: id => { stubs.__switches.push(id); },
-  appendActionLeaf: (text, opts) => { stubs.state.nodes.push({ id: 'new_leaf', parentId: 'root', text, scale: opts.scale }); },
+  appendActionLeaf: (text, opts) => { const node = { id: 'new_leaf', parentId: 'root', text, scale: 'day' }; opts.nodes.push(node); return node; },
   parseText: raw => [{ id: 'm1', text: '新根（' + raw + '）' }],
   flushActiveWorkflow: () => {},
   warnIfOverCapacity: () => {},
@@ -26,6 +26,8 @@ const stubs = {
   newWorkflowId: () => 'wf_new',
   normalizeWorkflowMeta: () => {},
   localStorage: { removeItem: () => {} },
+  _preservedStorage: new WeakMap(),
+  syncTreeToInput: () => {},
   document: { getElementById: () => ({ value: '新目标文本' }) },
   __afterChange: 0, __switches: [], __lastUndo: null, __confirmRet: true,
   state: {
@@ -52,7 +54,7 @@ const stubs = {
   },
 };
 
-const ctx = L.buildCtx(['purgeNodeRefs', 'restoreNodeRefs', 'purgeCurrentTreeRefs', 'purgeWorkflowRefs', 'deleteNode', 'doParse', 'adoptPendingAction', 'clearAll'], stubs);
+const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'restoreNodeRefs', 'purgeCurrentTreeRefs', 'stageActiveTreeReplacement', 'purgeWorkflowRefs', 'deleteNode', 'doParse', 'adoptPendingAction', 'clearAll'], stubs);
 const s = stubs.state;
 
 // ---- ① deleteNode 删 n1（子树 n1/n2/n3）：级联清理 + undo 完整还原 ----
@@ -71,7 +73,7 @@ afterDel.forEach(([name, ok]) => ok ? L.ok('删除级联 · ' + name) : L.bad('�
 if (typeof stubs.__lastUndo === 'function') stubs.__lastUndo();
 const afterUndo = [
   ['n1 子树还原（5 节点）', s.nodes.length === 5],
-  ['topId/topPin 还原', s.topId === 'n2' && s.topPin === 'n3'],
+  ['置顶还原；算法 MIT 由 afterChange 重算', s.topPin === 'n3'],
   ['大石头 n2 还原（3 块）', s.meta.weekPlans['2026-W48'].rocks.length === 3 && s.meta.weekPlans['2026-W48'].rocks.some(r => r.nodeId === 'n2')],
   ['明晚预选还原', !!(s.meta.tomorrowMit && s.meta.tomorrowMit.nodeId === 'n3')],
   ['习惯打卡 wf1|n2 还原', s.meta.habitStreaks['wf1|n2'] && s.meta.habitStreaks['wf1|n2'].cur === 3],

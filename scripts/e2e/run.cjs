@@ -23,7 +23,8 @@ function ensurePlaywrightDeps() {
 
 if (!process.env.GF_E2E) {
   console.log('⏭ 跳过 E2E（设 GF_E2E=1 启用今日双视口 Playwright）');
-  console.log('  例：GF_E2E=1 node scripts/e2e/run.cjs');
+  console.log('  Bash:        GF_E2E=1 node scripts/e2e/run.cjs');
+  console.log('  PowerShell:  $env:GF_E2E=\'1\'; node scripts/e2e/run.cjs');
   process.exit(0);
 }
 

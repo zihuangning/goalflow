@@ -14,7 +14,7 @@ const stubs = {
   today0: () => new Date(2026, 10, 25),
   dateKey: () => '2026-11-25',
   ensureEstimate: n => { if (!n.estimateMinutes) n.estimateMinutes = 30; },
-  recomputeSchedule: () => {}, save: () => {}, saveMeta: () => {},
+  recomputeSchedule: () => {}, save: () => true, saveMeta: () => true,
   afterChange: () => { stubs.__ac++; },
   showToast: () => {}, showUndoToast: (m, r) => { stubs.__undo = r; },
   ensureScoreMeta: () => {}, ensureWorkflows: () => {},
@@ -28,7 +28,7 @@ const stubs = {
     n.deadlineDate = stubs.today0(); n.daysLeft = 0; n.overdue = false;
   },
   stampNodeTimeDk: (n, dk) => { if (!n) return; if (n.time) n.timeDk = dk || stubs.dateKey(); else n.timeDk = ''; },
-  appendActionLeaf: (text, opts) => { const node = { id: 'leaf' + (++stubs.__nid), parentId: 'root', text, scale: 'day', estimateMinutes: (opts && opts.est) || 30 }; stubs.state.nodes.push(node); return node; },
+  appendActionLeaf: (text, opts) => { const node = { id: 'leaf' + (++stubs.__nid), parentId: 'root', text, scale: 'day', estimateMinutes: (opts && opts.est) || 30 }; (opts.nodes || stubs.state.nodes).push(node); return node; },
   wfTimeWindows: wfId => [{ start: '19:00', end: '22:00', mins: 180 }],
   // 固定空闲点，避免墙钟已过 19–22 窗口时 nextFreeTimeToday 返回 null 导致用例红
   nextFreeTimeToday: () => '19:00',
@@ -47,7 +47,7 @@ const stubs = {
 stubs.state.workflows[0].nodes = stubs.state.nodes;
 
 // nextFreeTimeToday 只走 stub（勿列入 buildCtx 提取，否则实函数会遮蔽 stub）
-const ctx = L.buildCtx(['promoteNodeToToday', 'clarifyInbox', 'adoptPendingAction'], stubs);
+const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'promoteNodeToToday', 'clarifyInbox', 'adoptPendingAction'], stubs);
 const s = stubs.state;
 
 // ① Backlog 提到今天 → scale=day + 自动排 19:00 + planDate 清
@@ -73,7 +73,7 @@ const it = s.meta.inbox[0];
 
 // ④ 撤回澄清 → 叶子移除 + 条目回 inbox
 if (typeof stubs.__undo === 'function') stubs.__undo();
-(!s.nodes.some(n => n.text === '还书') && it.status === 'inbox' && it.clarifiedAt === null)
+(!s.nodes.some(n => n.text === '还书') && it.status === 'inbox' && it.clarifiedAt == null)
   ? L.ok('④ 撤回澄清 → 叶子移除 · 条目回 inbox') : L.bad('④', JSON.stringify({ it }));
 
 // ⑤ 采纳回顾行动（同流）→ adopted + 叶子插入 + afterChange 触发 + 不切流
@@ -86,15 +86,15 @@ const p5 = s.meta.pendingActions[0].status === 'adopted'
 p5 ? L.ok('⑤ 采纳行动（同流）→ adopted · 叶子插入 · 刷新且不切流')
   : L.bad('⑤', `ac=${stubs.__ac} sw=${stubs.__sw.length}`);
 
-// ⑥ 采纳到另一项目 → 进目标树 + 切流往返（wf2→wf1）
+// ⑥ 采纳到另一项目 → 进目标树，不切换活动项目
 s.workflows.push({ id: 'wf2', name: '副业', nodes: [{ id: 'root2', text: '根2' }] });
 s.meta.pendingActions.push({ id: 'pa2', wfId: 'wf2', text: '给副业补里程碑', status: 'pending' });
 ctx.adoptPendingAction('pa2');
 const w2 = s.workflows.find(w => w.id === 'wf2');
 const p6 = w2.nodes.some(n => n.text === '给副业补里程碑')
   && s.activeWorkflowId === 'wf1'
-  && stubs.__sw.join(',') === 'wf2,wf1';
-p6 ? L.ok('⑥ 采纳到副业 → 进 wf2 树 · 切流往返回原流')
+  && stubs.__sw.length === 0;
+p6 ? L.ok('⑥ 采纳到副业 → 进 wf2 树 · 活动项目不变')
   : L.bad('⑥', `sw=${stubs.__sw.join(',')} active=${s.activeWorkflowId}`);
 
 process.exit(L.summary('flow-today-execution') ? 1 : 0);

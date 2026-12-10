@@ -22,7 +22,9 @@ L.assertFnContains('_remindOff 换天重置', 'ensureRemindDefaults', "n._remind
 L.assertFnContains('setNodeRemind 清空记 _remindOff 当天不回填', 'setNodeRemind', '_remindOff');
 
 // ③ MIT 候选池与今日清单同池
-L.assertFnContains('heroGlobalCandidates 用今日执行池', 'heroGlobalCandidates', 'todayExecutionPoolFor(nodes).filter(n => !n._overflow)');
+L.assertFnContains('MIT 候选与今日执行共享汇总池', 'heroGlobalCandidates', 'todayAggregatedPool(');
+L.assertFnContains('汇总池仍从各项目今日执行池取任务', 'todayAggregatedPool', 'todayExecutionPoolFor(');
+L.assertFnContains('MIT 仍排除溢出任务', 'heroGlobalCandidates', '&& !node._overflow');
 
 // ④ 多时段窗口
 L.assertFnContains('wfTimeWindows 读 wins 数组', 'wfTimeWindows', 'Array.isArray(cap.wins)');

@@ -1,11 +1,13 @@
-/* v8.10 行为冒烟：grabFn 提取真实函数 + stub 依赖后实跑。
+/* v8.10 行为冒烟：局部逻辑用 grabFn，存储边界用完整拼接脚本。
    覆盖：① setNodeDone 勾选/取消对称性（executionLog 回滚 + 出口统一 saveMeta）
    ② refreshTodayIfNeeded 跨午夜（TODAY 刷新 + 到期 planDate 转 time）
    ③ deleteTodayNode 统一走 deleteNode（跨流临时切换 + 根保护）
-   ④ reconcileRefsAfterRestore 清孤儿引用（脏才落盘）
-   ⑤ restoreSnapshot / importBackupText 页内确认取消与确认路径（async）
+   ④ 旧档只诊断并原样保留异常值和历史
+   ⑤ 目标树快照与完整备份：页内确认、严格校验、原子恢复
    运行：node scripts/checks/smoke-v810.cjs */
 const L = require('./lib.cjs');
+const { isDeepStrictEqual: deepEqual } = require('node:util');
+const { APP_SCRIPT_PARTS, readConcat } = require('../app-scripts.cjs');
 
 console.log('== v8.10 冒烟 ==');
 
@@ -151,143 +153,200 @@ const stubs6 = {
   state: {
     activeWorkflowId: 'wf1',
     workflows: [
-      { id: 'wf1', nodes: [{ id: 'r1' }, { id: 'a', parentId: 'r1' }] },
-      { id: 'wf2', nodes: [{ id: 'r2' }, { id: 'b', parentId: 'r2' }] },
+      { id: 'wf1', nodes: [{ id: 'r1' }, { id: 'a', parentId: 'r1', text: '任务甲' }] },
+      { id: 'wf2', nodes: [{ id: 'r2' }, { id: 'b', parentId: 'r2', text: '任务乙' }] },
     ],
   },
   workflowById: id => stubs6.state.workflows.find(w => w.id === id),
   switchWorkflow: id => { stubs6.__switches.push(id); stubs6.state.activeWorkflowId = id; },
-  deleteNode: id => { stubs6.__deleted.push(id); },
-  __switches: [], __deleted: [],
+  __switches: [],
 };
-const ctx6 = L.buildCtx(['deleteTodayNode'], stubs6);
+stubs6.state.nodes = stubs6.state.workflows[0].nodes;
+Object.assign(stubs6, {
+  save: () => true, afterChange() {}, purgeNodeRefs() {}, esc: s => s, showUndoToast() {},
+});
+const ctx6 = L.buildCtx(['captureFields', 'captureNodeRefs', 'deleteTodayNode', 'deleteNode'], stubs6);
 
 ctx6.deleteTodayNode('wf2', 'b');
 [
-  ['跨流删除 · 经 deleteNode 级联', stubs6.__deleted.join() === 'b'],
-  ['跨流删除 · 临时切到 wf2 再切回 wf1', stubs6.__switches.join() === 'wf2,wf1'],
-  ['跨流删除 · 当前流还原', stubs6.state.activeWorkflowId === 'wf1'],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, `switches=${stubs6.__switches} deleted=${stubs6.__deleted}`));
+  ['跨流删除 · 只删除指定项目的节点', stubs6.state.workflows[1].nodes.length === 1 && stubs6.state.nodes.length === 2],
+  ['跨流删除 · 不切换计划和项目筛选', stubs6.__switches.length === 0],
+  ['跨流删除 · 当前项目保留', stubs6.state.activeWorkflowId === 'wf1'],
+].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, `switches=${stubs6.__switches}`));
 
 ctx6.deleteTodayNode('wf1', 'a');
 [
-  ['同流删除 · 经 deleteNode', stubs6.__deleted.join() === 'b,a'],
-  ['同流删除 · 不触发切换', stubs6.__switches.join() === 'wf2,wf1'],
+  ['同流删除 · 经 deleteNode', stubs6.state.nodes.length === 1],
+  ['同流删除 · 不触发切换', stubs6.__switches.length === 0],
 ].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, `switches=${stubs6.__switches}`));
 
 ctx6.deleteTodayNode('wf1', 'r1');
 [
-  ['根保护 · 根节点不可删', stubs6.__deleted.join() === 'b,a'],
+  ['根保护 · 根节点不可删', stubs6.state.nodes[0]?.id === 'r1'],
 ].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name));
 
-// ---------- ④ F8：reconcileRefsAfterRestore 清孤儿 ----------
-const stubs8 = {
-  state: {
-    workflows: [
-      { id: 'wf1', nodes: [{ id: 'r' }, { id: 'live' }] },
-      { id: 'wf2', nodes: [{ id: 'x' }] },
-    ],
-    meta: {
-      weekPlans: { '2026-W48': { rocks: [
-        { wfId: 'wf1', nodeId: 'live', text: '活石头' },
-        { wfId: 'wf1', nodeId: 'dead', text: '节点没了' },
-        { wfId: 'wf3', nodeId: 'ghost', text: '流都没了' },
-      ] } },
-      tomorrowMit: { wfId: 'wf2', nodeId: 'gone', text: '死预选' },
-      habitStreaks: { 'wf1|live': { cur: 5 }, 'wf1|dead': { cur: 2 }, 'wf9|zzz': { cur: 1 } },
+// ---------- ④/⑤：沿用 flow-storage-boundaries 的隔离方式，仅替换浏览器边界 ----------
+const MAIN = 'goalfocus.workflows.v2', META = 'goalfocus.meta.v1', SNAP = 'goalfocus.snapshots.v1';
+const setupStorage = new Function('localStorage', 'notice', 'alert', 'let document;\n' + readConcat(APP_SCRIPT_PARTS) + `
+  document = {}; // 跳过页面初始化，但保留浏览器下的错误提示路径。
+  confirmModal = async () => { notice.confirms++; return notice.confirm; };
+  showToast = msg => notice.messages.push(msg);
+  afterChange = () => { notice.renders++; };
+  return { state, load, save, pushSnapshot, restoreSnapshot, importBackupText };
+`);
+function storageFixture(records) {
+  const disk = new Map(Object.entries(records).map(([k, v]) => [k, JSON.stringify(v)]));
+  const notice = { confirm: true, confirms: 0, renders: 0, writes: 0, messages: [] };
+  const app = setupStorage({
+    getItem: key => disk.get(key) ?? null,
+    setItem(key, value) {
+      if (notice.writes === notice.failAfterWrites) {
+        delete notice.failAfterWrites;
+        throw Error('测试：配额已满');
+      }
+      notice.writes++;
+      disk.set(key, String(value));
     },
-  },
-  ensureScoreMeta: () => {},
-  saveMeta: () => { stubs8.__saveMeta++; },
-  __saveMeta: 0,
-};
-const ctx8 = L.buildCtx(['reconcileRefsAfterRestore'], stubs8);
-const m8 = stubs8.state.meta;
-
-ctx8.reconcileRefsAfterRestore();
-[
-  ['清孤儿 · 活石头保留', m8.weekPlans['2026-W48'].rocks.length === 1 && m8.weekPlans['2026-W48'].rocks[0].nodeId === 'live'],
-  ['清孤儿 · 死节点/死流的石头移除', m8.weekPlans['2026-W48'].rocks.every(r => r.nodeId !== 'dead' && r.wfId !== 'wf3')],
-  ['清孤儿 · 明晚预选置空', m8.tomorrowMit === null],
-  ['清孤儿 · 活习惯保留（wf1|live）', m8.habitStreaks['wf1|live'] && m8.habitStreaks['wf1|live'].cur === 5],
-  ['清孤儿 · 死习惯移除', !m8.habitStreaks['wf1|dead'] && !m8.habitStreaks['wf9|zzz']],
-  ['清孤儿 · 有变更落盘一次', stubs8.__saveMeta === 1],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, JSON.stringify(m8).slice(0, 160)));
-
-ctx8.reconcileRefsAfterRestore();
-[
-  ['再跑一次 · 无孤儿不重复落盘', stubs8.__saveMeta === 1],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, 'saveMeta=' + stubs8.__saveMeta));
-
-// ---------- ⑤ F4/F7：restoreSnapshot + importBackupText 取消/确认路径 ----------
-const stubs7 = {
-  state: { workflows: [], activeWorkflowId: null, nodes: [], meta: {} },
-  listSnapshots: () => [{ at: 111, payload: '{"workflows":[]}' }],
-  parseWorkflowsJson: () => ({ workflows: [{ id: 'wfN', nodes: [{ id: 'nr' }] }] }),
-  confirmModal: () => Promise.resolve(stubs7.__confirm),
-  applyWorkflowsData: res => { stubs7.state.workflows = res.workflows; stubs7.__applied++; },
-  reconcileRefsAfterRestore: () => { stubs7.__reconciled++; },
-  save: () => {}, afterChange: () => { stubs7.__afterChange++; },
-  showToast: () => {},
-  __confirm: true, __applied: 0, __reconciled: 0, __afterChange: 0,
-};
-const ctx7 = L.buildCtx(['restoreSnapshot'], stubs7);
-
-stubs7.__confirm = false;
-await ctx7.restoreSnapshot(111);
-[
-  ['快照取消 · 不应用数据', stubs7.__applied === 0],
-  ['快照取消 · 不清引用不重渲染', stubs7.__reconciled === 0 && stubs7.__afterChange === 0],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name));
-
-stubs7.__confirm = true;
-await ctx7.restoreSnapshot(111);
-[
-  ['快照确认 · 数据已应用', stubs7.__applied === 1 && stubs7.state.workflows[0].id === 'wfN'],
-  ['快照确认 · 清孤儿引用（F8）', stubs7.__reconciled === 1],
-  ['快照确认 · 重渲染', stubs7.__afterChange === 1],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name));
-
-const stubs9 = {
-  state: { workflows: [], nodes: [], activeWorkflowId: null, meta: { habitStreaks: {} }, viewMode: 'sankey' },
-  confirmModal: () => Promise.resolve(stubs9.__confirm),
-  alert: () => {},
-  newWorkflowId: () => 'wf_new',
-  normalizeNode: n => n,
-  normalizeWorkflowMeta: () => {},
-  applyActiveWorkflow: () => { stubs9.state.nodes = stubs9.state.workflows[0].nodes; },
-  ensureWorkflows: () => {},
-  recomputeSchedule: () => {},
-  reconcileRefsAfterRestore: () => { stubs9.__reconciled++; },
-  save: () => { stubs9.__save++; },
-  saveMeta: () => { stubs9.__saveMeta++; },
-  afterChange: () => { stubs9.__afterChange++; },
-  __confirm: true, __reconciled: 0, __save: 0, __saveMeta: 0, __afterChange: 0,
-};
-const ctx9 = L.buildCtx(['importBackupText'], stubs9);
-// 真实备份格式：顶层 nodes（当前流节点数组，校验用）+ workflows + meta
-const backup = JSON.stringify({
-  nodes: [{ id: 'br', text: '备份根' }],
-  workflows: [{ id: 'wfB', name: '备份流', nodes: [{ id: 'br', text: '备份根' }] }],
-  meta: { habitStreaks: { 'wfB|br': { cur: 9 } } },
-  activeWorkflowId: 'wfB',
+    removeItem(key) { notice.writes++; disk.delete(key); },
+  }, notice, msg => notice.messages.push(msg));
+  return { ...app, disk, notice, read: key => JSON.parse(disk.get(key) ?? 'null') };
+}
+const report = (name, pass, detail) => pass ? L.ok(name) : L.bad(name, detail);
+const tree = (id, leaf) => ({
+  activeWorkflowId: id,
+  workflows: [{ id, name: '项目 ' + id, nodes: [
+    { id: 'r', parentId: null, text: '根' }, { id: leaf, parentId: 'r', text: leaf },
+  ] }],
 });
+const fullBackup = (target, meta) => ({
+  app: 'goalflow', version: 10, ...target, nodes: target.workflows[0].nodes, meta,
+});
+const view = f => JSON.stringify([f.state.workflows, f.state.activeWorkflowId, f.state.nodes, f.state.meta, f.state.viewMode]);
+const liveNode = f => f.state.nodes[1]?.id;
+const storedNode = f => f.read(MAIN)?.workflows[0]?.nodes[1]?.id;
 
-stubs9.__confirm = false;
-await ctx9.importBackupText(backup);
-[
-  ['备份取消 · 不落盘不应用', stubs9.__save === 0 && stubs9.state.workflows.length === 0],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name));
+const weekStart = new Date(NOW);
+weekStart.setDate(weekStart.getDate() - (weekStart.getDay() + 6) % 7);
+const wk = dkOf(weekStart);
+const oldTree = tree('wf1', 'live');
+oldTree.workflows[0].nodes[1].planDate = '2000-02-30T25:30';
+const oldMeta = {
+  weekPlans: { [wk]: { rocks: [
+    { wfId: 'wf1', nodeId: 'live', text: '活石头' },
+    { wfId: 'wf3', nodeId: 'ghost', text: '旧异常引用' },
+  ] } },
+  tomorrowMit: { forDate: dk, wfId: 'wf2', nodeId: 'gone', text: '旧预选' },
+  habitStreaks: { 'wf1|live': { cur: 5 }, 'wf1|dead': { cur: 2 }, 'wf9|zzz': { cur: 1 } },
+  planShare: { wf1: 40, wf3: 60 },
+  capacity: { wf3: { workdayHours: 2 }, globalWorkdayWins: [{ start: '08:00', mins: 60 }] },
+};
+const old = storageFixture({ [MAIN]: oldTree, [META]: oldMeta });
+const oldDisk = new Map(old.disk);
+old.load();
+report('旧档加载 · 报告异常计划与悬空引用', ['planDate', 'tomorrowMit', 'weekPlans'].every(field =>
+  old.notice.messages.some(msg => msg.includes(field))), old.notice.messages.join('；'));
+report('旧档加载 · 不改写任何存储键', old.notice.writes === 0 && deepEqual(old.disk, oldDisk));
+old.state.nodes[1].text = '合法编辑';
+old.state.meta.dayNotes[dk] = '合法记录';
+old.save();
+const oldSaved = old.read(META);
+report('旧档再次保存 · 原值与合法编辑共存', old.read(MAIN).workflows[0].nodes[1].planDate ===
+  oldTree.workflows[0].nodes[1].planDate && old.read(MAIN).workflows[0].nodes[1].text === '合法编辑' &&
+  oldSaved.dayNotes[dk] === '合法记录');
+report('旧档再次保存 · 保留周重点、预选、习惯历史和项目设置原值', Object.keys(oldMeta).every(k =>
+  deepEqual(oldSaved[k], oldMeta[k])), JSON.stringify(oldSaved));
 
-stubs9.__confirm = true;
-await ctx9.importBackupText(backup);
-[
-  ['备份确认 · 工作流恢复', stubs9.state.workflows.length === 1 && stubs9.state.workflows[0].id === 'wfB'],
-  ['备份确认 · meta 合并进来', stubs9.state.meta.habitStreaks['wfB|br'] && stubs9.state.meta.habitStreaks['wfB|br'].cur === 9],
-  ['备份确认 · 清孤儿引用（F8）', stubs9.__reconciled === 1],
-  ['备份确认 · saveMeta 落盘（F4：刷新不再读回旧 meta）', stubs9.__saveMeta >= 1],
-  ['备份确认 · 重渲染', stubs9.__afterChange === 1],
-].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, JSON.stringify(stubs9.state.meta).slice(0, 120)));
+const initialTree = tree('wf1', 'current');
+const initialMeta = {
+  tomorrowMit: { forDate: dk, wfId: 'wf1', nodeId: 'current' },
+  todayListPins: { [dk]: ['wf1|current', 'wf1|already-orphan'], '2020-01-02': ['wf1|current'] },
+  weekPlans: { [wk]: { rocks: [
+    { wfId: 'wf1', nodeId: 'current', text: '替换前存活' },
+    { wfId: 'wf1', nodeId: 'already-orphan', text: '替换前已悬空' },
+  ] } },
+  habitStreaks: { 'wf1|current': { cur: 3 } },
+  dayNotes: { [dk]: '原有记录' },
+};
+const target = tree('wf1', 'snapshot');
+const snap = storageFixture({ [MAIN]: initialTree, [META]: initialMeta, [SNAP]: [
+  { at: 111, payload: JSON.stringify(target) },
+  { at: 222, payload: JSON.stringify(fullBackup(target, {})) },
+] });
+snap.load();
+const snapView = view(snap), snapDisk = new Map(snap.disk);
+await snap.restoreSnapshot(222);
+report('快照拒绝完整备份 · 提示原因，不确认、不应用、不落盘', snap.notice.confirms === 0 &&
+  snap.notice.messages.some(msg => /快照.*完整备份/.test(msg)) && view(snap) === snapView &&
+  snap.notice.writes === 0 && deepEqual(snap.disk, snapDisk));
+snap.notice.confirm = false;
+await snap.restoreSnapshot(111);
+report('快照取消 · 询问一次，不改树、引用或存储，不重渲染', snap.notice.confirms === 1 &&
+  view(snap) === snapView && snap.notice.writes === 0 && deepEqual(snap.disk, snapDisk) && snap.notice.renders === 0);
+
+snap.notice.confirm = true;
+const snapRendersBefore = snap.notice.renders;
+await snap.restoreSnapshot(111);
+const snapSaved = snap.read(META);
+report('快照确认 · 目标树应用到内存与磁盘并重渲染', liveNode(snap) === 'snapshot' &&
+  storedNode(snap) === 'snapshot' && snap.notice.renders === snapRendersBefore + 1);
+report('快照确认 · 仅解除本次替换造成的活动悬空引用', snapSaved.tomorrowMit === null &&
+  deepEqual(snapSaved.todayListPins[dk], ['wf1|already-orphan']) &&
+  deepEqual(snapSaved.weekPlans[wk]?.rocks, [initialMeta.weekPlans[wk].rocks[1]]));
+report('快照确认 · 保留历史与当前记录', ['habitStreaks', 'dayNotes'].every(k => deepEqual(snapSaved[k], initialMeta[k])) &&
+  deepEqual(snapSaved.todayListPins['2020-01-02'], initialMeta.todayListPins['2020-01-02']));
+snap.pushSnapshot(true);
+const writtenSnapshot = JSON.parse(snap.read(SNAP)[0].payload);
+report('快照写出 · 只有目标树，没有完整备份字段', writtenSnapshot.activeWorkflowId === 'wf1' &&
+  writtenSnapshot.workflows[0].nodes[1].id === 'snapshot' && ['meta', 'nodes', 'version'].every(k => !(k in writtenSnapshot)));
+
+const imp = storageFixture({ [MAIN]: initialTree, [META]: { dayNotes: initialMeta.dayNotes } });
+imp.load();
+const importView = view(imp), importDisk = new Map(imp.disk);
+const backup = fullBackup(tree('wfB', 'br'), {
+  habitStreaks: { 'wfB|br': { cur: 9 } },
+  capacity: {
+    globalWorkdayWins: [{ start: '08:00', mins: 60 }],
+    globalWeekendWins: [{ start: '10:00', mins: 90 }],
+  },
+});
+for (const [label, invalid, reason] of [
+  ['镜像不一致', { ...backup, nodes: backup.nodes.map(n => ({ ...n, text: '不一致' })) }, /镜像.*不一致/],
+  ['meta 活动引用不存在', { ...backup, meta: { tomorrowMit: { forDate: dk, wfId: 'wfB', nodeId: 'gone' } } }, /tomorrowMit.*不存在/],
+]) {
+  const noticesBefore = imp.notice.messages.length;
+  await imp.importBackupText(JSON.stringify(invalid));
+  const notices = imp.notice.messages.slice(noticesBefore);
+  report('备份拒绝：' + label + ' · 提示原因，不确认、不应用、不落盘', imp.notice.confirms === 0 &&
+    notices.some(msg => reason.test(msg)) && view(imp) === importView &&
+    imp.notice.writes === 0 && deepEqual(imp.disk, importDisk), notices.join('；'));
+}
+
+const backupText = JSON.stringify(backup);
+imp.notice.confirm = false;
+await imp.importBackupText(backupText);
+report('备份取消 · 询问一次，内存与磁盘不变，不重渲染', imp.notice.confirms === 1 &&
+  view(imp) === importView && imp.notice.writes === 0 && deepEqual(imp.disk, importDisk) && imp.notice.renders === 0);
+
+imp.notice.confirm = true;
+const writesBeforeFailure = imp.notice.writes;
+imp.notice.failAfterWrites = writesBeforeFailure + 1; // 先写入一个键，再模拟中途失败；不绑定内部写入顺序。
+const noticesBeforeFailure = imp.notice.messages.length;
+await imp.importBackupText(backupText);
+report('备份落盘失败 · 回滚内存与全部存储键，不重渲染', view(imp) === importView &&
+  imp.notice.writes > writesBeforeFailure && deepEqual(imp.disk, importDisk) && imp.notice.renders === 0);
+const failureNotices = imp.notice.messages.slice(noticesBeforeFailure);
+report('备份落盘失败 · 展示错误，不提示已恢复', failureNotices.some(msg => /保存失败|写入失败/.test(msg)) &&
+  failureNotices.every(msg => !/已恢复/.test(msg)), failureNotices.join('；'));
+
+const importRendersBefore = imp.notice.renders;
+await imp.importBackupText(backupText);
+report('备份重试确认 · 新工作流与活动树一起生效并重渲染', imp.state.activeWorkflowId === 'wfB' &&
+  imp.read(MAIN).activeWorkflowId === 'wfB' && liveNode(imp) === 'br' && storedNode(imp) === 'br' &&
+  imp.notice.renders === importRendersBefore + 1);
+report('备份重试确认 · 新 meta 整体替换旧 meta 并落盘', [imp.state.meta, imp.read(META)].every(meta =>
+  deepEqual(meta.habitStreaks, backup.meta.habitStreaks) && !(dk in (meta.dayNotes || {}))));
+report('备份重试确认 · 工作日与周末全局时段不算孤儿项目', [imp.state.meta, imp.read(META)].every(meta =>
+  deepEqual(meta.capacity, backup.meta.capacity)));
 
 process.exit(L.summary('smoke-v810') ? 1 : 0);
 })().catch(e => { console.error(e && e.stack || e); process.exit(1); });

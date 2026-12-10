@@ -59,4 +59,10 @@ const yest = L.dkOf(L.daysAgo(1));
   L.eq('无置顶纯时间升序', ordered.map(e => e.node.id), ['a', 'b']);
 }
 
+{
+  const mk = (id, time) => ({ wfId: 'wf1', node: { id, time, slot: '', done: false, im: 3, ur: 3 } });
+  const ordered = app.sortTodayExecEntries([mk('ten', '10:00'), mk('nine', '9:00')], { pins: [] });
+  L.eq('9:00 先于 10:00（非字符串序）', ordered.map(e => e.node.id), ['nine', 'ten']);
+}
+
 process.exit(L.summary('unit-today-sort') ? 1 : 0);

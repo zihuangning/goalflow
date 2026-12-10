@@ -16,14 +16,13 @@ console.log('== v8.21 核查 ==');
 // ① 去掉今日摘要，并入顶栏
 L.assertNotContains('无 todayBrief 节点', 'id="todayBrief"', html);
 L.assertNotContains('无 renderTodayBrief', 'function renderTodayBrief');
-L.assertFnContains('顶栏问候', 'renderAppTitle', '早上好');
+L.assertFnContains('顶栏问候', 'renderAppTitle', 'todayGreetingText()');
 L.assertFnContains('顶栏待办文案', 'renderAppTitle', '待办 ${pending}');
 L.assertFnContains('顶栏已完成文案', 'renderAppTitle', '已完成 ${doneN}');
 L.assertFnContains('abMini 写问候', 'renderAppTitle', 'mbTitle.textContent = greet');
 L.assertContains('移动 ab-mini 问候样式', 'body[data-view="today"] .ab-mini b', mobile);
 
 // ② 设置扩充
-L.assertFnContains('设置外观主题', 'openSettingsModal', 'setTheme');
 L.assertFnContains('设置明暗', 'openSettingsModal', 'setMode');
 L.assertFnContains('设置默认番茄', 'openSettingsModal', 'setPomoOpts');
 L.assertFnContains('设置 AI Key', 'openSettingsModal', 'setApiKey');
@@ -44,10 +43,13 @@ L.assertFnContains('winsTotalHours', 'winsTotalHours', 'reduce');
 L.assertFnContains('设置工作日时段列表', 'openSettingsModal', 'setWdWinsList');
 L.assertFnContains('设置周末时段列表', 'openSettingsModal', 'setWeWinsList');
 L.assertFnContains('保存写 wins', 'openSettingsModal', 'globalWorkdayWins = wd');
-L.assertFnContains('派生小时同步', 'openSettingsModal', 'globalWorkdayHours = winsTotalHours(wd)');
+L.assertFnContains('派生小时同步', 'openSettingsModal', 'state.meta.capacity.globalWorkdayHours = wd.length ? winsTotalHours(wd) : 0');
 L.assertFnContains('容量读时段', 'globalCapacityHours', 'globalTimeWindows');
 L.assertFnContains('项目窗口回落全局', 'wfTimeWindows', 'globalTimeWindows');
-L.assertFnContains('孤儿键白名单含 wins', 'reconcileRefsAfterRestore', 'globalWorkdayWins');
+const globalCapacityKeys = L.APP_JS.match(/const STORAGE_GLOBAL_CAP = new Set\(\[([^\]]*)\]\)/)?.[1] || '';
+(['globalWorkdayWins', 'globalWeekendWins'].every(k => globalCapacityKeys.includes(`'${k}'`)) ? L.ok : L.bad)(
+  '全局容量白名单含工作日与周末 wins');
+L.assertFnContains('容量诊断排除全局键，不当成孤儿项目', 'inspectStoredMeta', "k !== 'capacity' || !STORAGE_GLOBAL_CAP.has(id)");
 L.assertFnContains('MIT 番茄读 prefs', 'renderTodayPanel', 'prefs.pomoMinutes');
 
 // 版本滚动

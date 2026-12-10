@@ -1,0 +1,186 @@
+﻿静态服 http://127.0.0.1:4205
+node : (node:71116) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to se
+curity vulnerabilities, as the arguments are not escaped, only concatenated.
+所在位置 行:1 字符: 38
++ ... ocation "e:\selfwork\goalflow"; node scripts/e2e/run.cjs 2>&1 | Out-F ...
++                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:71116) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 144 tests using 1 worker
+
+(node:92384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   1 [desktop] › gf-audit-v8-83.spec.cjs:85:3 › 深链接导航 › 直接访问 #/today → today 视图激活 (662ms)
+  ok   2 [desktop] › gf-audit-v8-83.spec.cjs:94:3 › 深链接导航 › 直接访问 #/plan → plan 视图激活 (611ms)
+  ok   3 [desktop] › gf-audit-v8-83.spec.cjs:101:3 › 深链接导航 › 直接访问 #/insights → insights 视图激活 (602ms)
+  ok   4 [desktop] › gf-audit-v8-83.spec.cjs:108:3 › 深链接导航 › 直接访问 #/history → history 视图激活 (544ms)
+  ok   5 [desktop] › gf-audit-v8-83.spec.cjs:115:3 › 深链接导航 › 直接访问 #/ai → ai 视图激活 (658ms)
+  ok   6 [desktop] › gf-audit-v8-83.spec.cjs:122:3 › 深链接导航 › 切换视图 → URL 更新 & 导航按钮高亮 (770ms)
+[Escape焦点还原] after-close focused: BUTTON#sideSettings
+  ok   7 [desktop] › gf-audit-v8-83.spec.cjs:157:3 › 键盘与焦点 › 设置弹窗 Escape 关闭 & 焦点不跑到 body (680ms)
+  ok   8 [desktop] › gf-audit-v8-83.spec.cjs:178:3 › 键盘与焦点 › 设置弹窗 Tab 陷阱：焦点不逃出弹窗 (976ms)
+  ok   9 [desktop] › gf-audit-v8-83.spec.cjs:220:3 › 键盘与焦点 › mh-x 关闭按钮键盘 Enter 生效 (961ms)
+  ok  10 [desktop] › gf-audit-v8-83.spec.cjs:233:3 › 键盘与焦点 › 全局快捷键 1→today / 2→plan / 3→insights (680ms)
+  ok  11 [desktop] › gf-audit-v8-83.spec.cjs:247:3 › 键盘与焦点 › 快捷键 / 打开全局搜索，Escape 关闭 (710ms)
+[mh-x 尺寸] w=39.2 h=39.2
+  ok  12 [desktop] › gf-audit-v8-83.spec.cjs:275:3 › 弹窗与抽屉 › mh-x 按钮点击区域 ≥ 36×36px（桌面设置弹窗） (1.2s)
+[modal-foot] justify-content: flow-end
+  ok  13 [desktop] › gf-audit-v8-83.spec.cjs:291:3 › 弹窗与抽屉 › 弹窗脚栏按钮靠右对齐（justify-content = flex-end） (747ms)
+  ok  14 [desktop] › gf-audit-v8-83.spec.cjs:303:3 › 弹窗与抽屉 › 点击遮罩背景关闭弹窗 (755ms)
+[弹窗滚动] modal-body overflow-y: auto
+  ok  15 [desktop] › gf-audit-v8-83.spec.cjs:319:3 › 弹窗与抽屉 › 弹窗内超长内容可滚动（modal-body overflow-y ≠ hidden） (884ms)
+  -   16 [desktop] › gf-audit-v8-83.spec.cjs:331:3 › 弹窗与抽屉 › 移动端：☰ 打开抽屉 / mh-x ≥ 36px
+  -   17 [desktop] › gf-audit-v8-83.spec.cjs:372:3 › 移动端导航与溢出 › 390px 今日视图：无水平溢出
+  -   18 [desktop] › gf-audit-v8-83.spec.cjs:383:3 › 移动端导航与溢出 › 底栏各 Tab 触控尺寸 ≥ 40px
+  -   19 [desktop] › gf-audit-v8-83.spec.cjs:401:3 › 移动端导航与溢出 › 底栏 Tab 点击切换视图有效
+  -   20 [desktop] › gf-audit-v8-83.spec.cjs:414:3 › 移动端导航与溢出 › 390px 洞察视图：无水平溢出
+  -   21 [desktop] › gf-audit-v8-83.spec.cjs:427:3 › 移动端导航与溢出 › 移动端今日任务行不超出视口右边
+  -   22 [desktop] › gf-audit-v8-83.spec.cjs:442:3 › 移动端导航与溢出 › 移动端 ⋯ 更多按钮触控尺寸 ≥ 40px
+  ok  23 [desktop] › gf-audit-v8-83.spec.cjs:471:3 › 实际可点击性 › confirmModal 是页内实现，不使用原生 window.confirm (537ms)
+  ok  24 [desktop] › gf-audit-v8-83.spec.cjs:488:3 › 实际可点击性 › 今日任务可从桌面清单或移动时间流完成并落盘 (809ms)
+[规划行操作] visible=true w=32.0
+  ok  25 [desktop] › gf-audit-v8-83.spec.cjs:514:3 › 实际可点击性 › 规划视图树节点行操作按钮可见（桌面 hover） (945ms)
+[顶栏进度] aria-label="null" title="叶子任务完成度" text="
+            进度
+          "
+  ok  26 [desktop] › gf-audit-v8-83.spec.cjs:535:3 › 实际可点击性 › 顶栏进度条芯片有 aria-label 或可访问文本 (536ms)
+[新建项目弹窗mh-x] w=39.5 h=39.5
+  ok  27 [desktop] › gf-audit-v8-83.spec.cjs:547:3 › 实际可点击性 › 规划视图：新建项目弹窗可用（点击关闭即可） (1.2s)
+  ok  28 [desktop] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/today → today 视图激活 (281ms)
+  ok  29 [desktop] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/plan → plan 视图激活 (314ms)
+  ok  30 [desktop] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/insights → insights 视图激活 (341ms)
+  ok  31 [desktop] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/history → history 视图激活 (365ms)
+  ok  32 [desktop] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/ai → ai 视图激活 (703ms)
+  ok  33 [desktop] › hash-nav-regression.spec.cjs:65:3 › 冷加载深链接（启动时路由） › 首次启动时，带日期的日历深链仍打开可见日历 (500ms)
+  ok  34 [desktop] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/plan 切换视图 (358ms)
+  ok  35 [desktop] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/insights 切换视图 (365ms)
+  ok  36 [desktop] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/history 切换视图 (426ms)
+  ok  37 [desktop] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/ai 切换视图 (764ms)
+  ok  38 [desktop] › hash-nav-regression.spec.cjs:109:3 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange 连续切换 plan → insights → today (439ms)
+  ok  39 [desktop] › hash-nav-regression.spec.cjs:122:3 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内日历和尺度深链保留片段、同步可见控件 (451ms)
+  ok  40 [desktop] › hash-nav-regression.spec.cjs:136:3 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → 未知 hash 保持当前视图 (710ms)
+  ok  41 [desktop] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/plan 从 today 切换到 plan (523ms)
+  ok  42 [desktop] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/insights 从 today 切换到 insights (342ms)
+  ok  43 [desktop] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/history 从 today 切换到 history (320ms)
+  ok  44 [desktop] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/ai 从 today 切换到 ai (675ms)
+  ok  45 [desktop] › storage-and-undo.spec.cjs:29:1 › 旧标签页改写或退出时不能覆盖新的主存档 (1.1s)
+  ok  46 [desktop] › storage-and-undo.spec.cjs:50:1 › 其他标签页只改记录，也会阻止用过期记录提交一棵新树 (579ms)
+  ok  47 [desktop] › storage-and-undo.spec.cjs:67:1 › 撤销只恢复删除的节点，保留其后已保存的其他编辑 (840ms)
+  ok  48 [desktop] › storage-and-undo.spec.cjs:79:1 › 收件箱转任务写入失败时保留原条目、不给撤销成功提示 (472ms)
+  ok  49 [desktop] › storage-and-undo.spec.cjs:96:1 › 周回顾写入失败仍保留草稿，取消时恢复焦点 (942ms)
+  ok  50 [desktop] › storage-and-undo.spec.cjs:111:1 › 基础设置写入失败不关窗，称呼仍可重试 (746ms)
+  ok  51 [desktop] › storage-and-undo.spec.cjs:123:1 › 快速捕捉写入失败时保留输入，不留未保存条目 (549ms)
+  ok  52 [desktop] › storage-and-undo.spec.cjs:135:1 › 跨项目采纳回顾行动失败时不切项目、不丢待采纳条目 (299ms)
+  ok  53 [desktop] › storage-and-undo.spec.cjs:152:1 › 换 MIT 写入失败时保留排期与原置顶，不显示已跳过 (373ms)
+  ok  54 [desktop] › storage-and-undo.spec.cjs:171:1 › AI 替换树写入失败时保留原树和关联，并且不显示成功结果 (526ms)
+  ok  55 [desktop] › storage-and-undo.spec.cjs:199:1 › 手工解析整树写入失败时保留旧树、置顶和文本草稿 (306ms)
+  ok  56 [desktop] › storage-and-undo.spec.cjs:216:1 › 归档「今日只看」的项目后，清单切到仍可执行的项目 (353ms)
+  ok  57 [desktop] › storage-and-undo.spec.cjs:233:1 › 唤醒补发迟到的提醒；同日重设后新时刻只响一次 (462ms)
+  ok  58 [desktop] › today-global-mit.spec.cjs:4:1 › global-mit：跨项目筛选、汇总专注与完成后对账 (651ms)
+  ok  59 [desktop] › today-global-mit.spec.cjs:50:1 › 晚总结：保持项目筛选时仍能预选另一个项目的同 ID 任务 (1.2s)
+  ok  60 [desktop] › today-global-mit.spec.cjs:72:1 › 执行行：重新渲染也不串到其他项目的同 ID 任务 (355ms)
+  ok  61 [desktop] › today-hub-full-pool.spec.cjs:72:3 › 今日汇总 hub · 全项目池 › 今日只看 wfA · 执行仅甲 · hub 合并排期仍含乙 09:30 (532ms)
+  ok  62 [desktop] › today-hub-full-pool.spec.cjs:94:3 › 今日汇总 hub · 全项目池 › hub 返回执行 · 过滤仍是 wfA · 顶栏 pthBackExec 可回 (710ms)
+  ok  63 [desktop] › today-schedule-order.spec.cjs:115:3 › 今日改时与行序 › 改 MIT 14:00→10:30 · 行序与多入口时间一致 · 刷新持久 (660ms)
+  ok  64 [desktop] › today-schedule-order.spec.cjs:157:3 › 今日改时与行序 › 在时间流改开始时间不依赖系统弹窗，也不重排其他任务 (1.2s)
+  ok  65 [desktop] › today-viewport.spec.cjs:87:3 › 今日页双视口 › 桃主题加载 (253ms)
+  -   66 [desktop] › today-viewport.spec.cjs:91:3 › 今日页双视口 › 底栏 · 点规划高亮规划（v8.64 navOn=name）
+  ok  67 [desktop] › today-viewport.spec.cjs:105:3 › 今日页双视口 › 导航壳 · 桌面顶栏 Tab vs 移动底栏 (267ms)
+  ok  68 [desktop] › today-viewport.spec.cjs:118:3 › 今日页双视口 › 今日汇总 hub ↔ 执行 内联切换 (565ms)
+  ok  69 [desktop] › today-viewport.spec.cjs:135:3 › 今日页双视口 › 顶栏全项目总览与桌面当前项目进度分开 (274ms)
+  -   70 [desktop] › today-viewport.spec.cjs:145:3 › 今日页双视口 › 移动 · 心情钮触控尺寸
+  ok  71 [desktop] › today-wf-rank-repack.spec.cjs:79:3 › 今日项目顺位 confirm › ▲ 乙项目 · 仅改顺序 → 时间不动 · 顺位 #1 (803ms)
+  ok  72 [desktop] › today-wf-rank-repack.spec.cjs:99:3 › 今日项目顺位 confirm › ▲ 乙项目 · 重新排程 → 顺位 #1 且两项目时刻均被重算 (890ms)
+(node:87624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  73 [mobile] › gf-audit-v8-83.spec.cjs:85:3 › 深链接导航 › 直接访问 #/today → today 视图激活 (885ms)
+  ok  74 [mobile] › gf-audit-v8-83.spec.cjs:94:3 › 深链接导航 › 直接访问 #/plan → plan 视图激活 (629ms)
+  ok  75 [mobile] › gf-audit-v8-83.spec.cjs:101:3 › 深链接导航 › 直接访问 #/insights → insights 视图激活 (851ms)
+  ok  76 [mobile] › gf-audit-v8-83.spec.cjs:108:3 › 深链接导航 › 直接访问 #/history → history 视图激活 (878ms)
+  ok  77 [mobile] › gf-audit-v8-83.spec.cjs:115:3 › 深链接导航 › 直接访问 #/ai → ai 视图激活 (658ms)
+  ok  78 [mobile] › gf-audit-v8-83.spec.cjs:122:3 › 深链接导航 › 切换视图 → URL 更新 & 导航按钮高亮 (658ms)
+  -   79 [mobile] › gf-audit-v8-83.spec.cjs:157:3 › 键盘与焦点 › 设置弹窗 Escape 关闭 & 焦点不跑到 body
+  -   80 [mobile] › gf-audit-v8-83.spec.cjs:178:3 › 键盘与焦点 › 设置弹窗 Tab 陷阱：焦点不逃出弹窗
+  -   81 [mobile] › gf-audit-v8-83.spec.cjs:220:3 › 键盘与焦点 › mh-x 关闭按钮键盘 Enter 生效
+  -   82 [mobile] › gf-audit-v8-83.spec.cjs:233:3 › 键盘与焦点 › 全局快捷键 1→today / 2→plan / 3→insights
+  -   83 [mobile] › gf-audit-v8-83.spec.cjs:247:3 › 键盘与焦点 › 快捷键 / 打开全局搜索，Escape 关闭
+  -   84 [mobile] › gf-audit-v8-83.spec.cjs:275:3 › 弹窗与抽屉 › mh-x 按钮点击区域 ≥ 36×36px（桌面设置弹窗）
+  -   85 [mobile] › gf-audit-v8-83.spec.cjs:291:3 › 弹窗与抽屉 › 弹窗脚栏按钮靠右对齐（justify-content = flex-end）
+  -   86 [mobile] › gf-audit-v8-83.spec.cjs:303:3 › 弹窗与抽屉 › 点击遮罩背景关闭弹窗
+  -   87 [mobile] › gf-audit-v8-83.spec.cjs:319:3 › 弹窗与抽屉 › 弹窗内超长内容可滚动（modal-body overflow-y ≠ hidden）
+[☰按钮] w=44.0 h=44.0
+[移动端mh-x] w=43.6 h=43.6
+  ok  88 [mobile] › gf-audit-v8-83.spec.cjs:331:3 › 弹窗与抽屉 › 移动端：☰ 打开抽屉 / mh-x ≥ 36px (1.3s)
+[水平溢出-今日] body=390 html=390 vw=390
+  ok  89 [mobile] › gf-audit-v8-83.spec.cjs:372:3 › 移动端导航与溢出 › 390px 今日视图：无水平溢出 (486ms)
+[底栏Tab数量] 4
+  [data-nav=today] w=76.4 h=46.5
+  [data-nav=plan] w=76.4 h=46.5
+  [data-nav=insights] w=76.4 h=46.5
+  [data-nav=ai] w=76.4 h=46.5
+  ok  90 [mobile] › gf-audit-v8-83.spec.cjs:383:3 › 移动端导航与溢出 › 底栏各 Tab 触控尺寸 ≥ 40px (532ms)
+  ok  91 [mobile] › gf-audit-v8-83.spec.cjs:401:3 › 移动端导航与溢出 › 底栏 Tab 点击切换视图有效 (929ms)
+[水平溢出-洞察] body=390 vw=390
+  ok  92 [mobile] › gf-audit-v8-83.spec.cjs:414:3 › 移动端导航与溢出 › 390px 洞察视图：无水平溢出 (1.0s)
+  ok  93 [mobile] › gf-audit-v8-83.spec.cjs:427:3 › 移动端导航与溢出 › 移动端今日任务行不超出视口右边 (600ms)
+  ok  94 [mobile] › gf-audit-v8-83.spec.cjs:442:3 › 移动端导航与溢出 › 移动端 ⋯ 更多按钮触控尺寸 ≥ 40px (516ms)
+  ok  95 [mobile] › gf-audit-v8-83.spec.cjs:471:3 › 实际可点击性 › confirmModal 是页内实现，不使用原生 window.confirm (592ms)
+  ok  96 [mobile] › gf-audit-v8-83.spec.cjs:488:3 › 实际可点击性 › 今日任务可从桌面清单或移动时间流完成并落盘 (1.1s)
+  -   97 [mobile] › gf-audit-v8-83.spec.cjs:514:3 › 实际可点击性 › 规划视图树节点行操作按钮可见（桌面 hover）
+[顶栏进度] aria-label="null" title="叶子任务完成度" text="
+            进度
+          "
+  ok  98 [mobile] › gf-audit-v8-83.spec.cjs:535:3 › 实际可点击性 › 顶栏进度条芯片有 aria-label 或可访问文本 (465ms)
+  -   99 [mobile] › gf-audit-v8-83.spec.cjs:547:3 › 实际可点击性 › 规划视图：新建项目弹窗可用（点击关闭即可）
+  ok 100 [mobile] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/today → today 视图激活 (298ms)
+  ok 101 [mobile] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/plan → plan 视图激活 (330ms)
+  ok 102 [mobile] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/insights → insights 视图激活 (377ms)
+  ok 103 [mobile] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/history → history 视图激活 (563ms)
+  ok 104 [mobile] › hash-nav-regression.spec.cjs:51:5 › 冷加载深链接（启动时路由） › 冷加载 #/ai → ai 视图激活 (692ms)
+  ok 105 [mobile] › hash-nav-regression.spec.cjs:65:3 › 冷加载深链接（启动时路由） › 首次启动时，带日期的日历深链仍打开可见日历 (417ms)
+  ok 106 [mobile] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/plan 切换视图 (342ms)
+  ok 107 [mobile] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/insights 切换视图 (376ms)
+  ok 108 [mobile] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/history 切换视图 (326ms)
+  ok 109 [mobile] › hash-nav-regression.spec.cjs:95:5 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → #/ai 切换视图 (413ms)
+  ok 110 [mobile] › hash-nav-regression.spec.cjs:109:3 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange 连续切换 plan → insights → today (477ms)
+  ok 111 [mobile] › hash-nav-regression.spec.cjs:122:3 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内日历和尺度深链保留片段、同步可见控件 (475ms)
+  ok 112 [mobile] › hash-nav-regression.spec.cjs:136:3 › 页内 hashchange 路由（v8.83+ 新监听器） › 页内 hashchange → 未知 hash 保持当前视图 (643ms)
+  ok 113 [mobile] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/plan 从 today 切换到 plan (345ms)
+  ok 114 [mobile] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/insights 从 today 切换到 insights (308ms)
+  ok 115 [mobile] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/history 从 today 切换到 history (262ms)
+  ok 116 [mobile] › hash-nav-regression.spec.cjs:162:5 › page.goto hash 导航（Playwright 路径） › goto index.html#/ai 从 today 切换到 ai (404ms)
+  ok 117 [mobile] › storage-and-undo.spec.cjs:29:1 › 旧标签页改写或退出时不能覆盖新的主存档 (1.1s)
+  ok 118 [mobile] › storage-and-undo.spec.cjs:50:1 › 其他标签页只改记录，也会阻止用过期记录提交一棵新树 (849ms)
+  ok 119 [mobile] › storage-and-undo.spec.cjs:67:1 › 撤销只恢复删除的节点，保留其后已保存的其他编辑 (1.0s)
+  ok 120 [mobile] › storage-and-undo.spec.cjs:79:1 › 收件箱转任务写入失败时保留原条目、不给撤销成功提示 (461ms)
+  ok 121 [mobile] › storage-and-undo.spec.cjs:96:1 › 周回顾写入失败仍保留草稿，取消时恢复焦点 (1.3s)
+  ok 122 [mobile] › storage-and-undo.spec.cjs:111:1 › 基础设置写入失败不关窗，称呼仍可重试 (568ms)
+  ok 123 [mobile] › storage-and-undo.spec.cjs:123:1 › 快速捕捉写入失败时保留输入，不留未保存条目 (503ms)
+  ok 124 [mobile] › storage-and-undo.spec.cjs:135:1 › 跨项目采纳回顾行动失败时不切项目、不丢待采纳条目 (379ms)
+  ok 125 [mobile] › storage-and-undo.spec.cjs:152:1 › 换 MIT 写入失败时保留排期与原置顶，不显示已跳过 (327ms)
+  ok 126 [mobile] › storage-and-undo.spec.cjs:171:1 › AI 替换树写入失败时保留原树和关联，并且不显示成功结果 (362ms)
+  ok 127 [mobile] › storage-and-undo.spec.cjs:199:1 › 手工解析整树写入失败时保留旧树、置顶和文本草稿 (382ms)
+  ok 128 [mobile] › storage-and-undo.spec.cjs:216:1 › 归档「今日只看」的项目后，清单切到仍可执行的项目 (544ms)
+  ok 129 [mobile] › storage-and-undo.spec.cjs:233:1 › 唤醒补发迟到的提醒；同日重设后新时刻只响一次 (514ms)
+  ok 130 [mobile] › today-global-mit.spec.cjs:4:1 › global-mit：跨项目筛选、汇总专注与完成后对账 (1.4s)
+  ok 131 [mobile] › today-global-mit.spec.cjs:50:1 › 晚总结：保持项目筛选时仍能预选另一个项目的同 ID 任务 (1.5s)
+  ok 132 [mobile] › today-global-mit.spec.cjs:72:1 › 执行行：重新渲染也不串到其他项目的同 ID 任务 (462ms)
+  ok 133 [mobile] › today-hub-full-pool.spec.cjs:72:3 › 今日汇总 hub · 全项目池 › 今日只看 wfA · 执行仅甲 · hub 合并排期仍含乙 09:30 (956ms)
+  ok 134 [mobile] › today-hub-full-pool.spec.cjs:94:3 › 今日汇总 hub · 全项目池 › hub 返回执行 · 过滤仍是 wfA · 顶栏 pthBackExec 可回 (1.6s)
+  ok 135 [mobile] › today-schedule-order.spec.cjs:115:3 › 今日改时与行序 › 改 MIT 14:00→10:30 · 行序与多入口时间一致 · 刷新持久 (534ms)
+  ok 136 [mobile] › today-schedule-order.spec.cjs:157:3 › 今日改时与行序 › 在时间流改开始时间不依赖系统弹窗，也不重排其他任务 (1.1s)
+  ok 137 [mobile] › today-viewport.spec.cjs:87:3 › 今日页双视口 › 桃主题加载 (409ms)
+  ok 138 [mobile] › today-viewport.spec.cjs:91:3 › 今日页双视口 › 底栏 · 点规划高亮规划（v8.64 navOn=name） (433ms)
+  ok 139 [mobile] › today-viewport.spec.cjs:105:3 › 今日页双视口 › 导航壳 · 桌面顶栏 Tab vs 移动底栏 (238ms)
+  ok 140 [mobile] › today-viewport.spec.cjs:118:3 › 今日页双视口 › 今日汇总 hub ↔ 执行 内联切换 (1.1s)
+  ok 141 [mobile] › today-viewport.spec.cjs:135:3 › 今日页双视口 › 顶栏全项目总览与桌面当前项目进度分开 (369ms)
+  ok 142 [mobile] › today-viewport.spec.cjs:145:3 › 今日页双视口 › 移动 · 心情钮触控尺寸 (428ms)
+  ok 143 [mobile] › today-wf-rank-repack.spec.cjs:79:3 › 今日项目顺位 confirm › ▲ 乙项目 · 仅改顺序 → 时间不动 · 顺位 #1 (1.2s)
+  ok 144 [mobile] › today-wf-rank-repack.spec.cjs:99:3 › 今日项目顺位 confirm › ▲ 乙项目 · 重新排程 → 顺位 #1 且两项目时刻均被重算 (1.1s)
+
+  20 skipped
+  124 passed (1.6m)
+✓ E2E 今日双视口通过

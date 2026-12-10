@@ -18,7 +18,7 @@ L.assertFnContains('模板走 AI 分解（带 fallbackTpl）', 'openWorkflowMeta
 L.assertFnContains('模板自带具体时间才直接套用', 'openWorkflowMetaModal', 'if (templateHasSchedule(tpl)) { applyWorkflowTemplate(tpl, meta); return; }');
 L.assertFnContains('autoDecomposeGoal 第三参 opts', 'autoDecomposeGoal', 'opts = opts || {}');
 L.assertFnContains('失败回落模板（silent 不双弹窗）', 'autoDecomposeGoal', "applyWorkflowTemplate(opts.fallbackTpl, projectMeta, { silent: true })");
-L.assertFnContains('applyWorkflowTemplate 支持 silent', 'applyWorkflowTemplate', 'opts.silent');
+L.assertFnContains('applyWorkflowTemplate 支持 silent', 'applyWorkflowTemplate', 'opts?.silent');
 
 // ② anchorD 归一化
 L.assertFnContains('insertAITasks 字符串 anchor 归一化', 'insertAITasks', 'anchorD instanceof Date');

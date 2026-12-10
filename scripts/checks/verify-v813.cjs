@@ -30,14 +30,32 @@ L.assertFnNotContains('finishPomo 不再回渲英雄卡', 'finishPomo', 'renderH
 
 // ② topId 裁定归一
 L.assertContains('VIEW_GROUP today 以 syncTop 开头', 'today: () => [syncTop, renderFocus');
-L.assertFnContains('syncTop 仍用全局候选', 'syncTop', 'heroGlobalCandidates()');
+L.assertFnContains('syncTop 仍用全局候选', 'syncTop', 'heroGlobalCandidates(schedulePool)');
+L.assertFnContains('今日面板先用全局池裁定 MIT', 'renderTodayPanel', 'syncTop(poolFull)');
 
 // ③ 番茄启动器承接
 L.assertContains('MIT 区时长下拉', 'id="pomoLen"');
 // v8.21: 默认番茄走 prefs.pomoMinutes，option 带条件 selected —— 锁文案片段
 L.assertContains('90′ 深潜选项保留（v8.17 起带「深潜」中文）', '🌊 90′ 深潜');
 L.assertContains('MIT 番茄 option value=90', 'option value="90"', L.APP_JS);
-L.assertFnContains('行内 🍅 读下拉时长', 'bindTodayPanel', "getElementById('pomoLen')");
+{
+  const control = { value: '90' };
+  const button = { dataset: { wf: 'other', pomo: 'n2' } };
+  const root = {
+    querySelector: sel => sel === '#pomoLen' ? control : null,
+    querySelectorAll: sel => sel === '[data-pomo]' ? [button] : [],
+  };
+  let actual;
+  const ctx = L.buildCtx(['bindTodayPanel', 'startTaskFocus'], {
+    document: { getElementById: id => id === 'pomoLen' ? control : null, querySelector: root.querySelector },
+    state: { activeWorkflowId: 'current', meta: { prefs: { pomoMinutes: 50 } } },
+    startPomo: (minutes, opts) => { actual = [minutes, opts && opts.wfId, opts && opts.nodeId]; },
+  });
+  ctx.bindTodayPanel(root);
+  if (button.onclick) button.onclick();
+  (actual && actual[0] === 90 && actual[1] === 'other' && actual[2] === 'n2' ? L.ok : L.bad)(
+    '行内 🍅 读下拉时长并传任务双键', `期望 [90,"other","n2"]，得到 ${JSON.stringify(actual)}`);
+}
 L.assertFnNotContains('行内 🍅 不再写死 25', 'bindTodayPanel', 'startPomo(25)');
 L.assertContains('🍅 按钮提示时长来源', '时长取 MIT 区下拉');
 
@@ -57,7 +75,8 @@ L.assertFnContains('pickNextTopId 排除 MIT 自身', 'pickNextTopId', 'excludeI
 L.assertFnContains('pickNextTopId 按算法分取最高', 'pickNextTopId', 'focusScore(n)');
 L.assertFnContains('todayRowHtml 支持 nextTop 选项', 'todayRowHtml', "opts.nextTop ? 'next-top'");
 L.assertFnContains('todayRowHtml ② 徽章', 'todayRowHtml', 'next-top-badge');
-L.assertFnContains('renderTodayPanel 计算 nextTopId', 'renderTodayPanel', 'pickNextTopId(inPool, mitId)');
+L.assertFnContains('计算次重要时只排除池内的 MIT', 'renderTodayPanel', 'pickNextTopId(inPool, inPool.some(isMitEntry) ? mitId : null)');
+L.assertFnContains('清单 MIT 匹配项目和节点双键', 'renderTodayPanel', 'ent.wfId === mitEntry.wfId && ent.node.id === mitId');
 // v8.23: nextTop 经 opts 对象传入（兼 listPinned）
 L.assertFnContains('renderTodayPanel 行传 nextTop', 'renderTodayPanel', 'opts.nextTop = true');
 

@@ -14,7 +14,9 @@ const features = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/featur
 console.log('== v8.8 核查 ==');
 
 // ① 提到今天 + 自动排时间 + 撤回
-L.assertFnContains('nextFreeTimeToday 存在（跨项目收集占用）', 'nextFreeTimeToday', '(state.workflows || []).forEach');
+L.assertFnContains('空闲排程在所有活跃项目中查占用', 'nextFreeTimeToday', 'activeWorkflows()');
+L.assertFnContains('查看排期只补缺，不移动已有计划', 'todaySchedulePoolAll', 'preserveExisting: true');
+L.assertFnContains('时间流读取实际排期顺序', 'todayTimelineStreamEntries', 'return todayMergedScheduleEntries(pool);');
 L.assertFnContains('nextFreeTimeToday 用项目窗口', 'nextFreeTimeToday', 'wfTimeWindows(wfId)');
 L.assertFnContains('nextFreeTimeToday 块间 10 分钟缓冲', 'nextFreeTimeToday', 'be + 10');
 L.assertFnContains('nextFreeTimeToday 不排过去时间', 'nextFreeTimeToday', 'Math.max(ws, nowM)');
@@ -24,12 +26,13 @@ L.assertFnContains('promoteNodeToToday 撤回 toast', 'promoteNodeToToday', 'sho
 L.assertFnContains('promoteNodeToToday 撤回恢复快照', 'promoteNodeToToday', 'Object.assign(n, snap)');
 L.assertFnContains('promoteNodeToToday 窗口满提示', 'promoteNodeToToday', '今日窗口已满，未自动排时间');
 L.assertFnContains('clarifyInbox 备选也自动排时间', 'clarifyInbox', 'nextFreeTimeToday(targetWf');
-L.assertFnContains('clarifyInbox 撤回=移除叶子+回待澄清', 'clarifyInbox', "it.status = 'inbox'; it.clarifiedAt = null;");
+L.assertFnContains('clarifyInbox 撤回恢复原条目', 'clarifyInbox', 'rollbackItem()');
+L.assertFnContains('clarifyInbox 树和条目一起提交', 'clarifyInbox', 'if (!save())');
 
 // ② 删除项目同步清理（v8.9 起抽成 purgeWorkflowRefs 与 clearAll 共用）
 L.assertFnContains('deleteWorkflow 调共用清理', 'deleteWorkflow', 'purgeWorkflowRefs(id)');
-L.assertFnContains('清理本周大石头 rocks', 'purgeWorkflowRefs', 'wp[wk].rocks = wp[wk].rocks.filter(r => r.wfId !== wfId)');
-L.assertFnContains('清理 pendingActions', 'purgeWorkflowRefs', 'state.meta.pendingActions.filter(a => a.wfId !== wfId)');
+L.assertFnContains('按项目清理本周重点', 'purgeWorkflowRefs', 'rocks.filter(r => !r || r.wfId !== wfId)');
+L.assertFnContains('只清理被删项目待确认的行动', 'purgeWorkflowRefs', "a.wfId !== wfId || a.status !== 'pending'");
 L.assertFnContains('清理 tomorrowMit', 'purgeWorkflowRefs', 'delete state.meta.tomorrowMit');
 L.assertFnContains('清理 planShare', 'purgeWorkflowRefs', 'delete state.meta.planShare[wfId]');
 L.assertFnContains('清理 capacity', 'purgeWorkflowRefs', 'delete state.meta.capacity[wfId]');

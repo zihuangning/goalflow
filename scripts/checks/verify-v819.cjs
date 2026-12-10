@@ -19,11 +19,11 @@ console.log('== v8.19 核查 ==');
 L.assertNotContains('抽屉不再重复视图组', 'class="slabel d-only">视图', html);
 L.assertContains('rail 仍有今日入口', 'data-nav="today"', html);
 // v8.20: 顶部去仪式后，抽屉仪式改常显（不再 d-only）
-L.assertContains('抽屉仪式常显', 'class="slabel">仪式', html);
+L.assertContains('抽屉每日节奏常显', 'class="slabel">每日节奏', html);
 L.assertContains('侧栏晨计划常显', 'class="si" id="sideMorning"', html);
 L.assertNotContains('顶栏不再有 btnProjects', 'id="btnProjects"', html);
 L.assertContains('明暗进 tb-drop', 'id="modeToggle"', html);
-L.assertContains('主题区 d-only', 'class="topbar-theme d-only"', html);
+L.assertContains('明暗切换在顶栏', 'id="modeToggle"', html);
 L.assertContains('layout 移动藏 d-only', '.d-only{display:none !important;}', layout);
 
 // ② 行操作减负

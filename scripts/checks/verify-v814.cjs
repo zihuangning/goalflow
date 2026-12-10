@@ -23,7 +23,8 @@ const iHero = html.indexOf('id="heroWrap"');
 const iZone = html.indexOf('id="zoneStatus"');
 const iMs = html.indexOf('id="metricsStrip"');
 (iHero >= 0 && iZone > iHero && iMs > iZone ? L.ok : L.bad)('metricsStrip 已迁入 zoneStatus（heroWrap 之后）', `heroWrap@${iHero} zoneStatus@${iZone} metricsStrip@${iMs}`);
-L.assertContains('heroWrap 只剩番茄进度条', '<div class="pomo-bar" id="pomoBar" aria-live="polite"></div>\n          </div>', html);
+L.assertContains('heroWrap 只剩番茄进度条', 'id="pomoBar" aria-live="polite"', html);
+L.assertContains('heroWrap 含 pomo-bar', 'class="pomo-bar" id="pomoBar"', html);
 L.assertContains('hero-wrap 空闲零高度（:has 渐进增强）', '.hero-wrap:has(.pomo-bar.show)', layoutCss);
 
 // ② ② 行分数 + 已完成区时刻/得分

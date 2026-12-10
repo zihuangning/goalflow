@@ -246,6 +246,12 @@ function parseAIStart(raw) {
 }
 function hmToMin(hm) { const p = String(hm || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
 function minToHm(mins) { mins = Math.round(mins); return pad2(clamp(Math.floor(mins / 60), 0, 23)) + ':' + pad2(clamp(mins % 60, 0, 59)); }
+/* v8.81：计划开始时间比较（9:00 须早于 10:00，禁止字符串 localeCompare） */
+function compareHm(a, b) {
+  const ma = hmToMin(a), mb = hmToMin(b);
+  if (isFinite(ma) && isFinite(mb) && ma !== mb) return ma - mb;
+  return String(a || '').localeCompare(String(b || ''));
+}
 /* v8.2: 项目「每日可安排窗口」支持多段（meta.capacity[wfId].wins:[{start,mins}]）；
    兼容旧 winStart/winEnd。返回 [{start,end,mins}]；
    v8.21: 项目未设 → 回落全局空闲时段；仍空 = 调用方按全天可排处理。 */
@@ -278,23 +284,30 @@ function wfStarted(wf) {
   if (isNaN(sd.getTime())) return true;
   return sd.getTime() <= today0().getTime();
 }
-/* v7.9: 全局英雄卡候选 —— 跨全部「已开始+未归档」项目，保证今日行动里
-   从任何项目进入看到的「当下最重要」都相同（不再随当前项目切换而变）。
-   v8.2: 候选池与今日清单同源（todayExecutionPoolFor）—— 原先只走 buildView('day')，
-   会漏掉 daysLeft<=1 / 逾期 / time到期 等非 day 尺度叶子（表现为「清单第一项没当选 MIT」）。 */
-function heroGlobalCandidates() {
-  ensureWorkflows(); flushActiveWorkflow();
-  const out = [];
-  workflowsOrderedForToday().forEach(wf => {
-    if (todayWfFilterBlocks(wf.id)) return;  // v8.48: 今日视图过滤（不随 switchWorkflow 变）
-    if (!wfStarted(wf)) return;
-    const nodes = wf.nodes || [];
-    if (!nodes.length) return;
-    todayExecutionPoolFor(nodes).filter(n => !n._overflow).forEach(n => out.push({ node: n, wfId: wf.id, wfName: wf.name || '' }));
-  });
-  out.sort((a, b) => focusScore(b.node) - focusScore(a.node) || b.node.im - a.node.im
-    || ((a.node.daysLeft == null ? 999 : a.node.daysLeft) - (b.node.daysLeft == null ? 999 : b.node.daysLeft)));
-  return out;
+/* 候选与全项目时间流共享预算与范围；“今日只看”不能改变这个集合。 */
+function heroGlobalCandidates(pool) {
+  return (pool || todayAggregatedPool({ respectFilter: false }))
+    .filter(({ node }) => isSchedulableExecLeaf(node) && !node._overflow)
+    .sort((a, b) => focusScore(b.node) - focusScore(a.node)
+      || (b.node.im || 0) - (a.node.im || 0)
+      || String(a.wfId).localeCompare(String(b.wfId))
+      || String(a.node.id).localeCompare(String(b.node.id)));
+}
+function setGlobalMitPin(wfId, nodeId) {
+  flushActiveWorkflow();
+  const previous = state.workflows.map(w => [w.id, w.topPin]);
+  state.workflows.forEach(w => { w.topPin = w.id === wfId ? nodeId : null; });
+  state.topPin = (workflowById(state.activeWorkflowId) || {}).topPin || null;
+  return () => {
+    flushActiveWorkflow();
+    if (state.workflows.some(w => (w.topPin || null) !== (w.id === wfId ? nodeId : null))) return;
+    previous.forEach(([id, pin]) => {
+      const w = workflowById(id);
+      if (w) w.topPin = pin && nodeInWorkflow(id, pin) ? pin : null;
+    });
+    const active = workflowById(state.activeWorkflowId);
+    state.topPin = (active && active.topPin) || null;
+  };
 }
 function weekCap() {
   const c = capacitySettings();
@@ -574,6 +587,37 @@ function ensureScoreMeta() {
   // v8.60：旅程提示关闭态（不入 prefs，避免被误当功能开关）
   if (!state.meta.journey || typeof state.meta.journey !== 'object') state.meta.journey = {};
 }
+const GOALFLOW_DEVICE_ID_KEY = 'goalflow.deviceId';
+const SYNC_SCHEMA_VERSION = 1;
+function newDeviceId() {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return 'gf-' + crypto.randomUUID();
+  } catch (e) { /* ignore */ }
+  return 'gf-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+function ensureDeviceId() {
+  const id = localStorage.getItem(GOALFLOW_DEVICE_ID_KEY);
+  return id && id.length >= 8 ? id : newDeviceId();
+}
+function ensureSyncMeta() {
+  if (!state.meta) state.meta = {};
+  const previous = state.meta.sync;
+  const s = previous && typeof previous === 'object' && !Array.isArray(previous) ? { ...previous } : {};
+  if (s.schemaVersion == null) s.schemaVersion = SYNC_SCHEMA_VERSION;
+  if (!s.deviceId) s.deviceId = '';
+  if (s.revision == null || !Number.isFinite(+s.revision)) s.revision = 0;
+  if (s.updatedAt == null) s.updatedAt = '';
+  return state.meta.sync = s;
+}
+function bumpSyncRevision() {
+  const deviceId = ensureDeviceId();
+  const s = ensureSyncMeta();
+  s.revision = (Math.floor(+(s.revision) || 0)) + 1;
+  s.updatedAt = new Date().toISOString();
+  s.deviceId = deviceId;
+  s.schemaVersion = SYNC_SCHEMA_VERSION;
+  return s.revision;
+}
 
 function ensureJourneyMeta() {
   ensureScoreMeta();
@@ -690,32 +734,43 @@ function scorePomoItem(n, minutes) {
   const tag = m >= 90 ? '深潜' : (m >= 50 ? '长专注' : '专注');
   return { score: clamp(Math.round(s), 0, 40), reason: `完整${tag} ${m}′${n ? ` · 重要${n.im || 3}` : ''}` };
 }
-function appendScore(n, kind, extra) {
+function appendScore(n, kind, extra, wfId = extra?.wfId ?? state.activeWorkflowId, persist = true) {
   if (!n) return;
   ensureScoreMeta();
   const dk = dateKey();
   const log = state.meta.scoreLog[dk] || { entries: [] };
-  const sc = kind === 'pomo' ? scorePomoItem(n, (extra && extra.minutes) || 25) : scoreDoneItem(n);
-  log.entries.push({ t: Date.now(), kind, nodeId: n.id, text: n.text, wfId: state.activeWorkflowId || '', score: sc.score, reason: sc.reason });
+  const minutes = Number(extra?.minutes) > 0 && Number.isFinite(Number(extra.minutes)) ? Number(extra.minutes) : 25;
+  const sc = kind === 'pomo' ? scorePomoItem(n, minutes) : scoreDoneItem(n);
+  const entry = { t: Date.now(), kind, nodeId: n.id, text: n.text, wfId: wfId || '', score: sc.score, reason: sc.reason };
+  if (kind === 'pomo') entry.minutes = minutes;
+  log.entries.push(entry);
   state.meta.scoreLog[dk] = log;
-  saveMeta();
+  if (persist) saveMeta();
 }
-function removeTodayScore(nodeId, kind) {
+function removeTodayScore(nodeId, kind, wfId = state.activeWorkflowId, persist = true) {
+  if (!wfId) return;
   ensureScoreMeta();
   const dk = dateKey();
   const log = state.meta.scoreLog[dk];
-  if (!log) return;
-  log.entries = log.entries.filter(e => !(e.nodeId === nodeId && e.kind === kind));
-  saveMeta();
+  if (!log || !Array.isArray(log.entries)) return;
+  for (let i = log.entries.length - 1; i >= 0; i--) {
+    const e = log.entries[i];
+    if (!e || e.nodeId !== nodeId || e.kind !== kind || e.wfId !== wfId) continue;
+    log.entries.splice(i, 1);
+    if (persist) saveMeta();
+    break;
+  }
 }
-/* v8.14: 「✅ 今日已完成」行的单项得分——从当日 scoreLog 倒序找该节点最新一条 done 记录（pomo 不算）。
+/* 「✅ 今日已完成」行：按项目、节点倒序找最新 done 评分，旧无归属记录不归给任何项目。
    纯函数：entry 需含 nodeId（executionLog 条目）；dayScoreLog = state.meta.scoreLog[dk]（可空）。
    返回 {score, reason} 或 null（找不到/脏数据安全）。 */
 function scoreOfDoneEntry(entry, dayScoreLog) {
   if (!entry || !entry.nodeId || !dayScoreLog || !Array.isArray(dayScoreLog.entries)) return null;
   for (let i = dayScoreLog.entries.length - 1; i >= 0; i--) {
     const e = dayScoreLog.entries[i];
-    if (e && e.kind === 'done' && e.nodeId === entry.nodeId) return { score: e.score, reason: e.reason || '' };
+    if (e && e.kind === 'done' && e.nodeId === entry.nodeId && (e.wfId || '') === (entry.wfId || '')) {
+      return { score: e.score, reason: e.reason || '' };
+    }
   }
   return null;
 }
@@ -723,52 +778,63 @@ function scoreOfDoneEntry(entry, dayScoreLog) {
 function summarizeScoreEntries(entries) {
   entries = entries || [];
   const total = entries.reduce((a, e) => a + (e.score || 0), 0);
-  const pomos = entries.filter(e => e.kind === 'pomo').length;
+  const sessions = entries.filter(e => e.kind === 'pomo');
   const dones = entries.filter(e => e.kind === 'done').length;
-  return { total, count: dones, pomos, focusMin: pomos * 25, entries, grade: scoreGrade(total) };
+  const focusMin = sessions.reduce((sum, e) => sum + (Number.isFinite(+e.minutes) && +e.minutes > 0 ? +e.minutes : 25), 0);
+  return { total, count: dones, pomos: sessions.length, focusMin, entries, grade: scoreGrade(total) };
 }
 function scoreForDk(dk) {
   ensureScoreMeta();
   return summarizeScoreEntries((state.meta.scoreLog[dk] || { entries: [] }).entries);
 }
 function todayScore() { return scoreForDk(dateKey()); }
-function setNodeDone(n, checked) {
+function setNodeDone(n, checked, wfId = state.activeWorkflowId, persist = true) {
+  const active = wfId === state.activeWorkflowId;
+  const nodes = active ? state.nodes : workflowById(wfId)?.nodes;
+  if (!n || !nodes || (!active && !nodes.includes(n))) return false;
+  const wasDropped = n.dropped;
   if (checked && isRecurringTask(n)) {
     if (n.estimateMinutes && n.actualMinutes == null) n.actualMinutes = n.estimateMinutes;
     bumpDailyCompletion();
-    appendExecutionLog(state.activeWorkflowId, n);
-    appendScore(n, 'done');
+    appendExecutionLog(wfId, n);
+    appendScore(n, 'done', null, wfId, persist);
     n.lastRecDone = dateKey();
     if (n.recurrence.type === 'interval') n.recurrence.anchorDate = dateKey(addDays(today0(), n.recurrence.interval || 1));
     n.done = false; n.doneAt = null;
-    return;
+    return true;
   }
   n.done = !!checked;
   n.doneAt = checked ? Date.now() : null;
+  if (wasDropped) n.dropped = false;
   if (checked) {
     if (n.estimateMinutes && n.actualMinutes == null) n.actualMinutes = n.estimateMinutes;
-    if (state.topId && isUnderTopNode(n, state.topId)) n.touchedAt = Date.now();
-    const chain = goldChainIds(state.topId);
-    if (chain.has(n.id)) n.touchedAt = Date.now();
-    getCachedTree(state.nodes);
+    if ((state.topWfId || state.activeWorkflowId) === wfId && state.topId) {
+      if (active) {
+        if (isUnderTopNode(n, state.topId) || goldChainIds(state.topId).has(n.id)) n.touchedAt = Date.now();
+      } else if (ancestorChainIds(nodes, n.id).has(state.topId) || ancestorChainIds(nodes, state.topId).has(n.id)) {
+        n.touchedAt = Date.now();
+      }
+    }
+    getCachedTree(nodes);
     const isLeaf = n.parentId && n._children.length === 0;
     if (isLeaf) {
       bumpDailyCompletion();
       if ((n.recur || n.role === 'habit' || n.role === 'KR') && n.targetNum > 0 && !(n.timesPerWeek > 0)) n.targetDone = (n.targetDone || 0) + 1;
-      appendExecutionLog(state.activeWorkflowId, n);
-      appendScore(n, 'done');
-      updateHabitStreak(n, state.activeWorkflowId, true);
-      logHabitCheck(n, state.activeWorkflowId, true);
+      appendExecutionLog(wfId, n);
+      appendScore(n, 'done', null, wfId, persist);
+      updateHabitStreak(n, wfId, true);
+      logHabitCheck(n, wfId, true);
     }
-  } else {
-    removeTodayScore(n.id, 'done');
-    removeExecutionLogEntry(n.id);
-    updateHabitStreak(n, state.activeWorkflowId, false);
-    logHabitCheck(n, state.activeWorkflowId, false);
+  } else if (!wasDropped) {
+    removeTodayScore(n.id, 'done', wfId, persist);
+    removeExecutionLogEntry(n.id, wfId);
+    updateHabitStreak(n, wfId, false);
+    logHabitCheck(n, wfId, false);
   }
   // v8.10: 统一在出口落盘 meta —— 此前 updateHabitStreak/logHabitCheck 写在 appendScore/removeTodayScore
   // 内部的 saveMeta 之后，调用方又只 save()，习惯打卡的连续天数与强度日志刷新页面即回滚。
-  saveMeta();
+  if (persist) saveMeta();
+  return true;
 }
 function category(im, ur) {
   if (im >= 4 && ur >= 4) return CAT.now;
@@ -1220,17 +1286,28 @@ function lastLLMError() { return _llmLastError; }
 async function callLLM(system, user) {
   _llmLastError = '';
   const key = getLLMKey(); if (!key) { _llmLastError = '未配置 API Key'; return null; }
+  let controller, timer;
   try {
+    controller = new AbortController();
+    timer = setTimeout(() => controller.abort(), 30000);
     const r = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      signal: controller.signal,
       body: JSON.stringify({ model: 'deepseek-v4-flash', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.7 })
     });
     if (!r.ok) {
+      const knownError = r.status === 401 ? 'API Key 无效或已过期（401）'
+        : r.status === 402 ? 'DeepSeek 账户余额不足 / 额度已用尽（402）'
+          : r.status === 429 ? '触发限流，请稍后再试（429）' : '';
+      if (knownError) {
+        controller.abort();
+        _llmLastError = knownError;
+        return null;
+      }
       let msg = '';
-      try { const ej = await r.json(); msg = (ej && ej.error && (ej.error.message || ej.error.code)) || ''; } catch (e) { }
-      if (r.status === 401) _llmLastError = 'API Key 无效或已过期（401）';
-      else if (r.status === 402 || /balance|quota|余额|insufficient/i.test(msg)) _llmLastError = 'DeepSeek 账户余额不足 / 额度已用尽（402）';
-      else if (r.status === 429) _llmLastError = '触发限流，请稍后再试（429）';
+      try { const ej = await r.json(); msg = (ej && ej.error && (ej.error.message || ej.error.code)) || ''; }
+      catch (e) { if (controller.signal.aborted) throw e; }
+      if (/balance|quota|余额|insufficient/i.test(msg)) _llmLastError = 'DeepSeek 账户余额不足 / 额度已用尽（402）';
       else _llmLastError = `HTTP ${r.status}${msg ? '：' + msg : ''}`;
       return null;
     }
@@ -1238,7 +1315,10 @@ async function callLLM(system, user) {
     const content = d.choices && d.choices[0] && d.choices[0].message.content;
     if (!content) { _llmLastError = 'AI 返回了空内容'; return null; }
     return content;
-  } catch (e) { _llmLastError = '网络异常：' + (e && e.message || e); return null; }
+  } catch (e) {
+    _llmLastError = controller?.signal.aborted ? 'AI 请求超时（30 秒），请重试' : '网络异常：' + (e && e.message || e);
+    return null;
+  } finally { clearTimeout(timer); }
 }
 
 /* ============ v7.8 AI 排期上下文 ============ */
@@ -1258,6 +1338,26 @@ function aiEndTime(start, mins) {
   let t = clamp(+p[0], 0, 23) * 60 + clamp(+p[1], 0, 59) + (Math.round(+mins || 0));
   t = ((t % 1440) + 1440) % 1440;
   return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60);
+}
+function renderAIDecomposeResultBox(box, parsed) {
+  if (!box || !parsed?.tasks?.length) return;
+  const leaves = parsed.tasks.filter(t => !t.children || !t.children.length);
+  const schedRows = leaves.filter(t => t.date && t.start).slice(0, 6).map(t =>
+    `<div class="ai-sched-row"><span class="ai-sched-when">${esc(String(t.date).slice(5))} ${esc(t.start)}–${esc(aiEndTime(t.start, t.duration || t.estimate || 30))}</span><b>${esc((t.text || '').slice(0, 28))}</b></div>`).join('');
+  const habitCount = leaves.filter(t => t.everyday).length;
+  box.innerHTML = `<div class="ai-success">
+    <div>✅ AI 已生成 ${parsed.tasks.length} 个子任务${schedRows ? '，已排好具体时间' : ''}${habitCount ? `（含 ${habitCount} 个每日习惯）` : ''}</div>
+    ${schedRows ? `<div class="ai-sched-preview">${schedRows}${leaves.filter(t => t.date && t.start).length > 6 ? '<div class="ai-sched-more">…更多见任务树</div>' : ''}</div>` : ''}
+    <div class="ai-actions">
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" onclick="switchView('plan')">📋 查看任务树</button>
+      <button type="button" class="gf-btn gf-btn--sm" onclick="switchView('today')">☀ 今日行动</button>
+    </div>
+  </div>`;
+}
+function renderAIDecomposeInlineError(box, message, rawSnippet) {
+  if (!box) return;
+  const extra = rawSnippet ? `<br><small style="opacity:.75">返回片段已记入 AI 使用历史。</small>` : '';
+  box.innerHTML = `<div class="ai-error">❌ ${esc(message)}${message.includes('格式') || message.includes('JSON') ? '' : ''}<br><small style="opacity:.75">💡 失败详情已记入下方「AI 使用历史」，可随时回看。</small>${extra}</div>`;
 }
 function aiScheduleContext() {
   ensureWorkflows(); flushActiveWorkflow();
@@ -1418,6 +1518,8 @@ const AI_DECOMPOSE_SYSTEM = `你是资深的目标拆解与日程排期专家。
 async function aiDecompose(nodeId) {
   const n = byId(nodeId);
   if (!n) return;
+  const wfId = state.activeWorkflowId;
+  const startText = n.text;
   const wp = weekPlanFeasibility();
   const user = buildAIDecomposeInput(n.text) + `
 本项目本周已安排：${fmtHours(wp.projEst)} 小时；本周剩余可用约 ${fmtHours(Math.max(0, wp.cap - wp.est))} 小时。`;
@@ -1427,6 +1529,10 @@ async function aiDecompose(nodeId) {
 
   const result = await callLLM(AI_DECOMPOSE_SYSTEM, user);
   loadingToast.remove();
+  if (state.activeWorkflowId !== wfId || byId(nodeId) !== n || n.text !== startText) {
+    showToast('项目或目标已变化，未应用 AI 结果；请重新发起拆解');
+    return;
+  }
 
   if (!result) {
     // AI 不可用，显示降级引导（v7.9: 带上具体失败原因——没额度/key无效要明说）
@@ -1439,11 +1545,11 @@ async function aiDecompose(nodeId) {
     const jsonMatch = result.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('No JSON found');
     const parsed = JSON.parse(jsonMatch[0]);
-    if (!parsed.tasks || !Array.isArray(parsed.tasks)) throw new Error('Invalid format');
+    if (!Array.isArray(parsed.tasks) || !parsed.tasks.length) throw new Error('AI 没有产出可应用的子任务');
 
-    // 生成子任务
-    insertAITasks(nodeId, parsed.tasks);
-    showToast(`✅ AI 已生成 ${parsed.tasks.length} 个子任务`);
+    // 生成子任务（v8.84: 检查返回值，保存失败时 insertAITasks 已显示错误提示，此处不再重复）
+    const inserted = insertAITasks(nodeId, parsed.tasks);
+    if (inserted === false) return;
   } catch (e) {
     console.error('AI decompose parse error:', e);
     showDecomposeGuide(n);
@@ -1458,16 +1564,27 @@ function aiDeadlineAnchor() {
   return today0();
 }
 
-function insertAITasks(parentId, tasks, anchor, _collected) {
-  const parent = byId(parentId);
-  if (!parent) return;
+function validAITaskBatch(tasks) {
+  const validTasks = rows => Array.isArray(rows) && rows.every(t =>
+    t && typeof t.text === 'string' && t.text.trim() && (t.children == null || validTasks(t.children)));
+  return validTasks(tasks) && tasks.length > 0;
+}
+
+function insertAITasks(parentId, tasks, anchor, _collected, _nodes) {
+  const nodes = _nodes || state.nodes.slice();
+  const idx = nodes.findIndex(n => n.id === parentId);
+  const parent = nodes[idx];
+  if (!parent) return false;
+  if (!_collected && !validAITaskBatch(tasks)) {
+    showToast('AI 未返回有效任务，未修改目标树');
+    return false;
+  }
   const collected = _collected || [];  // v8.2: 收集全批新节点（含递归子层），最外层统一兜底排期
   // v8.6 修复：anchor 常是 'YYYY-MM-DD' 字符串（autoDecomposeGoal/btnAIDecompose/模板都传字符串），
   // 不归一化会让 backfillAISchedule 的 anchorD.getTime() 抛 TypeError（以前项目没填开始日期才没暴露）
   let anchorD = anchor || aiDeadlineAnchor();
   if (!(anchorD instanceof Date)) { const d = new Date(anchorD); anchorD = isNaN(d.getTime()) ? today0() : d; }
-  const idx = state.nodes.findIndex(n => n.id === parentId);
-  let maxId = state.nodes.reduce((m, n) => Math.max(m, +(n.id || 'n0').slice(1) || 0), 0);
+  let maxId = nodes.reduce((m, n) => Math.max(m, +(n.id || 'n0').slice(1) || 0), 0);
 
   const newNodes = tasks.map(t => {
     const isLeaf = !t.children || !t.children.length;
@@ -1523,33 +1640,39 @@ function insertAITasks(parentId, tasks, anchor, _collected) {
   });
 
   collected.push(...newNodes);
-  state.nodes.splice(idx + 1, 0, ...newNodes);
+  nodes.splice(idx + 1, 0, ...newNodes);
 
   // v7.2: 递归插入子任务
   newNodes.forEach((node, i) => {
     const taskDef = tasks[i];
     if (taskDef.children && Array.isArray(taskDef.children) && taskDef.children.length > 0) {
-      insertAITasks(node.id, taskDef.children, anchorD, collected);
+      insertAITasks(node.id, taskDef.children, anchorD, collected, nodes);
     }
   });
 
   // v8.2: 最外层统一兜底排期 —— LLM 常只给第一个叶子 start，其余缺 date/start 的本地补齐
   // v8.3 修复：保存/超支提醒/成功提醒只在最外层执行一次（递归调用时 _collected 存在，跳过），
-  // 否则每个含 children 的节点都会触发一次 warnIfOverCapacity → alert 排队，用户要点多次确定
+  // 否则每个含 children 的节点都会重复保存并发提示。
   if (!_collected) {
     backfillAISchedule(collected, anchorD);
-
-    recomputeSchedule(state.nodes);
-    save();
-    afterChange();
-    warnIfOverCapacity(`AI 为「${parent.text.slice(0, 18)}」生成的 ${collected.length} 个子任务`);
-
-    // v7.6: 显示成功提醒
-    // v8.7: 「已加入今日清单」只数真正挂了 time 的叶子——planDate 排到未来的叶子当天才进清单
-    const leafCount = collected.filter(n => n.time).length;
-    if (leafCount > 0) {
-      showTodayAlarm(`✅ AI 已生成 ${collected.length} 个任务，其中 ${leafCount} 个叶子任务已加入今日行动清单`, 'success');
+    for (const n of collected) if (n.time && !n.timeDk) stampNodeTimeDk(n);
+    const snapshot = state.nodes;
+    state.nodes = nodes;
+    if (!save()) {
+      state.nodes = snapshot;
+      showToast('任务生成保存失败，已恢复');
+      return false;
     }
+    afterChange();
+    if (warnIfOverCapacity(`AI 为「${parent.text.slice(0, 18)}」生成的 ${collected.length} 个子任务`)) return true;
+
+    // 排到今天不代表进入容量内执行区，只统计本批已有今日时刻的叶子。
+    const parents = new Set(collected.map(n => n.parentId));
+    const leafCount = collected.filter(n => n.time && !parents.has(n.id)).length;
+    const success = `✅ 已生成 ${collected.length} 个任务`;
+    if (leafCount > 0) showTodayAlarm(`${success}，其中 ${leafCount} 个叶子任务已排到今天`, 'success');
+    else showToast(success);
+    return true;
   }
 }
 
@@ -1846,7 +1969,8 @@ function showAIErrorModal(reason, rawSnippet, opts) {
 }
 
 async function autoDecomposeGoal(goalText, projectMeta, opts) {
-  opts = opts || {};  // v8.6: { fallbackTpl } —— 模板创建的项目 AI 失败时自动回落模板任务树
+  opts = opts || {};  // v8.6: { fallbackTpl }；v8.88: { skill, timePrefText, timeBudget, resultBox, via }
+  const resultBox = opts.resultBox || null;
   const hasKey = !!getLLMKey();
 
   if (!hasKey) {
@@ -1860,47 +1984,65 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
     projectName: projectMeta.name || '新项目',
     startDate: projectMeta.startDate || '未设置',
     endDate: projectMeta.endDate || '未设置',
+    timePrefText: opts.timePrefText,
   });
+  const skill = opts.skill || AI_DECOMPOSE_SYSTEM;
 
+  const requestWfId = state.activeWorkflowId;
+  const requestTree = JSON.stringify(serializeNodes(state.nodes));
   const overlay = showAIOverlay('🤖 AI 正在分解目标...');
-  const result = await callLLM(AI_DECOMPOSE_SYSTEM, aiContext);
+  if (resultBox) resultBox.innerHTML = '<div class="ai-loading">🤖 AI 正在分解目标...</div>';
+  const result = await callLLM(skill, aiContext);
   overlay.remove();
+  if (state.activeWorkflowId !== requestWfId || !workflowById(requestWfId)
+      || JSON.stringify(serializeNodes(state.nodes)) !== requestTree) {
+    const staleMsg = '项目或目标已变化，未应用 AI 结果；请重新发起拆解。';
+    if (resultBox) resultBox.textContent = staleMsg;
+    showToast(staleMsg);
+    return;
+  }
 
   // v8.4：新建项目流程也写 AI 使用历史（此前只有 AI 视图写）——「分解失败后哪儿能看到报错」的答案统一在 AI 视图历史里
   const historyEntry = {
     timestamp: Date.now(),
     projectName: projectMeta.name || '新项目',
     projectPeriod: projectMeta.startDate ? `${projectMeta.startDate} ~ ${projectMeta.endDate || '未设置'}` : '未设置',
-    timeBudget: '',
-    timePreference: '',
+    timeBudget: opts.timeBudget || '',
+    timePreference: opts.timePreference || opts.timePrefText || '',
     goal: goalText,
     success: false,
     taskCount: 0,
     tasks: [],
     error: null,
-    via: 'create',
+    via: opts.via || 'create',
   };
 
   // v7.9: 失败（没额度/key无效/格式错）→ 回滚刚创建的空项目，明确告知原因，不留垃圾项目
   // v8.5: 失败改弹窗展示（toast 6 秒消失看不见）；v8.6: 模板项目失败自动回落模板任务树
-  const failAndRollback = (reason) => {
+  const failAndRollback = (reason, keepProject = false) => {
     historyEntry.error = reason;
     if (!historyEntry.rawSnippet && result) historyEntry.rawSnippet = String(result).slice(0, 300);
     try { addAIHistoryEntry(historyEntry); renderAIHistory(); } catch (e) { }
+    if (resultBox) {
+      renderAIDecomposeInlineError(resultBox, reason, historyEntry.rawSnippet);
+      return;
+    }
     // v8.6：模板兜底——AI 失败不删项目，直接用模板任务树（用户已选模板=接受这套骨架）
-    if (opts.fallbackTpl) {
-      applyWorkflowTemplate(opts.fallbackTpl, projectMeta, { silent: true });
-      showAIErrorModal(reason, historyEntry.rawSnippet, { fallbackTpl: opts.fallbackTpl });
+    if (opts.fallbackTpl && !keepProject) {
+      const applied = applyWorkflowTemplate(opts.fallbackTpl, projectMeta, { silent: true });
+      showAIErrorModal(reason, historyEntry.rawSnippet, { fallbackTpl: applied ? opts.fallbackTpl : null });
       return;
     }
     const wf = workflowById(state.activeWorkflowId);
     let cancelled = false;
-    if (wf && !(wf.nodes || []).length && state.workflows.length > 1) {
+    if (!keepProject && wf && !(wf.nodes || []).length && state.workflows.length > 1) {
+      const rollback = stageWorkflowRemoval(wf.id);
+      purgeWorkflowRefs(wf.id);
       state.workflows = state.workflows.filter(x => x.id !== wf.id);
       state.activeWorkflowId = state.workflows[0].id;
       applyActiveWorkflow();
-      save(); afterChange();
-      cancelled = wf.name;
+      if (save()) { afterChange(); cancelled = wf.name; }
+      else rollback();
     }
     showAIErrorModal(reason, historyEntry.rawSnippet, { cancelledProject: cancelled });
     switchView('plan');
@@ -1911,7 +2053,7 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
       const jsonMatch = result.match(/\{[\s\S]*\}/);
       if (!jsonMatch) throw new Error('AI 未返回有效 JSON（目标可能无法分解，请描述得更具体）');
       const parsed = JSON.parse(jsonMatch[0]);
-      if (!parsed.tasks || !Array.isArray(parsed.tasks) || !parsed.tasks.length) throw new Error('AI 未能从该目标拆出任务——请把目标描述得更具体可衡量');
+      if (!validAITaskBatch(parsed.tasks)) throw new Error('AI 没有返回有效的任务树，请把目标描述得更具体可衡量');
 
       // 生成根节点
       const rootNode = newNode({
@@ -1922,17 +2064,13 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
         scale: 'month',
         source: 'ai-decompose'
       });
-      // v8.9: 防御——当前流若有旧树，整树替换前清旧引用（新建流为空集 no-op）
-      purgeCurrentTreeRefs();
-      state.nodes = [rootNode];
       // v7.7: 用统一入口写期限（旧写法把 Date 直接塞字段、没有 daysLeft/overdue，树里显示「无期限」）
       setNodeDeadline(rootNode, projectMeta.endDate, projectMeta.startDate);
 
-      // 插入 AI 生成的子任务
-      insertAITasks(rootNode.id, parsed.tasks, projectMeta.startDate);
-
-      save();
-      afterChange();
+      if (!replaceTreeWithAITasks(rootNode, parsed.tasks, projectMeta.startDate)) {
+        failAndRollback('AI 任务未保存，原项目仍保留，请重试', true);
+        return;
+      }
       historyEntry.success = true;
       historyEntry.taskCount = parsed.tasks.length;
       historyEntry.tasks = parsed.tasks.map(t => ({
@@ -1941,6 +2079,7 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
         everyday: !!t.everyday, timeSlot: t.timeSlot,
       }));
       try { addAIHistoryEntry(historyEntry); renderAIHistory(); } catch (e) { }
+      if (resultBox) renderAIDecomposeResultBox(resultBox, parsed);
       // v8.5：成功后弹窗展示真实排期结果 + 今日安排（替代原 toast+静默跳转）
       showAIResultModal(rootNode.id, { title: '✅ AI 分解完成' });
     } catch (e) {
@@ -2097,16 +2236,17 @@ function appendExecutionLog(wfId, n, patch) {
 /* v8.10: 取消勾选的对称回滚 —— 删掉今日执行记录里该节点最新一条，计数同步回退。
    此前 executionLog 只增不减：取消勾选后「✅今日已完成」/顶栏 X/Y/时间审计/planVsActual 全部虚报
    （scoreLog 一侧早有 removeTodayScore 对称回滚，executionLog 没有对应物）。 */
-function removeExecutionLogEntry(nodeId) {
-  if (!state.meta || !state.meta.executionLog) return;
+function removeExecutionLogEntry(nodeId, wfId = state.activeWorkflowId) {
+  if (!wfId || !state.meta || !state.meta.executionLog) return;
   const dk = dateKey();
   const dayLog = state.meta.executionLog[dk];
   if (!dayLog || !Array.isArray(dayLog.entries)) return;
   for (let i = dayLog.entries.length - 1; i >= 0; i--) {
-    if (dayLog.entries[i].nodeId !== nodeId) continue;
+    const entry = dayLog.entries[i];
+    if (!entry || entry.nodeId !== nodeId || entry.wfId !== wfId) continue;
     const en = dayLog.entries.splice(i, 1)[0];
     const key = en.wfId || '_';
-    dayLog.byWorkflow[key] = Math.max(0, (dayLog.byWorkflow[key] || 1) - 1);
+    if (dayLog.byWorkflow) dayLog.byWorkflow[key] = Math.max(0, (dayLog.byWorkflow[key] || 1) - 1);
     dayLog.completedCount = Math.max(0, (dayLog.completedCount || 1) - 1);
     if (state.meta.dailyCompletions && (state.meta.dailyCompletions[dk] || 0) > 0) state.meta.dailyCompletions[dk]--;
     break; // 只回滚最新一条（同一天可能勾了取消再勾）
@@ -2300,7 +2440,7 @@ function flushActiveWorkflow() {
   if (!w) return;
   // state.nodes 即当前流的引用，不再拷贝——任何修改直接落在 wf.nodes 上
   if (w.nodes !== state.nodes) w.nodes = state.nodes;
-  w.topId = state.topId;
+  if (!state.topWfId || state.topWfId === w.id) w.topId = state.topId;
   w.topPin = state.topPin;
 }
 function applyActiveWorkflow() {
@@ -2309,6 +2449,7 @@ function applyActiveWorkflow() {
   if (!w) return;
   state.nodes = w.nodes || [];
   state.topId = w.topId || null;
+  state.topWfId = state.topId ? w.id : null;
   state.topPin = w.topPin || null;
   if (state.nodes.length) recomputeSchedule(state.nodes);
 }
@@ -2363,12 +2504,21 @@ function updateWorkflowMeta(id, meta) {
 function activeWorkflows() { return (state.workflows || []).filter(w => !w.archived); }
 /* v8.48: 今日视图项目过滤（与 activeWorkflowId 解耦——点项目卡片只过滤展示，不改排期预算顺序） */
 function todayWfFilterId() {
+  const actives = activeWorkflows();
   try {
     const v = localStorage.getItem('goalflow.todayWfFilter');
-    if (v) return v;
+    if (v && actives.some(w => w.id === v)) return v;
   } catch (e) { }
-  // v8.72：今日行动默认只看当前编辑项目（无「全部项目」展示态）
-  return state.activeWorkflowId || '';
+  // v8.72：今日行动默认只看当前编辑项目（无「全部项目」展示态）；若当前项目已归档则选首个活跃项目
+  if (actives.some(w => w.id === state.activeWorkflowId)) return state.activeWorkflowId;
+  return (actives[0] && actives[0].id) || '';
+}
+// 只在完整读档或确实提交归档后清理；渲染期间即使有临时默认项目也不得删已保存的筛选。
+function reconcileTodayWfFilter() {
+  try {
+    const v = localStorage.getItem('goalflow.todayWfFilter');
+    if (v && !activeWorkflows().some(w => w.id === v)) clearTodayWfFilter();
+  } catch (e) { }
 }
 function setTodayWfFilter(wfId) {
   if (!wfId) return;
@@ -2434,14 +2584,29 @@ function isWorkflowComplete(w) {
 function archiveWorkflow(id) {
   const w = workflowById(id);
   if (!w) return;
-  if (!isWorkflowComplete(w)) { alert('该项目叶子尚未全部完成，暂不能归档。'); return; }
+  if (!isWorkflowComplete(w)) { showToast('该项目叶子尚未全部完成，暂不能归档。'); return; }
+  // v8.84: 事务快照——保存成功前不庆祝，失败则回退归档状态
+  const prevArchived = w.archived;
+  const prevArchivedAt = w.archivedAt;
+  const prevActiveId = state.activeWorkflowId;
   w.archived = true;
   w.archivedAt = Date.now();
+  let switched = false;
   if (state.activeWorkflowId === id) {
     const next = (state.workflows || []).find(x => !x.archived && x.id !== id);
-    if (next) { state.activeWorkflowId = next.id; applyActiveWorkflow(); }
+    if (next) { state.activeWorkflowId = next.id; applyActiveWorkflow(); switched = true; }
   }
-  save(); afterChange();
+  if (!save()) {
+    // 保存失败：回滚归档状态
+    w.archived = prevArchived;
+    w.archivedAt = prevArchivedAt;
+    if (switched) { state.activeWorkflowId = prevActiveId; applyActiveWorkflow(); }
+    afterChange();
+    showToast('归档保存失败，已恢复原状态');
+    return;
+  }
+  reconcileTodayWfFilter();
+  afterChange();
   openArchiveCelebrate(w);
 }
 function unarchiveWorkflow(id) {
@@ -2549,13 +2714,11 @@ function applyWorkflowTemplate(tpl, meta, opts) {
     scale: 'month',
     source: 'template'
   });
-  // v8.9: 防御——当前流若有旧树，整树替换前清旧引用（新建流为空集 no-op）
-  purgeCurrentTreeRefs();
-  state.nodes = [root];
   setNodeDeadline(root, meta.endDate, meta.startDate);
-  insertAITasks(root.id, tpl.tasks, meta.startDate);
+  if (!replaceTreeWithAITasks(root, tpl.tasks, meta.startDate)) return false;
   // v8.5：模板生成后同样弹窗展示排期结果（替代原 toast+静默跳转）
-  if (!opts || !opts.silent) showAIResultModal(root.id, { title: `${tpl.icon} 模板已应用：${tpl.name}` });
+  if (!opts?.silent) showAIResultModal(root.id, { title: `${tpl.icon} 模板已应用：${tpl.name}` });
+  return true;
 }
 /* v8.8: 页内确认弹窗（Promise<boolean>）—— 替代原生 confirm。
    根因：部分 WebView/嵌入浏览器（微信 H5、未实现 JsConfirm 的 Android WebView、kiosk 模式）
@@ -3335,6 +3498,8 @@ function removeWizardNodes(root) {
   });
   // v8.9: 向导重生成删子树不走 deleteNode → 级联清引用（大石头/预选/打卡可能指向被再生节点）
   purgeNodeRefs(state.activeWorkflowId, doomed);
+  const wf = workflowById(state.activeWorkflowId);
+  if (wf) wf.nodes = keep;
   state.nodes = keep;
   saveMeta();
   return before - keep.length;
@@ -3375,19 +3540,39 @@ function nodeInWorkflow(wfId, nodeId) {
 }
 function setNodeDoneInWorkflow(wfId, nodeId, checked) {
   const w = workflowById(wfId);
-  if (!w) return;
-  const n = w.nodes && w.nodes.find(x => x.id === nodeId);
-  if (!n) return;
-  // state.nodes 已是当前流引用；跨流勾选时临时切过去再切回
-  const bakWf = state.activeWorkflowId;
-  if (wfId !== state.activeWorkflowId) switchWorkflow(wfId);
-  setNodeDone(n, checked);
-  if (wfId !== bakWf) switchWorkflow(bakWf);
-  save();
+  const n = w?.nodes?.find(x => x.id === nodeId);
+  if (!n) { showToast('任务或所属项目已不存在'); return false; }
+  ensureScoreMeta();
+  const dk = dateKey();
+  const undo = [];
+  // 只暂存这次完成会改的字段和日志槽，失败还原原对象；不复制或迁移其他旧记录。
+  const stage = (owner, key) => {
+    const existed = Object.prototype.hasOwnProperty.call(owner, key);
+    const value = owner[key];
+    if (value && typeof value === 'object') owner[key] = JSON.parse(JSON.stringify(value));
+    undo.push(() => { if (existed) owner[key] = value; else delete owner[key]; });
+  };
+  for (const key of ['done', 'doneAt', 'dropped', 'actualMinutes', 'touchedAt', 'targetDone', 'lastRecDone', 'recurrence']) stage(n, key);
+  for (const key of ['dailyCompletions', 'executionLog', 'scoreLog', 'habitStreaks']) {
+    const map = state.meta[key];
+    if (map) stage(map, key === 'habitStreaks' ? nodeHabitKey(n, wfId) : dk);
+    else stage(state.meta, key);
+  }
+  try {
+    if (!setNodeDone(n, checked, wfId, false) || save() === false) {
+      undo.forEach(revert => revert());
+      return false;
+    }
+  } catch (e) {
+    undo.forEach(revert => revert());
+    storageSaveError(e);
+    return false;
+  }
   // v8.45：完成文案可能命中其他习惯的触发线索 → 标记已触发并提示
   if (checked && n && n.text) {
     try { fireHabitAnchorsFromText(n.text); } catch (e) { }
   }
+  return true;
 }
 /* ============ v8.45 习惯触发线索（习惯叠加）真实生效 ============ */
 function normalizeAnchorCue(s) {
@@ -3554,12 +3739,17 @@ function ensureTodayTimeResolved(pool) {
   if (r.changed) save();
   return r;
 }
-function requestAlarmPermission() {
+async function requestAlarmPermission() {
   // v6.2 移动端/微信内：无桌面通知 API，静默降级（页面内弹窗式闹钟不依赖它）
-  if (typeof Notification === 'undefined') { return Promise.resolve(false); }
-  if (Notification.permission === 'granted') return Promise.resolve(true);
-  if (Notification.permission === 'denied') { alert('通知已被拒绝，请在浏览器站点设置中允许通知'); return Promise.resolve(false); }
-  return Notification.requestPermission().then(p => p === 'granted');
+  if (typeof Notification === 'undefined') return false;
+  try {
+    const perm = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+    if (perm === 'denied') showToast('系统通知已被拒绝，可在网站设置中允许；页内提醒仍可用');
+    return perm === 'granted';
+  } catch (e) {
+    showToast('系统通知请求失败，仍可使用页内提醒');
+    return false;
+  }
 }
 /* v8.8: 系统通知镜像 —— 重要页内弹窗（AI 结果/失败、删除项目等）同步发一条 OS 通知，
    页面在后台/最小化也能看到。仅 granted 时发；default 由弹窗内 opt-in 按钮授权
@@ -3597,11 +3787,15 @@ function tickReminders() {
   if (!state.meta.alarmFired) state.meta.alarmFired = {};
   let dirty = false;
   state.workflows.forEach(wf => {
+    // v8.84: 归档或未开始的项目不发活跃提醒
+    if (wf.archived || !wfStarted(wf)) return;
     (wf.nodes || []).forEach(n => {
       if (!n.remindAt || n.done) return;
       const ra = +n.remindAt;
-      if (ra > now || now - ra > 120000) return;
-      const key = dk + '|' + wf.id + '|' + n.id;
+      // 唤醒补发同日最近两小时内的提醒；单靠去重键的日期不能判断提醒本身是否跨天。
+      if (!Number.isFinite(ra) || ra > now || now - ra > 7200000 || dateKey(new Date(ra)) !== dk) return;
+      // v8.84: key 含 remindAt 分钟，防止同日重设新时间被旧 key 拦截
+      const key = dk + '|' + wf.id + '|' + n.id + '|' + Math.round(ra / 60000);
       if (state.meta.alarmFired[key]) return;
       state.meta.alarmFired[key] = true;
       dirty = true;
@@ -3666,7 +3860,7 @@ function sortTodayExecEntries(entries, opts) {
   const inPool = (entries || []).filter(e => e && e.node && !e.node._overflow);
   const pinned = inPool.filter(e => pinIdx(keyOf(e)) < 9999).sort((a, b) => pinIdx(keyOf(a)) - pinIdx(keyOf(b)));
   const rest = inPool.filter(e => pinIdx(keyOf(e)) >= 9999);
-  const timed = rest.filter(e => e.node.time).sort((a, b) => String(a.node.time).localeCompare(String(b.node.time)));
+  const timed = rest.filter(e => e.node.time).sort((a, b) => compareHm(a.node.time, b.node.time));
   const untimed = rest.filter(e => !e.node.time);
   const plain = untimed.filter(e => !isOd(e.node))
     .sort((a, b) => slotRank(a.node.slot) - slotRank(b.node.slot) || focusScore(b.node) - focusScore(a.node));
@@ -3909,27 +4103,45 @@ function renderKanban(box) {
 }
 function completionByDay() {
   const map = {};
-  if (state.meta && state.meta.dailyCompletions) Object.assign(map, state.meta.dailyCompletions);
-  getCachedTree(state.nodes);
-  state.nodes.forEach(n => {
-    if (!n.doneAt) return;
-    const dk = dateKey(new Date(n.doneAt));
-    map[dk] = (map[dk] || 0) + 1;
+  const meta = state.meta || {};
+  Object.entries(meta.dailyCompletions || {}).forEach(([dk, count]) => { map[dk] = Math.max(0, Number(count) || 0); });
+  Object.entries(meta.executionLog || {}).forEach(([dk, day]) => {
+    if (!day) return;
+    const count = Array.isArray(day.entries) ? day.entries.filter(Boolean).length : 0;
+    // 执行日志与每日计数记录的是同一批完成事件。保留较完整来源，不相加。
+    map[dk] = Math.max(map[dk] || 0, count, Number(day.completedCount) || 0);
   });
-  return map;
+  const legacy = {};
+  const workflows = state.workflows || [];
+  const trees = workflows.map(w => w.id === state.activeWorkflowId ? state.nodes : w.nodes);
+  if (!workflows.some(w => w.id === state.activeWorkflowId)) trees.push(state.nodes);
+  trees.forEach(tree => {
+    const nodes = tree || [];
+    const parents = new Set(nodes.map(n => n.parentId));
+    nodes.forEach(n => {
+      if (!n.doneAt || n.dropped || !n.parentId || parents.has(n.id)) return;
+      const at = new Date(n.doneAt);
+      if (!Number.isFinite(+at)) return;
+      const dk = dateKey(at);
+      // 只为没有日志/计数的日期补旧树；节点完成时间不是另一笔完成。
+      if (!Object.prototype.hasOwnProperty.call(map, dk)) legacy[dk] = (legacy[dk] || 0) + 1;
+    });
+  });
+  return Object.assign(map, legacy);
 }
 function renderHeatmap365(box) {
   const map = completionByDay();
   const t = today0();
   const cells = [];
+  let total = 0;
   for (let i = 364; i >= 0; i--) {
     const d = new Date(t); d.setDate(d.getDate() - i);
     const k = dateKey(d);
     const c = map[k] || 0;
+    total += c;
     const lvl = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 5 ? 3 : 4;
     cells.push(`<i class="hm c${lvl}" title="${k} · ${c} 叶子完成"></i>`);
   }
-  const total = Object.values(map).reduce((s, v) => s + v, 0);
   box.innerHTML = `<div class="heatmap365"><div class="hm-head"><b>365 天叶子完成热力</b><span>${total} 次 · 越深越多</span></div><div class="hm-grid">${cells.join('')}</div></div>`;
 }
 function completionStreaks() {
@@ -4319,9 +4531,9 @@ function bindCalendar(box) {
       }
       if (r.dataset.wf && r.dataset.wf !== state.activeWorkflowId) switchWorkflow(r.dataset.wf);
       const n = byId(id); if (!n) { alert('该节点已不在当前项目里'); return; }
-      const prev = state.topPin;
-      state.topPin = n.id; save(); afterChange(); renderCanvas();
-      showUndoToast('📌 已钉为「当下最重要」：' + n.text, () => { state.topPin = prev; save(); afterChange(); renderCanvas(); });
+      const undoPin = setGlobalMitPin(state.activeWorkflowId, n.id);
+      save(); afterChange(); renderCanvas();
+      showUndoToast('📌 已钉为「当下最重要」：' + n.text, () => { undoPin(); save(); afterChange(); renderCanvas(); });
     };
   });
 }
@@ -4558,7 +4770,7 @@ function vePanelNodes() {
 const _quadExpanded = new Set();
 function makeQuadCard(n) {
   const c = category(n.im, n.ur);
-  const isTop = (n.id === state.topId);
+  const isTop = state.topWfId === state.activeWorkflowId && n.id === state.topId;
   const expanded = _quadExpanded.has(n.id);
   const card = document.createElement('div'); card.className = 'qcard' + (isTop ? ' istop' : '') + (expanded ? ' expanded' : ''); card.dataset.id = n.id;
   card.style.borderLeftColor = isTop ? 'var(--gold)' : c.color;
@@ -4637,7 +4849,7 @@ function bindQuadDelegation() {
   wrap.addEventListener('change', e => {
     const card = cardOf(e.target); if (!card) return;
     const id = card.dataset.id, t = e.target;
-    if (t.matches('.qdone input')) { const nd = byId(id); if (nd) { setNodeDone(nd, t.checked); save(); afterChange(); } }
+    if (t.matches('.qdone input')) { setNodeDoneInWorkflow(state.activeWorkflowId, id, t.checked); afterChange(); }
     else if (t.matches('.qscale')) { byId(id).scale = t.value || null; save(); afterChange(); }
     else if (t.matches('.qslot')) { byId(id).slot = t.value || ''; byId(id).scale = byId(id).scale || 'day'; save(); afterChange(); }
   });
@@ -4807,28 +5019,37 @@ function togglePomoPause() {
   }
   renderPomoBar();
 }
-function startPomo(minutes) {
-  const id = state.topId;
-  if (!id) { alert('请先载入目标，选出当下最重要'); return; }
+function startPomo(minutes, opts) {
+  opts = opts || {};
+  const wfId = opts.wfId || state.topWfId || state.activeWorkflowId;
+  const id = opts.nodeId || state.topId;
+  const task = nodeInWorkflow(wfId, id);
+  if (!task || task.done) { showToast('该任务已完成或不存在，无法开始专注'); return false; }
   minutes = minutes || 25;
   // v7.9: topId 可能属于其他项目 —— 带上 wfId，完成时按流归账
-  state.pomo = { active: true, paused: false, endAt: Date.now() + minutes * 60000, nodeId: id, wfId: state.topWfId || state.activeWorkflowId, minutes };
-  document.body.classList.add('focus-timer-on');
+  state.pomo = { active: true, paused: false, endAt: Date.now() + minutes * 60000, nodeId: id, wfId, minutes };
+  try { if (typeof document !== 'undefined') document.body.classList.add('focus-timer-on'); } catch (e) { }
   if (pomoTimer) clearInterval(pomoTimer);
   pomoTimer = setInterval(() => { if (pomoRemainMs() <= 0) finishPomo(true); else renderPomoBar(); }, 1000);
   renderPomoBar();
+  return true;
 }
 function stopPomo() { finishPomo(false); }
 function finishPomo(credit) {
   const pomoMin = (state.pomo && state.pomo.minutes) || 25;
   if (credit && state.pomo.nodeId) {
     // v7.9: 优先按 pomo.wfId 跨项目找（全局 MIT 可能不属当前项目）
-    const n = (state.pomo.wfId ? nodeInWorkflow(state.pomo.wfId, state.pomo.nodeId) : null) || byId(state.pomo.nodeId);
-    if (n) { n.actualMinutes = (n.actualMinutes || 0) + Math.round(state.pomo.minutes || 25); n.touchedAt = Date.now(); appendScore(n, 'pomo', { minutes: state.pomo.minutes || 25 }); save(); }
+    const n = nodeInWorkflow(state.pomo.wfId, state.pomo.nodeId);
+    if (n) {
+      n.actualMinutes = (n.actualMinutes || 0) + Math.round(pomoMin);
+      n.touchedAt = Date.now();
+      appendScore(n, 'pomo', { minutes: pomoMin }, state.pomo.wfId);
+      save();
+    } else showToast('专注任务已不存在，本轮没有计入任务记录');
   }
   state.pomo.active = false;
   state.pomo.paused = false;
-  document.body.classList.remove('focus-timer-on');
+  try { if (typeof document !== 'undefined') document.body.classList.remove('focus-timer-on'); } catch (e) { }
   if (pomoTimer) clearInterval(pomoTimer);
   renderPomoBar(); afterChange();
   // v8.31: 完整计时结束后提示休息（offerPomoRest 在 gf-ui；可在设置关）
@@ -4846,7 +5067,7 @@ function renderPomoBar() {
   const total = Math.max(1, (state.pomo.minutes || 25) * 60000);
   const pct = clamp(Math.round((total - ms) / total * 100), 0, 100);
   tl.style.width = pct + '%';
-  const n = (state.pomo.wfId ? nodeInWorkflow(state.pomo.wfId, state.pomo.nodeId) : null) || byId(state.pomo.nodeId);
+  const n = nodeInWorkflow(state.pomo.wfId, state.pomo.nodeId);
   el.classList.add('show');
   const paused = !!state.pomo.paused;
   const pomoMode = (state.pomo.minutes || 25) >= 90 ? '🌊 深潜' : ((state.pomo.minutes || 25) >= 50 ? '🍅 长专注' : '🍅 专注');
@@ -5643,7 +5864,7 @@ function warnIfOverCapacity(context) {
   const c = capacitySettings();
   // 先看当前项目自己的净预算（最贴近用户刚做的动作），再看全局
   if (f.projOver) {
-    alert(`⚠️ 本项目本周预算已超支\n\n${context || '当前计划'}所在项目本周承诺约 ${fmtHours(f.projEst)} 小时，而本项目可投入只有 ${fmtHours(f.projCap)} 小时（全局减去其他项目占用后），超出 ${fmtHours(f.projEst - f.projCap)} 小时。\n\n建议：删减/推迟任务、延长项目周期，或在 ⚙ 设置中调整每周投入。`);
+    showTodayAlarm(`⚠️ 本项目本周预算已超支 ${fmtHours(f.projEst - f.projCap)} 小时（${context || '当前计划'}；已安排 ${fmtHours(f.projEst)} 小时，可投入 ${fmtHours(f.projCap)} 小时）。建议删减或推迟任务，或在设置中调整投入。`, 'error', { system: false });
     return true;
   }
   // v8.16: 全局分支仅在有全局容量配置时走——无配置时 weekCapGlobal 回落单项目容量，
@@ -5652,7 +5873,7 @@ function warnIfOverCapacity(context) {
     const g = globalCapacityHours() || {};
     const wdH = g.workday != null ? g.workday : (c.globalWorkdayHours || c.hoursPerDay || 0);
     const weH = g.weekend != null ? g.weekend : (c.globalWeekendHours || 0);
-    alert(`⚠️ 全局本周时间预算已超支\n\n全部项目本周合计约 ${fmtHours(f.est)} 小时，而每周可投入 ${fmtHours(f.cap)} 小时（工作日空闲合计 ${wdH}h × 5 + 周末空闲合计 ${weH}h × 2），超出 ${fmtHours(f.est - f.cap)} 小时。\n\n建议：删减/推迟任务、延长项目周期，或在 ⚙ 设置中调整空闲时段。`);
+    showTodayAlarm(`⚠️ 全局本周时间预算已超支 ${fmtHours(f.est - f.cap)} 小时：已安排 ${fmtHours(f.est)} 小时，可投入 ${fmtHours(f.cap)} 小时（工作日空闲合计 ${wdH}h × 5 + 周末 ${weH}h × 2）。建议删减或推迟任务，或在设置中调整空闲时段。`, 'error', { system: false });
     return true;
   }
   return false;

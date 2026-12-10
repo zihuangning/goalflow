@@ -33,7 +33,7 @@ node scripts/tests/run.cjs --with-checks   # 再加上 checks 全量守卫
 node scripts/checks/run.cjs                # 只跑 checks
 node scripts/tests/unit/unit-parse.cjs     # 单跑一个套件
 node scripts/checks/smoke-v853.cjs         # 双视口 matchMedia 冒烟
-GF_E2E=1 node scripts/e2e/run.cjs          # 今日页 1280/390 Playwright（首次自动 npm i于 scripts/e2e）
+GF_E2E=1 node scripts/e2e/run.cjs          # Bash；PowerShell：`$env:GF_E2E='1'; node scripts/e2e/run.cjs`（今日 1280/390 Playwright，首次自动 npm i 于 scripts/e2e）
 ```
 
 ## 各层怎么用

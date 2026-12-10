@@ -8,7 +8,7 @@ console.log('== 流程 · 收件箱 ==');
 
 const stubs = {
   ensureScoreMeta: () => {},
-  saveMeta: () => {}, save: () => {}, afterChange: () => { stubs.__ac++; },
+  saveMeta: () => true, save: () => true, afterChange: () => { stubs.__ac++; },
   showToast: m => { stubs.__toasts.push(m); },
   esc: s => String(s == null ? '' : s),
   today0: () => new Date(2026, 10, 25, 0, 0, 0),
@@ -19,7 +19,8 @@ const stubs = {
   ensureEstimate: n => { if (!n.estimateMinutes) n.estimateMinutes = 30; },
   workflowById: id => stubs.state.workflows.find(w => w.id === id),
   switchWorkflow: () => {},
-  appendActionLeaf: (text) => { const node = { id: 'leaf1', parentId: 'root', text, estimateMinutes: 30 }; stubs.state.nodes.push(node); return node; },
+  appendActionLeaf: (text, opts) => { const node = { id: 'leaf1', parentId: 'root', text, estimateMinutes: 30 }; opts.nodes.push(node); return node; },
+  stampNodeTimeDk: () => {},
   nextFreeTimeToday: () => '19:00',
   showUndoToast: (m, r) => { stubs.__undo = r; },
   __ac: 0, __toasts: [], __undo: null,
@@ -31,7 +32,7 @@ const stubs = {
   },
 };
 
-const ctx = L.buildCtx(['addInbox', 'clarifyInbox', 'captureInboxFromText'], stubs);
+const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'addInbox', 'clarifyInbox', 'captureInboxFromText'], stubs);
 const s = stubs.state;
 
 // 固定「现在」为 2026-11-25 上午 10:00，断言提醒时间确定性
@@ -63,7 +64,7 @@ const leaf = s.nodes.find(n => n.text === it1.text);
 
 // ④ 撤回 → 叶子移除 + 条目回 inbox
 if (typeof stubs.__undo === 'function') stubs.__undo();
-(!s.nodes.some(n => n.text === it1.text) && it1.status === 'inbox' && it1.clarifiedAt === null)
+(!s.nodes.some(n => n.text === it1.text) && it1.status === 'inbox' && it1.clarifiedAt == null)
   ? L.ok('④ 撤回 → 叶子移除 · 条目回待澄清') : L.bad('④', JSON.stringify(it1));
 
 // ⑤ 其余分支：以后再说 / 恢复 / 暂缓 24h / 丢掉

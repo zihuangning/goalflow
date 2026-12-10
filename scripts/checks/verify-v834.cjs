@@ -16,7 +16,7 @@ L.assertContains('历史页 tabs', 'id="historyPageTabs"', html);
 L.assertContains('历史页 body', 'id="historyPageBody"', html);
 L.assertNotContains('不再保留 historyModal', 'id="historyModal"', html);
 
-L.assertContains('VIEWS 含 history', "history: '仪式历史'", uiJs);
+L.assertContains('VIEWS 含 history', "history: '晨晚记录'", uiJs);
 L.assertContains('VIEW_GROUP.history', 'history: () => [renderHistoryView]', uiJs);
 L.assertContains('_viewStale.history', 'history: true', uiJs);
 L.assertFnContains('renderHistoryView 定义', 'renderHistoryView', 'historyPageBody');

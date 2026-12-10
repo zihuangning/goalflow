@@ -43,13 +43,18 @@
 - **v8.61 UX 审计落地（a11y）：** `openModalMask` → `attachModalA11y`（`aria-modal`、Tab 陷阱、Esc、还原焦点）；`syncNavAria`/`aria-current`；rail `aria-label` + `.ric` 40px；`bindPseudoButton`/`bindActivateKeys`（项目进度条/peach 卡）；搜索弹窗同源；`aria-busy` 切视图；`verify-v861`
 - **v8.71 时间流口径：** `todaySchedulePoolAll`（全项目 `respectFilter:false`+顺排）供侧栏/移动时间流与「今日汇总」共用；执行清单仍可单项目过滤 · `verify-v871`
 - **v8.72–8.73 今日过滤与时间流：** 执行区默认恒 `todayWfFilterId`（无「全部项目」、无 `todayWfOnlyBtn`）；`toggleTodayWfFilter` 再点不清；`openTodayScheduleHub` 不清过滤；右侧时间流 `todaySchedulePoolAll` + `todayMergedScheduleEntries`（与汇总同源）；`renderTodayHubPanel` 末尾 `refreshTodayAsideTimeline` · `verify-v872` / `unit-v859`
-- **v8.75 时间流 MIT：** 全项目流仅 **#1 顺位项目** 可带 MIT（`resolveTodayStreamMit`）；`node.id+wfId` 配对防多标；`todayTimelineStreamEntries` 把 MIT **位首**、其余按时间 · `verify-v875` / `unit-v875-timeline-mit`
+- **v8.75 时间流 MIT：** `resolveTodayStreamMit` 与全局 `topId+topWfId` 配对防多标 · `renderTodayTimelineStreamHtml` 仅一条 `peach-t-mit-tag` · **v8.81 起**时间流纯时刻序（MIT 只标签）· `verify-v875` / `unit-v875-timeline-mit`
 - **v8.69 洞察内 Tab：** 移动 `ins-subnav`（精力图/四象限/完成历史）· `setInsightsSubTab`+`goalflow.insTab` · `verify-v869`
 - **v8.74 洞察 Tab 桌面同构：** `ins-subnav` 去 `m-only`，样式+`ins-tab-*` 互斥在 `layout.css` · 顺序 **回顾｜精力图｜四象限** · 默认 `history` · `verify-v874`
 - **v8.76 今日四修：** 汇总 `thub-mit`+`peachMitInlineHtml` · 设置空闲时段读 `global*Wins` 直存、空行不拦保存 · 左栏「叶子清单」→ `openProjectOverview` · `verify-v876`
 - **v8.77 时间流 MIT：** `todayTimelineStreamEntries` 恒将 `state.topId` 提至第一格（真实时刻不变）· `resolveTodayStreamMit` 与全局 MIT 同源 · `verify-v876`/unit 更新
 - **v8.78 文案与关注区：** 用户可见「仪式」→每日节奏/晨晚提醒/晨晚记录/复盘清单 · `buildPeachAttentionAsideHtml` 常驻（含逾期预览+空态）· `verify-v878`
 - **v8.79 Kubai 线稿（A/B/C）：** `GF_KUBAI_LINE_INNER`+`gfIcon` 主导航 6 枚 · `assets/icons/kubai-line/` · `demos/kubai-icons-lab.html` · `docs/dev/kubai-icons-rollout.md` · 不做全站分层动效（D）· `verify-v879` / `unit-v879-gficon-kubai`
+- **v8.80 今日四修：** `startPomo({nodeId,wfId})` 汇总专注/勾完 · `peach-proj.on/filt` 选中框 · `verify-v880`（**v8.81 回滚**暖桃 MIT=最早时刻 / 时间流 unshift）
+- **v8.81 排程排序契约：** `compareHm`+`hmToMin` 统一执行清单/时间流/汇总时刻序 · MIT 仅 UI 标、查看路径默认 `skipMitLead` 不改用户时间 · Playwright `today-schedule-order.spec.cjs` 双视口改时→行序→刷新 · `unit-v881` / `flow-v881` / `verify-v881`
+- **v8.84 hub 全量池 E2E：** `unit-v884` + `today-hub-full-pool.spec.cjs`（过滤下 hub 仍见全项目排期）· hub 时顶栏 `peachTopTodayStripHtml` 渲染 `#pthBackExec`（原 `peachProgressBlockHtml` 未接线）· `verify-v853` 对账改为 `peachTopTodayStripHtml`
+- **v8.84 顺位 E2E：** `today-wf-rank-repack.spec.cjs` 侧栏 ▲→`smartModal`「仅改顺序/重新排程」· 重排按各项目空闲窗独立起算（非跨项目比绝对先后）· 与 `unit-v852`/`smoke-v852` 互补
+- **v8.86–8.88 云同步预留：** `goalflow.deviceId`（localStorage）+ `meta.sync`（`revision`/`updatedAt`/`deviceId`/`schemaVersion:1`）· 仍只本地 · `loadMeta`/`setStoredMeta` 用 `ensureSyncMeta` 补齐旧档（不写 deviceId、不 bump）· `prepareSyncCommit` 同批写 meta+deviceId · 完整备份恢复保留文件内 revision 再递增一次 · `unit-v886` / `flow-v888-import-sync-meta` / `verify-v886`
 - **v8.68 移动洞察图：** `#view-insights` 头 grid（title/双下拉/适应宽）· `canvas-title-row` 禁 flex-grow · 图区 order2+min 42vh · 脚栏 order3 · `syncMobileCanvasWrapHeight` floor 168 · `verify-v868`
 - **v8.67 移动三修：** peach 移动未固定 MIT 时跟「最早计划时间」· 顶栏 grid+概况卡 · MIT `peach-mit-hd` 卡结构 · `verify-v867` + `unit-v867-mobile-mit-time`
 - **v8.66 移动四修：** 顶栏移动双行（去日期）· MIT 左 `peach-t-check` + 右「操作|专注」· 洞察 `spacer-min` 隐藏 + `syncMobileCanvasWrapHeight` · `verify-v866`
@@ -62,6 +67,8 @@
 - **v8.58：** peach **深色真暗黑**（炭底 `#12100e`/`#24201d` + 桃点缀，`color-scheme:dark`；废止「略深米色」假深色）；浅色回调 demos 小满暖桃（`#f6ede9`/`#d88e73`，副色 `#c9957e` 减砖红）；panel-tint 略降；`gf-tokens.js` 双模式色板同步；`verify-v858`
 - **v8.57：** 移动今日五修——①洞察桑基/`canvas-wrap` 默认高度收至 `min(32vh,240px)`；今日「余力」改瘦条（勿与精力流向图混淆）②顶栏问候旁裸数值芯片仅桌面且带「完成/心情/表现」标签，移动不挂③`#peachTodayHead` 进度并入 `#todayMobileStream` 头卡④时间流按执行清单同序，MIT 除外显示「接着做」⑤MIT+时间流合并 `peach-m-card--day`；`verify-v857`（连带更新 v841/843/845/851/853 断言）
 - **v8.56：** 用户文案「大石头」→「本周重点」（数据字段 `rocks` 不变）；`--panel-tint-*` 同色系模块底色分层；`verify-v856`
+- **v8.88 AI 分解单路径：** AI 视图 `btnAIDecompose` 统一走 `autoDecomposeGoal`（`replaceTreeWithAITasks`→`stageActiveTreeReplacement`）；`renderAIDecomposeResultBox`；`removeWizardNodes` 同步 `workflow.nodes`
+- **v8.73 测试补齐：** `smoke-v852` confirmModal 双分支；`flow-v873-chain-highlight`；E2E 规划 Tab + `.peach-top-today` boot；`TEST-CASES` T-06/07/10/12 与实现同步
 - **v8.55：** 移动底栏 **五键**（今日|规划|捕捉|洞察|AI），对齐 `demos/today-lab` 小满 `bottom-nav`；`mtab-capture` 等宽（非 FAB）；`verify-v855`；历史 verify v819/v820/v833 断言同步
 - **v8.54：** P2 `smoke-v853` matchMedia 四象限；P3 `scripts/e2e/` Playwright desktop 1280 + mobile 390（`GF_E2E=1`）；`verify-v854`；**`docs/TEST-CASES.md` 双视口矩阵 T-01–T-12 + 高风险缺口表**；E2E `run.cjs` 须用 **async spawn**（勿 `spawnSync`，否则同进程静态服饿死）；spec 内 `installE2eStorageQuiet` 抑制 `ritualModal`
 - **v8.53：** 今日页双视口测试门禁——`mobile.css` peach hub/pth 防溢出+心情 44px；`verify-v853` 对账 `layout`+`mobile`+`isPeachMobile`/`isMobileLayout`；`TEST-CASES.md` 桌面/移动用例表
@@ -196,6 +203,15 @@
 - **教训:** 用户否掉 v1「风格实验」方向（太丑），要求参考成熟个人管理产品的真实布局；文件名语义化（`NN-产品名.html`）
 
 ## Patterns
+- v8.87 **搜索匹配、回顾来源与设置表单**：搜索打开任务同时按项目与节点判断今日归属和高亮，规划高亮前确认仍在目标项目。回顾只替换本项目同周期由「调整行动」生成的待确认项；旧档按上次保存的文本、时间和数量判断，不触碰歧义项、目标行动、已采纳项或其他项目。基础设置忽略全空时段，半填或有效分钟不足时定位输入，拒写前不改 `meta`。
+- v8.87 **同步版本只随成功提交**：`prepareSyncCommit` 暂存新版本并恢复原内存，将设备 ID 和新记录加入主档的 `storageWriteBatch`；成功才替换内存版本。读档不补写设备 ID，无内容变化不递增；拒写后原版本仍可重试。跨标签页测试的第二个及后续标签页只读共用的初始档，不再次运行种子写入。
+- v8.83 **hashchange 深链接监听器**：`applyHashRoute`（app.js IIFE 内 const，处理 `#/today|plan|insights|history|ai` + `#calendar/#cal=` + `#day|week|month|year`）首次已用于启动时路由，后需再注册 `window.addEventListener('hashchange', applyHashRoute)` 才能响应页内 hash 变化（书签跳转/前进后退/页内 hash 赋值）。`applyHashRoute` 调 `switchView(raw, {silent:true})` 不写 `replaceState`，不触发第二次 hashchange，无循环风险。**绝对不要在 app.js 的 beforeunload 段附近修改**（该段由另一人维护）。对应 E2E：`hash-nav-regression.spec.cjs`（冷加载/页内 hashchange/page.goto 三节）+ gf-audit-v8-83 深链接区块。
+- v8.83 **E2E 探索脚本校准为回归套件**：`gf-audit-v8-83.spec.cjs` 六处误报修正——①桌面导航按钮从 `[data-nav="X"]`（会命中隐藏 `.ric`）改为 `.peach-nav [data-nav="X"], .main-nav [data-nav="X"]`；②弹窗关闭后断言由 `#modal.show`（已清 innerHTML）改为 `not.toHaveClass(/show/)`；③全局搜索遮罩 `#searchModal.show` 是正确定位层（inner `.search-modal` 无 `.show`）；④移动勾选行用 `.gf-row-check` label 作为备选 selector。124/144 通过，20 个因视口限制预期跳过，0 失败。
+- v8.85 **存档冲突、失败回退和局部撤销**：`assertStorageCurrent` 比较本页读过的主档与恢复写入键，拒绝旧页覆盖；退出不保存。关联改动一次 `save()` 或 `saveMeta(extras)` 提交，失败只回退涉及字段、保留草稿，成功后再刷新或关闭弹窗。删除撤销合并本次删掉的子树与仍可用的活跃引用，不能把其他编辑或新置顶回滚。`storage-and-undo.spec.cjs` 用真实浏览器和拒写注入覆盖双视口。
+- v8.85 **整树、筛选与唤醒边界**：`stageActiveTreeReplacement` 暂存对旧树活跃引用的清理；AI/模板走 `replaceTreeWithAITasks` 和同一批 `insertAITasks`，手工解析复用暂存逻辑。`todayWfFilterId` 只查询；`reconcileTodayWfFilter` 在完整读取或归档提交后才清理。提醒只补发同日最近两小时内的节点提醒，按项目、节点、日期、提醒时间去重。`app.js` 的 `applyHashRoute` 在读档后应用，供初次打开和后续 hash 切换共用，日历/尺度链接保留原始片段。
+- v8.83 **页内反馈和异步边界**：树换父在确认返回后再核对项目、节点及祖先链，`save()` 失败回退。周预算超额通过 `showTodayAlarm(..., 'error', { system: false })` 留页内横幅，通知授权失败不影响页内提醒。AI 请求 30 秒取消并清理计时器；拆解子任务由批次统一提示一次，今天只数有今日时刻的叶子，不等同容量内执行清单。`flow-webview-feedback` 覆盖这些行为。
+- v8.82 **任务操作收口**：执行、规划与洞察走 `setNodeDoneInWorkflow`，在目标项目原地暂存任务状态和受影响的日志槽，一次 `save()` 提交，失败回退，不切编辑项目。行内和两种时间流用 `setTodayTaskTime`，页内时间输入改一项、不重排其他已有排期。清空也先用同一保存边界提交，不提前删存储键；失败保留原状态，成功仍可撤销。
+- v8.82 **今日与存档一致性**：`syncTop` 从全项目今日池裁定唯一 MIT，手动置顶优先、否则最早有效排期，无排期才比较优先级。项目过滤只作用于执行清单；时间流按真实时刻投影，未排 MIT 分开显示。任务操作显式传 `wfId + nodeId`，完成对账不叠加历史计数和节点状态。存档校验区分旧档只诊断、新变动及导入严格校验；历史引用可以指向已删除实体，快照仍仅目标树。AI 异步回流应用前核对发起项目和目标。详见 `docs/dev/business-data-audit.md`；这些口径取代下文早期版本的 MIT 双过滤与启动清理。
 - **移动排版门禁 `@goalflow-mobile-layout`**：改 ≤900 布局 / 修错位·孤行·溢出时必读 `.cursor/skills/goalflow-mobile-layout/`（SKILL + `references/checklist.md`）；规则硬挂 `10-frontend.mdc`；独立手机态、`min-width:0`、禁 `overflow:hidden` 裁内容、触控 40–44px、约 360/900 自检；与 engineering 分工=本 skill 管布局视觉
 - v8.51：**设置=本机权威落盘**——称呼/`global*Wins` 写 `goalfocus.meta.v1`；保存后顶栏必见问候；备份入口只在设置（避免多处不同步）
 - v8.48：**弹窗脚栏强制靠右**——根因 `.modal-foot` 仅 `display:flex` 无 justify → 贴左；修 CSS `flex-end` + `modalFootHtml` 组内排序；手写脚栏（SMART）同步；规则/设计系统硬约束

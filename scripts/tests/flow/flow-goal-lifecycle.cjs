@@ -11,7 +11,7 @@ const stubs = {
   esc: s => String(s == null ? '' : s),
   today0: () => new Date(2026, 10, 25),
   dateKey: () => '2026-11-25',
-  recomputeSchedule: () => {}, save: () => {}, saveMeta: () => {}, afterChange: () => {},
+  recomputeSchedule: () => {}, save: () => !stubs.__saveFails, saveMeta: () => {}, afterChange: () => {},
   syncTreeToInput: () => {},
   showToast: () => {}, showUndoToast: (m, r) => { stubs.__undo = r; },
   sysNotify: () => false,
@@ -26,10 +26,15 @@ const stubs = {
   parseText: raw => [{ id: 'p1', text: raw + '（根）' }, { id: 'p2', parentId: 'p1', text: '旧子任务' }],
   newNode: p => Object.assign({ id: 't' + (++nid) }, p),
   setNodeDeadline: () => {},
-  insertAITasks: (rootId, tasks) => { (tasks || []).forEach((t, i) => stubs.state.nodes.push({ id: 'tpl' + i, parentId: rootId, text: t.text || ('模板任务' + i) })); },
+  insertAITasks: (rootId, tasks) => {
+    (tasks || []).forEach((t, i) => stubs.state.nodes.push({ id: 'tpl' + i, parentId: rootId, text: t.text || ('模板任务' + i) }));
+    return stubs.save();
+  },
   showAIResultModal: () => {}, warnIfOverCapacity: () => {}, switchView: () => {}, alert: () => {},
   document: { getElementById: () => ({ value: '年度目标' }) },
-  localStorage: { removeItem: () => {} },
+  localStorage: { removeItem: key => stubs.__removed.push(key) },
+  LS_KEY: 'mirror', LS_WORKFLOWS: 'primary', _preservedStorage: new WeakMap(),
+  __removed: [], __saveFails: false,
   __undo: null,
   state: {
     activeWorkflowId: 'wf1', nodes: [], topId: null, topPin: null,
@@ -39,7 +44,7 @@ const stubs = {
   },
 };
 
-const ctx = L.buildCtx(['purgeNodeRefs', 'restoreNodeRefs', 'purgeCurrentTreeRefs', 'purgeWorkflowRefs', 'doParse', 'applyWorkflowTemplate', 'deleteNode', 'deleteWorkflow', 'clearAll'], stubs);
+const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'restoreNodeRefs', 'purgeCurrentTreeRefs', 'stageActiveTreeReplacement', 'replaceTreeWithAITasks', 'purgeWorkflowRefs', 'doParse', 'applyWorkflowTemplate', 'deleteNode', 'deleteWorkflow', 'clearAll'], stubs);
 const s = stubs.state;
 
 // ① 解析目标 → 树就位
@@ -83,6 +88,12 @@ step4u ? L.ok('④ 撤销 → 节点与石头一并还原') : L.bad('④ 撤销'
   s.activeWorkflowId = 'wf9'; s.nodes = s.workflows[0].nodes;
   s.meta.tomorrowMit = { wfId: 'wf9', nodeId: 'r9' };
   s.meta.habitStreaks['wf9|r9'] = { cur: 2 };
+  stubs.__saveFails = true;
+  await ctx.clearAll();
+  const intact = s.activeWorkflowId === 'wf9' && s.nodes[0]?.id === 'r9' && s.meta.tomorrowMit?.wfId === 'wf9';
+  intact && !stubs.__removed.length ? L.ok('⑥ 清空失败 → 原内存及存储键不动')
+    : L.bad('⑥ 清空失败不应删除数据', JSON.stringify({ intact, removed: stubs.__removed }));
+  stubs.__saveFails = false;
   await ctx.clearAll();
   const step6 = s.workflows.length === 1 && s.workflows[0].id === 'wf_new'
     && !s.meta.tomorrowMit && Object.keys(s.meta.habitStreaks).length === 0;

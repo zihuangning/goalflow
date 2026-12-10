@@ -23,7 +23,7 @@ L.assertFnContains('链仅同项目压暗', 'renderTodayPanel', 'ent.wfId !== ch
 L.assertFnContains('捕捉默认字段', 'captureFieldsHtml', 'QuickTime', uiJs);
 L.assertContains('cap-fields 样式', '.cap-fields', featCss);
 L.assertContains('桑基右侧防撞', 'colRightBottom', modelJs);
-L.assertFnContains('明暗 setMode', 'openSettingsModal', 'GF.setMode', uiJs);
+L.assertFnContains('明暗设置随保存提交', 'openSettingsModal', "extras.push(['goalflow.mode', mode])", uiJs);
 
 const curV = (html.match(/\?v=([\d.]+)/) || [])[1];
 const vCount = (html.match(new RegExp('\\?v=' + String(curV).replace(/\./g, '\\.'), 'g')) || []).length;

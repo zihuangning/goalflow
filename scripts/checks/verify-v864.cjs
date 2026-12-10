@@ -14,7 +14,7 @@ L.assertFnContains('快速捕捉极简', 'captureFieldsHtml', 'opts.minimal');
 L.assertFnContains('捕捉弹窗 minimal', 'openQuickCaptureModal', 'minimal: true');
 L.assertContains('时间流标题', 'peach-m-card--stream', uiJs);
 L.assertNotContains('双今日安排头卡', 'peach-m-card--head-lite', uiJs);
-L.assertContains('洞察缩高', 'min(22vh, 168px)', mobCss);
+L.assertContains('洞察缩高', 'min(42vh, 280px)', mobCss);
 L.assertFnContains('nav 一致', 'switchView', 'const navOn = name');
 {
   const aiStart = html.indexOf('id="view-ai"');

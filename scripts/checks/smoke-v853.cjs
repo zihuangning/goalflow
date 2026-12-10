@@ -64,7 +64,7 @@ function runViewportSuite(mobile, theme, label) {
     : L.bad('E matchMedia 异常');
 }
 
-// 场景 F：switchView 移动规划 → 底栏亮 AI（字符串守卫，防回归）
-L.assertFnContains('F 移动规划底栏 AI', 'switchView', "navOn = (isMobileLayout() && name === 'plan') ? 'ai'", uiJs);
+// 场景 F：v8.64+ 底栏与视图一一对应（规划不再偷亮 AI）
+L.assertFnContains('F 底栏高亮=当前视图', 'switchView', 'const navOn = name', uiJs);
 
 process.exit(L.summary('smoke-v853') ? 1 : 0);

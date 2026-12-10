@@ -17,7 +17,7 @@ L.assertContains('hub 模式 CSS', 'today-sub-hub', layoutCss);
 console.log('\n== v8.51 顶部一行 ==');
 L.assertContains('peachTodayHead', 'id="peachTodayHead"', html);
 L.assertFnContains('进度主行', 'peachProgressBlockHtml', 'pth-line--main', uiJs);
-L.assertFnContains('head 调进度块', 'renderPeachTodayHead', 'peachProgressBlockHtml', uiJs);
+L.assertFnContains('head 调项目进度', 'renderPeachTodayHead', 'peachProjectProgressHtml', uiJs);
 L.assertFnContains('桃隐藏顶栏叶%', 'renderProgress', 'isPeachTheme', uiJs);
 
 const curV = (html.match(/\?v=([\d.]+)/) || [])[1];

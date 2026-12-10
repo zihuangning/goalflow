@@ -3,8 +3,8 @@
    ① 「8 个指标不是今日完成的，为什么显示在这里」→ metricsStrip 旧过滤把文案「(1/2)」当指标，
       塞进今日状态；与「今日完成」无关 → 今日只留「本周完成」执行动量，KR 整块迁出
    ② 「指标对应的项目早删除了」→ ① 的误收 + planShare/capacity 孤儿键未清
-      → projectKrNodes 纯筛选（仅 role===KR）+ 项目总览承接；reconcileRefsAfterRestore
-        清已删项目 planShare/capacity；启动 load 后即 reconcile
+      → projectKrNodes 纯筛选（仅 role===KR）+ 项目总览承接；旧档中已删项目的
+        planShare/capacity 由启动读档诊断，不自动删除
    ③ 「点开番茄后图标要有中文」→ 🍅→「🍅 专注」、⏸/▶/⏹ 带中文、进度标「进度 N%」、
       时长下拉「25′ 标准/50′ 长专注/90′ 深潜」、行内 ⋯/微动作/预案/等待/阻塞/标签/删除 全带中文
    ④ 「移动版图标超出边框」→ mobile.css §46：main/zone/today-row/pomo/fitem/acts 全面
@@ -31,10 +31,11 @@ L.assertFnContains('总览 KR 区标题', 'openProjectOverview', '关键结果 K
 L.assertFnContains('总览说明非今日', 'openProjectOverview', '非今日完成');
 L.assertFnContains('总览信心打卡仍可点', 'openProjectOverview', 'data-confkr');
 
-// ② 孤儿清理
-L.assertFnContains('reconcile 清 planShare 孤儿', 'reconcileRefsAfterRestore', 'planShare');
-L.assertFnContains('reconcile 建 aliveWf 集', 'reconcileRefsAfterRestore', 'aliveWf');
-L.assertContains('启动即 reconcile', 'reconcileRefsAfterRestore();');
+// ② 旧档孤儿诊断：记录原值保留由 smoke-v810 验证
+L.assertFnContains('meta 检查覆盖项目带宽与容量', 'inspectStoredMeta', "['planShare', 'capacity',");
+L.assertFnContains('meta 检查用存活项目辨认悬空引用', 'inspectStoredMeta', '!refs.wfIds.has(id)');
+L.assertFnContains('启动走读档诊断', 'init', 'const loaded = load()');
+L.assertFnNotContains('启动不直接清旧档引用', 'init', 'reconcileRefsAfterRestore(');
 
 // ③ 番茄/动作中文
 L.assertFnContains('行内番茄带「专注」', 'todayRowHtml', '🍅 专注');

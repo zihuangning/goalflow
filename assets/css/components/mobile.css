@@ -2649,7 +2649,12 @@
   [data-theme='peach'] .peach-top-time { font-size: 10px; max-width: 100%; white-space: normal; line-height: 1.25; }
   [data-theme='peach'] .peach-top-wf { max-width: 100%; flex: 1 1 100%; }
   [data-theme='peach'] .peach-top-streak { display: none; }
-  [data-theme='peach'] .peach-top-mood { font-size: 14px; }
+  [data-theme='peach'] .peach-top-moods { gap: 8px; }
+  [data-theme='peach'] .peach-top-mood {
+    font-size: 14px;
+    min-width: 40px;
+    min-height: 40px;
+  }
 
   [data-theme='peach'] .peach-topbar {
     display: grid;

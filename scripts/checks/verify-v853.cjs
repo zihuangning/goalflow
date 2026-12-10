@@ -26,7 +26,7 @@ L.assertContains('移动 thub 防溢出', "[data-theme='peach'] .thub-page", mob
 L.assertFnContains('移动藏旧脉搏块', 'renderPeachTodayPulse', 'renderPeachTodayHead', uiJs);
 
 console.log('\n== 双视口共用 JS ==');
-L.assertFnContains('hub 顶栏返回', 'peachProgressBlockHtml', 'pthBackExec', uiJs);
+L.assertFnContains('hub 顶栏返回', 'peachTopTodayStripHtml', 'pthBackExec', uiJs);
 L.assertFnContains('setTodaySubview body', 'setTodaySubview', 'today-sub-hub', uiJs);
 L.assertContains('侧栏汇总', 'id="sideTodayHub"', html);
 L.assertContains('内联 hub 容器', 'id="todayHubPanel"', html);
