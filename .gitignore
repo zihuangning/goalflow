@@ -10,6 +10,9 @@ dist/
 # QA 流水线本地产物（scripts/goalflow-qa-run.ps1）
 artifacts/goalflow-qa/
 
+# Story Pack 一键 E2E（scripts/goalflow-story-pack-run.ps1）
+artifacts/story-pack/
+
 # 系统杂物
 Thumbs.db
 desktop.ini

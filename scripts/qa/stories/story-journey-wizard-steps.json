@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-wizard-steps",
+  "title": "规划向导入口",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "story-single-wf"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "规划页",
+      "goto": "#/plan"
+    },
+    {
+      "id": "2",
+      "intent": "打开新建后可见描述区",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#wfAdd"
+        }
+      },
+      "waitFor": {
+        "selector": "#workflowMetaModal.show #wfmDesc",
+        "timeout": 15000
+      }
+    }
+  ]
+}

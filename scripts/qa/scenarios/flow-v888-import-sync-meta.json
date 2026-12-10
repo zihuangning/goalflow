@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-v888-import-sync-meta",
+  "title": "完整备份恢复 sync.revision",
+  "flowSuite": "scripts/tests/flow/flow-v888-import-sync-meta.cjs",
+  "riskAreas": ["存储与导入边界", "sync 元数据"],
+  "related": { "verify": ["v888"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "本机仅有旧树，导入带 meta.sync.revision=10 的完整备份",
+      "expect": "内存与落盘 revision 变为 11；写入 deviceId",
+      "refs": ["importBackupText", "goalfocus.meta.v1", "goalflow.deviceId"]
+    },
+    {
+      "id": "2",
+      "action": "另一夹具导入无 sync 字段的完整备份并 save",
+      "expect": "首笔提交 revision=1，schemaVersion 补齐",
+      "refs": ["importBackupText", "meta.sync"]
+    }
+  ]
+}

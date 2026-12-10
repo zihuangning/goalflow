@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-plan-paste-tree",
+  "title": "规划视图壳 + 粘贴区存在",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入规划",
+      "goto": "#/plan",
+      "expect": {
+        "activeView": "view-plan",
+        "selectorVisible": [
+          "view-plan"
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "intent": "规划主区有内容",
+      "action": {
+        "type": "wait",
+        "ms": 300
+      },
+      "expect": {
+        "probe": {
+          "workflowCountMin": 1
+        }
+      }
+    }
+  ]
+}

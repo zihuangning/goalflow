@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t01-today-shell",
+  "title": "T-01 默认进入今日 · 导航壳",
+  "matrixIds": ["T-01"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "深链进入今日并等待就绪",
+      "goto": "#/today",
+      "expect": {
+        "hash": "#/today",
+        "activeView": "view-today",
+        "htmlTheme": "peach",
+        "bodyClassIncludes": ["is-ready"],
+        "selectorVisible": ["view-today"]
+      }
+    },
+    {
+      "id": "2",
+      "intent": "桌面：顶栏 peach-nav 可见、底栏 mtab 隐藏",
+      "skipUnless": "desktop",
+      "expect": { "navShell": "desktop", "selectorVisible": ["todayPanel"] }
+    },
+    {
+      "id": "3",
+      "intent": "移动：peach-nav 隐藏、底栏 mtab 可见",
+      "skipUnless": "mobile",
+      "expect": { "navShell": "mobile" }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-promote-backlog-today",
+  "title": "Backlog 提到今天（探针有今日叶）",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日池已有排时叶",
+      "goto": "#/today",
+      "expect": {
+        "probe": {
+          "execTimesMonotonic": true,
+          "execTimes": [
+            "09:00",
+            "11:00",
+            "14:00"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-morning-evening-mit-line",
+  "title": "晚预选 MIT → 晨计划确认标记",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "晚总结预选十一点",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtSave", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "选中 t11",
+      "action": {
+        "type": "click",
+        "locator": { "css": "#ritualModal.show input[name=rtMitPick][value=t11]" }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "保存",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
+      "waitFor": { "ms": 600 },
+      "expect": {
+        "probe": {
+          "tomorrowMitNodeId": "t11",
+          "tomorrowMitForTomorrow": true
+        }
+      }
+    },
+    {
+      "id": "4",
+      "intent": "模拟跨日（预选 forDate 对齐今日）",
+      "action": { "type": "script", "name": "syncTomorrowMitForMorning" }
+    },
+    {
+      "id": "5",
+      "intent": "打开晨计划",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "waitFor": { "selector": "#ritualModal.show .rt-mit", "timeout": 15000 },
+      "expect": {
+        "probe": { "morningMitPreLabel": true, "ritualModalOpen": true }
+      }
+    },
+    {
+      "id": "6",
+      "intent": "关闭晨计划",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtClose" } },
+      "waitFor": { "ms": 400 }
+    }
+  ]
+}

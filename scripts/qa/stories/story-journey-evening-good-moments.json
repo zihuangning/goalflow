@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-evening-good-moments",
+  "title": "晚总结 · 三个时刻 + 一句话保存",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晚总结",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtGood1", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "填入三个值得记住的时刻",
+      "action": { "type": "fill", "locator": { "css": "#ritualModal.show #rtGood1" }, "value": "Story时刻甲" },
+      "settleMs": 200
+    },
+    {
+      "id": "3",
+      "intent": "时刻 2",
+      "action": { "type": "fill", "locator": { "css": "#ritualModal.show #rtGood2" }, "value": "Story时刻乙" },
+      "settleMs": 200
+    },
+    {
+      "id": "4",
+      "intent": "时刻 3",
+      "action": { "type": "fill", "locator": { "css": "#ritualModal.show #rtGood3" }, "value": "Story时刻丙" },
+      "settleMs": 200
+    },
+    {
+      "id": "5",
+      "intent": "一句话总结",
+      "action": { "type": "fill", "locator": { "css": "#ritualModal.show #rtNote" }, "value": "Story晚总结落盘校验" },
+      "settleMs": 200
+    },
+    {
+      "id": "6",
+      "intent": "保存并休息",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
+      "waitFor": { "ms": 600 },
+      "expect": {
+        "selectorHidden": ["ritualModal"],
+        "probe": {
+          "ritualModalOpen": false,
+          "goodThingsToday": ["Story时刻甲", "Story时刻乙", "Story时刻丙"],
+          "dayNoteContains": "Story晚总结落盘校验"
+        }
+      }
+    }
+  ]
+}

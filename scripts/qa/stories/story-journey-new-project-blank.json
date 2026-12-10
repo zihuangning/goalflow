@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-new-project-blank",
+  "title": "新建空白项目（无 AI）",
+  "domain": "journey",
+  "matrixIds": [],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "story-single-wf"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日，确认仅 1 个项目",
+      "goto": "#/today",
+      "expect": {
+        "probe": { "workflowCountMin": 1 }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "移动：打开抽屉见项目栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
+      "id": "3",
+      "intent": "打开新建项目弹窗",
+      "action": { "type": "click", "locator": { "css": "#wfAdd" } },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmName", "timeout": 15000 },
+      "expect": { "selectorVisible": ["workflowMetaModal"] }
+    },
+    {
+      "id": "4",
+      "intent": "填写名称并创建（不走模板/AI）",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal #wfmName" },
+        "value": "Story QA 项目"
+      }
+    },
+    {
+      "id": "5",
+      "intent": "保存后项目数 +1，活动项目切换为新树",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal #wfmSave" } },
+      "settleMs": 800,
+      "expect": {
+        "probe": { "workflowCountMin": 2 },
+        "bodyClassExcludes": ["modal-open"]
+      }
+    }
+  ]
+}

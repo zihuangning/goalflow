@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T04:04:58.871Z",
+  "generatedAt": "2026-12-10T06:40:43.504Z",
   "source": "docs/TEST-CASES.md#双视口用例矩阵",
   "matrix": [
     {
@@ -265,7 +265,8 @@
       "verify-v881.cjs",
       "verify-v886.cjs",
       "verify-v889.cjs",
-      "verify-v89.cjs"
+      "verify-v89.cjs",
+      "verify-v890.cjs"
     ],
     "smoke": [
       "smoke-v810.cjs",
@@ -286,5 +287,204 @@
       "today-viewport.spec.cjs",
       "today-wf-rank-repack.spec.cjs"
     ]
+  },
+  "flowScenarios": [
+    {
+      "file": "flow-ai-project-race.json",
+      "id": "flow-ai-project-race",
+      "title": "AI 拆解竞态（切项目/改文案）",
+      "flowSuite": "scripts/tests/flow/flow-ai-project-race.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "AI 竞态",
+        "跨项目同 nodeId"
+      ],
+      "stepCount": 4
+    },
+    {
+      "file": "flow-audit-completion-review.json",
+      "id": "flow-audit-completion-review",
+      "title": "跨项目完成 / 评分 / 回顾",
+      "flowSuite": "scripts/tests/flow/flow-audit-completion-review.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "跨项目身份"
+      ],
+      "stepCount": 10
+    },
+    {
+      "file": "flow-goal-lifecycle.json",
+      "id": "flow-goal-lifecycle",
+      "title": "项目全生命周期",
+      "flowSuite": "scripts/tests/flow/flow-goal-lifecycle.cjs",
+      "matrixIds": [],
+      "riskAreas": [],
+      "stepCount": 6
+    },
+    {
+      "file": "flow-habit-strength.json",
+      "id": "flow-habit-strength",
+      "title": "习惯强度 30 天",
+      "flowSuite": "scripts/tests/flow/flow-habit-strength.cjs",
+      "matrixIds": [],
+      "riskAreas": [],
+      "stepCount": 6
+    },
+    {
+      "file": "flow-inbox.json",
+      "id": "flow-inbox",
+      "title": "收件箱旅程",
+      "flowSuite": "scripts/tests/flow/flow-inbox.cjs",
+      "matrixIds": [],
+      "riskAreas": [],
+      "stepCount": 6
+    },
+    {
+      "file": "flow-reminder-ai-archive.json",
+      "id": "flow-reminder-ai-archive",
+      "title": "提醒 / 归档 / AI 插入事务",
+      "flowSuite": "scripts/tests/flow/flow-reminder-ai-archive.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "AI 竞态"
+      ],
+      "stepCount": 5
+    },
+    {
+      "file": "flow-storage-boundaries.json",
+      "id": "flow-storage-boundaries",
+      "title": "存档 / 备份 / 快照读写边界",
+      "flowSuite": "scripts/tests/flow/flow-storage-boundaries.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "存储与导入边界"
+      ],
+      "stepCount": 8
+    },
+    {
+      "file": "flow-time-travel.json",
+      "id": "flow-time-travel",
+      "title": "时间旅行（跨天）",
+      "flowSuite": "scripts/tests/flow/flow-time-travel.cjs",
+      "matrixIds": [],
+      "riskAreas": [],
+      "stepCount": 5
+    },
+    {
+      "file": "flow-today-execution.json",
+      "id": "flow-today-execution",
+      "title": "今日执行之旅",
+      "flowSuite": "scripts/tests/flow/flow-today-execution.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "跨项目采纳",
+        "今日排程"
+      ],
+      "stepCount": 6
+    },
+    {
+      "file": "flow-today-pool.json",
+      "id": "flow-today-pool",
+      "title": "今日池容量与时间纠偏",
+      "flowSuite": "scripts/tests/flow/flow-today-pool.cjs",
+      "matrixIds": [
+        "T-11"
+      ],
+      "riskAreas": [],
+      "stepCount": 7
+    },
+    {
+      "file": "flow-v873-chain-highlight.json",
+      "id": "flow-v873-chain-highlight",
+      "title": "链高亮行标记（chain-on / chain-dim）",
+      "flowSuite": "scripts/tests/flow/flow-v873-chain-highlight.cjs",
+      "matrixIds": [
+        "T-07"
+      ],
+      "riskAreas": [
+        "链高亮窄行"
+      ],
+      "stepCount": 5
+    },
+    {
+      "file": "flow-v881-schedule-persist.json",
+      "id": "flow-v881-schedule-persist",
+      "title": "改时排序、项目过滤与跨日 scrub",
+      "flowSuite": "scripts/tests/flow/flow-v881-schedule-persist.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "改时后真实行序"
+      ],
+      "stepCount": 4
+    },
+    {
+      "file": "flow-v888-import-sync-meta.json",
+      "id": "flow-v888-import-sync-meta",
+      "title": "完整备份恢复 sync.revision",
+      "flowSuite": "scripts/tests/flow/flow-v888-import-sync-meta.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "存储与导入边界",
+        "sync 元数据"
+      ],
+      "stepCount": 2
+    },
+    {
+      "file": "flow-webview-feedback.json",
+      "id": "flow-webview-feedback",
+      "title": "WebView 反馈与拖拽守卫",
+      "flowSuite": "scripts/tests/flow/flow-webview-feedback.cjs",
+      "matrixIds": [],
+      "riskAreas": [
+        "AI 竞态",
+        "页内反馈"
+      ],
+      "stepCount": 12
+    }
+  ],
+  "scenarioCatalog": {
+    "schemaVersion": 1,
+    "description": "flow 旅程场景目录；与 scripts/tests/flow 双射",
+    "scenarioFiles": [
+      "flow-ai-project-race.json",
+      "flow-audit-completion-review.json",
+      "flow-goal-lifecycle.json",
+      "flow-habit-strength.json",
+      "flow-inbox.json",
+      "flow-reminder-ai-archive.json",
+      "flow-storage-boundaries.json",
+      "flow-time-travel.json",
+      "flow-today-execution.json",
+      "flow-today-pool.json",
+      "flow-v873-chain-highlight.json",
+      "flow-v881-schedule-persist.json",
+      "flow-v888-import-sync-meta.json",
+      "flow-webview-feedback.json"
+    ],
+    "matrixFlowColumn": {
+      "T-07": "flow-v873-chain-highlight"
+    },
+    "riskAreaHooks": {
+      "改时后真实行序": [
+        "flow-v881-schedule-persist",
+        "today-schedule-order.spec.cjs"
+      ],
+      "链高亮窄行": [
+        "flow-v873-chain-highlight"
+      ],
+      "存储与导入边界": [
+        "flow-storage-boundaries",
+        "flow-v888-import-sync-meta"
+      ],
+      "AI 竞态与反馈": [
+        "flow-ai-project-race",
+        "flow-webview-feedback",
+        "flow-reminder-ai-archive"
+      ],
+      "跨项目身份": [
+        "flow-audit-completion-review",
+        "flow-today-execution"
+      ]
+    }
   }
 }

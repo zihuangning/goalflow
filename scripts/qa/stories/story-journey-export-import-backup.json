@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-export-import-backup",
+  "title": "设置内备份区",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "1",
+      "intent": "开设置",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "openSettings"
+      },
+      "waitFor": {
+        "selector": "#settingsModal.show #setExportJson",
+        "timeout": 15000
+      }
+    },
+    {
+      "id": "2",
+      "intent": "导出按钮存在",
+      "action": {
+        "type": "wait",
+        "ms": 200
+      }
+    }
+  ]
+}

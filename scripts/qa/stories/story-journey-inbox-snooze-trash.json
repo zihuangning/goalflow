@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-inbox-snooze-trash",
+  "title": "收件箱稍后 · 待澄清清空",
+  "domain": "journey",
+  "matrixIds": ["T-08"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "种子 inbox",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "seedInboxItem" },
+      "settleMs": 300
+    },
+    {
+      "id": "2",
+      "intent": "露出澄清区",
+      "action": { "type": "script", "name": "revealInboxClarify" },
+      "waitFor": { "selector": "[data-ibsnooze=\"story-inbox-1\"]", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "点明天再说",
+      "action": {
+        "type": "click",
+        "locator": { "css": "[data-ibsnooze=\"story-inbox-1\"]" }
+      },
+      "settleMs": 500,
+      "expect": {
+        "probe": {
+          "inboxPendingCount": 0,
+          "inboxSnoozedMin": 1
+        }
+      }
+    }
+  ]
+}

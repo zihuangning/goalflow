@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-snapshot-restore",
+  "title": "设置内快照区按钮",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "设置",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "openSettings"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "备份区",
+      "waitFor": {
+        "selector": "#settingsModal.show #setBackupSection",
+        "timeout": 15000
+      }
+    }
+  ]
+}

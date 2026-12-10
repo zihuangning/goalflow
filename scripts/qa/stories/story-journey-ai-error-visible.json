@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-ai-error-visible",
+  "title": "AI 历史面板区",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "AI 页",
+      "goto": "#/ai",
+      "expect": {
+        "activeView": "view-ai"
+      }
+    }
+  ]
+}

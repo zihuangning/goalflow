@@ -5,7 +5,10 @@
 #   .\scripts\goalflow-qa-run.ps1 -E2e
 param(
   [string]$RunId = "",
-  [switch]$E2e
+  [switch]$E2e,
+  [switch]$StoryPack,
+  [switch]$StoryPackDesktopOnly,
+  [switch]$StoryPackStrict
 )
 
 $ErrorActionPreference = "Stop"
@@ -16,6 +19,9 @@ $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $args = @()
 if ($RunId) { $args += "--run-id=$RunId" }
 if ($E2e) { $args += "--e2e" }
+if ($StoryPackDesktopOnly) { $args += "--story-pack-desktop-only" }
+elseif ($StoryPack) { $args += "--story-pack" }
+if ($StoryPackStrict) { $args += "--story-pack-strict" }
 
 Push-Location $root
 try {

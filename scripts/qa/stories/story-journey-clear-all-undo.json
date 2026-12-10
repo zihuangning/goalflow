@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-clear-all-undo",
+  "title": "基础设置 · 称呼修改并保存",
+  "domain": "journey",
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开设置",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openSettings" },
+      "waitFor": { "selector": "#settingsModal.show #setDisplayName", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "填写称呼",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#settingsModal.show #setDisplayName" },
+        "value": "Story称呼"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "3",
+      "intent": "保存设置",
+      "action": { "type": "click", "locator": { "css": "#settingsModal.show #setSave" } },
+      "settleMs": 500,
+      "expect": {
+        "selectorHidden": ["settingsModal"],
+        "probe": { "profileDisplayName": "Story称呼" }
+      }
+    }
+  ]
+}

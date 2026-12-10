@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-ai-hub-cta",
+  "title": "AI 视图壳",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "AI",
+      "goto": "#/ai",
+      "expect": {
+        "activeView": "view-ai"
+      }
+    }
+  ]
+}

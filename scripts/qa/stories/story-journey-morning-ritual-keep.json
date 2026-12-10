@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-morning-ritual-keep",
+  "title": "晨间仪式 · MIT 障碍预案",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晨间",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtIfThen", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "填写 if-then",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#ritualModal.show #rtIfThen" },
+        "value": "如果分心，我就关通知五分钟"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "3",
+      "intent": "存入 MIT",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtIfThenSave" } },
+      "settleMs": 400,
+      "expect": {
+        "nodeField": {
+          "wfId": "wfA",
+          "nodeId": "t14",
+          "field": "ifThen",
+          "contains": "关通知"
+        }
+      }
+    }
+  ]
+}

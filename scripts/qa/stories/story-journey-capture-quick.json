@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-capture-quick",
+  "title": "移动快速捕捉 · 填入并捕获",
+  "domain": "journey",
+  "matrixIds": ["T-08"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "底栏捕捉",
+      "action": {
+        "type": "click",
+        "locator": { "css": "nav.mtab .mtab-btn[data-nav=\"capture\"], #mtabCapture" }
+      },
+      "waitFor": { "selector": "#smartModal.show #qcInput", "timeout": 15000 },
+      "settleMs": 300
+    },
+    {
+      "id": "3",
+      "intent": "写入一句话",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#smartModal.show #qcInput" },
+        "value": "Story捕捉 移动弹层落盘"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "4",
+      "intent": "捕获进收件箱",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #qcAdd" } },
+      "settleMs": 500,
+      "expect": {
+        "selectorHidden": ["smartModal"],
+        "probe": {
+          "inboxPendingMin": 1,
+          "inboxPendingContains": "Story捕捉"
+        }
+      }
+    }
+  ]
+}

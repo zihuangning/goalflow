@@ -103,3 +103,44 @@ npx playwright test --config playwright.explore.config.cjs --project=desktop
 | **`GF_E2E=1` + `*.spec.cjs`** | 固定断言、双视口回归（见 `docs/TESTING.md`） |
 
 相关：`docs/TESTING.md` 第 5 层 · `gf-audit-v8-83.spec.cjs` 大范围只读审查。
+
+## 6. Story 探索（固化路径 · DOM 快照 · **AI 主依据**）
+
+全量探索应有 **Story**：与 `docs/TEST-CASES.md` T-xx 对齐的 JSON（`scripts/qa/stories/`），写明每步 **intent + click/fill locator + DOM 期望**。Runner 每步落盘 **a11y 树 + 探针**（`artifacts/story-explore/<proj>/dom/*.json`），AI 审阅用 `--ai-dom`，**不依赖截图识图**（截图仅 `GF_STORY_SCREENSHOT=1` 辅证）。
+
+```powershell
+node scripts/e2e/serve-once.cjs
+cd scripts/e2e
+$env:GF_BASE_URL='http://127.0.0.1:4173'
+npx playwright test --config playwright.story-explore.config.cjs --project=desktop
+npx playwright test --config playwright.story-explore.config.cjs --project=mobile
+
+node tools/analyze-explore.cjs --dir artifacts/story-explore/desktop --ai-dom
+```
+
+与 MCP 同原则：**先 DOM/无障碍快照，再操作**；Story JSON 是可重复执行的「快照决策链」。
+
+## 7. 盲扫 crawl + AI Bug 报告（广度补充）
+
+> **不是 MCP 对话内一键完成**，而是本机 Playwright 爬取 + 可选 API 看图。MCP 适合单步复现；**深度旅程优先 §6 Story**，本节补控件覆盖面。
+
+```powershell
+# 终端 1
+node scripts/e2e/serve-once.cjs
+
+# 终端 2（耗时可长达数十分钟）
+cd scripts/e2e
+$env:GF_BASE_URL='http://127.0.0.1:4173'
+# 可选：$env:GF_EXPLORE_MAX_PER_VIEW='20'
+npx playwright test --config playwright.full-explore.config.cjs --project=desktop
+
+node tools/analyze-explore.cjs --dir artifacts/full-explore/desktop
+$env:DEEPSEEK_API_KEY='本机 Key'   # 勿提交仓库
+node tools/analyze-explore.cjs --dir artifacts/full-explore/desktop --ai
+```
+
+**产出** `scripts/e2e/artifacts/full-explore/<desktop|mobile>/`：`manifest.json`、`steps/*.png`、`BUG-REPORT.md`。
+
+**安全策略**：跳过删除/恢复/导入导出等；**晨计划/今日汇总/设置/搜索等弹窗子视图入口跳过**（易卡住）；checkbox/密码不自动操；**每步硬超时**（默认 22s，`GF_EXPLORE_STEP_MS`）；失败则 **强制清遮罩 + 重载路由**；默认 **视口截图**（要整页设 `GF_EXPLORE_FULL_PAGE=1`）。
+
+若仍卡住：减小 `GF_EXPLORE_MAX_PER_VIEW`，或结束僵死的 `playwright test` 进程后查看已增量写入的 `manifest.json`。

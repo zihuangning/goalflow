@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-v881-schedule-persist",
+  "title": "改时排序、项目过滤与跨日 scrub",
+  "flowSuite": "scripts/tests/flow/flow-v881-schedule-persist.cjs",
+  "riskAreas": ["改时后真实行序"],
+  "related": {
+    "unit": ["unit-v881-schedule-sort"],
+    "e2e": ["today-schedule-order.spec.cjs"]
+  },
+  "steps": [
+    {
+      "id": "1",
+      "action": "双项目今日池：将 MIT t14 从 14:00 改为 10:30 并 stampNodeTimeDk",
+      "expect": "sortTodayExecEntries 顺序为 09:00、10:30、11:00（按时刻而非 ID 字符串）",
+      "refs": ["sortTodayExecEntries", "compareHm"]
+    },
+    {
+      "id": "2",
+      "action": "localStorage goalflow.todayWfFilter=wfA",
+      "expect": "todayWfFilterBlocks('wfB') 为 true，wfA 可展示",
+      "refs": ["todayWfFilterBlocks"]
+    },
+    {
+      "id": "3",
+      "action": "清除过滤，汇总两项目各叶子 time",
+      "expect": "09:30（wfB）与 10:30（wfA）均保留",
+      "refs": ["compareHm"]
+    },
+    {
+      "id": "4",
+      "action": "t09 带昨日 timeDk，对今天执行 scrubStaleTodayTimes",
+      "expect": "time 与 timeDk 清空，不混入今日排序池",
+      "refs": ["scrubStaleTodayTimes"]
+    }
+  ]
+}

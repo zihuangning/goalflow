@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-evening-dispo-defer",
+  "title": "晚总结 · 未完成改期",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晚总结",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": {
+        "selector": "#ritualModal.show .rt-row.dispo[data-node=\"t09\"]",
+        "timeout": 15000
+      }
+    },
+    {
+      "id": "2",
+      "intent": "点改期",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#ritualModal.show .rt-row.dispo[data-node=\"t09\"] [data-dispo=\"defer\"]"
+        }
+      },
+      "waitFor": {
+        "selector": "#ritualModal.show .rt-row.dispo[data-node=\"t09\"] .rt-defer input",
+        "timeout": 8000
+      }
+    },
+    {
+      "id": "3",
+      "intent": "自然语言期限",
+      "action": {
+        "type": "fill",
+        "locator": {
+          "css": "#ritualModal.show .rt-row.dispo[data-node=\"t09\"] .rt-defer input"
+        },
+        "value": "下周"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "4",
+      "intent": "确认改期",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#ritualModal.show .rt-row.dispo[data-node=\"t09\"] .rt-defer .gf-btn--primary"
+        }
+      },
+      "settleMs": 600,
+      "expect": {
+        "nodeField": {
+          "wfId": "wfA",
+          "nodeId": "t09",
+          "field": "deadline",
+          "contains": "周"
+        }
+      }
+    }
+  ]
+}

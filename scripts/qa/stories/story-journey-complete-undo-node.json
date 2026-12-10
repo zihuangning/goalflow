@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-complete-undo-node",
+  "title": "勾选完成再撤销",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "标记 t09 完成",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "toggleT09Done"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "再撤销完成",
+      "action": {
+        "type": "script",
+        "name": "toggleT09Done"
+      }
+    }
+  ]
+}

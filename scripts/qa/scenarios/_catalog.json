@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "description": "flow 旅程场景目录；与 scripts/tests/flow 双射",
+  "scenarioFiles": [
+    "flow-ai-project-race.json",
+    "flow-audit-completion-review.json",
+    "flow-goal-lifecycle.json",
+    "flow-habit-strength.json",
+    "flow-inbox.json",
+    "flow-reminder-ai-archive.json",
+    "flow-storage-boundaries.json",
+    "flow-time-travel.json",
+    "flow-today-execution.json",
+    "flow-today-pool.json",
+    "flow-v873-chain-highlight.json",
+    "flow-v881-schedule-persist.json",
+    "flow-v888-import-sync-meta.json",
+    "flow-webview-feedback.json"
+  ],
+  "matrixFlowColumn": {
+    "T-07": "flow-v873-chain-highlight"
+  },
+  "riskAreaHooks": {
+    "改时后真实行序": ["flow-v881-schedule-persist", "today-schedule-order.spec.cjs"],
+    "链高亮窄行": ["flow-v873-chain-highlight"],
+    "存储与导入边界": ["flow-storage-boundaries", "flow-v888-import-sync-meta"],
+    "AI 竞态与反馈": ["flow-ai-project-race", "flow-webview-feedback", "flow-reminder-ai-archive"],
+    "跨项目身份": ["flow-audit-completion-review", "flow-today-execution"]
+  }
+}

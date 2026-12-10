@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-pomo-exec-row",
+  "title": "脚本启动番茄",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "startPomo t09",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "startPomoWfAT09"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "番茄条",
+      "expect": {
+        "probe": {
+          "pomoBarVisible": true,
+          "pomoWfId": "wfA"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-mit-global-filter",
+  "title": "今日只看仍保留全局 MIT 标记",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "过滤 wfA",
+      "goto": "#/today",
+      "expect": {
+        "probe": {
+          "todayWfFilter": "wfA"
+        }
+      }
+    },
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "点 wfB 过滤",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "[data-peach-wf=\"wfB\"]"
+        }
+      },
+      "expect": {
+        "probe": {
+          "todayWfFilter": "wfB"
+        }
+      }
+    }
+  ]
+}

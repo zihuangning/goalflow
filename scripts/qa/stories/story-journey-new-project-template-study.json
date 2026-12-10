@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-new-project-template-study",
+  "title": "模板「学习考试」创建 + 树落位",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "story-single-wf"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "脚本套用学习模板（免 AI）",
+      "goto": "#/plan",
+      "action": {
+        "type": "script",
+        "name": "applyStudyTemplate"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "项目树节点增多",
+      "expect": {
+        "probe": {
+          "workflowCountMin": 2,
+          "nodeCountMin": 3
+        }
+      }
+    }
+  ]
+}

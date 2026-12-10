@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-template-replace",
+  "title": "项目设置 · 改名保存",
+  "domain": "journey",
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "1",
+      "intent": "打开 wfA 设置",
+      "goto": "#/today",
+      "action": { "type": "click", "locator": { "css": "[data-peach-edit=\"wfA\"]" } },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmName", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "修改名称",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal #wfmName" },
+        "value": "Story重命名"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "3",
+      "intent": "保存",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal #wfmSave" } },
+      "settleMs": 600,
+      "expect": {
+        "probe": {
+          "workflowId": "wfA",
+          "workflowNameContains": "Story重命名"
+        }
+      }
+    }
+  ]
+}

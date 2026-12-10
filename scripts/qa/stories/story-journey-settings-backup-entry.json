@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-settings-backup-entry",
+  "title": "设置高亮备份区",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "1",
+      "intent": "打开设置备份区",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "openSettingsBackup"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "备份 section",
+      "waitFor": {
+        "selector": "#settingsModal.show #setBackupSection",
+        "timeout": 15000
+      }
+    }
+  ]
+}

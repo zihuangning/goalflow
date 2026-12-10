@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-evening-mit-pick",
+  "title": "晚总结 · 明日 MIT 预选改选并落盘",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晚总结",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": { "selector": "#ritualModal.show input[name=rtMitPick]", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "改选十一点任务为明日 MIT",
+      "action": {
+        "type": "click",
+        "locator": { "css": "#ritualModal.show input[name=rtMitPick][value=t11]" }
+      },
+      "expect": {
+        "probe": { "eveningMitPickChecked": "t11" }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "保存预选",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
+      "waitFor": { "ms": 600 },
+      "expect": {
+        "selectorHidden": ["ritualModal"],
+        "probe": {
+          "ritualModalOpen": false,
+          "tomorrowMitNodeId": "t11",
+          "tomorrowMitWfId": "wfA",
+          "tomorrowMitForTomorrow": true
+        }
+      }
+    },
+    {
+      "id": "4",
+      "intent": "刷新后 localStorage 仍保留明日 MIT",
+      "action": { "type": "reload" },
+      "expect": {
+        "probe": {
+          "tomorrowMitNodeId": "t11",
+          "tomorrowMitWfId": "wfA",
+          "tomorrowMitForTomorrow": true
+        }
+      }
+    },
+    {
+      "id": "5",
+      "intent": "再次打开晚总结 UI 仍选中 t11",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": { "selector": "#ritualModal.show", "timeout": 20000 },
+      "timeoutMs": 35000,
+      "settleMs": 500,
+      "expect": {
+        "probe": { "eveningMitPickChecked": "t11", "ritualModalOpen": true }
+      }
+    },
+    {
+      "id": "6",
+      "intent": "关掉弹窗",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtClose" } },
+      "waitFor": { "ms": 400 }
+    }
+  ]
+}

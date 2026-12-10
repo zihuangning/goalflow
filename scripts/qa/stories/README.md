@@ -1,0 +1,58 @@
+# UI 探索 Story（产品旅程 · DOM 快照决策）
+
+## 你的理解 = 本目录目标
+
+Story 是**真实用户旅程**，例如：
+
+1. **新建项目** → 检查今日指标是否正常（时刻排序、时间流前后关系、过滤与汇总是否一致）  
+2. **开始一个番茄**（执行行或 hub MIT）  
+3. **改叶子节点开始时间** → 清单序、时间流、刷新后 localStorage 仍对  
+
+全量 **50 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
+批量增补/改定义：编辑 `scripts/qa/sync-backlog-stories.cjs` 后 `node scripts/qa/sync-backlog-stories.cjs`。
+
+与 `scripts/qa/scenarios/*.json` 区分：**scenarios** 描述 Node `flow-*.cjs` 逻辑旅程；**stories** 描述浏览器 UI 点击/填入。
+
+## 原则
+
+1. **路径固化**：`action.locator` / `setTime` / `reload` 与 E2E spec 同源。  
+2. **AI / 报告以 DOM 为准**：每步 `dom/*-before|after.json`（a11y + 探针）。  
+3. **业务断言用 `expect.probe`**：时刻数组、`streamOrder`、`pomoBarVisible`、`workflowCountMin` 等（见 `story-probes.cjs`）。
+
+## 字段摘要
+
+| 字段 | 说明 |
+|------|------|
+| `domain` | `journey`（默认）或 `shell-matrix` |
+| `boot` | `e2e-quiet` / `schedule-fixture` / `story-single-wf` … |
+| `steps[].action.type` | `click` `fill` `setTime` `reload` `wait` `press` `script` |
+| `steps[].expect.probe` | 指标探针（见 `story-probes.cjs`）；晚总结可断言 `goodThingsToday` / `dayNoteContains` / `tomorrowMit*` |
+
+## 一键 Story Pack（48 条 + 截图 + 报告）
+
+```powershell
+.\scripts\goalflow-story-pack-run.ps1
+# 仅桌面（更快）：
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly
+```
+
+产物：`artifacts/story-pack/<runId>/`
+
+- `index.html` — 左栏按 **001-story-…** 序号导航，每步 **前/后截图并排** + 探针指标表  
+- `REPORT.md` — 文本摘要（指标前后变化、失败原因）  
+- `shots/` — **全部 PNG 同一文件夹**（desktop+mobile 共用；命名：`{viewport}_007_story-id_02_000019_before_<UTC>.png`）
+- `desktop|mobile/001-story-xxx/` — 仅 `story.meta.json` · `step-*-metrics.json`（**不再**放 `step-01-before.png`）
+- 根目录 `SHOTS-INDEX.json` — 截图路径清单（按 ordinal 排序）
+
+## 手动 / 分步
+
+```powershell
+node scripts/e2e/serve-once.cjs
+$env:GF_STORY_PACK_ROOT='E:\selfwork\goalflow\artifacts\story-pack\manual'
+$env:GF_STORY_CAPTURE='1'
+cd scripts/e2e
+npx playwright test --config playwright.story-explore.config.cjs --project=desktop
+node ../../qa/generate-story-pack-report.cjs --dir $env:GF_STORY_PACK_ROOT
+```
+
+校验：`node scripts/qa/validate-stories.cjs`

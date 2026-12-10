@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-today-pool",
+  "title": "今日池容量与时间纠偏",
+  "flowSuite": "scripts/tests/flow/flow-today-pool.cjs",
+  "matrixIds": ["T-11"],
+  "related": { "verify": ["v8.11"], "smoke": ["smoke-v8.7"] },
+  "steps": [
+    {
+      "id": "A1",
+      "phase": "A 池预算",
+      "action": "budget=60，两任务各 60′",
+      "expect": "一进一溢出",
+      "refs": ["today pool budget"]
+    },
+    {
+      "id": "A2",
+      "phase": "A",
+      "action": "不传默认 dayCap(240)",
+      "expect": "任务可全进",
+      "refs": ["dayCap"]
+    },
+    {
+      "id": "A3",
+      "phase": "A",
+      "action": "budget=0",
+      "expect": "首个任务保底进池",
+      "refs": ["today pool budget"]
+    },
+    {
+      "id": "A4",
+      "phase": "A",
+      "action": "习惯任务",
+      "expect": "不占日预算",
+      "refs": ["习惯池规则"]
+    },
+    {
+      "id": "B1",
+      "phase": "B backfill 全局避让",
+      "action": "旧任务占今日 09:00+60′",
+      "expect": "新批缺省任务顺到 10:10",
+      "refs": ["backfillAISchedule"]
+    },
+    {
+      "id": "B2",
+      "phase": "B",
+      "action": "旧任务占「明天」窗口",
+      "expect": "今天顺排不受影响",
+      "refs": ["backfillAISchedule"]
+    },
+    {
+      "id": "C1",
+      "phase": "C 本批纠偏",
+      "action": "AI 直给两个 start=9:00",
+      "expect": "写库前纠成 09:00 / 09:40",
+      "refs": ["backfillAISchedule", "parseAIStart"]
+    }
+  ]
+}

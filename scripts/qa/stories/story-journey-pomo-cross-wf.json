@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-pomo-cross-wf",
+  "title": "过滤 wfB 时番茄仍绑 wfA",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "开番茄",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "startPomoWfAT09"
+      }
+    },
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "过滤 wfB",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "[data-peach-wf=\"wfB\"]"
+        }
+      },
+      "expect": {
+        "probe": {
+          "pomoWfId": "wfA",
+          "todayWfFilter": "wfB"
+        }
+      }
+    }
+  ]
+}

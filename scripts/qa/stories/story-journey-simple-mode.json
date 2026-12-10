@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-simple-mode",
+  "title": "简洁模式切换",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "关简洁",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "simpleModeOff"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "开简洁",
+      "action": {
+        "type": "script",
+        "name": "simpleModeOn"
+      }
+    }
+  ]
+}

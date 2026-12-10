@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-drawer-nav",
+  "title": "移动抽屉 + 设置",
+  "domain": "journey",
+  "viewports": [
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "侧栏设置",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#sideSettings"
+        }
+      }
+    }
+  ]
+}

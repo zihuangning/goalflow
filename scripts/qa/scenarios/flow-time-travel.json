@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-time-travel",
+  "title": "时间旅行（跨天）",
+  "flowSuite": "scripts/tests/flow/flow-time-travel.cjs",
+  "related": { "verify": ["v8.10"], "smoke": ["smoke-v8.10"] },
+  "steps": [
+    {
+      "id": "A",
+      "phase": "A 习惯 streak",
+      "action": "可控 __now 跨日：连续打卡、重复勾、取消、断打",
+      "expect": "cur/best/lastDate 对称；v8.10 取消回退到昨天而非清零",
+      "refs": ["habitStreaks", "setNodeDone"]
+    },
+    {
+      "id": "B",
+      "phase": "B 打卡日志分桶",
+      "action": "跨日 targetDone 与日志桶",
+      "expect": "d4/d5 独立；计数累积与同日防重",
+      "refs": ["executionLog", "targetDone"]
+    },
+    {
+      "id": "C",
+      "phase": "C _remindOff 与提醒",
+      "action": "换天重置提醒关闭；边界 00:03；已有提醒不覆盖",
+      "expect": "自动回填开始前 5 分钟；已完成不回填",
+      "refs": ["rolloverTodayState", "remindAtFromTime"]
+    },
+    {
+      "id": "D",
+      "phase": "D 执行日志跨天",
+      "action": "取消昨天勾选",
+      "expect": "只动当天桶；昨天历史保留",
+      "refs": ["executionLog"]
+    },
+    {
+      "id": "E",
+      "phase": "E planDate 过夜",
+      "action": "明天 planDate 今天不转；跨午夜",
+      "expect": "自动转 time 进今日",
+      "refs": ["rolloverTodayState", "promoteNodeToToday"]
+    }
+  ]
+}

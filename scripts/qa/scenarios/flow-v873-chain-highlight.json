@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-v873-chain-highlight",
+  "title": "链高亮行标记（chain-on / chain-dim）",
+  "flowSuite": "scripts/tests/flow/flow-v873-chain-highlight.cjs",
+  "matrixIds": ["T-07"],
+  "riskAreas": ["链高亮窄行"],
+  "related": { "verify": ["v850", "v873"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "默认 meta.prefs.chainHighlight",
+      "expect": "prefsChainHighlight() 为 false",
+      "refs": ["prefsChainHighlight"]
+    },
+    {
+      "id": "2",
+      "action": "开启 chainHighlight，设置 chainFocus 锚点 mid",
+      "expect": "chainFocusIdSet 含 root、mid、leaf，不含兄弟 sib",
+      "refs": ["chainFocusIdSet", "ancestorChainIds"]
+    },
+    {
+      "id": "3",
+      "action": "rowChainOpts(chainIds, focusWf, 链上叶子 ent)",
+      "expect": "chainOn=true，无 chainDim",
+      "refs": ["renderTodayPanel 同口径 rowChainOpts"]
+    },
+    {
+      "id": "4",
+      "action": "同项目链外行 entDim",
+      "expect": "chainDim=true，无 chainOn",
+      "refs": ["rowChainOpts"]
+    },
+    {
+      "id": "5",
+      "action": "异项目 wfId 的行",
+      "expect": "不返回链样式键（空对象）",
+      "refs": ["currentChainFocus"]
+    }
+  ]
+}

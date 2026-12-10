@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t11-hub-merged-schedule",
+  "title": "T-11 hub 全量池合并排期（过滤执行 vs 汇总）",
+  "matrixIds": ["T-11"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日只看 wfA 已生效",
+      "goto": "#/today",
+      "expect": {
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "移动：开抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "3",
+      "intent": "打开汇总 hub",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": ".thub-sched--merged", "timeout": 15000 },
+      "expect": {
+        "bodyClassIncludes": ["today-sub-hub"],
+        "selectorVisible": ["todayHubPanel"]
+      }
+    },
+    {
+      "id": "4",
+      "intent": "hub 仍保留过滤键（回执行不丢）",
+      "action": { "type": "click", "locator": { "css": "#thubBackExec" } },
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    }
+  ]
+}

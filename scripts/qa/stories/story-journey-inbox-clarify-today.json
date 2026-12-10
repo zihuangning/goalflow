@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-inbox-clarify-today",
+  "title": "收件箱澄清为今日任务",
+  "domain": "journey",
+  "matrixIds": ["T-08"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "种子 inbox 并露出澄清区",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "seedInboxItem" },
+      "settleMs": 300
+    },
+    {
+      "id": "2",
+      "intent": "滚到收件箱面板",
+      "action": { "type": "script", "name": "revealInboxClarify" },
+      "waitFor": { "selector": "[data-ibtask=\"story-inbox-1\"]", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "→任务",
+      "action": {
+        "type": "click",
+        "locator": { "css": "[data-ibtask=\"story-inbox-1\"]" }
+      },
+      "settleMs": 800,
+      "expect": {
+        "probe": {
+          "inboxPendingCount": 0,
+          "hasNodeTextContains": "Story 收件箱条目"
+        }
+      }
+    }
+  ]
+}

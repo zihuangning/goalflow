@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-pomo-cancel",
+  "title": "取消番茄",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "开番茄",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "startPomoWfAT09"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "取消",
+      "action": {
+        "type": "script",
+        "name": "cancelPomoIfAny"
+      }
+    }
+  ]
+}

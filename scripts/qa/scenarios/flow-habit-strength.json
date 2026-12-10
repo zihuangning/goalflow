@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-habit-strength",
+  "title": "习惯强度 30 天",
+  "flowSuite": "scripts/tests/flow/flow-habit-strength.cjs",
+  "related": { "unit": ["habitStrength 相关"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "最近 10 天连续打卡样本",
+      "expect": "habitStrength ≈ 50%",
+      "refs": ["habitStrength"]
+    },
+    {
+      "id": "2",
+      "action": "再加中段 5 天漏打",
+      "expect": "约 65%（净 +3%/天，衰减不清零）",
+      "refs": ["habitStrength"]
+    },
+    {
+      "id": "3",
+      "action": "加入更早 5 天连续",
+      "expect": "约 90%，历史贡献仍在",
+      "refs": ["habitStrength"]
+    },
+    {
+      "id": "4",
+      "action": "低频习惯 freqDecay=0.012",
+      "expect": "同样旅程强度更高（约 94%）",
+      "refs": ["freqDecay"]
+    },
+    {
+      "id": "5",
+      "action": "未记录日不参与",
+      "expect": "samples 仅计有记录天（10）",
+      "refs": ["habitStrength"]
+    },
+    {
+      "id": "6",
+      "action": "30 天全勤",
+      "expect": "强度 100 封顶",
+      "refs": ["habitStrength"]
+    }
+  ]
+}

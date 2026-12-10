@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t03-hub-inline",
+  "title": "T-03 今日汇总内联 hub ↔ 执行",
+  "matrixIds": ["T-03"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today",
+      "expect": { "activeView": "view-today", "bodyClassExcludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "2",
+      "intent": "移动：打开侧栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
+      "id": "3",
+      "intent": "点侧栏「今日汇总」",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": {
+        "bodyClassIncludes": ["today-sub-hub"],
+        "selectorVisible": ["todayHubPanel"]
+      }
+    },
+    {
+      "id": "4",
+      "intent": "hub 内返回执行",
+      "action": { "type": "click", "locator": { "css": "#thubBackExec" } },
+      "settleMs": 500,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "selectorVisible": ["todayPanel"]
+      }
+    }
+  ]
+}

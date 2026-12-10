@@ -52,7 +52,9 @@ node scripts/qa/generate-checklist.mjs     # 仅刷新 docs/qa/coverage-checklis
 | ③ unit 单元 | 纯函数逻辑（解析/评分/进度/习惯） | 直接 require app.js 调导出函数，最真实；断言相对日期，与运行日无关 |
 | ④ flow 流程 | 跨函数用户旅程（增删改查全链路） | 同 smoke 机制，但串联 5-8 步验证数据同步 |
 | ⑤ e2e 双视口（可选） | 今日 hub、导航壳、peachTodayHead 实页 | `GF_E2E=1` + Playwright；默认门禁不跑，发版/大 UI 改动手动启用 |
-| ⑤b MCP / 探索清单 | 对话内点填截图、批量控件枚举 | Cursor **`plugin-ecc-playwright`** + [`dev/playwright-mcp-explore.md`](./dev/playwright-mcp-explore.md)；`explore-interactives.manual.cjs` |
+| ⑤b MCP / 探索清单 | 对话内点填截图、批量控件枚举 | Cursor **`user-playwright`** + [`dev/playwright-mcp-explore.md`](./dev/playwright-mcp-explore.md)；`explore-interactives.manual.cjs` |
+| ⑤c Story 探索 + DOM AI | 固化点击/填入路径、逐步 a11y 快照、`--ai-dom` | `scripts/qa/stories/*.json` + `story-explore-run.manual.cjs`（见 explore 文档 §6） |
+| ⑤d 盲扫 crawl + 视觉 AI | 广度安全点击、逐步截图（辅证） | `full-explore-crawl.manual.cjs` + `analyze-explore --ai`（§7） |
 
 原则：**unit 管逻辑正确性，flow 管模块间同步，smoke 管版本修复不回退，verify 管结构不被误删**。新功能至少带一层；改 bug 先写复现测试再修。**暖桃今日**改动建议配 `verify-v853` + `smoke-v853`；视觉/布局大改再加 `GF_E2E=1`。完整 **T-01–T-12 双视口矩阵** 与 **高风险缺口表** 见 [`docs/TEST-CASES.md`](TEST-CASES.md) 文首「暖桃今日 · 双视口」章节。
 

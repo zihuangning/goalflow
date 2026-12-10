@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-today-execution",
+  "title": "今日执行之旅",
+  "flowSuite": "scripts/tests/flow/flow-today-execution.cjs",
+  "riskAreas": ["跨项目采纳", "今日排程"],
+  "related": { "smoke": ["smoke-v8.9"], "verify": ["v8.9 adoptPendingAction"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "promoteNodeToToday(backlog 条目)",
+      "expect": "scale=day，自动排 19:00，planDate 清空",
+      "refs": ["promoteNodeToToday", "setNodeDeadline", "stampNodeTimeDk"]
+    },
+    {
+      "id": "2",
+      "action": "执行撤回",
+      "expect": "今日字段全部还原",
+      "refs": ["showUndoToast"]
+    },
+    {
+      "id": "3",
+      "action": "clarifyInbox 澄清为任务",
+      "expect": "叶子入树、排 19:00、inbox 条目 clarified",
+      "refs": ["clarifyInbox"]
+    },
+    {
+      "id": "4",
+      "action": "撤回澄清",
+      "expect": "叶子移除，条目回 inbox",
+      "refs": ["clarifyInbox undo"]
+    },
+    {
+      "id": "5",
+      "action": "adoptPendingAction 同活动项目",
+      "expect": "adopted、叶子插入、afterChange 触发、不切流",
+      "refs": ["adoptPendingAction", "afterChange"]
+    },
+    {
+      "id": "6",
+      "action": "采纳到 wf2",
+      "expect": "任务进 wf2 树，活动项目保持 wf1",
+      "refs": ["adoptPendingAction", "switchWorkflow"]
+    }
+  ]
+}

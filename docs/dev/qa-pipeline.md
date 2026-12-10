@@ -14,7 +14,7 @@
 | `generate-test-report.mjs` | `scripts/qa/generate-report.mjs` → `qa-report.md` |
 | `go-e2e-coverage-matrix.csv` | `docs/qa/coverage-checklist.generated.json` |
 | `apitest -group flow` | `node scripts/tests/run.cjs --with-checks` |
-| `apitest-scenario-run.ps1`（YAML 多步） | `scripts/tests/flow/*.cjs` 旅程 + 未来可增 `scripts/qa/scenarios/*.json` |
+| `apitest-scenario-run.ps1`（YAML 多步） | `scripts/tests/flow/*.cjs` + `scripts/qa/scenarios/*.json`（步骤 JSON，见该目录 README） |
 | Patrol / ARTEMIS / mobile-mcp | **不迁入**；本仓 E2E = `GF_E2E=1` + Playwright（见 `docs/TESTING.md`） |
 
 ## 流程规范（发版前推荐）
@@ -27,18 +27,53 @@
 .\scripts\goalflow-qa-run.ps1
 # 含 Playwright 双视口：
 .\scripts\goalflow-qa-run.ps1 -E2e
+# 同一 runId 内嵌 Story Pack（默认软门禁：红步不拉垮 exit）：
+.\scripts\goalflow-qa-run.ps1 -StoryPackDesktopOnly
+.\scripts\goalflow-qa-run.ps1 -StoryPack -StoryPackStrict   # 硬门禁
 ```
 
-4. **读报告**：`artifacts/goalflow-qa/<runId>/qa-report.md`（T-01–T-12 各层 U/S/V/E 是否覆盖）。  
+4. **读报告**：`artifacts/goalflow-qa/<runId>/qa-report.md`（T-01–T-12：**Story / D / M** + U/S/V/E；Flow 场景表）。同目录还有 `coverage-reconcile.json`、`story-reconcile.json`（若跑了 Story Pack）、`flow-scenario-reconcile.json`。  
 5. **手测**：矩阵中 `H` 列与 `@goalflow-mobile-layout` 清单（360px / 1280px）。  
 6. **不做的迁移**：Flutter QA loop、Fastbot、真机 AI 目录、Go apitest 二进制。
+
+### Story Pack（48 条产品旅程）
+
+适合「全量 UI 旅程 + 截图 + 关键指标是否变化」的快速人工走查（非发版硬门禁）：
+
+```powershell
+.\scripts\goalflow-story-pack-run.ps1           # desktop + mobile 各跑一遍 catalog
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly   # 仅桌面（更快）
+```
+
+产物目录 `artifacts/story-pack/<runId>/`（另写 `LATEST_RUN_ID.txt` 指向最近一次）：
+
+| 文件/目录 | 含义 |
+|-----------|------|
+| `index.html` | 左栏 **001-story-…** 序号导航；每步前后截图并排 + 探针字段表 |
+| `REPORT.md` | 文本摘要（指标 `before → after`、失败原因） |
+| `METRICS-SUMMARY.json` | 各视口 story 数 / 失败步数 |
+| `story-reconcile.json` | Story 期望 vs 实际 + `matrixRollup`（`reconcile-stories.cjs`） |
+| `EXPECT-ACTUAL.json` | 逐步扁平期望/实际 + `shotPath` |
+| `shots/*.png` | **全 pack 同一文件夹**（desktop/mobile 共用；名：`{viewport}_{seq3}_{storyId}_{step}_{ordinal6}_{before\|after}_{utc}.png`） |
+| `desktop\|mobile/001-…/step-*-metrics.json` | 每 story 探针 JSON |
+| `SHOTS-INDEX.json` | 截图清单（按拍摄顺序） |
+
+嵌入 QA 流水线时 Story Pack 根目录为 `artifacts/goalflow-qa/<runId>/story-pack/`（`GF_STORY_PACK_ROOT`），对账拷贝到上级 `story-reconcile.json`。
+
+Story JSON：`scripts/qa/stories/`（`validate-stories.cjs` / `verify-v891`）。部分旅程为骨架，Playwright 红时需收紧 locator 与 `expect.probe`（见 `scripts/qa/stories/README.md`）。
 
 ## 脚本索引
 
 | 脚本 | 作用 |
 |------|------|
-| `scripts/qa/run-pipeline.cjs` | 语法检查 → tests `--with-checks` → 可选 E2E → 写 report.json |
-| `scripts/qa/generate-checklist.mjs` | 解析 `TEST-CASES.md` 矩阵，生成 JSON 清单 |
+| `scripts/qa/run-pipeline.cjs` | 语法检查 → tests `--with-checks` → 可选 E2E / `--story-pack*` → 写 report.json |
+| `scripts/qa/reconcile-stories.cjs` | manifest → `story-reconcile.json` |
+| `scripts/qa/generate-checklist.mjs` | 解析 `TEST-CASES.md` 矩阵 + 挂载 flow 场景摘要，生成 JSON 清单 |
+| `scripts/qa/validate-scenarios.cjs` | flow 套件 ↔ 场景 JSON 双射校验（`verify-v890` / run-pipeline） |
+| `scripts/qa/stories/*.json` | UI Story：固化点击/填入 + DOM 期望（`validate-stories` / `verify-v891`） |
+| `scripts/e2e/story-explore-run.manual.cjs` | 按 Story 跑 Playwright，产出 a11y 快照 manifest |
+| `scripts/qa/story-pack-run.cjs` / `scripts/goalflow-story-pack-run.ps1` | **48 Story 一键**：截图 + 探针前后对比 → `artifacts/story-pack/<runId>/` |
+| `scripts/qa/generate-story-pack-report.cjs` | 生成 `index.html`、`REPORT.md`、`METRICS-SUMMARY.json` |
 | `scripts/qa/generate-report.mjs` | report + 清单 → `qa-report.md` |
 | `scripts/goalflow-qa-run.ps1` | Windows 入口（UTF-8，对标 flutter-qa-run） |
 | `scripts/goalflow-qa-report.ps1` | 仅重生成报告 |

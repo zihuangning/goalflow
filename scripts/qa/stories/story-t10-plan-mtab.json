@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t10-plan-mtab",
+  "title": "T-10 移动底栏进规划",
+  "matrixIds": ["T-10"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today",
+      "expect": { "navShell": "mobile" }
+    },
+    {
+      "id": "2",
+      "intent": "底栏点规划",
+      "action": {
+        "type": "click",
+        "locator": { "css": "nav.mtab .mtab-btn[data-nav=\"plan\"]" }
+      },
+      "expect": {
+        "activeView": "view-plan",
+        "mtabNavOn": "plan"
+      }
+    }
+  ]
+}

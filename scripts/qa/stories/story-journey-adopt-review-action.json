@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-adopt-review-action",
+  "title": "晚回顾弹窗打开",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晚回顾",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "openEveningRitual"
+      },
+      "waitFor": {
+        "selector": "#ritualModal.show",
+        "timeout": 15000
+      }
+    },
+    {
+      "id": "2",
+      "intent": "仪式层",
+      "expect": {
+        "selectorVisible": ["ritualModal"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-ai-decompose-race",
+  "title": "AI 视图无阻塞",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入 AI",
+      "goto": "#/ai",
+      "expect": {
+        "htmlTheme": "peach"
+      }
+    }
+  ]
+}

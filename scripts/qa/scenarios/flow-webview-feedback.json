@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-webview-feedback",
+  "title": "WebView 反馈与拖拽守卫",
+  "flowSuite": "scripts/tests/flow/flow-webview-feedback.cjs",
+  "riskAreas": ["AI 竞态", "页内反馈"],
+  "related": { "verify": ["v8.8 confirmModal", "v8.22 showToast"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "reparentNode 成环",
+      "expect": "页内提示含「子树」；无 confirm、无 save",
+      "refs": ["reparentNode", "showToast"]
+    },
+    {
+      "id": "2",
+      "action": "confirm 等待期间目标 parent 被改回合法",
+      "expect": "重新检查防环，不静默成功",
+      "refs": ["confirmModal", "reparentNode"]
+    },
+    {
+      "id": "3",
+      "action": "save 失败",
+      "expect": "恢复层级与 scale，不 afterChange",
+      "refs": ["save", "reparentNode"]
+    },
+    {
+      "id": "4",
+      "action": "合法拖拽",
+      "expect": "save + afterChange 一次",
+      "refs": ["reparentNode"]
+    },
+    {
+      "id": "5",
+      "action": "requestAlarmPermission denied / 请求抛错",
+      "expect": "返回 false 且有页内说明",
+      "refs": ["requestAlarmPermission", "Notification"]
+    },
+    {
+      "id": "6",
+      "action": "warnIfOverCapacity 项目超支",
+      "expect": "顶栏横幅「本项目…超支」；无 alert",
+      "refs": ["warnIfOverCapacity"]
+    },
+    {
+      "id": "7",
+      "action": "全局超支",
+      "expect": "页内横幅；不调 alert 或桌面通知",
+      "refs": ["warnIfOverCapacity"]
+    },
+    {
+      "id": "8",
+      "action": "showTodayAlarm 已授权",
+      "expect": "桌面通知仍可发",
+      "refs": ["showTodayAlarm"]
+    },
+    {
+      "id": "9",
+      "action": "aiDecompose 成功（仅叶子进今日）",
+      "expect": "一条「已生成」；文案含叶子数",
+      "refs": ["aiDecompose", "backfillAISchedule"]
+    },
+    {
+      "id": "10",
+      "action": "AI 无今日排期",
+      "expect": "仍提示已生成，但不写「今天」",
+      "refs": ["aiDecompose"]
+    },
+    {
+      "id": "11",
+      "action": "AI 超支",
+      "expect": "超支警告不被 ✅ 成功覆盖",
+      "refs": ["warnIfOverCapacity", "showToast"]
+    },
+    {
+      "id": "12",
+      "action": "callLLM 挂起超时 / 429",
+      "expect": "Abort + lastLLMError 含超时或限流；正常请求仍可用",
+      "refs": ["callLLM", "lastLLMError"]
+    }
+  ]
+}

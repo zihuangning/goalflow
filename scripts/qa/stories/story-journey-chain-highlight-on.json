@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-chain-highlight-on",
+  "title": "开启链高亮偏好",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开链高亮",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "chainHighlightOn"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "仍在今日",
+      "expect": {
+        "activeView": "view-today"
+      }
+    }
+  ]
+}

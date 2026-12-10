@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-reminder-ai-archive",
+  "title": "提醒 / 归档 / AI 插入事务",
+  "flowSuite": "scripts/tests/flow/flow-reminder-ai-archive.cjs",
+  "riskAreas": ["AI 竞态"],
+  "related": { "verify": ["v8.84"] },
+  "steps": [
+    {
+      "id": "A",
+      "phase": "todayWfFilterId",
+      "action": "设置今日只看过滤与各 API 读 filter",
+      "expect": "tickReminders / 列表口径与 filter 一致",
+      "refs": ["todayWfFilterId", "todayWfFilterBlocks"]
+    },
+    {
+      "id": "B",
+      "phase": "archiveWorkflow",
+      "action": "归档成功与 save 失败",
+      "expect": "失败不庆祝 toast；已归档/未开始项目不进入提醒集合",
+      "refs": ["archiveWorkflow", "showToast"]
+    },
+    {
+      "id": "C",
+      "phase": "tickReminders",
+      "action": "同日补发、跨日边界、已完成跳过",
+      "expect": "不重复轰炸；跨日规则符合 meta",
+      "refs": ["tickReminders", "showTodayAlarm"]
+    },
+    {
+      "id": "D",
+      "phase": "insertAITasks",
+      "action": "整批验证失败或 save 失败",
+      "expect": "树与引用回滚；无成功宣称",
+      "refs": ["insertAITasks", "validAITaskBatch"]
+    },
+    {
+      "id": "E",
+      "phase": "调用方",
+      "action": "aiDecompose / 模板路径在子事务失败后",
+      "expect": "上层不 toast 成功；错误可见",
+      "refs": ["aiDecompose", "stageActiveTreeReplacement"]
+    }
+  ]
+}

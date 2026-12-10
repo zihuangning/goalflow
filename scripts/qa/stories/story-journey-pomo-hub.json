@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-pomo-hub",
+  "title": "从汇总 hub 对 MIT 开始番茄",
+  "domain": "journey",
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日只看 wfA，全局 MIT 仍在",
+      "goto": "#/today",
+      "expect": {
+        "activeView": "view-today",
+        "probe": { "todayWfFilter": "wfA" }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "移动：开抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "3",
+      "intent": "进入今日汇总",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": "#todayHubPanel .thub-mit", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "4",
+      "intent": "点 MIT「专注」启动番茄",
+      "action": {
+        "type": "click",
+        "locator": {
+          "scopeCss": "#todayHubPanel .thub-mit",
+          "role": "button",
+          "name": "专注"
+        }
+      }
+    },
+    {
+      "id": "5",
+      "intent": "番茄条显示且绑定 wfA 任务",
+      "action": { "type": "wait", "ms": 400 },
+      "expect": {
+        "probe": {
+          "pomoBarVisible": true,
+          "pomoWfId": "wfA",
+          "pomoTaskContains": "早九点"
+        }
+      }
+    }
+  ]
+}

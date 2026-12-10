@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-top-mood-touch",
+  "title": "移动心情打卡落盘",
+  "domain": "journey",
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日顶栏",
+      "goto": "#/today",
+      "waitFor": { "selector": ".peach-top-mood[data-energy=\"4\"]", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "选 4 分心情",
+      "action": {
+        "type": "click",
+        "locator": { "css": ".peach-top-mood[data-energy=\"4\"]" }
+      },
+      "settleMs": 400,
+      "expect": {
+        "probe": { "energyBucketScore": 4 }
+      }
+    }
+  ]
+}

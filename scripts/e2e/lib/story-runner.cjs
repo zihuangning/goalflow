@@ -1,0 +1,349 @@
+const fs = require('fs');
+const path = require('path');
+const { captureDomSnapshot, checkExpectDom } = require('./dom-snapshot.cjs');
+const { collectStoryProbes, checkProbeExpect, checkNodeTime, checkNodeField, probeDelta } = require('./story-probes.cjs');
+const { padStep, buildShotFileName } = require('./story-pack-layout.cjs');
+const { takeStepScreenshot } = require('./explore-page-helpers.cjs');
+const { resolveStoryLocator } = require('./story-locator.cjs');
+const {
+  suppressRitualModal,
+  prepareView,
+  dismissBlockingUi,
+  dismissLightUi,
+  attachProbe,
+  withTimeout,
+  waitBoot,
+  STEP_MS,
+} = require('./explore-page-helpers.cjs');
+const { installScheduleOrderFixtureScript } = require('./schedule-order-fixture.cjs');
+const { installRankRepackFixtureScript } = require('./rank-repack-fixture.cjs');
+const { runStoryScript } = require('./story-scripts.cjs');
+
+async function applyStoryBoot(page, boot = []) {
+  const list = Array.isArray(boot) ? boot : [boot].filter(Boolean);
+  if (list.includes('ritual-off') || list.includes('e2e-quiet')) {
+    await suppressRitualModal(page);
+  }
+  if (list.includes('e2e-quiet')) {
+    await page.addInitScript(() => {
+      const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+      const now = new Date();
+      const dk = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dow = (t.getDay() + 6) % 7;
+      t.setDate(t.getDate() - dow);
+      const wk = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+      let meta = {};
+      try { meta = JSON.parse(localStorage.getItem('goalfocus.meta.v1') || '{}'); } catch (e) { meta = {}; }
+      meta.ritual = Object.assign({}, meta.ritual, { on: false });
+      meta.onboarded = true;
+      meta.alarmFired = meta.alarmFired || {};
+      meta.alarmFired['ritual|' + dk + '|morning'] = true;
+      meta.alarmFired['ritual|' + dk + '|evening'] = true;
+      meta.alarmFired['weekplan|' + wk] = true;
+      localStorage.setItem('goalfocus.meta.v1', JSON.stringify(meta));
+    });
+  }
+  if (list.includes('schedule-fixture')) {
+    await page.addInitScript(installScheduleOrderFixtureScript());
+  }
+  if (list.includes('rank-repack-fixture')) {
+    await page.addInitScript(installRankRepackFixtureScript());
+  }
+  if (list.includes('story-single-wf')) {
+    await page.addInitScript(() => {
+      localStorage.setItem('goalfocus.workflows.v2', JSON.stringify({
+        activeWorkflowId: 'wf0',
+        workflows: [{
+          id: 'wf0',
+          name: '默认目标',
+          nodes: [{ id: 'root', text: '根', parentId: null, im: 5, ur: 3, done: false }],
+        }],
+      }));
+    });
+  }
+}
+
+async function ensureExecListVisible(page, projectName) {
+  if (projectName !== 'mobile') return;
+  await page.evaluate(() => {
+    const d = document.querySelector('details.peach-exec-all');
+    if (d) d.open = true;
+  });
+}
+
+async function applySetTime(page, action, projectName) {
+  const { nodeId, wfId, value } = action;
+  await ensureExecListVisible(page, projectName);
+  await page.evaluate((id) => {
+    const row = document.querySelector(`.today-row[data-id="${id}"]`);
+    const b = row && row.querySelector('[data-rowmore]');
+    if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+  }, nodeId);
+  await page.waitForFunction(
+    ({ id, wf }) => !!document.querySelector(`input[data-time="${id}"][data-wf="${wf}"]`),
+    { id: nodeId, wf: wfId },
+    { timeout: 20000 },
+  );
+  await page.evaluate(({ id, wf, val }) => {
+    const el = document.querySelector(`input[data-time="${id}"][data-wf="${wf}"]`);
+    if (!el) throw new Error('time input missing ' + id);
+    el.value = val;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, { id: nodeId, wf: wfId, val: value });
+  await page.waitForFunction(
+    ({ wf, id, prefix }) => {
+      try {
+        const j = JSON.parse(localStorage.getItem('goalfocus.workflows.v2') || '{}');
+        const w = (j.workflows || []).find((x) => x.id === wf);
+        const n = (w && w.nodes || []).find((x) => x.id === id);
+        return !!(n && String(n.time || '').startsWith(prefix));
+      } catch (e) { return false; }
+    },
+    { wf: wfId, id: nodeId, prefix: value.slice(0, 5) },
+    { timeout: 20000 },
+  );
+}
+
+function stepApplies(step, projectName) {
+  if (step.skipUnless === 'mobile' && projectName !== 'mobile') return false;
+  if (step.skipUnless === 'desktop' && projectName === 'mobile') return false;
+  if (step.only === 'mobile' && projectName !== 'mobile') return false;
+  if (step.only === 'desktop' && projectName === 'mobile') return false;
+  return true;
+}
+
+function writeDomFile(domDir, storyId, stepId, phase, snap) {
+  const name = `${storyId}_${stepId}-${phase}.json`;
+  const abs = path.join(domDir, name);
+  fs.writeFileSync(abs, JSON.stringify(snap, null, 2), 'utf8');
+  return name;
+}
+
+async function capturePackStep(page, ctx, rec, phase) {
+  if (!ctx.captureShots || !ctx.shotDir) return;
+  const capturedAt = new Date();
+  if (!ctx.shotOrdinal) ctx.shotOrdinal = { n: 0 };
+  ctx.shotOrdinal.n += 1;
+  const fname = buildShotFileName({
+    viewport: ctx.projectName,
+    storySeq: ctx.storySeq,
+    storyId: ctx.storyId || rec.storyId,
+    stepId: rec.stepId,
+    phase,
+    shotOrdinal: ctx.shotOrdinal.n,
+    capturedAt,
+  });
+  const abs = path.join(ctx.shotDir, fname);
+  await takeStepScreenshot(page, abs).catch(() => {});
+  const relRoot = ctx.packRoot || ctx.repoRoot;
+  const rel = path.relative(relRoot, abs).replace(/\\/g, '/');
+  if (phase === 'before') {
+    rec.screenshotBefore = rel;
+    rec.screenshotBeforeAt = capturedAt.toISOString();
+    rec.shotOrdinalBefore = ctx.shotOrdinal.n;
+  } else {
+    rec.screenshotAfter = rel;
+    rec.screenshotAfterAt = capturedAt.toISOString();
+    rec.shotOrdinalAfter = ctx.shotOrdinal.n;
+  }
+}
+
+function writePackMetrics(ctx, rec, step) {
+  const metaDir = ctx.metaDir || ctx.shotDir;
+  if (!metaDir) return;
+  const file = path.join(metaDir, `step-${padStep(rec.stepId)}-metrics.json`);
+  const payload = {
+    storyId: rec.storyId,
+    stepId: rec.stepId,
+    intent: rec.intent,
+    ok: rec.ok,
+    skipped: !!rec.skipped,
+    expectProbe: step && step.expect && step.expect.probe,
+    probeBefore: rec.probeBefore || null,
+    probeAfter: rec.probeAfter || null,
+    probeDelta: rec.probeDelta || {},
+    expectFailures: rec.expectFailures || [],
+    actionError: rec.actionError,
+    screenshotBefore: rec.screenshotBefore || null,
+    screenshotAfter: rec.screenshotAfter || null,
+    domBefore: rec.domBefore,
+    domAfter: rec.domAfter,
+  };
+  fs.writeFileSync(file, JSON.stringify(payload, null, 2), 'utf8');
+}
+
+async function runStory(page, story, ctx) {
+  const { base, projectName, domDir, repoRoot, probe } = ctx;
+  const records = [];
+  const storyId = story.id;
+
+  for (const step of story.steps || []) {
+    if (!stepApplies(step, projectName)) {
+      records.push({
+        storyId,
+        stepId: step.id,
+        intent: step.intent,
+        skipped: true,
+        reason: `skipUnless/only vs project=${projectName}`,
+      });
+      continue;
+    }
+
+    const rec = {
+      storyId,
+      stepId: step.id,
+      intent: step.intent,
+      ok: false,
+      domBefore: null,
+      domAfter: null,
+      expectFailures: [],
+      actionError: null,
+      pageErrors: [],
+      consoleErrors: [],
+    };
+
+    const waitCap = step.waitFor && step.waitFor.timeout ? step.waitFor.timeout : 0;
+    const stepBudgetMs = step.timeoutMs ?? Math.max(STEP_MS, waitCap + 8000);
+
+    try {
+      const projectName = ctx.projectName;
+      await withTimeout(async () => {
+        if (step.goto) {
+          const hash = step.goto.startsWith('#') ? step.goto : `#/${step.goto}`;
+          await prepareView(page, base, hash);
+        } else if (step.route) {
+          await prepareView(page, base, `#/${step.route}`);
+        }
+
+        rec.probeBefore = await collectStoryProbes(page);
+        await capturePackStep(page, ctx, rec, 'before');
+
+        if (step.snapshot !== 'after-only') {
+          const before = await captureDomSnapshot(page);
+          rec.domBefore = writeDomFile(domDir, storyId, step.id, 'before', before);
+        }
+
+        const action = step.action;
+        if (action) {
+          if (action.type === 'wait') {
+            await page.waitForTimeout(action.ms || 300);
+          } else if (action.type === 'press') {
+            await page.keyboard.press(action.key || 'Escape');
+          } else if (action.type === 'setTime') {
+            await applySetTime(page, action, projectName);
+          } else if (action.type === 'reload') {
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+            await waitBoot(page);
+            await dismissBlockingUi(page);
+          } else if (action.type === 'script') {
+            await runStoryScript(page, action.name);
+          } else {
+            const loc = resolveStoryLocator(page, action.locator);
+            if (!loc || (await loc.count()) === 0) throw new Error('story locator not found');
+            await loc.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+            if (action.type === 'fill') {
+              await loc.click({ timeout: 5000 });
+              await loc.fill(action.value ?? ctx.sampleText ?? '探索测试', { timeout: 5000 });
+            } else {
+              await loc.click({ timeout: 8000 });
+            }
+          }
+          await page.waitForTimeout(step.settleMs ?? 350);
+          if (step.fullDismissUi) await dismissBlockingUi(page);
+          else await dismissLightUi(page);
+        }
+
+        if (step.waitFor) {
+          if (step.waitFor.selector) {
+            await page.waitForSelector(step.waitFor.selector, { timeout: step.waitFor.timeout || 30000 });
+          }
+          if (step.waitFor.ms) await page.waitForTimeout(step.waitFor.ms);
+        }
+
+        const after = await captureDomSnapshot(page);
+        rec.domAfter = writeDomFile(domDir, storyId, step.id, 'after', after);
+
+        const storage = await page.evaluate(() => {
+          const keys = ['goalflow.todayWfFilter', 'goalfocus.meta.v1'];
+          const o = {};
+          keys.forEach((k) => { o[k] = localStorage.getItem(k); });
+          return o;
+        });
+        rec.expectFailures = step.expect
+          ? checkExpectDom(after.probe, step.expect, storage)
+          : [];
+        const probes = await collectStoryProbes(page);
+        rec.probeAfter = probes;
+        rec.probe = probes;
+        rec.probeDelta = probeDelta(rec.probeBefore, probes);
+        await capturePackStep(page, ctx, rec, 'after');
+        if (step.expect && step.expect.probe) {
+          rec.expectFailures.push(...checkProbeExpect(probes, step.expect.probe));
+        }
+        if (step.expect && step.expect.nodeTime) {
+          const nt = step.expect.nodeTime;
+          const ok = await checkNodeTime(page, nt.wfId, nt.nodeId, nt.prefix);
+          if (!ok) rec.expectFailures.push(`节点 ${nt.wfId}|${nt.nodeId} 时刻应以 ${nt.prefix} 开头`);
+        }
+        if (step.expect && step.expect.nodeField) {
+          const nf = step.expect.nodeField;
+          const r = await checkNodeField(page, nf);
+          if (!r.ok) {
+            rec.expectFailures.push(`节点 ${nf.wfId}|${nf.nodeId}.${nf.field} 未满足（${r.reason}），实际「${r.value}」`);
+          }
+        }
+
+        if (rec.expectFailures.length) {
+          throw new Error(`期望未满足: ${rec.expectFailures.join('; ')}`);
+        }
+        rec.ok = true;
+      }, stepBudgetMs, `${storyId}:${step.id}`);
+    } catch (e) {
+      rec.actionError = String(e.message || e);
+      try {
+        rec.probeAfter = await collectStoryProbes(page);
+        rec.probeDelta = probeDelta(rec.probeBefore, rec.probeAfter);
+        await capturePackStep(page, ctx, rec, 'after');
+        const after = await captureDomSnapshot(page);
+        rec.domAfter = rec.domAfter || writeDomFile(domDir, storyId, step.id, 'after-fail', after);
+      } catch (e2) { /* ignore */ }
+    }
+
+    if (step && step.expect && step.expect.probe) rec.expectProbe = step.expect.probe;
+    writePackMetrics(ctx, rec, step);
+
+    rec.pageErrors = [...(probe.pageErrors || [])];
+    rec.consoleErrors = [...(probe.consoleErrors || [])];
+    probe.pageErrors.length = 0;
+    probe.consoleErrors.length = 0;
+
+    if (rec.domBefore) {
+      rec.domBefore = path.relative(repoRoot, path.join(domDir, rec.domBefore)).replace(/\\/g, '/');
+    }
+    if (rec.domAfter && !rec.domAfter.includes('/')) {
+      rec.domAfter = path.relative(repoRoot, path.join(domDir, rec.domAfter)).replace(/\\/g, '/');
+    }
+
+    records.push(rec);
+  }
+  return records;
+}
+
+module.exports = {
+  applyStoryBoot,
+  runStory,
+  loadStoriesFromCatalog,
+};
+
+function loadStoriesFromCatalog(repoRoot) {
+  const catalogPath = path.join(repoRoot, 'scripts/qa/stories/_catalog.json');
+  if (!fs.existsSync(catalogPath)) return [];
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  const dir = path.join(repoRoot, 'scripts/qa/stories');
+  const list = catalog.runnableStoryFiles || catalog.storyFiles || [];
+  return list.map((f) => {
+    const p = path.join(dir, f);
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  });
+}

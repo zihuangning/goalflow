@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-switch-active-wf",
+  "title": "规划页点项目卡片切换活动项目",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "1",
+      "intent": "进入规划",
+      "goto": "#/plan",
+      "expect": {
+        "activeView": "view-plan"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "点 wfB 卡片切换活动项目",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "[data-peach-wf=\"wfB\"]"
+        }
+      },
+      "expect": {
+        "probe": {
+          "activeWorkflowId": "wfB"
+        }
+      }
+    }
+  ]
+}

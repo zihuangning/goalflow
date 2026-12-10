@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-wf-rank-repack",
+  "title": "顺位 ▲ 弹出 smartModal",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "rank-repack-fixture"
+  ],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "1",
+      "intent": "今日见顺位控件",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "乙项目 ▲",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "[data-peach-rank-up=\"wfB\"]"
+        }
+      },
+      "waitFor": {
+        "selector": "#smartModal.show",
+        "timeout": 15000
+      },
+      "expect": {
+        "selectorVisible": [
+          "smartModal"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "intent": "选仅改顺序",
+      "action": {
+        "type": "click",
+        "locator": {
+          "role": "button",
+          "name": "仅改顺序"
+        }
+      },
+      "settleMs": 500
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-audit-completion-review",
+  "title": "跨项目完成 / 评分 / 回顾",
+  "flowSuite": "scripts/tests/flow/flow-audit-completion-review.cjs",
+  "riskAreas": ["跨项目身份"],
+  "related": { "verify": ["v8.36", "v8.10"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "甲乙同 nodeId 分别完成；撤销甲",
+      "expect": "不删乙记录；旧无 wfId 日志与番茄分不误伤",
+      "refs": ["setNodeDone", "wfId+nodeId"]
+    },
+    {
+      "id": "2",
+      "action": "隔日再打开任务",
+      "expect": "历史保留；另一项目当天同 ID 记录仍在",
+      "refs": ["scoreLog"]
+    },
+    {
+      "id": "3",
+      "action": "跨项目完成与目标失效",
+      "expect": "不切换编辑项目；失效时提示且不碰同 ID 节点",
+      "refs": ["setNodeDone"]
+    },
+    {
+      "id": "4",
+      "action": "完成写入失败",
+      "expect": "无半笔日志或勾选；重试只记一次",
+      "refs": ["setNodeDone", "save"]
+    },
+    {
+      "id": "5",
+      "action": "appendScore 显式 wfId",
+      "expect": "显式项目优先；旧三参仍用当前项目",
+      "refs": ["appendScore"]
+    },
+    {
+      "id": "6",
+      "action": "同日完成历史聚合",
+      "expect": "日志/计数/节点状态不重复相加",
+      "refs": ["scoreLog", "executionLog"]
+    },
+    {
+      "id": "7",
+      "action": "晚总结放弃",
+      "expect": "不算实际完成",
+      "refs": ["ritual / review"]
+    },
+    {
+      "id": "8",
+      "action": "回顾补行动（乙项目行）",
+      "expect": "金线/推进不串项目；同周期调整文本仍保留行动",
+      "refs": ["adoptPendingAction", "pendingActions"]
+    },
+    {
+      "id": "9",
+      "action": "deleteNode / deleteWorkflow / 整树清理",
+      "expect": "未知归属与历史快照保留",
+      "refs": ["purgeNodeRefs", "purgeWorkflowRefs"]
+    },
+    {
+      "id": "10",
+      "action": "切项目后 undo 删除",
+      "expect": "只还原原项目及其引用",
+      "refs": ["deleteNode undo"]
+    }
+  ]
+}

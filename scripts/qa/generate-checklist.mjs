@@ -11,3 +11,4 @@ fs.writeFileSync(checklistPath, JSON.stringify(checklist, null, 2) + '\n', 'utf8
 console.log('Wrote', checklistPath);
 console.log('  matrix rows:', checklist.matrix.length);
 console.log('  unit:', checklist.suites.unit.length, 'flow:', checklist.suites.flow.length);
+console.log('  flowScenarios:', (checklist.flowScenarios || []).length);

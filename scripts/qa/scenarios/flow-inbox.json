@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-inbox",
+  "title": "收件箱旅程",
+  "flowSuite": "scripts/tests/flow/flow-inbox.cjs",
+  "related": { "verify": ["v8.4", "v8.8"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "捕获「明天下午3点」",
+      "expect": "提醒为明天 15:00，条目入 inbox",
+      "refs": ["captureFields"]
+    },
+    {
+      "id": "2",
+      "action": "捕获「今天上午8点」（固定 now=10:00）",
+      "expect": "过去时间不设提醒",
+      "refs": ["captureFields"]
+    },
+    {
+      "id": "3",
+      "action": "澄清为任务",
+      "expect": "叶子入树、排 19:00、clarified、记录目标项目",
+      "refs": ["clarifyInbox"]
+    },
+    {
+      "id": "4",
+      "action": "撤回澄清",
+      "expect": "叶子移除，回 inbox",
+      "refs": ["clarifyInbox"]
+    },
+    {
+      "id": "5",
+      "action": "分支：someday / restore / snooze 24h / trash",
+      "expect": "各分支状态与时间戳符合口径",
+      "refs": ["inbox 状态机"]
+    },
+    {
+      "id": "6",
+      "action": "目标 workflowId 不存在时澄清",
+      "expect": "提示选择项目，条目不动、不抛未处理错误",
+      "refs": ["clarifyInbox"]
+    }
+  ]
+}

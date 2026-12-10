@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "story-nav-five-views",
+  "title": "五视图 hash 冷启动壳",
+  "matrixIds": ["T-01"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet"],
+  "steps": [
+    {
+      "id": "today",
+      "intent": "今日 view 壳",
+      "goto": "#/today",
+      "expect": { "activeView": "view-today" }
+    },
+    {
+      "id": "plan",
+      "intent": "规划 view 壳",
+      "goto": "#/plan",
+      "expect": { "activeView": "view-plan" }
+    },
+    {
+      "id": "insights",
+      "intent": "洞察 view 壳",
+      "goto": "#/insights",
+      "expect": { "activeView": "view-insights" }
+    },
+    {
+      "id": "history",
+      "intent": "仪式历史 view 壳",
+      "goto": "#/history",
+      "expect": { "activeView": "view-history" }
+    },
+    {
+      "id": "ai",
+      "intent": "AI view 壳",
+      "goto": "#/ai",
+      "expect": { "activeView": "view-ai" }
+    }
+  ]
+}

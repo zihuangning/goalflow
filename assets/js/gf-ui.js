@@ -5266,11 +5266,23 @@ function openRitualModal(kind) {
     const tmrDk = dateKey(addDays(today0(), 1));
     const tm0 = state.meta.tomorrowMit;
     const mitCands = undone.slice(0, 4);
-    const tmSel = (tm0 && tm0.forDate === tmrDk)
+    let tmSel = (tm0 && tm0.forDate === tmrDk)
       ? undone.find(ent => ent.wfId === tm0.wfId && ent.node.id === tm0.nodeId) : null;
-    if (tmSel && !mitCands.includes(tmSel)) mitCands.push(tmSel);
+    if (!tmSel && tm0 && tm0.forDate === tmrDk && tm0.nodeId) {
+      const n = nodeInWorkflow(tm0.wfId, tm0.nodeId);
+      if (n && !n.done) {
+        const wf = state.workflows.find(w => w.id === tm0.wfId);
+        tmSel = { wfId: tm0.wfId, wfName: (wf && wf.name) || '', node: n };
+      }
+    }
+  const mitPickEntKey = (ent) => ent && ent.wfId + '|' + ent.node.id;
+    if (tmSel && !mitCands.some((e) => mitPickEntKey(e) === mitPickEntKey(tmSel))) mitCands.push(tmSel);
+    const mitPickChecked = (ent, i) => {
+      if (tm0 && tm0.forDate === tmrDk && tm0.wfId === ent.wfId && tm0.nodeId === ent.node.id) return true;
+      return !tm0 && i === 0;
+    };
     const mitPickHtml = mitCands.length ? `<div class="rt-pend"><div class="rt-pend-h">🌙 明日 MIT 预选 <span style="font-weight:400;color:var(--muted-2)">（睡前定好第一件事，明早只需确认）</span></div>${mitCands.map((ent, i) =>
-      `<label class="rt-row" style="cursor:pointer"><input type="radio" name="rtMitPick" value="${esc(ent.node.id)}" data-wf="${esc(ent.wfId)}"${(tmSel ? tmSel === ent : i === 0) ? ' checked' : ''} style="margin-right:6px;flex-shrink:0"><span class="rt-t">${i === 0 ? '🐸 ' : ''}${esc(ent.node.text)}</span><span class="rt-m">${esc(ent.wfName || '')}</span></label>`).join('')}</div>` : '';
+      `<label class="rt-row" style="cursor:pointer"><input type="radio" name="rtMitPick" value="${esc(ent.node.id)}" data-wf="${esc(ent.wfId)}"${mitPickChecked(ent, i) ? ' checked' : ''} style="margin-right:6px;flex-shrink:0"><span class="rt-t">${i === 0 ? '🐸 ' : ''}${esc(ent.node.text)}</span><span class="rt-m">${esc(ent.wfName || '')}</span></label>`).join('')}</div>` : '';
     const rows = ts.entries.map(e => `<div class="rt-row"><span class="rt-t">${e.kind === 'pomo' ? '🍅' : '✓'} ${esc(e.text)}</span><span class="rt-score">+${e.score}</span><span class="rt-m">${esc(e.reason || '')}</span></div>`).join('');
     // 未完成逐条处置：明天继续 / 改期 / 放弃（借鉴 super-productivity 日终处置）
     // 全量列出待处置项；已处置的收进折叠区，处置动作原地更新行、不重建弹窗（保住滚动位置）
@@ -7006,8 +7018,8 @@ function todayHubWfBlockHtml(wf, pool) {
   </section>`;
 }
 function openTodayScheduleHub() {
+  if (currentView() !== 'today') switchView('today', { silent: true });
   setTodaySubview('hub');
-  switchView('today', { silent: true });
 }
 /* v8.52：暖桃项目 ▲▼ 调换 prefs.todayWfOrder 后询问是否按新顺位重排今日执行 */
 function clearTodayExecTimesForRepack(pool) {

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-project-settings-capacity",
+  "title": "项目设置时段行",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "1",
+      "intent": "打开设置",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "[data-peach-edit=\"wfA\"]"
+        }
+      },
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "时段列表存在",
+      "waitFor": {
+        "selector": "#workflowMetaModal.show #wfmWinsList",
+        "timeout": 15000
+      }
+    },
+    {
+      "id": "3",
+      "intent": "加一行时段",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#wfmWinAdd"
+        }
+      }
+    }
+  ]
+}

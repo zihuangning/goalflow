@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t02-wf-filter",
+  "title": "T-02 点项目卡片 · 今日只看过滤",
+  "matrixIds": ["T-02"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日（夹具已设 wfA 过滤）",
+      "goto": "#/today",
+      "expect": {
+        "activeView": "view-today",
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "移动：展开抽屉以见项目栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
+      "id": "3",
+      "intent": "点其它项目卡片切换只看（不切 activeWorkflowId）",
+      "action": { "type": "click", "locator": { "css": "[data-peach-wf=\"wfB\"]" } },
+      "settleMs": 400,
+      "expect": {
+        "localStorage": { "goalflow.todayWfFilter": "wfB" }
+      }
+    }
+  ]
+}

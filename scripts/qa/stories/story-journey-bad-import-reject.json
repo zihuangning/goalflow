@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-bad-import-reject",
+  "title": "导入契约函数在页内",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "干跑检查",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "rejectBadImportDryRun"
+      }
+    }
+  ]
+}

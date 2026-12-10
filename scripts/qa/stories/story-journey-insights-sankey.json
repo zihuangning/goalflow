@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-insights-sankey",
+  "title": "洞察视图壳",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "洞察",
+      "goto": "#/insights",
+      "expect": {
+        "activeView": "view-insights"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-edit-leaf-time",
+  "title": "编辑叶子开始时间 · 清单序与时间流前后关系",
+  "domain": "journey",
+  "matrixIds": ["T-05"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日，初始执行序 09 / 11 / 14",
+      "goto": "#/today",
+      "expect": {
+        "probe": {
+          "execTimes": ["09:00", "11:00", "14:00"],
+          "todayWfFilter": "wfA"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "行内改 MIT t14：14:00 → 10:30",
+      "action": {
+        "type": "setTime",
+        "nodeId": "t14",
+        "wfId": "wfA",
+        "value": "10:30"
+      },
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "t14", "prefix": "10:30" },
+        "probe": {
+          "execTimes": ["09:00", "10:30", "11:00"],
+          "execTimesMonotonic": true,
+          "streamContains": ["10:30", "11:00"],
+          "streamOrder": ["10:30", "11:00"]
+        }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "刷新后时刻仍落盘",
+      "action": { "type": "reload" },
+      "settleMs": 1200,
+      "expect": {
+        "probe": {
+          "execTimes": ["09:00", "10:30", "11:00"]
+        }
+      }
+    }
+  ]
+}

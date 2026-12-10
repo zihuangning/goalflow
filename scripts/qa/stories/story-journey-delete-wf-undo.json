@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-delete-wf-undo",
+  "title": "打开项目设置（删除入口可见）",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#btnDrawer"
+        }
+      }
+    },
+    {
+      "id": "1",
+      "intent": "点 wfA 编辑",
+      "goto": "#/today",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "[data-peach-edit=\"wfA\"]"
+        }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "设置弹窗打开",
+      "waitFor": {
+        "selector": "#workflowMetaModal.show #wfmSave",
+        "timeout": 15000
+      },
+      "expect": {
+        "selectorVisible": [
+          "workflowMetaModal"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "intent": "取消关闭",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#workflowMetaModal #wfmCancel"
+        }
+      },
+      "expect": {
+        "bodyClassExcludes": [
+          "modal-open"
+        ]
+      }
+    }
+  ]
+}

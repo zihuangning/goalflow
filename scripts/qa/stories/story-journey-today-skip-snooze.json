@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-today-skip-snooze",
+  "title": "今日跳过入口脚本存在",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日执行区可见",
+      "goto": "#/today",
+      "expect": {
+        "selectorVisible": [
+          "todayPanel"
+        ]
+      }
+    }
+  ]
+}

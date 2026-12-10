@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-history-tabs",
+  "title": "仪式历史视图",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "历史",
+      "goto": "#/history",
+      "expect": {
+        "activeView": "view-history"
+      }
+    }
+  ]
+}

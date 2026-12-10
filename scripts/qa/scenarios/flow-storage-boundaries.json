@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-storage-boundaries",
+  "title": "存档 / 备份 / 快照读写边界",
+  "flowSuite": "scripts/tests/flow/flow-storage-boundaries.cjs",
+  "riskAreas": ["存储与导入边界"],
+  "related": { "smoke": ["smoke-v8.10"], "verify": ["v8.8", "v8.10"] },
+  "steps": [
+    {
+      "id": "1",
+      "phase": "坏导入",
+      "action": "重复 wfId、幽灵 activeWorkflowId、重复/环节点、镜像不一致等 9 类篡改备份",
+      "expect": "不 confirm、不覆盖 MAIN；toast 说明具体原因",
+      "refs": ["importBackupText", "goalfocus.workflows.v2"]
+    },
+    {
+      "id": "2",
+      "phase": "旧档异常",
+      "action": "载入含非法 planDate/tomorrowMit 的旧档",
+      "expect": "读取不改写；换日与合法编辑可 save；异常原文保留",
+      "refs": ["load", "rolloverTodayState", "save"]
+    },
+    {
+      "id": "3",
+      "phase": "增量校验",
+      "action": "新写入非法 time/todaySkips",
+      "expect": "save/saveMeta 拒绝；修正后可重试",
+      "refs": ["save", "saveMeta"]
+    },
+    {
+      "id": "4",
+      "phase": "坏树编辑",
+      "action": "旧树含 null 节点与环时删/增健康节点",
+      "expect": "save 成功且坏结构原样落盘",
+      "refs": ["save"]
+    },
+    {
+      "id": "5",
+      "phase": "主档损坏",
+      "action": "MAIN 非 JSON，BAK 可用",
+      "expect": "读备份继续编辑；不覆盖 MAIN 原文",
+      "refs": ["load", "goalfocus.workflows.bak"]
+    },
+    {
+      "id": "6",
+      "phase": "完整备份",
+      "action": "import/export/writeFile 空归档 + 历史 meta",
+      "expect": "契约含 app/nodes/meta；恢复不混入旧 dayNotes",
+      "refs": ["importBackupText", "exportBackup"]
+    },
+    {
+      "id": "7",
+      "phase": "快照",
+      "action": "restoreSnapshot / pushSnapshot",
+      "expect": "仅目标树；不误用完整备份；悬空活跃引用收敛",
+      "refs": ["goalfocus.snapshots.v1", "restoreSnapshot"]
+    },
+    {
+      "id": "8",
+      "phase": "落盘失败",
+      "action": "import 时 meta 键 setItem 抛配额错误",
+      "expect": "内存与各键回滚；无「已恢复」成功文案",
+      "refs": ["importBackupText"]
+    }
+  ]
+}

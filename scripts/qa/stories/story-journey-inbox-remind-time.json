@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-inbox-remind-time",
+  "title": "桌面常驻捕捉 · 填入并捕获",
+  "domain": "journey",
+  "matrixIds": ["T-08"],
+  "viewports": ["desktop"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日",
+      "goto": "#/today",
+      "waitFor": { "selector": "#ibQuick", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "填入捕捉条",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#ibQuick" },
+        "value": "Story捕捉 桌面条落盘"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "3",
+      "intent": "点击捕获",
+      "action": { "type": "click", "locator": { "css": "#ibAdd" } },
+      "settleMs": 500,
+      "expect": {
+        "probe": {
+          "inboxPendingMin": 1,
+          "inboxPendingContains": "Story捕捉 桌面条"
+        }
+      }
+    }
+  ]
+}

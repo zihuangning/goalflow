@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-goal-lifecycle",
+  "title": "项目全生命周期",
+  "flowSuite": "scripts/tests/flow/flow-goal-lifecycle.cjs",
+  "related": { "smoke": ["smoke-v8.9"], "verify": ["v8.9 purgeCurrentTreeRefs"] },
+  "steps": [
+    {
+      "id": "1",
+      "action": "doParse 导入目标文本",
+      "expect": "根 + 1 子节点就位",
+      "refs": ["doParse"]
+    },
+    {
+      "id": "2",
+      "action": "手工写入 weekPlans 石头、habitStreaks、topPin",
+      "expect": "引用挂到 p2",
+      "refs": ["meta.weekPlans", "meta.habitStreaks"]
+    },
+    {
+      "id": "3",
+      "action": "applyWorkflowTemplate 整树替换",
+      "expect": "新树 3 节点，石头/打卡/置顶全清",
+      "refs": ["applyWorkflowTemplate", "purgeCurrentTreeRefs"]
+    },
+    {
+      "id": "4",
+      "action": "deleteNode(tpl0) 后 undo",
+      "expect": "删节点级联清石头；撤销还原节点与石头",
+      "refs": ["deleteNode", "purgeNodeRefs", "restoreNodeRefs"]
+    },
+    {
+      "id": "5",
+      "action": "deleteWorkflow 最后一个项目",
+      "expect": "重建空白默认 wf_new，石头清空",
+      "refs": ["deleteWorkflow", "purgeWorkflowRefs"]
+    },
+    {
+      "id": "6",
+      "action": "clearAll 后 undo",
+      "expect": "引用全清；撤销全量还原 workflows/meta",
+      "refs": ["clearAll", "confirmModal"]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-cross-midnight-scrub",
+  "title": "跨日 scrub 清 stale time",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "注入昨日 timeDk",
+      "goto": "#/today",
+      "action": {
+        "type": "script",
+        "name": "scrubCrossDayT09"
+      }
+    },
+    {
+      "id": "2",
+      "intent": "t09 不再占 09:00 槽",
+      "expect": {
+        "probe": {
+          "execTimesExcludes": ["09:00"],
+          "execTimesMonotonic": true
+        }
+      }
+    }
+  ]
+}

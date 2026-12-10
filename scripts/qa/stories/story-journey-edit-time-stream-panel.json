@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-edit-time-stream-panel",
+  "title": "时间流点条目改时面板",
+  "domain": "journey",
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日就绪",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "点时间流 MIT",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#todayAsideTimeline [data-stream-id=\"t14\"], #todayMobileStream [data-stream-id=\"t14\"]"
+        }
+      },
+      "waitFor": {
+        "selector": "#smartModal.show #psTime",
+        "timeout": 15000
+      }
+    },
+    {
+      "id": "3",
+      "intent": "打开计划时间",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#psTime"
+        }
+      },
+      "waitFor": {
+        "selector": "label:has-text(\"计划开始时间\")",
+        "timeout": 10000
+      }
+    }
+  ]
+}
