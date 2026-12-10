@@ -212,7 +212,7 @@ if (typeof document !== 'undefined') {
     const icsBtn = document.getElementById('btnExportIcs');
     if (icsBtn) icsBtn.onclick = () => exportICS();
     const syncBtn = document.getElementById('btnSyncTree');
-    if (syncBtn) syncBtn.onclick = () => { syncTreeToInput(); alert('已将树形结构同步到左侧文本框。'); };
+    if (syncBtn) syncBtn.onclick = () => { syncTreeToInput(); showToast('已将树形结构同步到左侧文本框'); };
     // v8.51：恢复文件选择器仅由设置内「恢复备份」触发
     const fin = document.getElementById('importFile');
     if (fin) fin.onchange = () => { if (fin.files && fin.files[0]) importBackup(fin.files[0]); fin.value = ''; };

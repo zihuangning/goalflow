@@ -67,6 +67,8 @@
 - **v8.58：** peach **深色真暗黑**（炭底 `#12100e`/`#24201d` + 桃点缀，`color-scheme:dark`；废止「略深米色」假深色）；浅色回调 demos 小满暖桃（`#f6ede9`/`#d88e73`，副色 `#c9957e` 减砖红）；panel-tint 略降；`gf-tokens.js` 双模式色板同步；`verify-v858`
 - **v8.57：** 移动今日五修——①洞察桑基/`canvas-wrap` 默认高度收至 `min(32vh,240px)`；今日「余力」改瘦条（勿与精力流向图混淆）②顶栏问候旁裸数值芯片仅桌面且带「完成/心情/表现」标签，移动不挂③`#peachTodayHead` 进度并入 `#todayMobileStream` 头卡④时间流按执行清单同序，MIT 除外显示「接着做」⑤MIT+时间流合并 `peach-m-card--day`；`verify-v857`（连带更新 v841/843/845/851/853 断言）
 - **v8.56：** 用户文案「大石头」→「本周重点」（数据字段 `rocks` 不变）；`--panel-tint-*` 同色系模块底色分层；`verify-v856`
+- **QA 流水线（wechat_fitness 迁移）**：`scripts/goalflow-qa-run.ps1` → `scripts/qa/run-pipeline.cjs`（syntax + `tests --with-checks` + 可选 E2E）→ `artifacts/goalflow-qa/<runId>/qa-report.md`；清单 `docs/qa/coverage-checklist.generated.json` 来自 `TEST-CASES` T-01–12；详见 `docs/dev/qa-pipeline.md`
+- **v8.89 反馈与汇总导航：** 业务路径 `alert`→`showToast`；汇总子页再点「今日」退回执行；移动时间流卡 `peachOpenHub`；`verify-v889`
 - **v8.88 AI 分解单路径：** AI 视图 `btnAIDecompose` 统一走 `autoDecomposeGoal`（`replaceTreeWithAITasks`→`stageActiveTreeReplacement`）；`renderAIDecomposeResultBox`；`removeWizardNodes` 同步 `workflow.nodes`
 - **v8.73 测试补齐：** `smoke-v852` confirmModal 双分支；`flow-v873-chain-highlight`；E2E 规划 Tab + `.peach-top-today` boot；`TEST-CASES` T-06/07/10/12 与实现同步
 - **v8.55：** 移动底栏 **五键**（今日|规划|捕捉|洞察|AI），对齐 `demos/today-lab` 小满 `bottom-nav`；`mtab-capture` 等宽（非 FAB）；`verify-v855`；历史 verify v819/v820/v833 断言同步

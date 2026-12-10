@@ -17,7 +17,7 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 | 改业务 / 存储 / 今日池 | `@goalflow-engineering` + `openmemory.md` |
 | 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md` |
 | 移动排版 / 错位 / 孤行 | `@goalflow-mobile-layout` + `mobile.css` |
-| 测 / 补覆盖 | `docs/TESTING.md` + `@goalflow-test-case-generator` |
+| 测 / 补覆盖 | `docs/TESTING.md` + `@goalflow-test-case-generator`；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
 | 大功能流程 | `docs/preflight/six-stage-workflow.md` |
 | 勿误用 | Flutter / Go / Firebase / uni-app；第二套 QA 驾驶舱 |
 
@@ -107,6 +107,17 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 @goalflow-test-case-generator
 对齐 docs/TEST-CASES.md：周预算全局口径，只补缺的 BOUND/DATA
 ```
+
+### 2.4 发版 QA 流水线（脚本，非 Skill）
+
+对标 wechat_fitness `flutter-qa-run` + 矩阵对账，**不**引入 Flutter/Go apitest。
+
+```powershell
+.\scripts\goalflow-qa-run.ps1        # 语法 + tests --with-checks + qa-report.md
+.\scripts\goalflow-qa-run.ps1 -E2e  # 再加 GF_E2E Playwright
+```
+
+产物：`artifacts/goalflow-qa/<runId>/`（已 gitignore）。说明见 [`qa-pipeline.md`](./qa-pipeline.md)。
 
 ---
 

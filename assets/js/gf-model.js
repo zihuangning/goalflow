@@ -1829,7 +1829,7 @@ function showDecomposeGuide(node, reason) {
   if (saveKeyBtn) {
     saveKeyBtn.onclick = () => {
       const key = overlay.querySelector('#guideApiKey').value.trim();
-      if (!key) { alert('请输入 API Key'); return; }
+      if (!key) { showToast('请输入 API Key'); return; }
       LLM_KEY = key;
       try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) {}
       close();
@@ -2129,7 +2129,7 @@ function showApiKeyPrompt(goalText, projectMeta) {
   overlay.querySelector('#apiKeySkip').onclick = () => { close(); switchView('plan'); };
   overlay.querySelector('#apiKeySave').onclick = () => {
     const key = overlay.querySelector('#apiKeyInput').value.trim();
-    if (!key) { alert('请输入 API Key'); return; }
+    if (!key) { showToast('请输入 API Key'); return; }
     LLM_KEY = key;
     try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) {}
     close();
@@ -3170,11 +3170,11 @@ function openWorkflowMetaModal(mode, wfId) {
     const meta = { name: v('#wfmName'), tags: parseTagsInput(v('#wfmTags')), startDate: v('#wfmStart'), endDate: v('#wfmEnd'), description: v('#wfmDesc') };
     const shareRaw = v('#wfmShare');
     let wins = readWins();
-    if (wins === null) { alert('本项目可安排时段：每行都要填「开始时间 + 时长」，不用的行请删掉'); return; }
+    if (wins === null) { showToast('本项目时段：每行须填开始时间与时长，不用请删掉', 5500); return; }
     const rawWinN = wins.length;
     wins = clipProjectWinsToGlobals(wins);
     if (rawWinN > 0 && !wins.length) {
-      alert('本项目时段须落在「我的空闲时段」内——与全局无交集，请调整后再保存。');
+      showToast('本项目时段须落在「我的空闲时段」内，请调整后再保存', 5500);
       return;
     }
     // 日预算由时段合计派生（不再双轨编辑工作日/周末小时）
@@ -3434,7 +3434,7 @@ function openPlanWizard(wfId) {
   const nodes = w ? (w.nodes || []) : [];
   computeTree(nodes);
   const root = nodes.find(n => !n.parentId) || nodes[0];
-  if (!root) { alert('请先在「目标规划」里解析目标文本，生成目标树后再规划。'); return; }
+  if (!root) { showToast('请先在「目标规划」解析目标文本，生成树后再规划', 5500); return; }
   const steps = planStepsSuggestion(root, w);
   const lines = steps.map(s => `【${s.type}】${s.text}`).join('\n');
   const tgt = (w && w.endDate) || '';
@@ -3476,7 +3476,7 @@ function openPlanWizard(wfId) {
     close();
     save(); afterChange();
     const over = warnIfOverCapacity(`「${(w && w.name) || '项目'}」规划`);
-    if (!over) alert(`已生成 ${items.length} 条规划步骤${removed ? `（清掉上次 ${removed} 条）` : ''}：里程碑进规划、习惯进今日打卡、行动进今日清单。`);
+    if (!over) showToast(`已生成 ${items.length} 条规划步骤${removed ? `（清掉上次 ${removed} 条）` : ''}：里程碑进规划、习惯进今日、行动进清单`, 5500);
   };
   overlay.onclick = e => { if (e.target === overlay) close(); };
 }
@@ -4530,7 +4530,7 @@ function bindCalendar(box) {
         return;
       }
       if (r.dataset.wf && r.dataset.wf !== state.activeWorkflowId) switchWorkflow(r.dataset.wf);
-      const n = byId(id); if (!n) { alert('该节点已不在当前项目里'); return; }
+      const n = byId(id); if (!n) { showToast('该节点已不在当前项目里'); return; }
       const undoPin = setGlobalMitPin(state.activeWorkflowId, n.id);
       save(); afterChange(); renderCanvas();
       showUndoToast('📌 已钉为「当下最重要」：' + n.text, () => { undoPin(); save(); afterChange(); renderCanvas(); });
@@ -4542,7 +4542,7 @@ function focusGoalNode(wfId, nodeId) {
   if (!nodeId) return;
   if (wfId && wfId !== state.activeWorkflowId) switchWorkflow(wfId);
   const n = byId(nodeId);
-  if (!n) { alert('该节点已不在任何项目里（可能已被删除）'); return; }
+  if (!n) { showToast('该节点已不在任何项目里（可能已被删除）', 5500); return; }
   switchView('plan');
   const apply = () => {
     const inp = document.querySelector('.trow .trow-txt[data-id="' + nodeId + '"]');
@@ -5233,7 +5233,7 @@ function applyCalibratedBuffer(bias) {
     });
   });
   save(); afterChange();
-  alert(n ? `已按 ×${f.toFixed(1)} 缓冲 ${n} 项今日预估` : '今日没有需要缓冲的预估项');
+  showToast(n ? `已按 ×${f.toFixed(1)} 缓冲 ${n} 项今日预估` : '今日没有需要缓冲的预估项', 4500);
 }
 /* ============ 停滞预警（重要目标 N 天无动静） ============ */
 const STALE_DAYS = 7;

@@ -12,7 +12,7 @@
 
 1. 读 `.cursor/rules/10-frontend.mdc`  
 2. 新 UI 走 `gf-btn` / modal helper；关闭钮可点  
-3. 确认 `index.html` 四处 `?v=` 同号  
+3. 确认 `index.html` **六处** `?v=` 同号（css + 五 script）  
 
 ## 测试
 

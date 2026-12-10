@@ -111,6 +111,17 @@ node scripts/tests/run.cjs --with-checks
 - 渲染层、真实 LLM、Notification 权限：手工 + smoke 兜底  
 - 可选本机 `/qa`；勿另建平行驾驶舱  
 
+### 3.4 发版 QA 流水线（自 wechat_fitness 迁移）
+
+| 步骤 | 动作 |
+|------|------|
+| 1 | `@goalflow-test-case-generator` → 人审 `TEST-CASES.md` |
+| 2 | `node scripts/tests/run.cjs --with-checks`（日常 PR） |
+| 3 | 大改 / 发版：`.\scripts\goalflow-qa-run.ps1`（可选 `-E2e`） |
+| 4 | 读 `artifacts/goalflow-qa/<runId>/qa-report.md`，补 H 手测 |
+
+真源：[`qa-pipeline.md`](./qa-pipeline.md)
+
 ---
 
 ## 4. UI / 视觉

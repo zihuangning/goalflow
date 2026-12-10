@@ -13,6 +13,7 @@
 | [`docs/dev/agent-scenario-workflows.md`](docs/dev/agent-scenario-workflows.md) | 新功能 / Bug / 测试 / UI 场景流程 |
 | [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md) | Skill 索引与闭环出口 |
 | [`docs/TESTING.md`](docs/TESTING.md) | 四层测试体系 |
+| [`docs/dev/qa-pipeline.md`](docs/dev/qa-pipeline.md) | 发版 QA 一键 + 矩阵对账（自 wechat_fitness 迁移） |
 | [`docs/TEST-CASES.md`](docs/TEST-CASES.md) | 覆盖矩阵 |
 | [`docs/PRODUCT-FLOW.md`](docs/PRODUCT-FLOW.md) | 产品全景 |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | `gf-` 设计系统 |
@@ -80,5 +81,6 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 | PRD → 脑图大纲 | 本机 `@prd-to-xmind-testcases`（若已装） |
 | UI / demo 视觉 | `docs/DESIGN-SYSTEM.md`；对外物料 `@huashu-design`；开源 UI Skills **用法/范围**见 [`docs/dev/ui-open-skills.md`](docs/dev/ui-open-skills.md)（**勿**重写主 SPA `gf-`） |
 | 质量门禁设计 | 本机 `@ai-quality-governance`（若已装） |
+| 对话内浏览器探索（点/填/截图） | `docs/dev/playwright-mcp-explore.md` + Cursor `plugin-ecc-playwright` |
 
 完整用法（触发方式、示例话术、gstack、本机可选、勿用清单）见 [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md)。

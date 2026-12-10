@@ -1855,6 +1855,13 @@ function syncNavAria(navOn) {
 }
 function switchView(name, opts) {
   if (!VIEWS[name]) name = 'today';
+  // v8.89：已在「今日汇总」子页时再点底栏/导航「今日」→ 退回执行清单
+  if (name === 'today' && currentView() === 'today' && _todaySubview === 'hub') {
+    setTodaySubview('exec');
+    document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === 'today'));
+    syncNavAria('today');
+    return;
+  }
   if (name !== 'today' && _todaySubview === 'hub') setTodaySubview('exec');
   // v6.8 显示加载状态
   const targetView = document.querySelector(`.main-scroll .view[data-view="${name}"]`);
@@ -4530,7 +4537,7 @@ function exportICS() {
       }
     });
   });
-  if (!events.length) { alert('没有可导出的提醒。请给任务设「计划时间 / 期限日期 / 循环周期」，或给等待中的任务设「催办日期」。'); return; }
+  if (!events.length) { showToast('没有可导出的提醒。请给任务设计划时间、期限或循环，或给等待任务设催办日期', 6500); return; }
   let body = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//GoalFlow//ZH\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:GoalFlow 提醒\r\n';
   body += events.join('');
   body += 'END:VCALENDAR\r\n';
@@ -5561,8 +5568,8 @@ function openWeekPlan() {
       const c = cands[+cb.dataset.rock];
       if (c) picks.push({ wfId: c.wfId, nodeId: c.node.id, text: c.node.text });
     });
-    if (picks.length > 5) { alert('本周重点最多 5 件——少即是多'); return; }
-    if (!picks.length) { alert('至少选 1 件本周重点'); return; }
+    if (picks.length > 5) { showToast('本周重点最多 5 件——少即是多'); return; }
+    if (!picks.length) { showToast('至少选 1 件本周重点'); return; }
     openCommitCard(wk, picks);
   };
 }
@@ -6389,6 +6396,8 @@ function bindPeachMobileChrome(root) {
   if (!root) return;
   bindPeachMitHero(root);
   bindPeachProgressMood(root);
+  const hubBtn = root.querySelector('#peachOpenHub');
+  if (hubBtn) hubBtn.onclick = () => openTodayScheduleHub();
   root.querySelectorAll('[data-peach-stream-open]').forEach(b => b.onclick = () => openPeachStreamSheet(b.dataset.wf, b.dataset.peachStreamOpen));
 }
 /* v8.72：与「今日汇总 · 今日排期」同序同滤（全项目、有开始时间、未完成） */
@@ -6652,7 +6661,8 @@ function renderTodayAside(pool) {
       // v8.64：单卡时间流，去掉重复的「今日安排」头卡
       mobile.innerHTML =
         `<div class="peach-m-card peach-m-card--day peach-m-card--stream">` +
-        `<div class="peach-m-card-h"><h2>${streamTitle}</h2><p>${esc(streamSub)}</p></div>` +
+        `<div class="peach-m-card-h peach-m-card-h--row"><div><h2>${streamTitle}</h2><p>${esc(streamSub)}</p></div>` +
+        `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="peachOpenHub" title="全项目排期与今日池">📊 汇总</button></div>` +
         (mitBlk || (!streamInner && !doneHtml ? '<p class="hint">暂无 MIT——从规划生成或新增任务</p>' : '')) +
         tlSec +
         `</div>` +
@@ -6777,7 +6787,7 @@ function loadDemo(options) {
   const id = sel && sel.value ? sel.value : 'sales';
   const pack = typeof GoalFlowDemos !== 'undefined' ? GoalFlowDemos.get(id) : null;
   const demo = pack ? pack.text : '';
-  if (!demo) { alert('示例库未加载'); return; }
+  if (!demo) { showToast('示例库未加载'); return; }
   document.getElementById('input').value = demo;
   doParse(options);
 }

@@ -33,8 +33,15 @@ node scripts/tests/run.cjs --with-checks   # 再加上 checks 全量守卫
 node scripts/checks/run.cjs                # 只跑 checks
 node scripts/tests/unit/unit-parse.cjs     # 单跑一个套件
 node scripts/checks/smoke-v853.cjs         # 双视口 matchMedia 冒烟
-GF_E2E=1 node scripts/e2e/run.cjs          # Bash；PowerShell：`$env:GF_E2E='1'; node scripts/e2e/run.cjs`（今日 1280/390 Playwright，首次自动 npm i 于 scripts/e2e）
+GF_E2E=1 node scripts/e2e/run.cjs          # Bash；PowerShell：`$env:GF_E2E='1'; node scripts/e2e/run.cjs`（今日 1280/390 Playwright，首次自动 npm i 于 scripts/e2e)
+
+# 发版前 QA 一键 + TEST-CASES 矩阵对账（自 wechat_fitness 迁移）
+.\scripts\goalflow-qa-run.ps1              # 语法 + tests --with-checks + qa-report.md
+.\scripts\goalflow-qa-run.ps1 -E2e        # 再上 Playwright
+node scripts/qa/generate-checklist.mjs     # 仅刷新 docs/qa/coverage-checklist.generated.json
 ```
+
+详见 [`dev/qa-pipeline.md`](./dev/qa-pipeline.md)。
 
 ## 各层怎么用
 
@@ -45,6 +52,7 @@ GF_E2E=1 node scripts/e2e/run.cjs          # Bash；PowerShell：`$env:GF_E2E='1
 | ③ unit 单元 | 纯函数逻辑（解析/评分/进度/习惯） | 直接 require app.js 调导出函数，最真实；断言相对日期，与运行日无关 |
 | ④ flow 流程 | 跨函数用户旅程（增删改查全链路） | 同 smoke 机制，但串联 5-8 步验证数据同步 |
 | ⑤ e2e 双视口（可选） | 今日 hub、导航壳、peachTodayHead 实页 | `GF_E2E=1` + Playwright；默认门禁不跑，发版/大 UI 改动手动启用 |
+| ⑤b MCP / 探索清单 | 对话内点填截图、批量控件枚举 | Cursor **`plugin-ecc-playwright`** + [`dev/playwright-mcp-explore.md`](./dev/playwright-mcp-explore.md)；`explore-interactives.manual.cjs` |
 
 原则：**unit 管逻辑正确性，flow 管模块间同步，smoke 管版本修复不回退，verify 管结构不被误删**。新功能至少带一层；改 bug 先写复现测试再修。**暖桃今日**改动建议配 `verify-v853` + `smoke-v853`；视觉/布局大改再加 `GF_E2E=1`。完整 **T-01–T-12 双视口矩阵** 与 **高风险缺口表** 见 [`docs/TEST-CASES.md`](TEST-CASES.md) 文首「暖桃今日 · 双视口」章节。
 
