@@ -117,9 +117,10 @@ function openSettingsModal(opts) {
       </div>
 
       <div class="wfm-section">
-        <h4>🤖 AI（DeepSeek）</h4>
+        <h4>🤖 AI 接口</h4>
+        <label class="wfm-row"><span>API 地址</span><input id="setApiBase" type="url" class="gf-input" value="${esc(getLLMBaseUrl() || '')}" placeholder="默认 DeepSeek；或 OpenAI 兼容根地址 / …/chat/completions"></label>
         <label class="wfm-row"><span>API Key</span><input id="setApiKey" type="password" class="gf-input" value="${esc(getLLMKey() || '')}" placeholder="${hasKey ? '已保存 ' + keyMasked + ' · 留空清除' : 'sk-... 仅存本机'}"></label>
-        <div class="hint">用于目标拆解 / SMART 评估。密钥只存浏览器 localStorage，不出机。</div>
+        <div class="hint">用于目标拆解 / SMART 评估。地址与密钥仅存本机 localStorage，不出机；留空地址则用 DeepSeek 官方端点。</div>
       </div>
 
       <div class="wfm-section${opts.highlightBackup || journeyNeedsFirstWeekBackup() ? ' wfm-section--journey-em' : ''}" id="setBackupSection">
@@ -284,17 +285,25 @@ function openSettingsModal(opts) {
 
     const keyIn = overlay.querySelector('#setApiKey');
     const key = keyIn ? String(keyIn.value || '').trim() : null;
+    const baseIn = overlay.querySelector('#setApiBase');
+    const base = baseIn ? String(baseIn.value || '').trim() : null;
     const md = overlay.querySelector('#setMode');
     const mode = md ? (md.value === 'light' ? 'light' : 'dark') : null;
     const switchMode = mode && mode !== (document.documentElement.dataset.mode || 'dark');
     const extras = [];
     if (key !== null) extras.push([LLM_KEY_STORAGE, key || null]);
+    if (base !== null) extras.push([LLM_BASE_STORAGE, base || null]);
     if (switchMode) extras.push(['goalflow.mode', mode]);
     if (!saveMeta(extras)) {
       rollback.forEach(undo => undo());
       return;
     }
-    if (key !== null) LLM_KEY = key;
+    if (key !== null || base !== null) {
+      persistLLMConfig({
+        key: key !== null ? key : undefined,
+        base: base !== null ? base : undefined,
+      });
+    }
     if (switchMode) { location.reload(); return; }
     syncSimpleModeClass();
     close();
@@ -3037,9 +3046,9 @@ function addAIHistoryEntry(entry) {
 function renderAIView() {
   // 加载 API Key
   const keyInput = document.getElementById('aiApiKey');
-  if (keyInput) {
-    keyInput.value = getLLMKey() || '';
-  }
+  if (keyInput) keyInput.value = getLLMKey() || '';
+  const baseInput = document.getElementById('aiApiBase');
+  if (baseInput) baseInput.value = getLLMBaseUrl() || '';
 
   // 加载 Skill Prompt
   const skillInput = document.getElementById('aiSkillPrompt');
@@ -3055,7 +3064,7 @@ function renderAIView() {
   const strip = document.getElementById('aiUsageStrip');
   if (strip) {
     strip.innerHTML =
-      `<span class="ai-chip${hasKey ? ' ok' : ' warn'}" title="DeepSeek API Key">${hasKey ? '🔑 Key 已配置' : '⚠ 未配置 Key'}</span>` +
+      `<span class="ai-chip${hasKey ? ' ok' : ' warn'}" title="API 地址与 Key">${hasKey ? '🔑 API 已配置' : '⚠ 未配置 API'}</span>` +
       `<span class="ai-chip" title="本机 AI 分解历史">${histN ? `📜 ${histN} 次记录` : '📜 尚无记录'}</span>` +
       `<span class="ai-chip${weakAll.length ? ' warn' : ' ok'}" title="当前流不够 SMART 的目标数">${weakAll.length ? `🩺 ${weakAll.length} 个待补强` : '✅ SMART 全过'}</span>` +
       `<span class="ai-chip" title="分解入口在新建项目">入口：新建项目</span>`;
@@ -3335,6 +3344,7 @@ function initAIDecomposeHandlers() {
   const input = document.getElementById('aiGoalInput');
   const resultBox = document.getElementById('aiDecomposeResult');
   const keyInput = document.getElementById('aiApiKey');
+  const baseInput = document.getElementById('aiApiBase');
   const btnToggleKey = document.getElementById('btnToggleKey');
   const skillInput = document.getElementById('aiSkillPrompt');
   const btnEditSkill = document.getElementById('btnEditSkill');
@@ -3352,9 +3362,15 @@ function initAIDecomposeHandlers() {
   if (keyInput) {
     keyInput.onchange = () => {
       const key = keyInput.value.trim();
-      LLM_KEY = key;
-      try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) { }
+      persistLLMConfig({ key });
       showToast(key ? '✅ API Key 已保存' : '🗑 API Key 已清除');
+    };
+  }
+  if (baseInput) {
+    baseInput.onchange = () => {
+      const base = baseInput.value.trim();
+      persistLLMConfig({ base });
+      showToast(base ? '✅ API 地址已保存' : '🗑 已恢复默认 DeepSeek 地址');
     };
   }
 

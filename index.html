@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <script>try { var d = document.documentElement; d.dataset.theme = 'peach'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark'; try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e2) { } } catch (e) { document.documentElement.dataset.theme = 'peach'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=8.94">
+  <link rel="stylesheet" href="assets/css/main.css?v=8.95">
 </head>
 
 <body>
@@ -444,11 +444,16 @@
                 <summary><span class="idx">⚙</span> AI 配置（点击展开）</summary>
                 <div class="ai-config-section">
                   <label class="wfm-row">
-                    <span>DeepSeek API Key</span>
+                    <span>API 地址</span>
+                    <input type="url" class="gf-input" id="aiApiBase"
+                      placeholder="https://api.deepseek.com 或 OpenAI 兼容根地址">
+                  </label>
+                  <label class="wfm-row">
+                    <span>API Key</span>
                     <input type="password" class="gf-input" id="aiApiKey" placeholder="sk-...">
                     <button type="button" class="gf-btn gf-btn--sm" id="btnToggleKey" title="显示/隐藏">👁</button>
                   </label>
-                  <div class="hint">获取方式：<a href="https://platform.deepseek.com" target="_blank"
+                  <div class="hint">默认 DeepSeek；也可填中转/OpenAI 兼容地址。Key 获取：<a href="https://platform.deepseek.com" target="_blank"
                       style="color:var(--accent)">platform.deepseek.com</a></div>
                 </div>
 
@@ -553,11 +558,11 @@
   <!-- v8.49：今日汇总（全项目 / 单项目排期与叶子） -->
   <div class="modal-mask" id="todayHubModal"></div>
 
-  <script src="assets/js/gf-tokens.js?v=8.94"></script>
-  <script src="assets/js/gf-demos.js?v=8.94"></script>
-  <script src="assets/js/gf-model.js?v=8.94"></script>
-  <script src="assets/js/gf-ui.js?v=8.94"></script>
-  <script src="assets/js/app.js?v=8.94"></script>
+  <script src="assets/js/gf-tokens.js?v=8.95"></script>
+  <script src="assets/js/gf-demos.js?v=8.95"></script>
+  <script src="assets/js/gf-model.js?v=8.95"></script>
+  <script src="assets/js/gf-ui.js?v=8.95"></script>
+  <script src="assets/js/app.js?v=8.95"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

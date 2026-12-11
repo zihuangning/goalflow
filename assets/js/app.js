@@ -354,6 +354,7 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     allowOverdueMakeupForWorkflow,
     todayAggregatedPool, dayPlanFeasibilityAll, todayExecutionPoolFor,
     openCommitCard, togglePomoPause, startPomo, stopPomo, quickCapture,
+    getLLMKey, getLLMBaseUrl, resolveLLMChatUrl, callLLM, lastLLMError, persistLLMConfig,
     globalCapacityHours, weekCapGlobal, weekPlanFeasibility, weekCap, dayCap, capacitySettings, winsTotalHours,
     clipWinsToGlobal, clipProjectWinsToGlobals, globalTimeWindows,
     save, saveMeta, setStoredMeta,

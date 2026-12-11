@@ -126,6 +126,7 @@
     nodesLegacy: 'goalfocus.v3',
     meta: 'goalfocus.meta.v1',
     llmKey: 'gf_llm_key',
+    llmBase: 'gf_llm_base',
     theme: THEME_STORAGE,
     mode: MODE_STORAGE,
   };

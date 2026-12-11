@@ -94,7 +94,7 @@ JS 动态按钮优先 `GoalFlowTheme.BTN.*`。
 | | `goalflow.view` / `goalflow.folds` / `goalflow.zone.*` | 视图与折叠 |
 | | `goalflow.todayWfOnly` 等 | 其它界面偏好 |
 | **遗留只读** | `goalfocus.workflows.v1`、`goalfocus.v3` | 加载回退，禁止新写 |
-| **特例** | `gf_llm_key` | API Key（本机，不进仓库/记忆） |
+| **特例** | `gf_llm_key` / `gf_llm_base` | API Key / Chat Completions 根地址（本机，不进仓库/记忆） |
 
 **禁止**新建第三套前缀。数据 = `goalfocus.*`，界面偏好 = `goalflow.*`。
 

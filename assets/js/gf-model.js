@@ -38,6 +38,8 @@ const LS_WORKFLOWS = 'goalfocus.workflows.v2';
 const LS_WORKFLOWS_BAK = 'goalfocus.workflows.bak';
 const LS_BAK_INTERVAL = 5 * 60 * 1000;
 const LLM_KEY_STORAGE = STORAGE.llmKey || 'gf_llm_key';
+const LLM_BASE_STORAGE = STORAGE.llmBase || 'gf_llm_base';
+const LLM_CHAT_DEFAULT = 'https://api.deepseek.com/chat/completions';
 const SCALES = [
   { key: 'day', label: '每日', short: '今日' },
   { key: 'week', label: '每周', short: '本周' },
@@ -1278,7 +1280,39 @@ function decomposeSuggestions(n) {
 }
 /* 可选 LLM（DeepSeek） */
 let LLM_KEY = '';
+let LLM_BASE = '';
 function getLLMKey() { if (LLM_KEY) return LLM_KEY; try { LLM_KEY = localStorage.getItem(LLM_KEY_STORAGE) || ''; } catch (e) { } return LLM_KEY; }
+function getLLMBaseUrl() {
+  if (LLM_BASE) return LLM_BASE;
+  try { LLM_BASE = localStorage.getItem(LLM_BASE_STORAGE) || ''; } catch (e) { }
+  return LLM_BASE;
+}
+/** 用户填根地址或 /v1 或完整 chat/completions，统一成 fetch 用 URL */
+function resolveLLMChatUrl(raw) {
+  let u = String(raw || '').trim();
+  if (!u) return LLM_CHAT_DEFAULT;
+  u = u.replace(/\/+$/, '');
+  if (/\/chat\/completions$/i.test(u)) return u;
+  if (/\/v1$/i.test(u)) return `${u}/chat/completions`;
+  if (/deepseek\.com/i.test(u)) return `${u}/chat/completions`;
+  return `${u}/v1/chat/completions`;
+}
+function persistLLMConfig({ key, base } = {}) {
+  if (key !== undefined) {
+    LLM_KEY = key || '';
+    try {
+      if (key) localStorage.setItem(LLM_KEY_STORAGE, key);
+      else localStorage.removeItem(LLM_KEY_STORAGE);
+    } catch (e) { /* */ }
+  }
+  if (base !== undefined) {
+    LLM_BASE = base || '';
+    try {
+      if (base) localStorage.setItem(LLM_BASE_STORAGE, base);
+      else localStorage.removeItem(LLM_BASE_STORAGE);
+    } catch (e) { /* */ }
+  }
+}
 /* v7.9: 失败要区分原因 —— 没额度(402/余额不足) / key无效(401) / 限流(429) / 网络断，
    而不是一律 return null 让上层猜。调用方用 lastLLMError() 拿人类可读原因。 */
 let _llmLastError = '';
@@ -1290,7 +1324,7 @@ async function callLLM(system, user) {
   try {
     controller = new AbortController();
     timer = setTimeout(() => controller.abort(), 30000);
-    const r = await fetch('https://api.deepseek.com/chat/completions', {
+    const r = await fetch(resolveLLMChatUrl(getLLMBaseUrl()), {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
       signal: controller.signal,
       body: JSON.stringify({ model: 'deepseek-v4-flash', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.7 })
@@ -1765,7 +1799,11 @@ function showDecomposeGuide(node, reason) {
         <div class="guide-ai-setup">
           <div class="hint">配置 DeepSeek API Key 后，AI 可以自动帮你拆解目标、生成任务树。</div>
           <label class="wfm-row" style="margin-top:8px">
-            <span>DeepSeek API Key</span>
+            <span>API 地址</span>
+            <input type="url" class="gf-input" id="guideApiBase" value="${esc(getLLMBaseUrl() || '')}" placeholder="https://api.deepseek.com 或 OpenAI 兼容根地址">
+          </label>
+          <label class="wfm-row" style="margin-top:8px">
+            <span>API Key</span>
             <input type="password" class="gf-input" id="guideApiKey" placeholder="sk-...">
           </label>
           <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="guideSaveKey" style="margin-top:8px">💾 保存并重新拆解</button>
@@ -1829,9 +1867,9 @@ function showDecomposeGuide(node, reason) {
   if (saveKeyBtn) {
     saveKeyBtn.onclick = () => {
       const key = overlay.querySelector('#guideApiKey').value.trim();
+      const base = (overlay.querySelector('#guideApiBase') || {}).value;
       if (!key) { showToast('请输入 API Key'); return; }
-      LLM_KEY = key;
-      try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) {}
+      persistLLMConfig({ key, base: base != null ? String(base).trim() : undefined });
       close();
       aiDecompose(node.id);
     };
@@ -2096,7 +2134,7 @@ function showApiKeyPrompt(goalText, projectMeta) {
   const html = buildModalHtml({
     icon: '🔑',
     title: '配置 AI 分解',
-    sub: '需要 DeepSeek API Key 来自动分解目标',
+    sub: '需要 API 地址与 Key 来自动分解目标',
     closeId: 'apiKeyClose',
     body: `
       <div class="guide-section">
@@ -2108,6 +2146,10 @@ function showApiKeyPrompt(goalText, projectMeta) {
         <div class="guide-ai-setup">
           <div class="hint">DeepSeek API 可以自动帮你分解目标、生成任务树、评估 SMART。</div>
           <div class="hint" style="margin-top:4px">获取方式：访问 <a href="https://platform.deepseek.com" target="_blank" style="color:var(--accent)">platform.deepseek.com</a> 注册并创建 API Key。</div>
+          <label class="wfm-row" style="margin-top:10px">
+            <span>API 地址</span>
+            <input type="url" class="gf-input" id="apiKeyBase" value="${esc(getLLMBaseUrl() || '')}" placeholder="https://api.deepseek.com">
+          </label>
           <label class="wfm-row" style="margin-top:10px">
             <span>API Key</span>
             <input type="password" class="gf-input" id="apiKeyInput" placeholder="sk-..." autofocus>
@@ -2129,9 +2171,9 @@ function showApiKeyPrompt(goalText, projectMeta) {
   overlay.querySelector('#apiKeySkip').onclick = () => { close(); switchView('plan'); };
   overlay.querySelector('#apiKeySave').onclick = () => {
     const key = overlay.querySelector('#apiKeyInput').value.trim();
+    const base = (overlay.querySelector('#apiKeyBase') || {}).value;
     if (!key) { showToast('请输入 API Key'); return; }
-    LLM_KEY = key;
-    try { localStorage.setItem(LLM_KEY_STORAGE, key); } catch (e) {}
+    persistLLMConfig({ key, base: base != null ? String(base).trim() : undefined });
     close();
     autoDecomposeGoal(goalText, projectMeta);
   };
