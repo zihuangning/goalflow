@@ -55,6 +55,7 @@ node scripts/qa/generate-checklist.mjs     # 仅刷新 docs/qa/coverage-checklis
 | ⑤b MCP / 探索清单 | 对话内点填截图、批量控件枚举 | Cursor **`user-playwright`** + [`dev/playwright-mcp-explore.md`](./dev/playwright-mcp-explore.md)；`explore-interactives.manual.cjs` |
 | ⑤c Story 探索 + DOM AI | 固化点击/填入路径、逐步 a11y 快照、`--ai-dom` | `scripts/qa/stories/*.json` + `story-explore-run.manual.cjs`（见 explore 文档 §6） |
 | ⑤d 盲扫 crawl + 视觉 AI | 广度安全点击、逐步截图（辅证） | `full-explore-crawl.manual.cjs` + `analyze-explore --ai`（§7） |
+| ⑥ Skyvern（可选） | **第三方网站**自然语言任务、工作流、录像审计 | `docs/dev/skyvern-external-flows.md` · `scripts/qa/skyvern/smoke-api.cjs`（需 `SKYVERN_*`，不进默认门禁） |
 
 原则：**unit 管逻辑正确性，flow 管模块间同步，smoke 管版本修复不回退，verify 管结构不被误删**。新功能至少带一层；改 bug 先写复现测试再修。**暖桃今日**改动建议配 `verify-v853` + `smoke-v853`；视觉/布局大改再加 `GF_E2E=1`。完整 **T-01–T-12 双视口矩阵** 与 **高风险缺口表** 见 [`docs/TEST-CASES.md`](TEST-CASES.md) 文首「暖桃今日 · 双视口」章节。
 

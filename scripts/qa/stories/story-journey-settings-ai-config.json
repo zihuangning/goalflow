@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-settings-ai-config",
+  "title": "基础设置 · AI 地址/模型/Key 三栏保存",
+  "domain": "journey",
+  "matrixIds": [],
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "llm-stub"
+  ],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "打开设置",
+      "action": {
+        "type": "script",
+        "name": "openSettings"
+      },
+      "waitFor": {
+        "selector": "#settingsModal.show #setApiModelSection",
+        "timeout": 15000
+      }
+    },
+    {
+      "id": "3",
+      "intent": "改模型 id",
+      "action": {
+        "type": "fill",
+        "locator": {
+          "css": "#settingsModal.show #setApiModel"
+        },
+        "value": "gpt-6-luna"
+      }
+    },
+    {
+      "id": "4",
+      "intent": "保存并写入 localStorage",
+      "settleMs": 500,
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#settingsModal.show #setSave"
+        }
+      },
+      "expect": {
+        "selectorHidden": [
+          "settingsModal"
+        ],
+        "localStorage": {
+          "gf_llm_model": "gpt-6-luna"
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,11 @@
 
 GoalFlow **默认门禁不跑**这层；与仓库内 `scripts/e2e/*.spec.cjs`（CI 可选 `GF_E2E=1`）互补：**MCP 适合「边聊边点」探索回归**，**spec 适合固定回归**。探索结论沉淀为 Story 见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。
 
+| 测什么 | 用什么 |
+|--------|--------|
+| 本仓 `127.0.0.1:4173` SPA | **Playwright**（MCP / Story / E2E） |
+| **外站**填表、下单、取数 + 工作流/录像 | **[Skyvern](https://www.skyvern.com)** → [`skyvern-external-flows.md`](./skyvern-external-flows.md) |
+
 ## 1. 安装 / 启用（Cursor）
 
 当前会话里动态工具命名空间 **`plugin-ecc-playwright`** 状态为 `ready` 时，**已可用**，无需再配 `mcp.json`。
@@ -29,7 +34,7 @@ GoalFlow **默认门禁不跑**这层；与仓库内 `scripts/e2e/*.spec.cjs`（
 
 ## 2. 本地先起静态服
 
-MCP 要访问页面，需可打开的 URL（不要用裸 `file://`，与 E2E 一致）：
+MCP 要访问页面，需可打开的 URL（不要用裸 `file://`，与 E2E 一致）。**避免命中旧缓存脚本**：URL 带与 `index.html` 一致的版本，例如 `http://127.0.0.1:4173/index.html?nocache=8.97#/today`，或硬刷新后再探索。
 
 ```powershell
 cd e:\selfwork\goalflow

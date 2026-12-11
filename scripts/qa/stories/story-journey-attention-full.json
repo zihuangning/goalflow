@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-attention-full",
+  "title": "查看全部关注区 · 弹窗（含空态）",
+  "matrixIds": ["T-09"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today",
+      "expect": { "activeView": "view-today", "bodyClassExcludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "2",
+      "intent": "移动：等关注卡渲染",
+      "skipUnless": "mobile",
+      "waitFor": { "selector": "#todayMobileStream #peachExpandAttn", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "桌面：右栏关注预览",
+      "skipUnless": "desktop",
+      "waitFor": { "selector": "#todayAsideAttn #peachExpandAttn", "timeout": 15000 }
+    },
+    {
+      "id": "4",
+      "intent": "点「查看全部关注区」",
+      "action": {
+        "type": "click",
+        "locator": { "css": "#peachExpandAttn" }
+      },
+      "waitFor": { "selector": "#smartModal.show .attn-modal-body", "timeout": 15000 },
+      "expect": {
+        "selectorVisible": ["smartModal"]
+      }
+    },
+    {
+      "id": "5",
+      "intent": "关闭弹窗",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #attnAllOk" } },
+      "settleMs": 300,
+      "expect": { "selectorHidden": ["smartModal"] }
+    }
+  ]
+}

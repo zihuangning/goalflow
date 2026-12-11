@@ -44,6 +44,9 @@ const sw = hubBlock.indexOf('switchView');
 const sub = hubBlock.indexOf("setTodaySubview('hub')");
 if (sw >= 0 && sub > sw) L.ok('openTodayScheduleHub 先 switchView 再 hub（避免 v8.89 误关）');
 else L.bad('openTodayScheduleHub 顺序错误，汇总子页可能秒关');
+hubBlock.includes("_todaySubview === 'hub'") && hubBlock.includes("setTodaySubview('exec')")
+  ? L.ok('openTodayScheduleHub 已在 hub 时再点退回执行（v9.01）')
+  : L.bad('openTodayScheduleHub 缺 hub toggle');
 
 const pipeline = fs.readFileSync(path.join(L.ROOT, 'scripts/qa/run-pipeline.cjs'), 'utf8');
 pipeline.includes('--story-pack') && pipeline.includes('story-reconcile.json')

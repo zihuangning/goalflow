@@ -37,7 +37,8 @@ async function captureDomSnapshot(page, opts = {}) {
     const ids = [
       'view-today', 'view-plan', 'view-insights', 'view-history', 'view-ai',
       'todayPanel', 'todayHubPanel', 'ritualModal', 'modal', 'smartModal',
-      'settingsModal', 'workflowMetaModal',
+      'settingsModal', 'workflowMetaModal', 'wfAdd', 'inboxPanel',
+      'setApiBaseSection', 'setApiModelSection', 'setApiKeySection',
     ];
     return {
       hash: location.hash || '',

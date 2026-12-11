@@ -1345,7 +1345,7 @@ async function callLLM(system, user) {
   let controller, timer;
   try {
     controller = new AbortController();
-    timer = setTimeout(() => controller.abort(), 30000);
+    timer = setTimeout(() => controller.abort(), 120000);
     const r = await fetch(resolveLLMChatUrl(getLLMBaseUrl()), {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
       signal: controller.signal,
@@ -1372,7 +1372,7 @@ async function callLLM(system, user) {
     if (!content) { _llmLastError = 'AI 返回了空内容'; return null; }
     return content;
   } catch (e) {
-    _llmLastError = controller?.signal.aborted ? 'AI 请求超时（30 秒），请重试' : '网络异常：' + (e && e.message || e);
+    _llmLastError = controller?.signal.aborted ? 'AI 请求超时（120 秒），请重试' : '网络异常：' + (e && e.message || e);
     return null;
   } finally { clearTimeout(timer); }
 }
@@ -2192,7 +2192,7 @@ function showApiKeyPrompt(goalText, projectMeta) {
       { id: 'apiKeySkip', label: '跳过，手动输入', ghost: true },
     ],
   });
-  const api = openModalMask('workflowMetaModal', html, { closeId: 'apiKeyClose' });
+  const api = openModalMask('smartModal', html, { closeId: 'apiKeyClose' });
   if (!api) return;
   const { overlay, close } = api;
   overlay.querySelector('#apiKeySkip').onclick = () => { close(); switchView('plan'); };
@@ -2986,6 +2986,15 @@ function openModalMask(maskId, html, opts) {
   }
   return { overlay, close, teardownA11y };
 }
+/** 强制关掉指定遮罩（不依赖 openModalMask 闭包；确认后立刻关项目设置等复用弹窗） */
+function dismissModalMask(maskId) {
+  const el = document.getElementById(maskId || 'smartModal');
+  if (!el) return;
+  el.classList.remove('show');
+  el.style.display = '';
+  el.innerHTML = '';
+  if (maskId === 'workflowMetaModal') delete el.dataset.tpl;
+}
 /* 折叠块：审计/停滞/已完成等共用 */
 function foldSectionHtml(opts) {
   opts = opts || {};
@@ -3187,6 +3196,7 @@ function openWorkflowMetaModal(mode, wfId) {
       <div class="hint" style="margin:-4px 0 0">计划带宽 = 你「打算」投入的精力占比，桑基图上会与近 7 天实际投入对比。</div>`;
   const wfmFoot = [
     { id: 'wfmSave', label: isNew ? '创建项目' : '保存', primary: true },
+    ...(!isNew && w ? [{ id: 'wfmAiRedo', label: '🤖 重新 AI 分解', ghost: true }] : []),
     ...(!isNew && w ? [{ id: 'wfmDelete', label: '删除项目', ghost: true }] : []),
     { id: 'wfmCancel', label: '取消', ghost: true },
   ];
@@ -3279,19 +3289,75 @@ function openWorkflowMetaModal(mode, wfId) {
     });
     return bad ? null : out;
   };
-  overlay.querySelector('#wfmSave').onclick = () => {
+  const readWfmForm = () => {
     const v = (id) => overlay.querySelector(id) ? overlay.querySelector(id).value.trim() : '';
-    const meta = { name: v('#wfmName'), tags: parseTagsInput(v('#wfmTags')), startDate: v('#wfmStart'), endDate: v('#wfmEnd'), description: v('#wfmDesc') };
-    const shareRaw = v('#wfmShare');
+    return {
+      meta: {
+        name: v('#wfmName'),
+        tags: parseTagsInput(v('#wfmTags')),
+        startDate: v('#wfmStart'),
+        endDate: v('#wfmEnd'),
+        description: v('#wfmDesc'),
+      },
+      shareRaw: v('#wfmShare'),
+    };
+  };
+  const applyWfmMetaSideEffects = (id, shareRaw, wins) => {
+    const derivedH = wins.length ? winsTotalHours(wins) : 0;
+    ensureScoreMeta();
+    if (shareRaw === '') delete state.meta.planShare[id];
+    else state.meta.planShare[id] = clamp(+shareRaw || 0, 0, 100);
+    if (!state.meta.capacity) state.meta.capacity = {};
+    if (wins.length) {
+      state.meta.capacity[id] = { workdayHours: derivedH, weekendHours: derivedH, wins };
+    } else {
+      delete state.meta.capacity[id];
+    }
+    saveMeta();
+  };
+  const parseWfmWinsOrWarn = () => {
     let wins = readWins();
-    if (wins === null) { showToast('本项目时段：每行须填开始时间与时长，不用请删掉', 5500); return; }
+    if (wins === null) { showToast('本项目时段：每行须填开始时间与时长，不用请删掉', 5500); return null; }
     const rawWinN = wins.length;
     wins = clipProjectWinsToGlobals(wins);
     if (rawWinN > 0 && !wins.length) {
       showToast('本项目时段须落在「我的空闲时段」内，请调整后再保存', 5500);
+      return null;
+    }
+    return wins;
+  };
+  const startAiDecomposeFromForm = async (wfTargetId) => {
+    const { meta, shareRaw } = readWfmForm();
+    if (!meta.description) {
+      showToast('请先在「目标描述」里写好要达成什么，再重新 AI 分解', 5500);
       return;
     }
-    // 日预算由时段合计派生（不再双轨编辑工作日/周末小时）
+    const wins = parseWfmWinsOrWarn();
+    if (wins === null) return;
+    const ok = await confirmModal({
+      icon: '🤖',
+      title: '重新 AI 分解',
+      danger: true,
+      okText: '继续分解',
+      text: '将按当前表单中的描述与周期，用 AI 重新拆解并替换本项目的目标树。建议先改好描述再点继续。',
+    });
+    if (!ok) return;
+    const id = wfTargetId || wfId || state.activeWorkflowId;
+    if (!workflowById(id)) { showToast('项目不存在'); return; }
+    close();
+    dismissModalMask('workflowMetaModal');
+    if (state.activeWorkflowId !== id) {
+      state.activeWorkflowId = id;
+      applyActiveWorkflow();
+    }
+    updateWorkflowMeta(id, meta);
+    applyWfmMetaSideEffects(id, shareRaw, wins);
+    autoDecomposeGoal(meta.description, meta, { via: 'edit-redo' });
+  };
+  overlay.querySelector('#wfmSave').onclick = () => {
+    const { meta, shareRaw } = readWfmForm();
+    let wins = parseWfmWinsOrWarn();
+    if (wins === null) return;
     const derivedH = wins.length ? winsTotalHours(wins) : 0;
     ensureScoreMeta();
     if (isNew) {
@@ -3334,17 +3400,11 @@ function openWorkflowMetaModal(mode, wfId) {
     }
     const id = wfId || state.activeWorkflowId;
     updateWorkflowMeta(id, meta);
-    if (shareRaw === '') delete state.meta.planShare[id];
-    else state.meta.planShare[id] = clamp(+shareRaw || 0, 0, 100);
-    if (!state.meta.capacity) state.meta.capacity = {};
-    if (wins.length) {
-      state.meta.capacity[id] = { workdayHours: derivedH, weekendHours: derivedH, wins };
-    } else {
-      delete state.meta.capacity[id];
-    }
-    saveMeta();
+    applyWfmMetaSideEffects(id, shareRaw, wins);
     close();
   };
+  const aiRedo = overlay.querySelector('#wfmAiRedo');
+  if (aiRedo) aiRedo.onclick = async () => { await startAiDecomposeFromForm(wfId || state.activeWorkflowId); };
   const del = overlay.querySelector('#wfmDelete');
   if (del && w) del.onclick = () => { close(); deleteWorkflow(w.id); };
   overlay.onclick = e => { if (e.target === overlay) close(); };

@@ -330,7 +330,8 @@ const catalog = {
   matrixCoverage: {
     'T-01': ['story-t01-today-shell', 'story-nav-five-views'],
     'T-02': ['story-t02-wf-filter'],
-    'T-03': ['story-t03-hub-inline'],
+    'T-03': ['story-t03-hub-inline', 'story-t03-hub-toggle'],
+    'T-09': ['story-journey-attention-full'],
     'T-05': ['story-journey-edit-leaf-time'],
     'T-06': ['story-journey-wf-rank-repack'],
     'T-08': ['story-journey-capture-quick', 'story-journey-inbox-remind-time'],

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t03-hub-toggle",
+  "title": "T-03 今日汇总再点退回执行（过滤不变）",
+  "matrixIds": ["T-03"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日（夹具 wfA 过滤）",
+      "goto": "#/today",
+      "expect": {
+        "activeView": "view-today",
+        "localStorage": { "goalflow.todayWfFilter": "wfA" },
+        "bodyClassExcludes": ["today-sub-hub"]
+      }
+    },
+    {
+      "id": "2",
+      "intent": "移动：打开侧栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
+      "id": "3",
+      "intent": "第一次点「今日汇总」",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": {
+        "bodyClassIncludes": ["today-sub-hub"],
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    },
+    {
+      "id": "4",
+      "intent": "第二次点「今日汇总」→ 退回执行，过滤仍为 wfA",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "settleMs": 400,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "selectorVisible": ["todayPanel"],
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    }
+  ]
+}

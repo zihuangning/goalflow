@@ -80,7 +80,7 @@ const L = require('../../checks/lib.cjs');
 
   let expire, cleared = 0, signal, stall = true, status = 200, readErrorBody = false;
   const ai = L.buildCtx(['callLLM', 'lastLLMError'], {
-    _llmLastError: '', getLLMKey: () => 'test-only', AbortController,
+    _llmLastError: '', getLLMKey: () => 'test-only', getLLMBaseUrl: () => '', resolveLLMChatUrl: () => 'https://api.deepseek.com/chat/completions', getLLMModel: () => 'deepseek-flash', AbortController,
     setTimeout: fn => { expire = fn; return 1; }, clearTimeout: () => { cleared++; },
     fetch: async (_url, init) => {
       signal = init.signal;

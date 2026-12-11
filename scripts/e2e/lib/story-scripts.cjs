@@ -83,6 +83,19 @@ function storyScriptMap() {
     revealInboxClarify() {
       revealInboxClarify();
     },
+    openFullAttentionPanel() {
+      if (typeof openFullAttentionPanel !== 'function') throw new Error('openFullAttentionPanel missing');
+      openFullAttentionPanel();
+    },
+    pinMitT14() {
+      setGlobalMitPin('wfA', 't14');
+      state.topId = 't14';
+      state.topWfId = 'wfA';
+      const pool = todaySchedulePoolAll();
+      syncTop(pool);
+      save();
+      afterChange();
+    },
     scrubCrossDayT09() {
       const n = state.nodes.find((x) => x.id === 't09');
       if (n) {
@@ -168,6 +181,22 @@ async function runStoryScript(page, name) {
           id: 'story-inbox-1', text: 'Story 收件箱条目', status: 'inbox', capturedAt: Date.now(), wfId: state.activeWorkflowId,
         });
         saveMeta();
+        afterChange();
+      },
+      revealInboxClarify() {
+        revealInboxClarify();
+      },
+      openFullAttentionPanel() {
+        if (typeof openFullAttentionPanel !== 'function') throw new Error('openFullAttentionPanel missing');
+        openFullAttentionPanel();
+      },
+      pinMitT14() {
+        setGlobalMitPin('wfA', 't14');
+        state.topId = 't14';
+        state.topWfId = 'wfA';
+        const pool = todaySchedulePoolAll();
+        syncTop(pool);
+        save();
         afterChange();
       },
       scrubCrossDayT09() {

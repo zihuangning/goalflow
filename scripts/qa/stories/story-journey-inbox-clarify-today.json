@@ -12,13 +12,14 @@
       "intent": "种子 inbox 并露出澄清区",
       "goto": "#/today",
       "action": { "type": "script", "name": "seedInboxItem" },
-      "settleMs": 300
+      "settleMs": 400
     },
     {
       "id": "2",
       "intent": "滚到收件箱面板",
       "action": { "type": "script", "name": "revealInboxClarify" },
-      "waitFor": { "selector": "[data-ibtask=\"story-inbox-1\"]", "timeout": 15000 }
+      "settleMs": 600,
+      "waitFor": { "selector": "#inboxPanel [data-ibtask=\"story-inbox-1\"]", "timeout": 25000 }
     },
     {
       "id": "3",

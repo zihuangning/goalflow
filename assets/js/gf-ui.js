@@ -420,7 +420,7 @@ function renderTodayJourneyBar() {
   const od = box.querySelector('#journeyOwnDismiss');
   if (od) od.onclick = () => { dismissJourneyHint('ownGoalsDismissed'); renderTodayJourneyBar(); };
   const hub = box.querySelector('#journeyOpenHub');
-  if (hub) hub.onclick = (e) => { e.preventDefault(); openTodayScheduleHub(); };
+  if (hub) hub.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openTodayScheduleHub(); };
   const sd = box.querySelector('#journeyScopeDismiss');
   if (sd) sd.onclick = () => { dismissJourneyHint('scopeHintDismissed'); renderTodayJourneyBar(); };
   const hist = box.querySelector('#journeyHist');
@@ -2004,13 +2004,107 @@ function bindInsightsSubnav() {
 }
 function scrollToToday() { switchView('today'); }
 /* v8.46：捕捉后打开「需要关注 → 收件箱」，避免简洁模式藏区导致找不到入口 */
+function attentionItemsSnapshot() {
+  const snap = { od: [], stale: [], parked: [], inbox: [] };
+  try {
+    const _so = attentionStaleOverdue();
+    snap.od = _so.od || [];
+    snap.stale = _so.stale || [];
+    snap.parked = parkedEntries();
+    snap.inbox = inboxPending();
+  } catch (e) { }
+  snap.total = () => snap.od.length + snap.stale.length + snap.parked.length + snap.inbox.length;
+  return snap;
+}
+/** 查看全部关注：peach/简洁/移动用弹窗；经典桌面仍展开 zoneAttention */
+function openFullAttentionPanel() {
+  try { switchView('today'); } catch (e) { }
+  if (_todaySubview === 'hub') setTodaySubview('exec');
+  const snap = attentionItemsSnapshot();
+  const emptyTxt = '✨ 没有需要关注的事——逾期、停滞、暂停与待澄清都已清空';
+  const useModal = isPeachTheme() || prefsSimpleMode() || isMobileLayout();
+  if (useModal) {
+    openAttentionPanelModal(snap, emptyTxt);
+    return;
+  }
+  try {
+    renderTodayStale();
+    renderParkedStrip();
+    renderInboxPanel();
+    updateTodayZones();
+  } catch (e) { }
+  const z = document.getElementById('zoneAttention');
+  if (z) {
+    z.open = true;
+    try { z.classList.add('force-inbox'); } catch (e) { }
+    setTimeout(() => {
+      try { z.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { try { z.scrollIntoView(); } catch (e2) { } }
+    }, 80);
+  }
+  if (!snap.total()) showToast(emptyTxt, 5000);
+}
+function openAttentionPanelModal(snap, emptyTxt) {
+  const n = snap.total();
+  const row = (cls, title, meta) => `<div class="attn-m-row${cls ? ' ' + cls : ''}"><b>${esc(title)}</b><span class="hint">${esc(meta)}</span></div>`;
+  let body;
+  if (!n) {
+    body = `<p class="hint">${esc(emptyTxt)}</p><p class="hint">可用底栏「捕捉」记灵感，或在「规划」里排任务。</p>`;
+  } else {
+    const parts = [];
+    if (snap.od.length) {
+      parts.push(`<div class="attn-m-sec"><h4>🚨 逾期 ${snap.od.length}</h4>${snap.od.map(a => row('od', (a.node && a.node.text) || '逾期项', a.wfName || '')).join('')}</div>`);
+    }
+    if (snap.stale.length) {
+      parts.push(`<div class="attn-m-sec"><h4>⚠️ 停滞 ${snap.stale.length}</h4>${snap.stale.map(a => {
+        const meta = a.days >= 999 ? '从未激活' : `${a.days} 天无动静`;
+        return row('stale', (a.node && a.node.text) || '停滞项', `${meta} · ${a.wfName || ''}`);
+      }).join('')}</div>`);
+    }
+    if (snap.parked.length) {
+      parts.push(`<div class="attn-m-sec"><h4>⏸ 暂停 ${snap.parked.length}</h4>${snap.parked.map(p => row('parked', (p.node && p.node.text) || '暂停中', p.node && p.node.waitNote ? p.node.waitNote : '等待 / 阻塞')).join('')}</div>`);
+    }
+    if (snap.inbox.length) {
+      parts.push(`<div class="attn-m-sec"><h4>📥 待澄清 ${snap.inbox.length}</h4>${snap.inbox.map(it => row('inbox', (it.text || '待澄清').slice(0, 40), '收件箱')).join('')}</div>`);
+    }
+    body = parts.join('');
+  }
+  const html = buildModalHtml({
+    icon: '👀',
+    title: '需要关注',
+    sub: n ? `共 ${n} 项` : '当前无待办关注项',
+    closeId: 'attnAllClose',
+    bodyClass: 'attn-modal-body',
+    body,
+    buttons: [
+      { id: 'attnAllOk', label: n ? '知道了' : '好的', primary: true },
+      ...(snap.inbox.length ? [{ id: 'attnAllInbox', label: '📥 去澄清收件箱', ghost: true }] : []),
+    ],
+  });
+  const api = openModalMask('smartModal', html, { closeId: 'attnAllClose' });
+  if (!api) {
+    showToast(n ? `需要关注 ${n} 项` : emptyTxt, 5000);
+    return;
+  }
+  const { overlay, close } = api;
+  const ok = overlay.querySelector('#attnAllOk');
+  if (ok) ok.onclick = close;
+  const ib = overlay.querySelector('#attnAllInbox');
+  if (ib) ib.onclick = () => { close(); revealInboxClarify(); };
+  if (!n) showToast(emptyTxt, 5000);
+}
 function revealInboxClarify() {
   try { switchView('today'); } catch (e) { }
+  if (_todaySubview === 'hub') setTodaySubview('exec');
   try { renderInboxCapture(); renderInboxPanel(); updateTodayZones(); } catch (e) { }
   const z = document.getElementById('zoneAttention');
   if (z) {
     z.open = true;
     try { z.classList.add('force-inbox'); } catch (e) { }
+  }
+  const peachHidden = isPeachTheme() && (isPeachMobile() || isMobileLayout());
+  if (peachHidden) {
+    openAttentionPanelModal(attentionItemsSnapshot(), '✨ 没有需要关注的事——逾期、停滞、暂停与待澄清都已清空');
+    return;
   }
   setTimeout(() => {
     const ip = document.getElementById('inboxPanel');
@@ -3437,6 +3531,14 @@ function initAIDecomposeHandlers() {
 
   if (btnDecompose) {
     btnDecompose.onclick = async () => {
+      // 点分解前兜底同步输入框当前值，防止刚填完未失焦/自动填充漏触发 onchange
+      if (keyInput || baseInput || modelInput) {
+        persistLLMConfig({
+          key: keyInput ? keyInput.value.trim() : undefined,
+          base: baseInput ? baseInput.value.trim() : undefined,
+          model: modelInput ? modelInput.value.trim() : undefined,
+        });
+      }
       const goal = input.value.trim();
       if (!goal) { showToast('✏️ 请先输入目标描述'); input.focus(); return; }
       const c = capacitySettings();
@@ -4463,7 +4565,9 @@ function bindAppShell() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   // 抽屉里点导航 / 项目 / 设置 / 树 之后自动收起
   drawer.addEventListener('click', e => {
-    if (e.target.closest('[data-nav], .si, .wf-item, .wf-add, .side-tree .trow, #sideSettings, #sideTodayHub, [data-peach-wf]')) setTimeout(close, 60);
+    // v9.01：点「今日汇总」不关抽屉——避免连点时下移误触左侧项目卡切过滤
+    if (e.target.closest('#sideTodayHub')) return;
+    if (e.target.closest('[data-nav], .si, .wf-item, .wf-add, .side-tree .trow, #sideSettings, [data-peach-wf]')) setTimeout(close, 60);
   });
   // 顶栏：大标题滚出后显示迷你标题
   const ms = document.querySelector('.main-scroll');
@@ -6451,7 +6555,7 @@ function bindPeachMobileChrome(root) {
   bindPeachMitHero(root);
   bindPeachProgressMood(root);
   const hubBtn = root.querySelector('#peachOpenHub');
-  if (hubBtn) hubBtn.onclick = () => openTodayScheduleHub();
+  if (hubBtn) hubBtn.onclick = (e) => { e.stopPropagation(); openTodayScheduleHub(); };
   root.querySelectorAll('[data-peach-stream-open]').forEach(b => b.onclick = () => openPeachStreamSheet(b.dataset.wf, b.dataset.peachStreamOpen));
 }
 /* v8.72：与「今日汇总 · 今日排期」同序同滤（全项目、有开始时间、未完成） */
@@ -6647,7 +6751,7 @@ function renderTodayAside(pool) {
   }
   const expand = document.getElementById('peachExpandAttn');
   if (expand) {
-    expand.onclick = () => revealInboxClarify();
+    expand.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFullAttentionPanel(); };
   }
   let tipTxt = '';
   try {
@@ -6725,13 +6829,13 @@ function renderTodayAside(pool) {
       bindTodayTimelineStream(mobile);
       bindPeachMobileChrome(mobile);
       const exM = mobile.querySelector('#peachExpandAttn');
-      if (exM) exM.onclick = expand ? expand.onclick : null;
+      if (exM) exM.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFullAttentionPanel(); };
     } else if (narrowDesk) {
       mobile.innerHTML = energyHtml + streamHtml + attnHtml;
       mobile.hidden = false;
       bindTodayTimelineStream(mobile);
       const exM = mobile.querySelector('#peachExpandAttn');
-      if (exM) exM.onclick = expand ? expand.onclick : null;
+      if (exM) exM.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFullAttentionPanel(); };
     } else {
       mobile.innerHTML = '';
       mobile.hidden = true;
@@ -6945,7 +7049,9 @@ function projectRelations() {
   return { rels, overlaps };
 }
 function setTodaySubview(mode) {
-  _todaySubview = mode === 'hub' ? 'hub' : 'exec';
+  const next = mode === 'hub' ? 'hub' : 'exec';
+  if (next === _todaySubview && next === 'hub') return;
+  _todaySubview = next;
   document.body.classList.toggle('today-sub-hub', _todaySubview === 'hub');
   const hub = document.getElementById('todayHubPanel');
   const sideBtn = document.getElementById('sideTodayHub');
@@ -7062,6 +7168,11 @@ function todayHubWfBlockHtml(wf, pool) {
 }
 function openTodayScheduleHub() {
   if (currentView() !== 'today') switchView('today', { silent: true });
+  // v9.01：与侧栏/底栏「今日」一致——已在汇总页再点入口 → 退回执行清单（勿重复 render 叠层误触项目）
+  if (_todaySubview === 'hub') {
+    setTodaySubview('exec');
+    return;
+  }
   setTodaySubview('hub');
 }
 /* v8.52：暖桃项目 ▲▼ 调换 prefs.todayWfOrder 后询问是否按新顺位重排今日执行 */

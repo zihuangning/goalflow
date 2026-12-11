@@ -21,18 +21,18 @@
 |----|------|-------------------|-------------------|---|---|---|---|---|
 | T-01 | 默认进入今日 | 三栏 `peach-body`：项目栏 + 中栏执行 + 右时间流；`peach-nav` 四 Tab 可见；`mtab` 隐藏 | 单顶栏 + 底栏 `mtab`；`peach-nav` 隐藏；无页级横向滚动 | | | v837–842,853 | 壳/导航 | H |
 | T-02 | 点项目卡片过滤 | 左栏 `data-peach-wf`：仅过滤今日行动，不进 hub；`activeWorkflowId` 不因过滤改变 | 同逻辑；不误触 ▲▼；过滤后列表刷新 | unit-v848 | | v850 | | H |
-| T-03 | 今日汇总（内联 hub） | `sideTodayHub` / 汇总入口 → `body.today-sub-hub`；`#todayHubPanel` 显示；`.today-exec-only` 隐藏 | 先 ☰ 开抽屉再点汇总；hub 不溢出；`thub-page` 可滚；`#thubBackExec` 回执行 | | | v851,853 | `today-hub-full-pool` | H |
+| T-03 | 今日汇总（内联 hub） | `sideTodayHub` / 汇总入口 → `body.today-sub-hub`；`#todayHubPanel` 显示；`.today-exec-only` 隐藏；**再点汇总入口 toggle 回执行且 `todayWfFilter` 不变**（v9.01） | 先 ☰ 开抽屉再点汇总；hub 不溢出；`thub-page` 可滚；`#thubBackExec` 回执行；连点汇总不误触项目过滤 | unit-v901 | | v851,853,901 | `story-t03-hub-toggle` · `today-viewport` | H |
 | T-04 | 顶栏总览（`peach-top-today` / `#peachTodayHead`） | 顶栏槽全项目进度/心情；hub 时 `#pthBackExec` 在 `peachTopTodayStripHtml` | 移动 `peach-top-mood` ≥44px；中部 `#peachTodayHead` 藏（v8.64） | | | v851,853 | `today-hub-full-pool` | H |
 | T-05 | MIT / 执行清单 | 桌面 MIT 色条 `peach-hero`；分区 `peach-section--exec` | `peach-mit-off` 折叠规则；窄行文案不叠、无横滚 | | | v839,841,843 | | H |
 | T-06 | 项目 ▲▼ 顺位 | `applyWorkflowTodayOrderMove` → 确认「重新排程 / 仅改顺序」；顺位影响预算与逾期名额 | 同逻辑；`confirmModal` 脚栏钉底可点、不挡键盘区 | unit-v852 | smoke-v852 | v852 | `today-wf-rank-repack` | H |
 | T-07 | 链高亮（默认关） | `prefsChainHighlight` 默认关；开启后仅同项目 `chain-on` / `chain-dim` | 长文案行、chip 折行不错位 | flow-v873 | | v850 | | H |
 | T-08 | 快速捕捉 | 弹层 `openQuickCaptureModal` + 默认时间字段 | 移动全屏/脚栏；`cap-fields` 不溢出 | | | v844 | | H |
-| T-09 | 侧栏时间流 / 收工 | 右栏 `renderTodayAside`、完成记录进流 | 能量卡 `peach-m-card--energy`；收工文案「今夜已收工」 | | | v843,844 | | H |
+| T-09 | 侧栏时间流 / 收工 | 右栏 `renderTodayAside`、完成记录进流；**`#peachExpandAttn` → `#smartModal` 全量关注（空态也有反馈，v9.01）** | 能量卡 `peach-m-card--energy`；收工文案「今夜已收工」；移动关注卡同逻辑 | | | v843,844,901 | `story-journey-attention-full` | H |
 | T-10 | 底栏进规划 | 顶栏/壳/`data-nav="plan"` 直达规划 | 底栏点 **规划** 高亮 **规划**（`switchView` → `navOn=name`，v8.64+） | | smoke-v853 | v833 | 规划高亮 | H |
 | T-11 | 汇总全量池 vs 过滤 | hub / `openTodayScheduleHub` 用 `respectFilter:false`；合并排期含 `thub-wf-tag` | 与桌面同一数据口径；移动 hub 内「今日只看」跳过滤执行 | unit-v848、unit-v884 | | v850 | `today-hub-full-pool` | H |
 | T-12 | 顶栏总览 / 设置持久 | `.peach-top-today` / 桌面 `#peachTodayHead`；问候与称呼 | 移动藏冗余 `tb-more`/搜索；设置仅存基础设置内备份 | unit-v851 | | v851 | 顶栏总览 | H |
 
-\* **E2E**：`today-viewport.spec.cjs`（壳、**移动规划 Tab 高亮**、hub↔执行、`.peach-top-today` vs `#peachTodayHead`、心情）；`today-hub-full-pool.spec.cjs`（T-03/T-11）；`GF_E2E=1 node scripts/e2e/run.cjs` 发版前手跑。
+\* **E2E**：`today-viewport.spec.cjs`（壳、**移动规划 Tab 高亮**、hub↔执行、**汇总连点 toggle**、`.peach-top-today` vs `#peachTodayHead`、心情）；`today-hub-full-pool.spec.cjs`（T-03/T-11）；`GF_E2E=1 node scripts/e2e/run.cjs` 发版前手跑。
 
 ### 高风险缺口追踪（暖桃今日 · v8.50+）
 
@@ -59,7 +59,8 @@
 - `flow-ai-project-race`：响应返回前切项目或改目标时不应用旧结果；目标不变仍可拆解。
 - `flow-v881-schedule-persist` / `today-schedule-order.spec.cjs`：行内和时间流改时确实落盘，刷新及翻页不改变既有排期，时间流不调用浏览器原生弹窗。
 - `flow-goal-lifecycle`：清空未成功保存时保留内存和本机键；成功清空后仍可撤销。
-- `today-viewport.spec.cjs`：移动顶栏心情钮在 360 / 390 / 900px 均可触控且无页面横向溢出；桌面当前项目进度与全项目总览分开；移动点底栏规划高亮 `#view-plan`。
+- `today-viewport.spec.cjs`：移动顶栏心情钮在 360 / 390 / 900px 均可触控且无页面横向溢出；桌面当前项目进度与全项目总览分开；移动点底栏规划高亮 `#view-plan`；**侧栏今日汇总连点 toggle 且 `todayWfFilter` 不变**（v9.01）。
+- `unit-v901-hub-toggle` / `story-t03-hub-toggle` / `story-journey-attention-full` / `verify-v901`（v9.01）：汇总入口 toggle；Peach「查看全部关注区」→ `#smartModal`（含空态）。
 - `flow-v873-chain-highlight`：`prefsChainHighlight` 默认关；开启后 `chainFocusIdSet` 与 `rowChainOpts` 同口径 `chainOn` / `chainDim`。
 - `smoke-v852`：`confirmModal` stub true/false → 重排 vs 仅改顺序（补 unit-v852 UI 链）。
 - `unit-v884-hub-full-pool` / `today-hub-full-pool.spec.cjs`（v8.84）：执行区「今日只看」时 hub 合并排期仍含其它项目时刻；`thubBackExec` / `#pthBackExec` 返回执行且过滤键不变。

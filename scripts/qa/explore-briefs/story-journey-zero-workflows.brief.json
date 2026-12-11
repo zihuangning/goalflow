@@ -1,0 +1,25 @@
+{
+  "id": "story-journey-zero-workflows",
+  "title": "零项目壳 · 仅新建入口",
+  "domain": "journey",
+  "matrixIds": [],
+  "viewports": ["desktop"],
+  "boot": ["e2e-quiet", "storage-preset:zero-workflows"],
+  "steps": [
+    {
+      "intent": "今日无项目",
+      "goto": "#/today",
+      "expect": {
+        "probe": { "workflowCountExact": 0 },
+        "selectorVisible": ["wfAdd"],
+        "activeView": "view-today"
+      }
+    },
+    {
+      "intent": "可打开新建弹窗",
+      "action": { "type": "click", "locator": { "css": "#wfAdd" } },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmName", "timeout": 15000 },
+      "expect": { "selectorVisible": ["workflowMetaModal"] }
+    }
+  ]
+}

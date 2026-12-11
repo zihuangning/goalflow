@@ -1,0 +1,24 @@
+{
+  "title": "GoalFlow demo — HN top post",
+  "description": "与 smoke-api.cjs 同目标，便于在 Skyvern UI 中编辑 prompt / schema",
+  "workflow_definition": {
+    "parameters": [],
+    "blocks": [
+      {
+        "block_type": "task",
+        "label": "extract_top_post",
+        "url": "https://news.ycombinator.com",
+        "title": "Top HN post",
+        "navigation_goal": "Get the title and points of the #1 post on the front page",
+        "data_extraction_schema": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string", "description": "Title of the top post" },
+            "points": { "type": "integer", "description": "Points of the top post" }
+          },
+          "required": ["title", "points"]
+        }
+      }
+    ]
+  }
+}

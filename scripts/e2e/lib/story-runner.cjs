@@ -274,7 +274,10 @@ async function runStory(page, story, ctx) {
         rec.domAfter = writeDomFile(domDir, storyId, step.id, 'after', after);
 
         const storage = await page.evaluate(() => {
-          const keys = ['goalflow.todayWfFilter', 'goalfocus.meta.v1'];
+          const keys = [
+            'goalflow.todayWfFilter', 'goalfocus.meta.v1', 'goalfocus.workflows.v2',
+            'gf_llm_model', 'gf_llm_key', 'gf_llm_base',
+          ];
           const o = {};
           keys.forEach((k) => { o[k] = localStorage.getItem(k); });
           return o;

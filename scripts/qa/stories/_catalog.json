@@ -1,8 +1,9 @@
 {
   "schemaVersion": 2,
   "description": "UI Story 全量目录 docs/qa/STORY-CATALOG.md",
-  "targetStoryCount": 51,
+  "targetStoryCount": 55,
   "runnableStoryFiles": [
+    "story-journey-attention-full.json",
     "story-journey-adopt-review-action.json",
     "story-journey-ai-decompose-race.json",
     "story-journey-ai-error-visible.json",
@@ -39,10 +40,12 @@
     "story-journey-pomo-hub.json",
     "story-journey-project-settings-capacity.json",
     "story-journey-promote-backlog-today.json",
+    "story-journey-settings-ai-config.json",
     "story-journey-settings-backup-entry.json",
     "story-journey-simple-mode.json",
     "story-journey-snapshot-restore.json",
     "story-journey-switch-active-wf.json",
+    "story-journey-zero-workflows.json",
     "story-journey-template-replace.json",
     "story-journey-today-skip-snooze.json",
     "story-journey-top-mood-touch.json",
@@ -52,10 +55,12 @@
     "story-t01-today-shell.json",
     "story-t02-wf-filter.json",
     "story-t03-hub-inline.json",
+    "story-t03-hub-toggle.json",
     "story-t10-plan-mtab.json",
     "story-t11-hub-merged-schedule.json"
   ],
   "storyFiles": [
+    "story-journey-attention-full.json",
     "story-journey-adopt-review-action.json",
     "story-journey-ai-decompose-race.json",
     "story-journey-ai-error-visible.json",
@@ -92,10 +97,12 @@
     "story-journey-pomo-hub.json",
     "story-journey-project-settings-capacity.json",
     "story-journey-promote-backlog-today.json",
+    "story-journey-settings-ai-config.json",
     "story-journey-settings-backup-entry.json",
     "story-journey-simple-mode.json",
     "story-journey-snapshot-restore.json",
     "story-journey-switch-active-wf.json",
+    "story-journey-zero-workflows.json",
     "story-journey-template-replace.json",
     "story-journey-today-skip-snooze.json",
     "story-journey-top-mood-touch.json",
@@ -105,6 +112,7 @@
     "story-t01-today-shell.json",
     "story-t02-wf-filter.json",
     "story-t03-hub-inline.json",
+    "story-t03-hub-toggle.json",
     "story-t10-plan-mtab.json",
     "story-t11-hub-merged-schedule.json"
   ],
@@ -118,7 +126,11 @@
       "story-t02-wf-filter"
     ],
     "T-03": [
-      "story-t03-hub-inline"
+      "story-t03-hub-inline",
+      "story-t03-hub-toggle"
+    ],
+    "T-09": [
+      "story-journey-attention-full"
     ],
     "T-05": [
       "story-journey-edit-leaf-time"

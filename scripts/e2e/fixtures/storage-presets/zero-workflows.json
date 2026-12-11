@@ -1,0 +1,7 @@
+{
+  "id": "zero-workflows",
+  "description": "v8.96+ 无存档项目：侧栏仅「＋ 新建项目」",
+  "localStorage": {
+    "goalfocus.workflows.v2": "{\"workflows\":[],\"activeWorkflowId\":null}"
+  }
+}

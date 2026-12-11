@@ -1968,6 +1968,10 @@ header.topbar {
   margin-top:8px;border:0;background:0;color:var(--accent);font-size:12px;
   cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px;
 }
+.attn-modal-body .attn-m-sec{margin:0 0 14px;}
+.attn-modal-body .attn-m-sec h4{margin:0 0 8px;font-size:13px;font-weight:600;}
+.attn-modal-body .attn-m-row{padding:8px 10px;border:1px solid var(--stroke);border-radius:10px;margin:0 0 6px;}
+.attn-modal-body .attn-m-row b{display:block;font-size:13px;margin-bottom:2px;}
 @media(max-width:1100px){
   [data-theme='peach'] .peach-body{grid-template-columns:220px minmax(0,1fr);}
   [data-theme='peach'] #todayAside{display:none !important;}

@@ -132,6 +132,25 @@ test.describe('今日页双视口', () => {
     await expect(page.locator('#todayPanel')).toBeVisible();
   });
 
+  test('侧栏今日汇总连点 toggle · 过滤不变', async ({ page }, testInfo) => {
+    test.setTimeout(120000);
+    await waitAppBoot(page);
+    await dismissRitualModalIfOpen(page);
+    await page.evaluate(() => {
+      localStorage.setItem('goalflow.todayWfFilter', 'wfA');
+      afterChange();
+    });
+    await ensureSideHubVisible(page, testInfo);
+    const hubBtn = page.locator('#sideTodayHub');
+    await hubBtn.click();
+    await page.waitForSelector('.thub-page', { timeout: 30000 });
+    await expect(page.locator('body')).toHaveClass(/today-sub-hub/);
+    await hubBtn.click();
+    await expect(page.locator('body')).not.toHaveClass(/today-sub-hub/);
+    const filt = await page.evaluate(() => localStorage.getItem('goalflow.todayWfFilter'));
+    expect(filt).toBe('wfA');
+  });
+
   test('顶栏全项目总览与桌面当前项目进度分开', async ({ page }, testInfo) => {
     await waitAppBoot(page);
     const top = page.locator('.peach-top-today');

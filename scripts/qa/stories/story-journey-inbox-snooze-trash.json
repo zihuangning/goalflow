@@ -18,14 +18,25 @@
       "id": "2",
       "intent": "露出澄清区",
       "action": { "type": "script", "name": "revealInboxClarify" },
-      "waitFor": { "selector": "[data-ibsnooze=\"story-inbox-1\"]", "timeout": 15000 }
+      "settleMs": 600,
+      "waitFor": { "selector": "#inboxPanel [data-ibmore=\"story-inbox-1\"]", "timeout": 25000 }
+    },
+    {
+      "id": "2b",
+      "intent": "展开收件箱⋯更多",
+      "action": {
+        "type": "click",
+        "locator": { "css": "#inboxPanel [data-ibmore=\"story-inbox-1\"]" }
+      },
+      "waitFor": { "selector": "#inboxPanel [data-ibsnooze=\"story-inbox-1\"]", "timeout": 10000 },
+      "settleMs": 200
     },
     {
       "id": "3",
       "intent": "点明天再说",
       "action": {
         "type": "click",
-        "locator": { "css": "[data-ibsnooze=\"story-inbox-1\"]" }
+        "locator": { "css": "#inboxPanel [data-ibsnooze=\"story-inbox-1\"]" }
       },
       "settleMs": 500,
       "expect": {

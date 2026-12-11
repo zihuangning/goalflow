@@ -168,6 +168,9 @@ function checkProbeExpect(probe, expectProbe) {
   if (expectProbe.workflowCountMin != null && (probe.workflowCount || 0) < expectProbe.workflowCountMin) {
     failures.push(`项目数 < ${expectProbe.workflowCountMin}`);
   }
+  if (expectProbe.workflowCountExact != null && (probe.workflowCount || 0) !== expectProbe.workflowCountExact) {
+    failures.push(`项目数期望 ${expectProbe.workflowCountExact}，实际 ${probe.workflowCount || 0}`);
+  }
   if (expectProbe.nodeCountMin != null) {
     const w = (probe.workflows || []).find((x) => x.id === probe.activeWorkflowId);
     const n = w && w.nodeCount ? w.nodeCount : 0;

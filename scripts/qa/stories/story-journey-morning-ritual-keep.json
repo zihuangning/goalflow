@@ -8,9 +8,15 @@
   "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
+      "id": "0",
+      "intent": "固定 MIT 为夹具 t14（套件内前序 Story 可能改全局 MIT）",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "pinMitT14" },
+      "settleMs": 200
+    },
+    {
       "id": "1",
       "intent": "打开晨间",
-      "goto": "#/today",
       "action": { "type": "script", "name": "openMorningRitual" },
       "waitFor": { "selector": "#ritualModal.show #rtIfThen", "timeout": 15000 }
     },

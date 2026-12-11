@@ -9,10 +9,13 @@
         "story-t01-today-shell.json",
         "story-t02-wf-filter.json",
         "story-t03-hub-inline.json",
+        "story-t03-hub-toggle.json",
+        "story-journey-attention-full.json",
         "story-t10-plan-mtab.json",
         "story-t11-hub-merged-schedule.json",
         "story-journey-drawer-nav.json",
-        "story-journey-simple-mode.json"
+        "story-journey-simple-mode.json",
+        "story-journey-zero-workflows.json"
       ]
     },
     "fill-enrich": {
@@ -28,6 +31,7 @@
         "story-journey-evening-dispo-defer.json",
         "story-journey-evening-good-moments.json",
         "story-journey-evening-mit-pick.json",
+        "story-journey-settings-ai-config.json",
         "story-journey-settings-backup-entry.json",
         "story-journey-export-import-backup.json"
       ]

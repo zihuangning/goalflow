@@ -7,7 +7,8 @@
 | 配置 Base URL | `node scripts/e2e/serve-once.cjs` → `http://127.0.0.1:4173`；`GF_BASE_URL` |
 | 注入登录态 / Token | `localStorage` 预设：`scripts/e2e/fixtures/storage-presets/`；Story `boot` 含 `llm-stub` 或 `storage-preset:<id>` |
 | 有功能用例 → 自动化 | `TEST-CASES.md` 审过 → `scaffold-story.cjs` 从 **brief JSON** 生成 Story 骨架 → 人收紧 locator → 加入 `_catalog.json` |
-| 无用例 → AI 探索 | Cursor **Playwright MCP**：`browser_snapshot` → 点填 → 截图；结论写入 `story-brief` 再走 scaffold（见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)） |
+| 无用例 → AI 探索 | Cursor **Playwright MCP**：`browser_snapshot` → 点填 → 截图；结论写入 `scripts/qa/explore-briefs/*.brief.json` + 会话记 `2026-12-11-explore-session.md` 模板，再走 `scaffold-story.cjs`（见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)） |
+| **外站**一句话流程（非 goalflow URL） | **Skyvern** Task/Workflow + UI 执行记录；本仓 `scripts/qa/skyvern/smoke-api.cjs`（见 [`skyvern-external-flows.md`](./skyvern-external-flows.md)） |
 | 试跑 + 调试 | `goalflow-story-pack-run.ps1 -Suite smoke`；红步看 `artifacts/story-pack/<runId>/REPORT.md` 与 `EXPECT-ACTUAL.json` |
 | 沉淀 + 批量回归 | `scripts/qa/story-suites.json`：`smoke` / `fill-enrich` / `ai` / `pomo`；全量省略套件或 `full` |
 | AI 生成 Playwright 入库 | **不做默认路径**；易与 `wfId+nodeId`、版本 `?v=` 漂移；优先 Story JSON + unit/flow/verify |

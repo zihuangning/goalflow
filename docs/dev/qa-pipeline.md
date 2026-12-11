@@ -16,6 +16,7 @@
 | `apitest -group flow` | `node scripts/tests/run.cjs --with-checks` |
 | `apitest-scenario-run.ps1`（YAML 多步） | `scripts/tests/flow/*.cjs` + `scripts/qa/scenarios/*.json`（步骤 JSON，见该目录 README） |
 | Patrol / ARTEMIS / mobile-mcp | **不迁入**；本仓 E2E = `GF_E2E=1` + Playwright（见 `docs/TESTING.md`） |
+| 外站 agent 填表/下单 | 可选 **Skyvern**（Docker/Cloud）；`scripts/qa/skyvern/` · `verify-v900` 仅核查文档脚本在位 |
 
 ## 流程规范（发版前推荐）
 
