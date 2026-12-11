@@ -28,7 +28,27 @@ Story 是**真实用户旅程**，例如：
 | `steps[].action.type` | `click` `fill` `setTime` `reload` `wait` `press` `script` |
 | `steps[].expect.probe` | 指标探针（见 `story-probes.cjs`）；晚总结可断言 `goodThingsToday` / `dayNoteContains` / `tomorrowMit*` |
 
-## 一键 Story Pack（48 条 + 截图 + 报告）
+## 套件回归（smoke / fill-enrich / ai / pomo）
+
+定义见 [`../story-suites.json`](../story-suites.json)。环境变量 `GF_STORY_SUITE` 或 `--suite=`。
+
+```powershell
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke
+node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
+```
+
+工作流总览：[`docs/dev/ui-automation-workflow.md`](../../docs/dev/ui-automation-workflow.md)。
+
+## 用例 → Story 脚手架
+
+```powershell
+node scripts/qa/scaffold-story.cjs --brief scripts/qa/templates/story-brief.example.json --write
+node scripts/qa/validate-stories.cjs   # 写入后需手动加入 _catalog.json runnableStoryFiles
+```
+
+Story `boot` 可含 `llm-stub`（注入占位 Key/模型，不请求真实 API）或 `storage-preset:<id>`（见 `scripts/e2e/fixtures/storage-presets/`）。
+
+## 一键 Story Pack（全量 + 截图 + 报告）
 
 ```powershell
 .\scripts\goalflow-story-pack-run.ps1

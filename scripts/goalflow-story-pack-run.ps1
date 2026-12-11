@@ -9,6 +9,7 @@
 #   .\scripts\goalflow-story-pack-run.ps1 -DesktopOnly
 param(
   [string]$RunId = "",
+  [string]$Suite = "",
   [switch]$DesktopOnly,
   [switch]$MobileOnly
 )
@@ -20,6 +21,7 @@ Initialize-RepoConsoleUtf8
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $args = @()
 if ($RunId) { $args += "--run-id=$RunId" }
+if ($Suite) { $args += "--suite=$Suite" }
 if ($DesktopOnly) { $args += "--desktop-only" }
 if ($MobileOnly) { $args += "--mobile-only" }
 

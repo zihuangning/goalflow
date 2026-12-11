@@ -14,6 +14,8 @@ const withStoryPack =
   process.argv.includes('--story-pack') || process.argv.includes('--story-pack-desktop-only');
 const storyPackDesktopOnly = process.argv.includes('--story-pack-desktop-only');
 const storyPackStrict = process.argv.includes('--story-pack-strict');
+const storyPackSuiteArg = process.argv.find((x) => x.startsWith('--story-pack-suite='));
+const storyPackSuite = storyPackSuiteArg ? storyPackSuiteArg.slice('--story-pack-suite='.length) : '';
 
 function runId() {
   const a = process.argv.find((x) => x.startsWith('--run-id='));
@@ -175,7 +177,9 @@ if (withStoryPack) {
     `--run-id=${id}`,
   ];
   if (storyPackDesktopOnly) spArgs.push('--desktop-only');
+  if (storyPackSuite) spArgs.push(`--suite=${storyPackSuite}`);
   const spEnv = { ...process.env, GF_STORY_PACK_ROOT: packDir };
+  if (storyPackSuite) spEnv.GF_STORY_SUITE = storyPackSuite;
   let spOk = false;
   try {
     const spOut = execFileSync(process.execPath, spArgs, {

@@ -1,0 +1,8 @@
+{
+  "id": "llm-stub",
+  "description": "E2E/Story：模拟已配置 AI（不调用真实 API）；仅存浏览器会话。",
+  "localStorage": {
+    "gf_llm_key": "e2e-stub-not-a-real-key",
+    "gf_llm_model": "deepseek-flash"
+  }
+}

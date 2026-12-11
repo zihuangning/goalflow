@@ -39,7 +39,10 @@ const LS_WORKFLOWS_BAK = 'goalfocus.workflows.bak';
 const LS_BAK_INTERVAL = 5 * 60 * 1000;
 const LLM_KEY_STORAGE = STORAGE.llmKey || 'gf_llm_key';
 const LLM_BASE_STORAGE = STORAGE.llmBase || 'gf_llm_base';
+const LLM_MODEL_STORAGE = STORAGE.llmModel || 'gf_llm_model';
 const LLM_CHAT_DEFAULT = 'https://api.deepseek.com/chat/completions';
+const LLM_MODEL_DEFAULT = 'deepseek-flash';
+const LLM_MODEL_LEGACY = { 'deepseek-v4-flash': 'deepseek-flash' };
 const SCALES = [
   { key: 'day', label: '每日', short: '今日' },
   { key: 'week', label: '每周', short: '本周' },
@@ -1281,11 +1284,23 @@ function decomposeSuggestions(n) {
 /* 可选 LLM（DeepSeek） */
 let LLM_KEY = '';
 let LLM_BASE = '';
+let LLM_MODEL = '';
 function getLLMKey() { if (LLM_KEY) return LLM_KEY; try { LLM_KEY = localStorage.getItem(LLM_KEY_STORAGE) || ''; } catch (e) { } return LLM_KEY; }
 function getLLMBaseUrl() {
   if (LLM_BASE) return LLM_BASE;
   try { LLM_BASE = localStorage.getItem(LLM_BASE_STORAGE) || ''; } catch (e) { }
   return LLM_BASE;
+}
+function normalizeLLMModelId(raw) {
+  const m = String(raw || '').trim();
+  if (!m) return LLM_MODEL_DEFAULT;
+  if (LLM_MODEL_LEGACY[m]) return LLM_MODEL_LEGACY[m];
+  return m.slice(0, 80);
+}
+function getLLMModel() {
+  if (LLM_MODEL) return normalizeLLMModelId(LLM_MODEL);
+  try { LLM_MODEL = localStorage.getItem(LLM_MODEL_STORAGE) || ''; } catch (e) { }
+  return normalizeLLMModelId(LLM_MODEL);
 }
 /** 用户填根地址或 /v1 或完整 chat/completions，统一成 fetch 用 URL */
 function resolveLLMChatUrl(raw) {
@@ -1297,7 +1312,7 @@ function resolveLLMChatUrl(raw) {
   if (/deepseek\.com/i.test(u)) return `${u}/chat/completions`;
   return `${u}/v1/chat/completions`;
 }
-function persistLLMConfig({ key, base } = {}) {
+function persistLLMConfig({ key, base, model } = {}) {
   if (key !== undefined) {
     LLM_KEY = key || '';
     try {
@@ -1310,6 +1325,13 @@ function persistLLMConfig({ key, base } = {}) {
     try {
       if (base) localStorage.setItem(LLM_BASE_STORAGE, base);
       else localStorage.removeItem(LLM_BASE_STORAGE);
+    } catch (e) { /* */ }
+  }
+  if (model !== undefined) {
+    LLM_MODEL = model || '';
+    try {
+      if (model) localStorage.setItem(LLM_MODEL_STORAGE, model);
+      else localStorage.removeItem(LLM_MODEL_STORAGE);
     } catch (e) { /* */ }
   }
 }
@@ -1327,7 +1349,7 @@ async function callLLM(system, user) {
     const r = await fetch(resolveLLMChatUrl(getLLMBaseUrl()), {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
       signal: controller.signal,
-      body: JSON.stringify({ model: 'deepseek-v4-flash', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.7 })
+      body: JSON.stringify({ model: getLLMModel(), messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.7 })
     });
     if (!r.ok) {
       const knownError = r.status === 401 ? 'API Key 无效或已过期（401）'
@@ -1793,7 +1815,7 @@ function showDecomposeGuide(node, reason) {
         <h4>🎯 当前目标</h4>
         <div class="guide-target">${esc(node.text)}</div>
       </div>
-      ${reason ? `<div class="guide-section"><div class="hint" style="color:var(--ur4,#e08080)">⚠️ ${esc(reason)}${/余额|额度|402/.test(reason) ? '——请到 platform.deepseek.com 充值后重试' : ''}${/无效|401/.test(reason) ? '——请检查 API Key 是否填错或已过期' : ''}</div></div>` : ''}
+      ${reason ? `<div class="guide-section"><div class="hint" style="color:var(--ur4,#e08080)">⚠️ ${esc(reason)}${/余额|额度|402/.test(reason) ? '——请到 platform.deepseek.com 充值后重试' : ''}${/无效|401/.test(reason) ? '——请检查 API Key 是否填错或已过期' : ''}${/403|无权|模型/.test(reason) ? '——请到「基础设置」将模型改为令牌可用的名称（如 deepseek-flash、gpt-6-luna、qwen4-max）' : ''}</div></div>` : ''}
       ${!hasKey ? `<div class="guide-section">
         <h4>🔑 配置 AI（推荐）</h4>
         <div class="guide-ai-setup">
@@ -1801,6 +1823,10 @@ function showDecomposeGuide(node, reason) {
           <label class="wfm-row" style="margin-top:8px">
             <span>API 地址</span>
             <input type="url" class="gf-input" id="guideApiBase" value="${esc(getLLMBaseUrl() || '')}" placeholder="https://api.deepseek.com 或 OpenAI 兼容根地址">
+          </label>
+          <label class="wfm-row" style="margin-top:8px">
+            <span>模型</span>
+            <input type="text" class="gf-input" id="guideApiModel" list="llmModelSuggestions" value="${esc(getLLMModel())}" placeholder="${esc(LLM_MODEL_DEFAULT)}">
           </label>
           <label class="wfm-row" style="margin-top:8px">
             <span>API Key</span>
@@ -1868,8 +1894,14 @@ function showDecomposeGuide(node, reason) {
     saveKeyBtn.onclick = () => {
       const key = overlay.querySelector('#guideApiKey').value.trim();
       const base = (overlay.querySelector('#guideApiBase') || {}).value;
+      const modelEl = overlay.querySelector('#guideApiModel');
+      const model = modelEl ? String(modelEl.value || '').trim() : undefined;
       if (!key) { showToast('请输入 API Key'); return; }
-      persistLLMConfig({ key, base: base != null ? String(base).trim() : undefined });
+      persistLLMConfig({
+        key,
+        base: base != null ? String(base).trim() : undefined,
+        model: modelEl ? (model || '') : undefined,
+      });
       close();
       aiDecompose(node.id);
     };
@@ -2057,7 +2089,7 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
 
   // v7.9: 失败（没额度/key无效/格式错）→ 回滚刚创建的空项目，明确告知原因，不留垃圾项目
   // v8.5: 失败改弹窗展示（toast 6 秒消失看不见）；v8.6: 模板项目失败自动回落模板任务树
-  const failAndRollback = (reason, keepProject = false) => {
+  const failAndRollback = (reason) => {
     historyEntry.error = reason;
     if (!historyEntry.rawSnippet && result) historyEntry.rawSnippet = String(result).slice(0, 300);
     try { addAIHistoryEntry(historyEntry); renderAIHistory(); } catch (e) { }
@@ -2066,22 +2098,13 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
       return;
     }
     // v8.6：模板兜底——AI 失败不删项目，直接用模板任务树（用户已选模板=接受这套骨架）
-    if (opts.fallbackTpl && !keepProject) {
+    if (opts.fallbackTpl) {
       const applied = applyWorkflowTemplate(opts.fallbackTpl, projectMeta, { silent: true });
       showAIErrorModal(reason, historyEntry.rawSnippet, { fallbackTpl: applied ? opts.fallbackTpl : null });
+      if (!applied) removeWorkflowIfNoLeaves(state.activeWorkflowId);
       return;
     }
-    const wf = workflowById(state.activeWorkflowId);
-    let cancelled = false;
-    if (!keepProject && wf && !(wf.nodes || []).length && state.workflows.length > 1) {
-      const rollback = stageWorkflowRemoval(wf.id);
-      purgeWorkflowRefs(wf.id);
-      state.workflows = state.workflows.filter(x => x.id !== wf.id);
-      state.activeWorkflowId = state.workflows[0].id;
-      applyActiveWorkflow();
-      if (save()) { afterChange(); cancelled = wf.name; }
-      else rollback();
-    }
+    const cancelled = removeWorkflowIfNoLeaves(state.activeWorkflowId);
     showAIErrorModal(reason, historyEntry.rawSnippet, { cancelledProject: cancelled });
     switchView('plan');
   };
@@ -2106,7 +2129,7 @@ async function autoDecomposeGoal(goalText, projectMeta, opts) {
       setNodeDeadline(rootNode, projectMeta.endDate, projectMeta.startDate);
 
       if (!replaceTreeWithAITasks(rootNode, parsed.tasks, projectMeta.startDate)) {
-        failAndRollback('AI 任务未保存，原项目仍保留，请重试', true);
+        failAndRollback('AI 任务未保存到本机，请检查存储空间或重试');
         return;
       }
       historyEntry.success = true;
@@ -2151,6 +2174,10 @@ function showApiKeyPrompt(goalText, projectMeta) {
             <input type="url" class="gf-input" id="apiKeyBase" value="${esc(getLLMBaseUrl() || '')}" placeholder="https://api.deepseek.com">
           </label>
           <label class="wfm-row" style="margin-top:10px">
+            <span>模型</span>
+            <input type="text" class="gf-input" id="apiKeyModel" list="llmModelSuggestions" value="${esc(getLLMModel())}" placeholder="${esc(LLM_MODEL_DEFAULT)}">
+          </label>
+          <label class="wfm-row" style="margin-top:10px">
             <span>API Key</span>
             <input type="password" class="gf-input" id="apiKeyInput" placeholder="sk-..." autofocus>
           </label>
@@ -2172,8 +2199,14 @@ function showApiKeyPrompt(goalText, projectMeta) {
   overlay.querySelector('#apiKeySave').onclick = () => {
     const key = overlay.querySelector('#apiKeyInput').value.trim();
     const base = (overlay.querySelector('#apiKeyBase') || {}).value;
+    const modelEl = overlay.querySelector('#apiKeyModel');
+    const model = modelEl ? String(modelEl.value || '').trim() : undefined;
     if (!key) { showToast('请输入 API Key'); return; }
-    persistLLMConfig({ key, base: base != null ? String(base).trim() : undefined });
+    persistLLMConfig({
+      key,
+      base: base != null ? String(base).trim() : undefined,
+      model: modelEl ? (model || '') : undefined,
+    });
     close();
     autoDecomposeGoal(goalText, projectMeta);
   };
@@ -2459,19 +2492,52 @@ function normalizeWorkflowMeta(w) {
   if (!w.color) w.color = workflowColor({ id: w.id, color: '' });
   w.topPin = w.topPin || null;
 }
-function ensureWorkflows() {
-  if (!state.workflows || !state.workflows.length) {
-    const wf = { id: newWorkflowId(), name: '默认目标', nodes: state.nodes || [], topId: state.topId || null, tags: [], startDate: '', endDate: '', description: '' };
-    normalizeWorkflowMeta(wf);
-    state.workflows = [wf];
-    state.activeWorkflowId = state.workflows[0].id;
+function workflowLeafCount(nodes) {
+  const list = nodes || [];
+  if (!list.length) return 0;
+  try {
+    computeTree(list);
+    return list.filter((n) => n.parentId && !(n._children || []).length).length;
+  } catch (e) { return 0; }
+}
+/** 无叶子任务树（含空项目）则从列表移除，允许删到 0 个项目 */
+function removeWorkflowIfNoLeaves(wfId) {
+  const w = workflowById(wfId);
+  if (!w || workflowLeafCount(w.nodes) > 0) return null;
+  const cancelled = w.name || '新项目';
+  const rollback = stageWorkflowRemoval(w.id);
+  purgeWorkflowRefs(w.id);
+  state.workflows = (state.workflows || []).filter((x) => x.id !== w.id);
+  if (state.activeWorkflowId === w.id) {
+    const next = activeWorkflows()[0] || (state.workflows || [])[0];
+    state.activeWorkflowId = next ? next.id : null;
+    applyActiveWorkflow();
   }
-  state.workflows.forEach(w => {
+  if (save()) { saveMeta(); afterChange(); return cancelled; }
+  rollback();
+  return null;
+}
+function ensureWorkflows() {
+  if (!state.workflows) state.workflows = [];
+  if (!state.workflows.length) {
+    state.activeWorkflowId = null;
+    if (!state.nodes || !state.nodes.length) {
+      state.nodes = [];
+      state.topId = null;
+      state.topPin = null;
+      state.topWfId = null;
+    }
+    return;
+  }
+  state.workflows.forEach((w) => {
     if (w.nodes === undefined) w.nodes = [];
     normalizeWorkflowMeta(w);
   });
-  if (!state.activeWorkflowId) state.activeWorkflowId = state.workflows[0].id;
-  if (!workflowById(state.activeWorkflowId)) state.activeWorkflowId = state.workflows[0].id;
+  const actives = activeWorkflows();
+  if (!state.activeWorkflowId || !workflowById(state.activeWorkflowId)) {
+    const pick = actives[0] || state.workflows[0];
+    state.activeWorkflowId = pick ? pick.id : null;
+  }
 }
 function parseTagsInput(str) {
   return String(str || '').split(/[，,\s]+/).map(s => s.trim()).filter(Boolean);
@@ -2488,7 +2554,13 @@ function flushActiveWorkflow() {
 function applyActiveWorkflow() {
   ensureWorkflows();
   const w = workflowById(state.activeWorkflowId);
-  if (!w) return;
+  if (!w) {
+    state.nodes = [];
+    state.topId = null;
+    state.topWfId = null;
+    state.topPin = null;
+    return;
+  }
   state.nodes = w.nodes || [];
   state.topId = w.topId || null;
   state.topWfId = state.topId ? w.id : null;
@@ -3052,21 +3124,21 @@ async function deleteWorkflow(id) {
   const okDel = await confirmModal({
     icon: '🗑', title: '删除项目', danger: true, okText: '删除',
     text: `确定删除项目「${w.name}」？其目标树也会删除，且不可撤销。`,
-    sub: isLast ? '这是最后一个项目，删除后将回到空白初始状态。' : '',
+    sub: isLast ? '这是最后一个项目，删除后左侧项目列表将为空，可再「＋ 新建」。' : '',
   });
   if (!okDel) return;
   state.workflows = state.workflows.filter(x => x.id !== id);
   // v8.8：同步清理引用该项目的散落数据（原只删 workflow 本体，留下一堆孤儿引用）
   // v8.9：抽成 purgeWorkflowRefs 与 clearAll 共用（含番茄钟解绑）
   purgeWorkflowRefs(id);
-  // v8.4：允许删除最后一个项目 —— 删空后重建空白项目（回到初始空态，可新建/用模板/载入示例）
   if (!state.workflows.length) {
-    state.nodes = []; state.topId = null; state.topPin = null;
-    const wf = { id: newWorkflowId(), name: '默认目标', nodes: [], topId: null, tags: [], startDate: '', endDate: '', description: '' };
-    normalizeWorkflowMeta(wf);
-    state.workflows = [wf];
-  }
-  if (state.activeWorkflowId === id || !workflowById(state.activeWorkflowId)) {
+    state.nodes = [];
+    state.topId = null;
+    state.topPin = null;
+    state.topWfId = null;
+    state.activeWorkflowId = null;
+    applyActiveWorkflow();
+  } else if (state.activeWorkflowId === id || !workflowById(state.activeWorkflowId)) {
     state.activeWorkflowId = state.workflows[0].id;
     applyActiveWorkflow();
   }

@@ -1,0 +1,37 @@
+{
+  "id": "story-journey-my-new-flow",
+  "title": "示例：从文字 brief 生成 Story 骨架",
+  "domain": "journey",
+  "matrixIds": ["T-08"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "llm-stub"],
+  "steps": [
+    {
+      "intent": "打开今日",
+      "goto": "#/today"
+    },
+    {
+      "intent": "顶栏搜索",
+      "action": {
+        "type": "click",
+        "locator": { "css": "#btnSearch, [data-action=\"search\"]" }
+      },
+      "note": "生成后请对照 browser_snapshot 收紧 selector"
+    },
+    {
+      "intent": "输入关键词",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#searchInput" },
+        "value": "示例任务"
+      }
+    },
+    {
+      "intent": "断言今日视图可见",
+      "expect": {
+        "selectorVisible": ["view-today"]
+      },
+      "note": "DOM 期望见 dom-snapshot.cjs；业务指标用 expect.probe（story-probes.cjs）"
+    }
+  ]
+}

@@ -18,9 +18,18 @@ const {
 const { installScheduleOrderFixtureScript } = require('./schedule-order-fixture.cjs');
 const { installRankRepackFixtureScript } = require('./rank-repack-fixture.cjs');
 const { runStoryScript } = require('./story-scripts.cjs');
+const {
+  installStoragePresetScript,
+  parseStoragePresetBootToken,
+} = require('./e2e-storage-presets.cjs');
+const { filterRunnableBySuite } = require('../../qa/lib/story-suites.cjs');
 
 async function applyStoryBoot(page, boot = []) {
   const list = Array.isArray(boot) ? boot : [boot].filter(Boolean);
+  for (const token of list) {
+    const presetId = parseStoragePresetBootToken(token);
+    if (presetId) await page.addInitScript(installStoragePresetScript(presetId));
+  }
   if (list.includes('ritual-off') || list.includes('e2e-quiet')) {
     await suppressRitualModal(page);
   }
@@ -334,16 +343,26 @@ module.exports = {
   applyStoryBoot,
   runStory,
   loadStoriesFromCatalog,
+  resolveRunnableStoryFiles,
 };
 
-function loadStoriesFromCatalog(repoRoot) {
+function loadStoriesFromCatalog(repoRoot, opts = {}) {
   const catalogPath = path.join(repoRoot, 'scripts/qa/stories/_catalog.json');
   if (!fs.existsSync(catalogPath)) return [];
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   const dir = path.join(repoRoot, 'scripts/qa/stories');
-  const list = catalog.runnableStoryFiles || catalog.storyFiles || [];
+  let list = catalog.runnableStoryFiles || catalog.storyFiles || [];
+  list = filterRunnableBySuite(repoRoot, list, opts);
   return list.map((f) => {
     const p = path.join(dir, f);
     return JSON.parse(fs.readFileSync(p, 'utf8'));
   });
+}
+
+function resolveRunnableStoryFiles(repoRoot, opts = {}) {
+  const catalogPath = path.join(repoRoot, 'scripts/qa/stories/_catalog.json');
+  if (!fs.existsSync(catalogPath)) return [];
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  const list = catalog.runnableStoryFiles || catalog.storyFiles || [];
+  return filterRunnableBySuite(repoRoot, list, opts);
 }

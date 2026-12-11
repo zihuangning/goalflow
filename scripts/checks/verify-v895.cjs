@@ -11,7 +11,8 @@ const tokens = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-tokens.js'), 'utf
 L.assertContains('STORAGE.llmBase', 'llmBase:', tokens);
 L.assertContains('resolveLLMChatUrl 定义', 'function resolveLLMChatUrl', model);
 L.assertFnContains('callLLM 用动态 URL', 'callLLM', 'resolveLLMChatUrl(getLLMBaseUrl())', model);
-L.assertContains('设置 API 地址', 'id="setApiBase"', ui);
+L.assertContains('设置 API 地址独立栏', 'id="setApiBaseSection"', ui);
+L.assertContains('设置 API Key 独立栏', 'id="setApiKeySection"', ui);
 L.assertContains('AI 页 API 地址', 'id="aiApiBase"', html);
 
 const curV = (html.match(/\?v=([\d.]+)/) || [])[1];

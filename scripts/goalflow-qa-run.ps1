@@ -8,7 +8,8 @@ param(
   [switch]$E2e,
   [switch]$StoryPack,
   [switch]$StoryPackDesktopOnly,
-  [switch]$StoryPackStrict
+  [switch]$StoryPackStrict,
+  [string]$StoryPackSuite = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,6 +23,7 @@ if ($E2e) { $args += "--e2e" }
 if ($StoryPackDesktopOnly) { $args += "--story-pack-desktop-only" }
 elseif ($StoryPack) { $args += "--story-pack" }
 if ($StoryPackStrict) { $args += "--story-pack-strict" }
+if ($StoryPackSuite) { $args += "--story-pack-suite=$StoryPackSuite" }
 
 Push-Location $root
 try {

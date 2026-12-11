@@ -61,6 +61,7 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
     fs.mkdirSync(flatShotsDir, { recursive: true });
     const shotOrdinal = { n: loadShotOrdinal(PACK_ROOT) };
 
+    const suite = process.env.GF_STORY_SUITE || '';
     const stories = loadStoriesFromCatalog(REPO_ROOT);
     const manifest = {
       kind: 'story-pack',
@@ -69,6 +70,7 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       base: BASE,
       packRoot: path.relative(REPO_ROOT, PACK_ROOT).replace(/\\/g, '/'),
       capturedAt: new Date().toISOString(),
+      storySuite: suite || 'full',
       sampleText: SAMPLE_TEXT,
       captureShots: CAPTURE,
       shotsDir: SHOTS_DIR,

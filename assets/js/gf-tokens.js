@@ -127,6 +127,7 @@
     meta: 'goalfocus.meta.v1',
     llmKey: 'gf_llm_key',
     llmBase: 'gf_llm_base',
+    llmModel: 'gf_llm_model',
     theme: THEME_STORAGE,
     mode: MODE_STORAGE,
   };

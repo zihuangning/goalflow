@@ -27,7 +27,12 @@ const stubs = {
   sysNotify: () => false,
   newWorkflowId: () => 'wf_new',
   normalizeWorkflowMeta: () => {},
-  applyActiveWorkflow: () => { stubs.state.nodes = stubs.state.workflows[0].nodes; },
+  applyActiveWorkflow: () => {
+    const w = (stubs.state.workflows || []).find((x) => x.id === stubs.state.activeWorkflowId)
+      || (stubs.state.workflows || [])[0];
+    stubs.state.nodes = w ? (w.nodes || []) : [];
+    stubs.state.activeWorkflowId = w ? w.id : null;
+  },
   ensureWorkflows: () => {},
   workflowById: id => (stubs.state.workflows || []).find(w => w.id === id),
   byId: id => stubs.state.nodes.find(n => n.id === id),
@@ -177,11 +182,10 @@ const ctx = L.buildCtx([
   await ctx.deleteWorkflow('wf2');
   (s.workflows.length === 1 && s.workflows[0].id === 'wf2') ? L.ok('取消删除 → 项目保留') : L.bad('取消删除', '项目被误删');
 
-  // 最后一个项目：删空重建空白「默认目标」
   stubs.__confirmRet = true;
   await ctx.deleteWorkflow('wf2');
-  const rebuilt = s.workflows.length === 1 && s.workflows[0].id === 'wf_new' && s.workflows[0].name === '默认目标' && s.workflows[0].nodes.length === 0;
-  rebuilt ? L.ok('删空重建空白默认目标') : L.bad('删空重建', JSON.stringify(s.workflows));
+  const emptied = s.workflows.length === 0 && s.activeWorkflowId === null && s.nodes.length === 0;
+  emptied ? L.ok('删到最后一个项目后列表为空') : L.bad('删空后状态', JSON.stringify({ wfs: s.workflows.length, active: s.activeWorkflowId }));
   (s.pomo.wfId === null && s.pomo.nodeId === null ? L.ok : L.bad)('删除专注所属项目才解除绑定', JSON.stringify(s.pomo));
 
   process.exit(L.summary('smoke-v88') ? 1 : 0);

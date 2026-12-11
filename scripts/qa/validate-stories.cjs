@@ -8,6 +8,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const storiesDir = path.join(ROOT, 'scripts/qa/stories');
+const { validateStorySuites } = require('./lib/story-suites.cjs');
 
 function validateStories() {
   const errors = [];
@@ -82,6 +83,8 @@ function validateStories() {
       }
     });
   }
+  const runnableArr = [...runnable];
+  errors.push(...validateStorySuites(ROOT, runnableArr));
   return { ok: !errors.length, errors, count: files.length };
 }
 

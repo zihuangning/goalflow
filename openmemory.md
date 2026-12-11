@@ -20,7 +20,7 @@
 - **入口:** `index.html` + `assets/css/main.css` + `assets/js/{gf-tokens,gf-demos,gf-model,gf-ui,app}.js`（顺序由 `scripts/app-scripts.cjs` `APP_SCRIPT_PARTS` 统一；inline-bundle / requireApp / checks `APP_JS` 同清单）
 - **设计系统:** `gf-` 前缀；`docs/DESIGN-SYSTEM.md`（Linear 工作台锁定；三视图+MIT pin+zone；存储键权威表；快捷键表）
 - **状态:** `state.workflows[]` **项目** + `state.activeWorkflowId` + `state.nodes` 镜像 + `state.meta`（含 `prefs.simpleMode` 默认 true）
-- **持久化:** 权威数据 `goalfocus.*`；UI prefs `goalflow.*`；遗留只读 v1/v3；特例 `gf_llm_key`
+- **持久化:** 权威数据 `goalfocus.*`；UI prefs `goalflow.*`；遗留只读 v1/v3；特例 `gf_llm_key` / `gf_llm_base` / `gf_llm_model`
 - **核心算法:** `parseText` → `focusScore` / `pickRanked` → `buildView` + `sankeyLayout`
 - **测试钩子:** `module.exports` 在 `app.js` 末尾；Node 经 `requireApp()` 拼接编译（不可分别 require 三文件）
 - **测试体系:** `scripts/checks/`（verify+smoke →v8.36）+ `scripts/tests/`；`node scripts/tests/run.cjs [--with-checks]`
@@ -69,7 +69,10 @@
 - **v8.56：** 用户文案「大石头」→「本周重点」（数据字段 `rocks` 不变）；`--panel-tint-*` 同色系模块底色分层；`verify-v856`
 - **QA 流水线（wechat_fitness 迁移）**：`goalflow-qa-run.ps1`（`-StoryPack*` 软/硬门禁）→ `run-pipeline.cjs` → `artifacts/goalflow-qa/<runId>/`：`qa-report.md`（矩阵 **Story/D/M** + Flow 场景表）、`coverage-reconcile.json`、`story-reconcile.json`、`flow-scenario-reconcile.json`；嵌套 `story-pack/` 含 `EXPECT-ACTUAL.json` + 扁平 `shots/`；`reconcile-stories.cjs` + `lib.mjs` `loadStoriesCatalog`/`reconcileFlowScenarios`；清单 mirrors `stories[]`/`matrixCoverage`；Story JSON `verify-v891`；管线契约 `verify-v892`
 - **UI Story Pack**：`goalflow-story-pack-run.ps1` → `story-pack-run.cjs`；Runner 步预算 `timeoutMs`/`waitFor+8s`、**每条 story 独立 BrowserContext**、`dismissLightUi`、`openTodayHub`→`openTodayScheduleHub`（**v8.92** 先 `switchView` 再 `setTodaySubview`，避免 v8.89 误关 hub）；详见 `docs/dev/qa-pipeline.md`
-- **v8.95 AI 接口**：设置与 AI 页可配置 **API 地址**（`gf_llm_base`）+ Key；`resolveLLMChatUrl` 归一 OpenAI 兼容 `/v1/chat/completions` 与 DeepSeek `/chat/completions`；`verify-v895`
+- **v8.98 UI 自动化补齐（无 Midscene）**：`story-suites.json`（`GF_STORY_SUITE` / `--suite=` smoke|fill-enrich|ai|pomo）；`scaffold-story.cjs`+`templates/story-brief.example.json`；`e2e-storage-presets`+`llm-stub` boot；`docs/dev/ui-automation-workflow.md`；`verify-v898`
+- **v8.97 AI 模型 id**：`gf_llm_model` + `getLLMModel`（默认 `deepseek-flash`，旧 `deepseek-v4-flash` 自动映射）；设置 **地址 / 模型 / Key** 三栏；`verify-v897`
+- **v8.96 无默认项目**：`ensureWorkflows` 不再自动建「默认目标」；删至 0 / 清空全局；`autoDecomposeGoal` 失败且仍无叶子任务树 → `removeWorkflowIfNoLeaves` 从侧栏移除（含唯一项目）；设置 **API 地址** / **Key** 分两栏；`verify-v896`
+- **v8.95 AI 接口**：`gf_llm_base` + Key；`resolveLLMChatUrl`；`verify-v895`
 - **Story 填入类旅程（2026-12）**：`story-probes` 增 `profileDisplayName` / `inboxPending*` / `energyBucketScore` / `workflowNameContains` / `hasNodeTextContains` + runner `expect.nodeField`；丰富捕捉（`#ibQuick`/`#qcInput`）、澄清/稍后、设置称呼、晨 MIT if-then、晚总结改期（`story-journey-evening-dispo-defer`）、心情打卡；catalog **51** 条
 - **v8.89 反馈与汇总导航：** 业务路径 `alert`→`showToast`；汇总子页再点「今日」退回执行；移动时间流卡 `peachOpenHub`；`verify-v889`
 - **v8.88 AI 分解单路径：** AI 视图 `btnAIDecompose` 统一走 `autoDecomposeGoal`（`replaceTreeWithAITasks`→`stageActiveTreeReplacement`）；`renderAIDecomposeResultBox`；`removeWizardNodes` 同步 `workflow.nodes`

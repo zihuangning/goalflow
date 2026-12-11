@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "description": "Story Pack 回归套件（GF_STORY_SUITE 或 --suite=）。不含 Midscene；DOM+探针为准。",
+  "suites": {
+    "smoke": {
+      "description": "壳层 + 五视图 + 今日过滤，桌面为主，发版前快速扫",
+      "stories": [
+        "story-nav-five-views.json",
+        "story-t01-today-shell.json",
+        "story-t02-wf-filter.json",
+        "story-t03-hub-inline.json",
+        "story-t10-plan-mtab.json",
+        "story-t11-hub-merged-schedule.json",
+        "story-journey-drawer-nav.json",
+        "story-journey-simple-mode.json"
+      ]
+    },
+    "fill-enrich": {
+      "description": "捕捉/收件箱/称呼/晨晚/设置等需填入改动的旅程",
+      "stories": [
+        "story-journey-capture-quick.json",
+        "story-journey-inbox-clarify-today.json",
+        "story-journey-inbox-remind-time.json",
+        "story-journey-inbox-snooze-trash.json",
+        "story-journey-top-mood-touch.json",
+        "story-journey-clear-all-undo.json",
+        "story-journey-morning-ritual-keep.json",
+        "story-journey-evening-dispo-defer.json",
+        "story-journey-evening-good-moments.json",
+        "story-journey-evening-mit-pick.json",
+        "story-journey-settings-backup-entry.json",
+        "story-journey-export-import-backup.json"
+      ]
+    },
+    "ai": {
+      "description": "AI 枢纽 / 错误可见 / 分解竞态（配合 boot llm-stub，不请求真实模型）",
+      "stories": [
+        "story-journey-ai-hub-cta.json",
+        "story-journey-ai-error-visible.json",
+        "story-journey-ai-decompose-race.json"
+      ]
+    },
+    "pomo": {
+      "description": "番茄专注跨行/hub/取消/完成计分",
+      "stories": [
+        "story-journey-pomo-exec-row.json",
+        "story-journey-pomo-hub.json",
+        "story-journey-pomo-cancel.json",
+        "story-journey-pomo-finish-score.json",
+        "story-journey-pomo-cross-wf.json"
+      ]
+    }
+  }
+}

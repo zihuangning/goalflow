@@ -116,11 +116,22 @@ function openSettingsModal(opts) {
         <div class="hint" style="margin-top:6px">默认 7 天；填 0 关闭。迁入后仍可在「以后再说」收回。</div>
       </div>
 
-      <div class="wfm-section">
-        <h4>🤖 AI 接口</h4>
-        <label class="wfm-row"><span>API 地址</span><input id="setApiBase" type="url" class="gf-input" value="${esc(getLLMBaseUrl() || '')}" placeholder="默认 DeepSeek；或 OpenAI 兼容根地址 / …/chat/completions"></label>
-        <label class="wfm-row"><span>API Key</span><input id="setApiKey" type="password" class="gf-input" value="${esc(getLLMKey() || '')}" placeholder="${hasKey ? '已保存 ' + keyMasked + ' · 留空清除' : 'sk-... 仅存本机'}"></label>
-        <div class="hint">用于目标拆解 / SMART 评估。地址与密钥仅存本机 localStorage，不出机；留空地址则用 DeepSeek 官方端点。</div>
+      <div class="wfm-section" id="setApiBaseSection">
+        <h4>🌐 AI · 接口地址</h4>
+        <label class="wfm-row wfm-row--stack"><span>Chat Completions 地址</span><input id="setApiBase" type="url" class="gf-input" value="${esc(getLLMBaseUrl() || '')}" placeholder="默认 https://api.deepseek.com；或 OpenAI 兼容根地址"></label>
+        <div class="hint">可填根地址、/v1 或完整 …/chat/completions；留空则用 DeepSeek 官方。仅存本机。</div>
+      </div>
+
+      <div class="wfm-section" id="setApiModelSection">
+        <h4>🤖 AI · 模型</h4>
+        <label class="wfm-row wfm-row--stack"><span>模型 id</span><input id="setApiModel" type="text" class="gf-input" list="llmModelSuggestions" value="${esc(getLLMModel())}" placeholder="deepseek-flash"></label>
+        <div class="hint">须与网关/令牌授权的模型名一致；默认 deepseek-flash。留空则恢复默认。</div>
+      </div>
+
+      <div class="wfm-section" id="setApiKeySection">
+        <h4>🔑 AI · API Key</h4>
+        <label class="wfm-row"><span>密钥</span><input id="setApiKey" type="password" class="gf-input" value="${esc(getLLMKey() || '')}" placeholder="${hasKey ? '已保存 ' + keyMasked + ' · 留空清除' : 'sk-... 仅存本机'}"></label>
+        <div class="hint">用于目标拆解 / SMART 评估；与上方地址配套使用。</div>
       </div>
 
       <div class="wfm-section${opts.highlightBackup || journeyNeedsFirstWeekBackup() ? ' wfm-section--journey-em' : ''}" id="setBackupSection">
@@ -287,21 +298,25 @@ function openSettingsModal(opts) {
     const key = keyIn ? String(keyIn.value || '').trim() : null;
     const baseIn = overlay.querySelector('#setApiBase');
     const base = baseIn ? String(baseIn.value || '').trim() : null;
+    const modelIn = overlay.querySelector('#setApiModel');
+    const model = modelIn ? String(modelIn.value || '').trim() : null;
     const md = overlay.querySelector('#setMode');
     const mode = md ? (md.value === 'light' ? 'light' : 'dark') : null;
     const switchMode = mode && mode !== (document.documentElement.dataset.mode || 'dark');
     const extras = [];
     if (key !== null) extras.push([LLM_KEY_STORAGE, key || null]);
     if (base !== null) extras.push([LLM_BASE_STORAGE, base || null]);
+    if (model !== null) extras.push([LLM_MODEL_STORAGE, model || null]);
     if (switchMode) extras.push(['goalflow.mode', mode]);
     if (!saveMeta(extras)) {
       rollback.forEach(undo => undo());
       return;
     }
-    if (key !== null || base !== null) {
+    if (key !== null || base !== null || model !== null) {
       persistLLMConfig({
         key: key !== null ? key : undefined,
         base: base !== null ? base : undefined,
+        model: model !== null ? model : undefined,
       });
     }
     if (switchMode) { location.reload(); return; }
@@ -3049,6 +3064,8 @@ function renderAIView() {
   if (keyInput) keyInput.value = getLLMKey() || '';
   const baseInput = document.getElementById('aiApiBase');
   if (baseInput) baseInput.value = getLLMBaseUrl() || '';
+  const modelInput = document.getElementById('aiApiModel');
+  if (modelInput) modelInput.value = getLLMModel() || '';
 
   // 加载 Skill Prompt
   const skillInput = document.getElementById('aiSkillPrompt');
@@ -3345,6 +3362,7 @@ function initAIDecomposeHandlers() {
   const resultBox = document.getElementById('aiDecomposeResult');
   const keyInput = document.getElementById('aiApiKey');
   const baseInput = document.getElementById('aiApiBase');
+  const modelInput = document.getElementById('aiApiModel');
   const btnToggleKey = document.getElementById('btnToggleKey');
   const skillInput = document.getElementById('aiSkillPrompt');
   const btnEditSkill = document.getElementById('btnEditSkill');
@@ -3371,6 +3389,14 @@ function initAIDecomposeHandlers() {
       const base = baseInput.value.trim();
       persistLLMConfig({ base });
       showToast(base ? '✅ API 地址已保存' : '🗑 已恢复默认 DeepSeek 地址');
+    };
+  }
+  if (modelInput) {
+    modelInput.onchange = () => {
+      const model = modelInput.value.trim();
+      persistLLMConfig({ model });
+      if (!model) modelInput.value = getLLMModel();
+      showToast(model ? '✅ 模型已保存' : '🗑 已恢复默认模型');
     };
   }
 
@@ -6847,16 +6873,17 @@ async function clearAll() {
   if (state.pomo) state.pomo = { ...state.pomo };
   // v8.9：清掉指向旧工作流的散落引用（此前只删流本体，大石头/打卡/预选全成孤儿）
   (state.workflows || []).forEach(w => purgeWorkflowRefs(w.id));
-  state.nodes = []; state.topId = null; state.topWfId = null; state.topPin = null;
-  const wf = { id: newWorkflowId(), name: '默认目标', nodes: [], topId: null, tags: [], startDate: '', endDate: '', description: '' };
-  normalizeWorkflowMeta(wf);
-  state.workflows = [wf];
-  state.activeWorkflowId = state.workflows[0].id;
+  state.nodes = [];
+  state.topId = null;
+  state.topWfId = null;
+  state.topPin = null;
+  state.workflows = [];
+  state.activeWorkflowId = null;
   if (save() === false) { Object.assign(state, snap); return; }
   const ta = document.getElementById('input'); if (ta) ta.value = '';
   afterChange();
   showUndoToast('已清空全部目标流', () => {
-    if (state.workflows.length !== 1 || state.workflows[0] !== wf || state.nodes.length) {
+    if (state.workflows.length || state.nodes.length) {
       showToast('已有新的项目或任务，未覆盖当前数据');
       return;
     }

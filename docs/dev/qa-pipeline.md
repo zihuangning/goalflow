@@ -60,7 +60,7 @@
 
 嵌入 QA 流水线时 Story Pack 根目录为 `artifacts/goalflow-qa/<runId>/story-pack/`（`GF_STORY_PACK_ROOT`），对账拷贝到上级 `story-reconcile.json`。
 
-Story JSON：`scripts/qa/stories/`（`validate-stories.cjs` / `verify-v891`）。部分旅程为骨架，Playwright 红时需收紧 locator 与 `expect.probe`（见 `scripts/qa/stories/README.md`）。
+Story JSON：`scripts/qa/stories/`（`validate-stories.cjs` / `verify-v891`）。部分旅程为骨架，Playwright 红时需收紧 locator 与 `expect.probe`（见 `scripts/qa/stories/README.md`）。**套件子集**与「用例→Story」脚手架见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)（`story-suites.json` / `scaffold-story.cjs`）。
 
 ## 脚本索引
 

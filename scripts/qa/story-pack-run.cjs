@@ -14,6 +14,8 @@ const PORT = +(process.env.GF_E2E_PORT || 4173);
 const BASE = process.env.GF_BASE_URL || `http://127.0.0.1:${PORT}`;
 const desktopOnly = process.argv.includes('--desktop-only');
 const mobileOnly = process.argv.includes('--mobile-only');
+const suiteArg = process.argv.find((x) => x.startsWith('--suite='));
+const storySuite = suiteArg ? suiteArg.slice('--suite='.length) : (process.env.GF_STORY_SUITE || '');
 
 function runId() {
   const a = process.argv.find((x) => x.startsWith('--run-id='));
@@ -60,6 +62,7 @@ function runPlaywright(packDir) {
     GF_STORY_PACK_ROOT: packDir,
     GF_STORY_CAPTURE: '1',
   };
+  if (storySuite) env.GF_STORY_SUITE = storySuite;
   const args = [
     'playwright', 'test',
     '--config', path.join(ROOT, 'scripts/e2e/playwright.story-explore.config.cjs'),
@@ -91,7 +94,12 @@ async function main() {
   fs.mkdirSync(packDir, { recursive: true });
   fs.writeFileSync(
     path.join(packDir, 'run.json'),
-    JSON.stringify({ runId: id, startedAt: new Date().toISOString(), base: BASE }, null, 2),
+    JSON.stringify({
+      runId: id,
+      startedAt: new Date().toISOString(),
+      base: BASE,
+      storySuite: storySuite || 'full',
+    }, null, 2),
     'utf8',
   );
 
