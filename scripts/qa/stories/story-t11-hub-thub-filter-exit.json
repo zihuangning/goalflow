@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t11-hub-thub-filter-exit",
+  "title": "T-11 汇总内「今日只看」退出 hub 并收窄",
+  "matrixIds": ["T-11"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日已只看 wfA",
+      "goto": "#/today",
+      "expect": { "localStorage": { "goalflow.todayWfFilter": "wfA" } }
+    },
+    {
+      "id": "2",
+      "intent": "打开汇总",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": "[data-thub-filter=\"wfB\"]", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "点乙项目「今日只看」",
+      "action": { "type": "click", "locator": { "css": "[data-thub-filter=\"wfB\"]" } },
+      "settleMs": 500,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "localStorage": { "goalflow.todayWfFilter": "wfB" },
+        "probe": { "todayWfFilter": "wfB" }
+      }
+    }
+  ]
+}

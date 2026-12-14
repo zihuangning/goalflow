@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-journey-hub-link",
+  "title": "旅程条「今日汇总」链接 toggle",
+  "matrixIds": ["T-03"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "露出多项目口诀条",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "ensureJourneyScopeStrip" },
+      "waitFor": { "selector": "#journeyOpenHub", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "点链接进汇总",
+      "action": { "type": "click", "locator": { "css": "#journeyOpenHub" } },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "3",
+      "intent": "再点链接回执行",
+      "action": { "type": "click", "locator": { "css": "#journeyOpenHub" } },
+      "settleMs": 400,
+      "expect": { "bodyClassExcludes": ["today-sub-hub"] }
+    }
+  ]
+}

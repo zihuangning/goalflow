@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-project-ai-redo-no-key",
+  "title": "无 Key 时重分解走 smartModal 配置",
+  "matrixIds": ["T-14"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "清除 Key 并打开设置",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "clearLLMKey" }
+    },
+    {
+      "id": "2",
+      "intent": "打开项目编辑",
+      "action": { "type": "script", "name": "openProjectEditWfA" },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmAiRedo", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "补描述",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal.show #wfmDesc" },
+        "value": "无 Key 时应弹出配置而非留在项目设置"
+      }
+    },
+    {
+      "id": "4",
+      "intent": "确认重分解",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmAiRedo" } },
+      "waitFor": { "selector": "#smartModal.show #cfmOk", "timeout": 15000 }
+    },
+    {
+      "id": "5",
+      "intent": "继续",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmOk" } },
+      "waitFor": { "selector": "#smartModal.show #apiKeySave", "timeout": 15000 },
+      "expect": {
+        "selectorHidden": ["workflowMetaModal"],
+        "selectorVisible": ["smartModal"]
+      }
+    }
+  ]
+}

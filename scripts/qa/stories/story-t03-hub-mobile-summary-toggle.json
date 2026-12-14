@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t03-hub-mobile-summary-toggle",
+  "title": "T-03 移动「汇总」进 hub · 底栏今日退回",
+  "matrixIds": ["T-03"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today",
+      "expect": {
+        "activeView": "view-today",
+        "localStorage": { "goalflow.todayWfFilter": "wfA" },
+        "bodyClassExcludes": ["today-sub-hub"]
+      }
+    },
+    {
+      "id": "2",
+      "intent": "等移动汇总按钮",
+      "waitFor": { "selector": "#peachOpenHub", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "第一次点「汇总」",
+      "action": { "type": "click", "locator": { "css": "#peachOpenHub" } },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "4",
+      "intent": "hub 态底栏「今日」退回（汇总按钮此时不可见）",
+      "action": { "type": "click", "locator": { "css": ".mtab[data-nav=\"today\"], [data-nav=\"today\"]" } },
+      "settleMs": 400,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    }
+  ]
+}

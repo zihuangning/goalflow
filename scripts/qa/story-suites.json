@@ -10,9 +10,15 @@
         "story-t02-wf-filter.json",
         "story-t03-hub-inline.json",
         "story-t03-hub-toggle.json",
+        "story-t03-side-hub-double-click.json",
+        "story-t03-nav-today-hub-exit.json",
+        "story-t03-hub-drawer-stays-open.json",
         "story-journey-attention-full.json",
+        "story-journey-attention-inbox-seeded.json",
+        "story-journey-simple-mode-attention.json",
         "story-t10-plan-mtab.json",
         "story-t11-hub-merged-schedule.json",
+        "story-t11-hub-thub-filter-exit.json",
         "story-journey-drawer-nav.json",
         "story-journey-simple-mode.json",
         "story-journey-zero-workflows.json"
@@ -22,6 +28,8 @@
       "description": "捕捉/收件箱/称呼/晨晚/设置等需填入改动的旅程",
       "stories": [
         "story-journey-capture-quick.json",
+        "story-journey-capture-then-attention.json",
+        "story-journey-peach-inbox-preview-click.json",
         "story-journey-inbox-clarify-today.json",
         "story-journey-inbox-remind-time.json",
         "story-journey-inbox-snooze-trash.json",
@@ -33,15 +41,21 @@
         "story-journey-evening-mit-pick.json",
         "story-journey-settings-ai-config.json",
         "story-journey-settings-backup-entry.json",
-        "story-journey-export-import-backup.json"
+        "story-journey-export-import-backup.json",
+        "story-journey-project-edit-save-close.json",
+        "story-journey-project-edit-cancel-close.json",
+        "story-journey-delete-project-confirm-cancel.json"
       ]
     },
     "ai": {
-      "description": "AI 枢纽 / 错误可见 / 分解竞态（配合 boot llm-stub，不请求真实模型）",
+      "description": "AI 枢纽 / 错误可见 / 分解竞态 + 项目设置重分解（配合 boot llm-stub）",
       "stories": [
         "story-journey-ai-hub-cta.json",
         "story-journey-ai-error-visible.json",
-        "story-journey-ai-decompose-race.json"
+        "story-journey-ai-decompose-race.json",
+        "story-journey-project-ai-redo-cancel.json",
+        "story-journey-project-ai-redo-closes-modal.json",
+        "story-journey-project-ai-redo-no-key.json"
       ]
     },
     "pomo": {

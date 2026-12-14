@@ -8,7 +8,7 @@ Story 是**真实用户旅程**，例如：
 2. **开始一个番茄**（执行行或 hub MIT）  
 3. **改叶子节点开始时间** → 清单序、时间流、刷新后 localStorage 仍对  
 
-全量 **50 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
+全量 **72 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
 批量增补/改定义：编辑 `scripts/qa/sync-backlog-stories.cjs` 后 `node scripts/qa/sync-backlog-stories.cjs`。
 
 与 `scripts/qa/scenarios/*.json` 区分：**scenarios** 描述 Node `flow-*.cjs` 逻辑旅程；**stories** 描述浏览器 UI 点击/填入。
@@ -18,6 +18,31 @@ Story 是**真实用户旅程**，例如：
 1. **路径固化**：`action.locator` / `setTime` / `reload` 与 E2E spec 同源。  
 2. **AI / 报告以 DOM 为准**：每步 `dom/*-before|after.json`（a11y + 探针）。  
 3. **业务断言用 `expect.probe`**：时刻数组、`streamOrder`、`pomoBarVisible`、`workflowCountMin` 等（见 `story-probes.cjs`）。
+
+### v9.01+ 增补清单（同一能力多入口 / Peach 藏 DOM）
+
+改 **toggle、弹窗替代折叠区、抽屉手势** 时，至少补一类 Story（见 `verify-v902`）：
+
+| 模式 | 代表 Story |
+|------|------------|
+| 同一入口连点 toggle | `story-t03-hub-toggle`、`story-journey-journey-hub-link` |
+| 不同入口同一能力 | `story-t03-nav-today-hub-exit`、`story-t04-hub-top-back-exec`、`story-t03-hub-mobile-summary-toggle` |
+| hub 内动作退出子页 | `story-t11-hub-thub-filter-exit` |
+| 移动抽屉不误触 | `story-t03-hub-drawer-stays-open` |
+| Peach 关注 → `smartModal`（空/有数据/简洁模式） | `story-journey-attention-full`、`story-journey-attention-inbox-seeded`、`story-journey-simple-mode-attention` |
+
+### v9.03 增补（项目设置 / 捕捉→关注）
+
+| 模式 | 代表 Story |
+|------|------------|
+| 项目保存/取消关 `#workflowMetaModal` | `story-journey-project-edit-save-close`、`story-journey-project-edit-cancel-close` |
+| 重分解确认取消 vs 确认后关弹窗 | `story-journey-project-ai-redo-cancel`、`story-journey-project-ai-redo-closes-modal` |
+| 无 Key → `smartModal` 配 Key | `story-journey-project-ai-redo-no-key`（脚本 `clearLLMKey`） |
+| 删除项目确认取消 | `story-journey-delete-project-confirm-cancel` |
+| 侧栏 `#sideTodayHub` 连点 toggle | `story-t03-side-hub-double-click` |
+| 捕捉后进全量关注 | `story-journey-capture-then-attention`、`story-journey-peach-inbox-preview-click` |
+
+登记守卫：`verify-v903.cjs`。
 
 ## 字段摘要
 

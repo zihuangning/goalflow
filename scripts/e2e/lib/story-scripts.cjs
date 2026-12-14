@@ -24,6 +24,22 @@ function storyScriptMap() {
       if (typeof openTodayScheduleHub !== 'function') throw new Error('openTodayScheduleHub missing');
       openTodayScheduleHub();
     },
+    ensureJourneyScopeStrip() {
+      ensureScoreMeta();
+      state.meta.journey = state.meta.journey || {};
+      state.meta.journey.scopeHintDismissed = false;
+      saveMeta();
+      try { renderTodayJourneyBar(); } catch (e) { }
+    },
+    openProjectEditWfA() {
+      openWorkflowMetaModal('edit', 'wfA');
+    },
+    openProjectEditWfB() {
+      openWorkflowMetaModal('edit', 'wfB');
+    },
+    clearLLMKey() {
+      try { localStorage.removeItem('gf_llm_key'); } catch (e) { }
+    },
     /** 测试：昨夜 tomorrowMit.forDate=明日；晨间只认 forDate===今日，模拟「睡到预选日」 */
     syncTomorrowMitForMorning() {
       ensureScoreMeta();
@@ -131,6 +147,22 @@ async function runStoryScript(page, name) {
       openTodayHub() {
         if (typeof openTodayScheduleHub !== 'function') throw new Error('openTodayScheduleHub missing');
         openTodayScheduleHub();
+      },
+      ensureJourneyScopeStrip() {
+        ensureScoreMeta();
+        state.meta.journey = state.meta.journey || {};
+        state.meta.journey.scopeHintDismissed = false;
+        saveMeta();
+        try { renderTodayJourneyBar(); } catch (e) { }
+      },
+      openProjectEditWfA() {
+        openWorkflowMetaModal('edit', 'wfA');
+      },
+      openProjectEditWfB() {
+        openWorkflowMetaModal('edit', 'wfB');
+      },
+      clearLLMKey() {
+        try { localStorage.removeItem('gf_llm_key'); } catch (e) { }
       },
       syncTomorrowMitForMorning() {
         ensureScoreMeta();

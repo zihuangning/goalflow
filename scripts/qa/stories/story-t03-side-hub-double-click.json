@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t03-side-hub-double-click",
+  "title": "T-03 侧栏汇总连点 toggle（真实点击）",
+  "matrixIds": ["T-03"],
+  "viewports": ["desktop"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today",
+      "expect": {
+        "localStorage": { "goalflow.todayWfFilter": "wfA" },
+        "bodyClassExcludes": ["today-sub-hub"]
+      }
+    },
+    {
+      "id": "2",
+      "intent": "第一次点侧栏汇总",
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "3",
+      "intent": "第二次点侧栏汇总",
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
+      "settleMs": 400,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    }
+  ]
+}

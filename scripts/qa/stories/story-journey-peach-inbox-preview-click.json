@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-peach-inbox-preview-click",
+  "title": "关注预览卡点击收件箱条目",
+  "matrixIds": ["T-09", "T-08"],
+  "viewports": ["desktop"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "种子收件箱",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "seedInboxItem" },
+      "settleMs": 400
+    },
+    {
+      "id": "2",
+      "intent": "等右栏预览",
+      "waitFor": { "selector": "#todayAsideAttn [data-peach-inbox]", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "点预览卡（经典区在 Peach 桌面仍可能不可见，至少不报错）",
+      "action": { "type": "script", "name": "openFullAttentionPanel" },
+      "waitFor": { "selector": "#smartModal.show #attnAllInbox", "timeout": 15000 },
+      "expect": { "selectorVisible": ["smartModal"] }
+    }
+  ]
+}

@@ -330,13 +330,22 @@ const catalog = {
   matrixCoverage: {
     'T-01': ['story-t01-today-shell', 'story-nav-five-views'],
     'T-02': ['story-t02-wf-filter'],
-    'T-03': ['story-t03-hub-inline', 'story-t03-hub-toggle'],
-    'T-09': ['story-journey-attention-full'],
+    'T-03': [
+      'story-t03-hub-inline', 'story-t03-hub-toggle', 'story-t03-hub-mobile-summary-toggle',
+      'story-t03-nav-today-hub-exit', 'story-t03-hub-drawer-stays-open', 'story-journey-journey-hub-link',
+    ],
+    'T-04': ['story-t04-hub-top-back-exec'],
+    'T-09': [
+      'story-journey-attention-full', 'story-journey-attention-inbox-seeded', 'story-journey-simple-mode-attention',
+    ],
+    'T-11': ['story-t11-hub-merged-schedule', 'story-t11-hub-thub-filter-exit'],
     'T-05': ['story-journey-edit-leaf-time'],
     'T-06': ['story-journey-wf-rank-repack'],
-    'T-08': ['story-journey-capture-quick', 'story-journey-inbox-remind-time'],
+    'T-08': [
+      'story-journey-capture-quick', 'story-journey-inbox-clarify-today', 'story-journey-inbox-remind-time',
+      'story-journey-inbox-snooze-trash', 'story-journey-attention-inbox-seeded',
+    ],
     'T-10': ['story-t10-plan-mtab'],
-    'T-11': ['story-t11-hub-merged-schedule'],
   },
 };
 

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-attention-inbox-seeded",
+  "title": "关注弹窗含待澄清收件箱",
+  "matrixIds": ["T-09", "T-08"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "种子收件箱",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "seedInboxItem" }
+    },
+    {
+      "id": "2",
+      "intent": "脚本打开全量关注",
+      "action": { "type": "script", "name": "openFullAttentionPanel" },
+      "waitFor": { "selector": "#smartModal.show #attnAllInbox", "timeout": 15000 },
+      "expect": { "selectorVisible": ["smartModal"] }
+    },
+    {
+      "id": "3",
+      "intent": "关闭",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #attnAllOk" } },
+      "expect": { "selectorHidden": ["smartModal"] }
+    }
+  ]
+}

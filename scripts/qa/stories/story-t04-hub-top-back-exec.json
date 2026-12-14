@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t04-hub-top-back-exec",
+  "title": "T-04 hub 态顶栏「返回执行」",
+  "matrixIds": ["T-04"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入汇总",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "2",
+      "intent": "顶栏返回执行",
+      "action": { "type": "click", "locator": { "css": "#pthBackExec" } },
+      "settleMs": 400,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "selectorVisible": ["todayPanel"]
+      }
+    }
+  ]
+}

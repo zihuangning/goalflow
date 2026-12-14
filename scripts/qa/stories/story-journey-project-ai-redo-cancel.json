@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-project-ai-redo-cancel",
+  "title": "项目设置 · 重新 AI 分解确认取消",
+  "matrixIds": ["T-14"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "llm-stub"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开项目设置",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openProjectEditWfA" },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmAiRedo", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "点重新 AI 分解",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmAiRedo" } },
+      "waitFor": { "selector": "#smartModal.show #cfmCancel", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "取消确认",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmCancel" } },
+      "settleMs": 400,
+      "expect": {
+        "selectorVisible": ["workflowMetaModal"],
+        "selectorHidden": ["smartModal"]
+      }
+    }
+  ]
+}

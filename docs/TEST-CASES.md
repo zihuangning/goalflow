@@ -31,6 +31,7 @@
 | T-10 | 底栏进规划 | 顶栏/壳/`data-nav="plan"` 直达规划 | 底栏点 **规划** 高亮 **规划**（`switchView` → `navOn=name`，v8.64+） | | smoke-v853 | v833 | 规划高亮 | H |
 | T-11 | 汇总全量池 vs 过滤 | hub / `openTodayScheduleHub` 用 `respectFilter:false`；合并排期含 `thub-wf-tag` | 与桌面同一数据口径；移动 hub 内「今日只看」跳过滤执行 | unit-v848、unit-v884 | | v850 | `today-hub-full-pool` | H |
 | T-12 | 顶栏总览 / 设置持久 | `.peach-top-today` / 桌面 `#peachTodayHead`；问候与称呼 | 移动藏冗余 `tb-more`/搜索；设置仅存基础设置内备份 | unit-v851 | | v851 | 顶栏总览 | H |
+| T-14 | 项目设置 / AI 重分解 | `#workflowMetaModal` 保存/取消关弹窗；`#wfmAiRedo` 确认后关项目弹窗；无 Key 走 `#smartModal #apiKeySave`；删除二次确认可取消 | 同左；`confirmModal` 脚栏可点 | | | v903 | `story-journey-project-*` · suite **ai** | H |
 
 \* **E2E**：`today-viewport.spec.cjs`（壳、**移动规划 Tab 高亮**、hub↔执行、**汇总连点 toggle**、`.peach-top-today` vs `#peachTodayHead`、心情）；`today-hub-full-pool.spec.cjs`（T-03/T-11）；`GF_E2E=1 node scripts/e2e/run.cjs` 发版前手跑。
 
@@ -38,6 +39,11 @@
 
 | 缺口 | 风险 | 桌面守护 | 移动守护 | 建议补齐 | 优先 |
 |------|------|----------|----------|----------|------|
+| hub **多入口 toggle**（侧栏/旅程条/导航/顶栏返回） | 连点误触项目过滤或卡在 hub | `story-t03-hub-toggle` 等 | 移动 `summary`+`drawer-stays` | ✅ smoke 套件（v9.02） | P0 |
+| Peach **关注区** 非经典 `#zoneAttention` | 点「查看全部」无反馈 | `story-journey-attention-*` | 同左 | ✅ smoke 含 inbox-seeded | P0 |
+| **项目设置** 重 AI 分解不关弹窗 / 无 Key 埋在工作流层 | 用户卡在 `#workflowMetaModal` 或静默失败 | `story-journey-project-ai-redo-*` | 同左 | ✅ ai 套件 + `verify-v903` | P0 |
+| **侧栏汇总** 真实双击 toggle | 只测一次点击漏回归 | `story-t03-side-hub-double-click` | — | ✅ smoke | P1 |
+| 捕捉 → **全量关注** 链路 | 移动收件箱入口与关注弹窗脱节 | `story-journey-capture-then-attention` | 同左 | ✅ fill-enrich | P1 |
 | hub 模式 × 窄屏布局 | 汇总页横滚/折行异常 | `verify-v851` + layout `today-sub-hub` | `verify-v853` + mobile hub/pth | ✅ `today-hub-full-pool`；360px 手测 | P0 |
 | 顶栏 hub 态 `#pthBackExec` | hub 内无法回执行 | `verify-v853` → `peachTopTodayStripHtml` | 同左 | ✅ `today-hub-full-pool` 桌面+移动 | P0 |
 | v8.50+ 能力未成对 verify | 只守一侧 CSS 回退 | v850 偏逻辑串 | v853 补移动规则 | 新能力：**layout + mobile 各 1 条** verify | P1 |

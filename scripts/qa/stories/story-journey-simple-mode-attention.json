@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-simple-mode-attention",
+  "title": "简洁模式下关注弹窗仍可用",
+  "matrixIds": ["T-09"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "开简洁模式",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "simpleModeOn" }
+    },
+    {
+      "id": "2",
+      "intent": "移动等关注按钮",
+      "skipUnless": "mobile",
+      "waitFor": { "selector": "#peachExpandAttn", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "桌面右栏关注按钮",
+      "skipUnless": "desktop",
+      "waitFor": { "selector": "#todayAsideAttn #peachExpandAttn", "timeout": 15000 }
+    },
+    {
+      "id": "4",
+      "intent": "打开全量关注弹窗",
+      "action": { "type": "script", "name": "openFullAttentionPanel" },
+      "waitFor": { "selector": "#smartModal.show #attnAllOk", "timeout": 15000 },
+      "expect": { "selectorVisible": ["smartModal"] }
+    }
+  ]
+}

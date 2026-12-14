@@ -1,19 +1,22 @@
 {
   "schemaVersion": 2,
   "description": "UI Story 全量目录 docs/qa/STORY-CATALOG.md",
-  "targetStoryCount": 55,
+  "targetStoryCount": 72,
   "runnableStoryFiles": [
     "story-journey-attention-full.json",
+    "story-journey-attention-inbox-seeded.json",
     "story-journey-adopt-review-action.json",
     "story-journey-ai-decompose-race.json",
     "story-journey-ai-error-visible.json",
     "story-journey-ai-hub-cta.json",
     "story-journey-bad-import-reject.json",
     "story-journey-capture-quick.json",
+    "story-journey-capture-then-attention.json",
     "story-journey-chain-highlight-on.json",
     "story-journey-clear-all-undo.json",
     "story-journey-complete-undo-node.json",
     "story-journey-cross-midnight-scrub.json",
+    "story-journey-delete-project-confirm-cancel.json",
     "story-journey-delete-wf-undo.json",
     "story-journey-drawer-nav.json",
     "story-journey-edit-leaf-time.json",
@@ -27,6 +30,7 @@
     "story-journey-inbox-remind-time.json",
     "story-journey-inbox-snooze-trash.json",
     "story-journey-insights-sankey.json",
+    "story-journey-journey-hub-link.json",
     "story-journey-mit-global-filter.json",
     "story-journey-morning-evening-mit-line.json",
     "story-journey-morning-ritual-keep.json",
@@ -38,10 +42,17 @@
     "story-journey-pomo-exec-row.json",
     "story-journey-pomo-finish-score.json",
     "story-journey-pomo-hub.json",
+    "story-journey-peach-inbox-preview-click.json",
+    "story-journey-project-ai-redo-cancel.json",
+    "story-journey-project-ai-redo-closes-modal.json",
+    "story-journey-project-ai-redo-no-key.json",
+    "story-journey-project-edit-cancel-close.json",
+    "story-journey-project-edit-save-close.json",
     "story-journey-project-settings-capacity.json",
     "story-journey-promote-backlog-today.json",
     "story-journey-settings-ai-config.json",
     "story-journey-settings-backup-entry.json",
+    "story-journey-simple-mode-attention.json",
     "story-journey-simple-mode.json",
     "story-journey-snapshot-restore.json",
     "story-journey-switch-active-wf.json",
@@ -54,23 +65,32 @@
     "story-nav-five-views.json",
     "story-t01-today-shell.json",
     "story-t02-wf-filter.json",
+    "story-t03-hub-drawer-stays-open.json",
     "story-t03-hub-inline.json",
+    "story-t03-hub-mobile-summary-toggle.json",
     "story-t03-hub-toggle.json",
+    "story-t03-side-hub-double-click.json",
+    "story-t03-nav-today-hub-exit.json",
+    "story-t04-hub-top-back-exec.json",
     "story-t10-plan-mtab.json",
-    "story-t11-hub-merged-schedule.json"
+    "story-t11-hub-merged-schedule.json",
+    "story-t11-hub-thub-filter-exit.json"
   ],
   "storyFiles": [
     "story-journey-attention-full.json",
+    "story-journey-attention-inbox-seeded.json",
     "story-journey-adopt-review-action.json",
     "story-journey-ai-decompose-race.json",
     "story-journey-ai-error-visible.json",
     "story-journey-ai-hub-cta.json",
     "story-journey-bad-import-reject.json",
     "story-journey-capture-quick.json",
+    "story-journey-capture-then-attention.json",
     "story-journey-chain-highlight-on.json",
     "story-journey-clear-all-undo.json",
     "story-journey-complete-undo-node.json",
     "story-journey-cross-midnight-scrub.json",
+    "story-journey-delete-project-confirm-cancel.json",
     "story-journey-delete-wf-undo.json",
     "story-journey-drawer-nav.json",
     "story-journey-edit-leaf-time.json",
@@ -84,6 +104,7 @@
     "story-journey-inbox-remind-time.json",
     "story-journey-inbox-snooze-trash.json",
     "story-journey-insights-sankey.json",
+    "story-journey-journey-hub-link.json",
     "story-journey-mit-global-filter.json",
     "story-journey-morning-evening-mit-line.json",
     "story-journey-morning-ritual-keep.json",
@@ -95,10 +116,17 @@
     "story-journey-pomo-exec-row.json",
     "story-journey-pomo-finish-score.json",
     "story-journey-pomo-hub.json",
+    "story-journey-peach-inbox-preview-click.json",
+    "story-journey-project-ai-redo-cancel.json",
+    "story-journey-project-ai-redo-closes-modal.json",
+    "story-journey-project-ai-redo-no-key.json",
+    "story-journey-project-edit-cancel-close.json",
+    "story-journey-project-edit-save-close.json",
     "story-journey-project-settings-capacity.json",
     "story-journey-promote-backlog-today.json",
     "story-journey-settings-ai-config.json",
     "story-journey-settings-backup-entry.json",
+    "story-journey-simple-mode-attention.json",
     "story-journey-simple-mode.json",
     "story-journey-snapshot-restore.json",
     "story-journey-switch-active-wf.json",
@@ -111,10 +139,16 @@
     "story-nav-five-views.json",
     "story-t01-today-shell.json",
     "story-t02-wf-filter.json",
+    "story-t03-hub-drawer-stays-open.json",
     "story-t03-hub-inline.json",
+    "story-t03-hub-mobile-summary-toggle.json",
     "story-t03-hub-toggle.json",
+    "story-t03-side-hub-double-click.json",
+    "story-t03-nav-today-hub-exit.json",
+    "story-t04-hub-top-back-exec.json",
     "story-t10-plan-mtab.json",
-    "story-t11-hub-merged-schedule.json"
+    "story-t11-hub-merged-schedule.json",
+    "story-t11-hub-thub-filter-exit.json"
   ],
   "backlogIds": [],
   "matrixCoverage": {
@@ -127,10 +161,20 @@
     ],
     "T-03": [
       "story-t03-hub-inline",
-      "story-t03-hub-toggle"
+      "story-t03-hub-toggle",
+      "story-t03-side-hub-double-click",
+      "story-t03-hub-mobile-summary-toggle",
+      "story-t03-nav-today-hub-exit",
+      "story-t03-hub-drawer-stays-open",
+      "story-journey-journey-hub-link"
+    ],
+    "T-04": [
+      "story-t04-hub-top-back-exec"
     ],
     "T-09": [
-      "story-journey-attention-full"
+      "story-journey-attention-full",
+      "story-journey-attention-inbox-seeded",
+      "story-journey-simple-mode-attention"
     ],
     "T-05": [
       "story-journey-edit-leaf-time"
@@ -140,15 +184,19 @@
     ],
     "T-08": [
       "story-journey-capture-quick",
+      "story-journey-capture-then-attention",
       "story-journey-inbox-clarify-today",
       "story-journey-inbox-remind-time",
-      "story-journey-inbox-snooze-trash"
+      "story-journey-inbox-snooze-trash",
+      "story-journey-peach-inbox-preview-click",
+      "story-journey-attention-inbox-seeded"
     ],
     "T-10": [
       "story-t10-plan-mtab"
     ],
     "T-11": [
-      "story-t11-hub-merged-schedule"
+      "story-t11-hub-merged-schedule",
+      "story-t11-hub-thub-filter-exit"
     ],
     "T-12": [
       "story-journey-evening-dispo-defer",
@@ -156,6 +204,15 @@
       "story-journey-evening-mit-pick",
       "story-journey-morning-evening-mit-line",
       "story-journey-morning-ritual-keep"
+    ],
+    "T-14": [
+      "story-journey-project-edit-save-close",
+      "story-journey-project-edit-cancel-close",
+      "story-journey-project-ai-redo-cancel",
+      "story-journey-project-ai-redo-closes-modal",
+      "story-journey-project-ai-redo-no-key",
+      "story-journey-delete-project-confirm-cancel",
+      "story-journey-project-settings-capacity"
     ]
   }
 }

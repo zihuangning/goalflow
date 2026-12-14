@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-delete-project-confirm-cancel",
+  "title": "删除项目确认取消",
+  "matrixIds": ["T-14"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开项目设置",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openProjectEditWfB" },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmDelete", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "点删除",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmDelete" } },
+      "waitFor": { "selector": "#smartModal.show #cfmCancel", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "取消删除",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmCancel" } },
+      "settleMs": 400,
+      "expect": {
+        "probe": { "workflowCountMin": 2 },
+        "selectorVisible": ["workflowMetaModal"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-project-edit-save-close",
+  "title": "项目设置保存后关闭弹窗",
+  "matrixIds": ["T-14"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开项目设置",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openProjectEditWfA" },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmSave", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "改项目名",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal.show #wfmName" },
+        "value": "甲项目 Story 改名"
+      }
+    },
+    {
+      "id": "3",
+      "intent": "保存",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmSave" } },
+      "settleMs": 500,
+      "expect": {
+        "selectorHidden": ["workflowMetaModal"],
+        "probe": { "workflowNameContains": "甲项目 Story" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "story-t03-nav-today-hub-exit",
+  "title": "T-03 hub 态再点底栏/导航「今日」退回执行",
+  "matrixIds": ["T-03"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开汇总",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openTodayHub" },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "2",
+      "intent": "再点「今日」导航（v8.89 toggle）",
+      "action": { "type": "click", "locator": { "css": "[data-nav=\"today\"]" } },
+      "settleMs": 400,
+      "expect": {
+        "bodyClassExcludes": ["today-sub-hub"],
+        "selectorVisible": ["todayPanel"],
+        "activeView": "view-today"
+      }
+    }
+  ]
+}

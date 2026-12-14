@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-project-ai-redo-closes-modal",
+  "title": "项目设置 · 确认重分解后关项目弹窗",
+  "matrixIds": ["T-14"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "llm-stub"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开并补描述",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openProjectEditWfA" },
+      "waitFor": { "selector": "#workflowMetaModal.show #wfmDesc", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "填写目标描述",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal.show #wfmDesc" },
+        "value": "Story E2E 重新分解目标：三个月跑通副业 MVP"
+      }
+    },
+    {
+      "id": "3",
+      "intent": "发起重分解",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmAiRedo" } },
+      "waitFor": { "selector": "#smartModal.show #cfmOk", "timeout": 15000 }
+    },
+    {
+      "id": "4",
+      "intent": "确认继续",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmOk" } },
+      "settleMs": 600,
+      "expect": {
+        "selectorHidden": ["workflowMetaModal"]
+      }
+    },
+    {
+      "id": "5",
+      "intent": "后续必有页内反馈（成功/失败/API 配置）",
+      "waitFor": {
+        "selector": ".ai-analyzing-overlay, #smartModal.show .aierr-reason, #smartModal.show #airGoToday, #smartModal.show #apiKeySave",
+        "timeout": 45000
+      },
+      "expect": { "selectorVisible": ["smartModal"] }
+    }
+  ]
+}

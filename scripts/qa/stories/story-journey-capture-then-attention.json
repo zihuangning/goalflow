@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-capture-then-attention",
+  "title": "捕捉后全量关注弹窗含收件箱",
+  "matrixIds": ["T-08", "T-09"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "快速捕捉",
+      "goto": "#/today",
+      "action": { "type": "click", "locator": { "css": "nav.mtab .mtab-btn[data-nav=\"capture\"], #mtabCapture" } },
+      "waitFor": { "selector": "#smartModal.show #qcInput", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "填入并捕获",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#smartModal.show #qcInput" },
+        "value": "关注弹窗应能看到我"
+      }
+    },
+    {
+      "id": "3",
+      "intent": "提交",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #qcAdd" } },
+      "settleMs": 500,
+      "expect": { "probe": { "inboxPendingContains": "关注弹窗" } }
+    },
+    {
+      "id": "4",
+      "intent": "打开全量关注",
+      "action": { "type": "script", "name": "openFullAttentionPanel" },
+      "waitFor": { "selector": "#smartModal.show #attnAllInbox", "timeout": 15000 },
+      "expect": { "selectorVisible": ["smartModal"] }
+    }
+  ]
+}
