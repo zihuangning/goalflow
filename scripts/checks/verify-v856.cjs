@@ -9,9 +9,9 @@ const uiJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-ui.js'), 'utf8');
 const tokensCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/tokens.css'), 'utf8');
 const layoutCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/layout.css'), 'utf8');
 
-console.log('== v8.56 本周重点文案 ==');
-L.assertContains('周计划标题', "title: '周计划 · 本周重点'", uiJs);
-L.assertContains('保存按钮', "label: '保存本周重点'", uiJs);
+console.log('== v8.56 本周重点文案（v9.04 内联 #weekPlanPanel） ==');
+L.assertContains('周计划标题', '周计划 · 本周重点', uiJs);
+L.assertContains('周计划下一步', '下一步：写承诺', uiJs);
 L.assertContains('今日条标签', '本周重点 ${doneCount}/${plan.rocks.length}', uiJs);
 L.assertContains('空态标题', "title: '本周重点还没定'", uiJs);
 L.assertContains('晨间提示', '先选本周重点', uiJs);

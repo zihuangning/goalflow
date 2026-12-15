@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <script>try { var d = document.documentElement; d.dataset.theme = 'peach'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark'; try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e2) { } } catch (e) { document.documentElement.dataset.theme = 'peach'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=9.01">
+  <link rel="stylesheet" href="assets/css/main.css?v=9.06">
 </head>
 
 <body>
@@ -190,6 +190,7 @@
               <!-- v8.38：移动端暖桃时间轴主屏（peach · ≤900px 优先展示） -->
               <div class="today-mobile-stream m-only" id="todayMobileStream" hidden></div>
               <div id="todayRocks"></div>
+              <div id="weekPlanPanel" class="week-plan-panel panel" hidden aria-hidden="true" aria-label="周计划工作区"></div>
               <div id="inboxCapture"></div>
               <div class="today-journey-bar" id="todayJourneyBar" aria-live="polite"></div>
               <div class="today-ctx-bar" id="todayCtxBar"></div>
@@ -399,6 +400,21 @@
             </div>
           </section>
 
+          <!-- ══ 视图：周期回顾（v9.04 页内工作区，深链 #/review） ══ -->
+          <section class="view" id="view-review" data-view="review">
+            <div class="view-inner">
+              <div class="panel review-page-panel" id="panelReview">
+                <h2><span class="idx">◔</span> 周期回顾</h2>
+                <p class="hint" id="reviewPageSub">周 / 月 / 季 · 分析 → 复盘清单 · 仅存本机</p>
+                <div id="reviewWorkspace" class="review-workspace" aria-live="polite"></div>
+                <div class="modal-foot review-page-foot">
+                  <button type="button" class="gf-btn gf-btn--ghost" id="wrCancel">取消</button>
+                  <button type="button" class="gf-btn gf-btn--primary" id="wrSave">保存回顾</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <!-- ══ 视图：仪式历史（v8.34 由弹窗改为整页，深链 #/history） ══ -->
           <section class="view" id="view-history" data-view="history">
             <div class="view-inner">
@@ -537,7 +553,7 @@
 
   <!-- SMART 对话弹窗 -->
   <div class="modal-mask" id="smartModal"></div>
-  <!-- 周回顾弹窗 -->
+  <!-- 归档庆祝等仍用壳；周期回顾主流程在 #view-review -->
   <div class="modal-mask" id="weekReviewModal"></div>
   <!-- 项目（目标流）元信息 -->
   <div class="modal-mask" id="workflowMetaModal"></div>
@@ -569,11 +585,11 @@
     <option value="gpt-6-sol"></option>
     <option value="qwen4-max"></option>
   </datalist>
-  <script src="assets/js/gf-tokens.js?v=9.01"></script>
-  <script src="assets/js/gf-demos.js?v=9.01"></script>
-  <script src="assets/js/gf-model.js?v=9.01"></script>
-  <script src="assets/js/gf-ui.js?v=9.01"></script>
-  <script src="assets/js/app.js?v=9.01"></script>
+  <script src="assets/js/gf-tokens.js?v=9.06"></script>
+  <script src="assets/js/gf-demos.js?v=9.06"></script>
+  <script src="assets/js/gf-model.js?v=9.06"></script>
+  <script src="assets/js/gf-ui.js?v=9.06"></script>
+  <script src="assets/js/app.js?v=9.06"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

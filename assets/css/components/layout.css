@@ -967,6 +967,28 @@ header.topbar {
 }
 
 /* ===== 本周重点（周计划 · 原大石头） ===== */
+.week-plan-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--panel-tint-rocks);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--stroke-soft));
+}
+.week-plan-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.review-page-panel .review-workspace {
+  margin-top: 8px;
+}
+.review-page-foot {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--stroke-soft);
+}
 .today-rocks {
   margin-top: 10px;
   display: flex;
@@ -992,6 +1014,39 @@ header.topbar {
   color: var(--muted);
   white-space: nowrap;
   font-weight: 600;
+}
+
+.rocks-edit {
+  margin-left: auto;
+}
+
+.week-plan-panel {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--panel-tint-rocks);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--stroke-soft));
+}
+
+.week-plan-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.review-page-panel .review-workspace {
+  margin-top: 8px;
+}
+
+.review-ws-foot {
+  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  padding-top: 8px;
+  border-top: 1px solid var(--stroke-soft);
 }
 
 .rock-chip {

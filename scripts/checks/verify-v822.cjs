@@ -31,8 +31,9 @@ L.assertFnContains('AI 失败走 buildModalHtml', 'showAIErrorModal', 'buildModa
 L.assertFnContains('AI 失败走 openModalMask', 'showAIErrorModal', 'openModalMask');
 L.assertFnContains('归档庆祝走 buildModalHtml', 'openArchiveCelebrate', 'buildModalHtml');
 L.assertFnContains('归档庆祝走 openModalMask', 'openArchiveCelebrate', 'openModalMask');
-L.assertFnContains('承诺卡走 buildModalHtml', 'openCommitCard', 'buildModalHtml');
-L.assertFnContains('承诺卡走 openModalMask', 'openCommitCard', 'openModalMask');
+/* v9.04：承诺卡并入 #weekPlanPanel，不再单独 smartModal */
+L.assertFnContains('承诺卡走内联周计划', 'openCommitCard', 'renderWeekPlanPanel');
+L.assertFnContains('承诺卡步骤 commit', 'openCommitCard', "_weekPlanStep = 'commit'");
 
 // ③ 空态 / 折叠接入
 L.assertContains('空态 helper 调用', 'emptyStateHtml({', L.APP_JS);

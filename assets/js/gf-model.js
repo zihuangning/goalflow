@@ -1003,12 +1003,13 @@ function applySuggestions(node, text, opts) {
   if (!node._manualIm) node.im = clamp(im, 1, 5);
   if (!node._manualUr) node.ur = clamp(ur, 1, 5);
   if (node.scale == null) node.scale = inferScale(text, dl.date, dl.daysLeft, false);
-  node.recur = inferRecur(text, node.scale);
+  if (!opts.skipRecur) node.recur = inferRecur(text, node.scale);
   if (node.timesPerWeek == null || !node.timesPerWeek) node.timesPerWeek = parseTimesPerWeek(text);
   ensureVE(node);
   const est = parseEstimateMinutes(text);
   if (est != null && !node.estimateMinutes) node.estimateMinutes = est;
   parseMetrics(text, node);
+  if (opts.skipHabitRole && node.role === 'habit') node.role = '';
   ensureMetrics(node);
 }
 function parseText(raw, today) {
@@ -1530,7 +1531,7 @@ const AI_DECOMPOSE_SYSTEM = `你是资深的目标拆解与日程排期专家。
 6. 从今天（或项目开始日，取较晚者）开始顺排，填满一天再排下一天；工作日与周末预算不同，预算不足时跳过周末。
 7. 若输入给出了「时间偏好」，所有时间块必须落在该时间窗内（如上午 = 08:00-12:00）。
 8. date 必须落在项目周期内且不早于今天；容量不足的日期直接跳过。
-9. 习惯类任务：everyday 设为 true，date 留空，start 固定在同一时间，duration 为每次时长；不要为习惯重复生成多天条目。
+9. 习惯类任务（稀缺）：全项目拆解结果里 **everyday:true 最多 1 条**，且必须是用户目标里明确的「每天坚持」类动作（如晨练、日复盘）。其余一律是有 date 的逐日待办，**禁止**用「每天/每日」文案描述本应分多天完成的一次性里程碑（应用「（1/3）」拆成多个带 date 的叶子）。习惯：everyday 设为 true，date 留空，**start + duration 必填**；不要为习惯重复生成多天条目。
 
 三、字段
 10. 每个任务对象：
@@ -1678,8 +1679,14 @@ function insertAITasks(parentId, tasks, anchor, _collected, _nodes) {
         t: clamp(t.smart.t || 2, 1, 3),
       };
     }
-    applySuggestions(node, t.text);
-    if (t.everyday) node.recur = true;
+    // v9.06：AI 叶子不以文案 sniff recur——否则「每天推进」类待办会误进习惯轨、丢失多日排期
+    applySuggestions(node, t.text, { skipRecur: true, skipHabitRole: true });
+    if (t.everyday) {
+      node.recur = true;
+      node.role = 'habit';
+    } else {
+      node.recur = false;
+    }
     // v7.7: 期限必须在 applySuggestions 之后写 —— applySuggestions 会按文本重算 deadline，
     // 「第X周」这类相对标签还要用项目开始日作锚点，否则期限会每天往后滑、永远不逾期。
     setNodeDeadline(node, t.date || t.deadline || '', anchorD);
@@ -1966,7 +1973,7 @@ function showAIResultModal(rootId, opts) {
   opts = opts || {};
   const nodes = state.nodes || [];
   const leaves = nodes.filter(n => n.parentId && !nodes.some(x => x.parentId === n.id));
-  const habits = leaves.filter(n => n.recur);
+  const habits = leaves.filter(n => n.role === 'habit');
   const dkToday = dateKey();
   // 排期预览：time（今日）/ planDate（未来 'YYYY-MM-DDTHH:MM'）/ deadline 归一为 (date, hm) 排序
   const scheduled = leaves.map(n => ({
@@ -3697,7 +3704,10 @@ function generatePlanFromSteps(w, root, items, dateStr) {
     } else if (x.type === '例行') {
       node.scale = 'week'; node.recur = true; node.ur = 3;
     } else if (x.type === '习惯') {
-      node.scale = 'day'; node.role = 'habit'; node.slot = 'h1'; node.estimateMinutes = 10; node.ur = 2;
+      node.scale = 'day'; node.role = 'habit'; node.recur = true; node.slot = 'h1'; node.estimateMinutes = 10; node.ur = 2;
+      const wins = wfTimeWindows(state.activeWorkflowId);
+      node.time = (wins.length && wins[0].start) ? wins[0].start : '08:30';
+      stampNodeTimeDk(node);
     } else {
       node.scale = 'day'; node.estimateMinutes = 30; node.ur = 4;
     }

@@ -336,6 +336,7 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     setNodeDeadline, convertDuePlanDate, habitRecurrence, habitTarget, habitDueToday, isRecurringTask, recurringTaskDueToday,
     textMatchesHabitAnchor, habitAnchorFiredToday, markHabitAnchorFired, fireHabitAnchorsFromText, todayProgressCounts,
     resolveTimeConflicts, ensureTodayTimeResolved, todayExecutionPoolFor, backfillAISchedule,
+    insertAITasks, validAITaskBatch,
     nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, ensureMitLeadsSchedule,
     syncTop, todaySchedulePoolAll, todayMergedScheduleEntries, resolveTodayStreamMit, todayTimelineStreamEntries,
     renderTodayTimelineStreamHtml, todayGreetingText,

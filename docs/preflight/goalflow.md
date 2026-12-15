@@ -14,7 +14,7 @@
 | 存储 | `localStorage`：`goalfocus.workflows.v2` + `.bak`、`goalfocus.meta.v1` |
 | 跨浏览器 | **不共享**；迁移靠 JSON 备份/恢复 |
 | LLM | 可选；Key 仅用户本机设置；失败要可见 |
-| 通知 | 页内仪式弹窗为主；`Notification` 仅 opt-in 镜像 |
+| 通知 | 晨/晚仪式可弹窗；**周计划 / 周回顾**在今日内联区与 `#/review` 页；`Notification` 仅 opt-in |
 
 ## 3. 不做清单（默认拒绝扩 scope）
 

@@ -36,7 +36,8 @@ L.assertContains('ai-step 样式（working/done/spin）', '.ai-step.working i', 
 L.assertContains('ai-step 完成勾', ".ai-step.done i::after", mobile);
 
 // ③ 最后一个项目可删 + 框统一
-L.assertFnContains('deleteWorkflow 无「至少保留一个」拦截', 'deleteWorkflow', 'v8.4：允许删除最后一个项目');
+L.assertFnContains('deleteWorkflow 最后一个可删后空列表', 'deleteWorkflow', '!state.workflows.length');
+L.assertFnContains('deleteWorkflow 末项删除提示', 'deleteWorkflow', '最后一个项目');
 L.assertFnNotContains('不再 alert 至少保留', 'deleteWorkflow', '至少保留一个项目');
 L.assertFnContains('删空后无默认项目', 'deleteWorkflow', 'state.activeWorkflowId = null');
 // v8.18: 左竖条改用项目色 --wf-color（不再写死 accent）

@@ -1818,7 +1818,15 @@ function updateTodayZones() {
   }
 }
 /* ============ 多视图导航（今日 / 规划 / 洞察） ============ */
-const VIEWS = { today: '今日行动', plan: '目标规划', insights: '归纳洞察', history: '晨晚记录', ai: 'AI 分析' };
+const VIEWS = {
+  today: '今日行动', plan: '目标规划', insights: '归纳洞察', history: '晨晚记录', review: '周期回顾', ai: 'AI 分析',
+};
+let _reviewCycle = 'week';
+let _reviewReturnView = 'today';
+let _reviewOpenerEl = null;
+let _weekPlanOpen = false;
+let _weekPlanStep = 'pick';
+let _weekPlanPicks = null;
 function currentView() {
   try { const v = localStorage.getItem('goalflow.view'); if (VIEWS[v]) return v; } catch (e) { }
   return 'today';
@@ -1887,6 +1895,7 @@ function switchView(name, opts) {
     return;
   }
   if (name !== 'today' && _todaySubview === 'hub') setTodaySubview('exec');
+  if (name !== 'today' && _weekPlanOpen) closeWeekPlanPanel();
   // v6.8 显示加载状态
   const targetView = document.querySelector(`.main-scroll .view[data-view="${name}"]`);
   if (targetView && !opts?.silent) {
@@ -1905,6 +1914,10 @@ function switchView(name, opts) {
   // v8.34：仪式组「📜 历史」高亮（非 data-nav，避免与 bindRit 抢 onclick）
   const sideHis = document.getElementById('sideHistory');
   if (sideHis) sideHis.classList.toggle('on', name === 'history');
+  const sideRev = document.getElementById('sideWeekReview');
+  if (sideRev) sideRev.classList.toggle('on', name === 'review');
+  const sideWp = document.getElementById('sideWeekPlan');
+  if (sideWp) sideWp.classList.toggle('on', name === 'today' && _weekPlanOpen);
   renderAppTitle();
   try { localStorage.setItem('goalflow.view', name); } catch (e) { }
   const ms = document.querySelector('.main-scroll'); if (ms) ms.scrollTop = 0;
@@ -5002,7 +5015,9 @@ function bindReviewChecklist(overlay, cycle) {
 }
 function openReview(cycle) {
   cycle = cycle || 'week';
-  if (!document.getElementById('weekReviewModal')) return;
+  const ws = document.getElementById('reviewWorkspace');
+  if (!ws) return;
+  _reviewCycle = cycle;
   const pr = periodRange(cycle);
   const store = REVIEW_STORE[cycle];
   const last = (state.meta[store] || []).find(r => (r.period || r.week) === pr.key) || {};
@@ -5085,45 +5100,28 @@ function openReview(cycle) {
           <textarea data-k="${q.k}" rows="2">${esc(last[q.k] || q.def || '')}</textarea></label>`;
     }).join('')}</div>
     </div>`;
-  const html = buildModalHtml({
-    wide: true,
-    icon: '📋',
-    title: reviewCycleLabel(cycle),
-    sub: `分析 → 复盘清单 · ${pr.label} · ${pr.key}`,
-    closeId: 'wrClose',
-    bodyClass: '',
-    body: wrBody,
-    buttons: [
-      { id: 'wrSave', label: '保存' + reviewCycleLabel(cycle), primary: true },
-      { id: 'wrCancel', label: '取消', ghost: true },
-    ],
-  });
-  document.getElementById('weekReviewModal')?._reviewClose?.();
-  const opener = document.activeElement;
-  const api = openModalMask('weekReviewModal', html, {
-    closeId: 'wrClose',
-    onClose: () => {
-      delete overlay._reviewClose;
-      if (opener?.closest('#sideDrawer') && !document.body.classList.contains('drawer-open')) {
-        const drawerButton = document.getElementById('btnDrawer');
-        if (drawerButton?.offsetWidth) drawerButton.focus();
-      }
-    },
-  });
-  if (!api) return;
-  const { overlay, close } = api;
-  overlay._reviewClose = close;
-  overlay.querySelectorAll('.wr-ctab').forEach(b => b.onclick = () => openReview(b.dataset.cycle));
-  overlay.querySelectorAll('.wr-tab').forEach(btn => {
+  ws.innerHTML = `${wrBody}<div class="modal-foot review-ws-foot">
+      <button type="button" class="gf-btn gf-btn--ghost" id="wrCancel">取消</button>
+      <button type="button" class="gf-btn gf-btn--primary" id="wrSave">保存${reviewCycleLabel(cycle)}</button>
+    </div>`;
+  const sub = document.getElementById('reviewPageSub');
+  if (sub) sub.textContent = `分析 → 复盘清单 · ${pr.label} · ${pr.key} · 仅存本机`;
+  if (typeof currentView === 'function' && currentView() !== 'review') {
+    _reviewReturnView = currentView();
+    switchView('review');
+  }
+  ws.querySelectorAll('.wr-ctab').forEach(b => b.onclick = () => openReview(b.dataset.cycle));
+  ws.querySelectorAll('.wr-tab').forEach(btn => {
     btn.onclick = () => {
-      overlay.querySelectorAll('.wr-tab').forEach(b => b.classList.toggle('on', b === btn));
-      overlay.querySelectorAll('.wr-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === btn.dataset.tab));
+      ws.querySelectorAll('.wr-tab').forEach(b => b.classList.toggle('on', b === btn));
+      ws.querySelectorAll('.wr-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === btn.dataset.tab));
     };
   });
-  overlay.querySelector('#wrCancel').onclick = close;
-  bindReviewChecklist(overlay, cycle);
+  const cancelBtn = ws.querySelector('#wrCancel');
+  if (cancelBtn) cancelBtn.onclick = () => leaveReviewWorkspace({ focusOpener: true });
+  bindReviewChecklist(ws, cycle);
   // 月/季回顾：给停滞目标补行动（进晨计划待确认，PDCA Act）——行内输入，替代原生 prompt
-  overlay.querySelectorAll('[data-mvact]').forEach(b => b.onclick = () => {
+  ws.querySelectorAll('[data-mvact]').forEach(b => b.onclick = () => {
     const wfId = b.dataset.wf, sourceNodeId = b.dataset.mvact;
     const n = nodeInWorkflow(wfId, sourceNodeId);
     if (!n) { showToast('该目标已不可用，未加入晨计划。'); return; }
@@ -5150,7 +5148,8 @@ function openReview(cycle) {
     okB.onclick = commit;
     inp.onkeydown = e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') box.remove(); };
   });
-  overlay.querySelector('#wrSave').onclick = () => {
+  const saveBtn = ws.querySelector('#wrSave');
+  if (saveBtn) saveBtn.onclick = () => {
     const undoFields = [captureFields(state.meta, [store, 'pendingActions'])];
     const entry = {
       cycle, period: pr.key, week: cycle === 'week' ? pr.key : undefined, savedAt: new Date().toISOString(),
@@ -5167,8 +5166,8 @@ function openReview(cycle) {
         plan.reviewedAt = Date.now();
       }
     }
-    overlay.querySelectorAll('textarea[data-k]').forEach(ta => { entry[ta.dataset.k] = ta.value.trim(); });
-    overlay.querySelectorAll('input[type=checkbox][data-k]').forEach(cb => { entry[cb.dataset.k] = cb.checked; });
+    ws.querySelectorAll('textarea[data-k]').forEach(ta => { entry[ta.dataset.k] = ta.value.trim(); });
+    ws.querySelectorAll('input[type=checkbox][data-k]').forEach(cb => { entry[cb.dataset.k] = cb.checked; });
     const arr = state.meta[store] || [];
     state.meta[store] = arr.filter(r => (r.period || r.week) !== pr.key);
     state.meta[store].push(entry);
@@ -5200,12 +5199,15 @@ function openReview(cycle) {
       state.meta.pendingActions.push({ id: 'pa' + Date.now() + Math.floor(Math.random() * 1000), text, fromCycle: cycle, period: pr.key, status: 'pending', createdAt: Date.now(), wfId, source: 'review-next' });
     });
     if (!saveMeta()) { undoFields.forEach(undo => undo()); return; }
-    close();
+    leaveReviewWorkspace({ focusOpener: true });
     renderReviewBanner();
     showToast('💾 ' + reviewCycleLabel(cycle) + '已保存（本机）' + (added.length ? ` · ${added.length} 条调整行动已加入晨计划待确认` : ''));
   };
 }
-function openWeekReview() { openReview('week'); }
+function openWeekReview() {
+  _reviewOpenerEl = document.activeElement;
+  openReview('week');
+}
 
 /* ============ 早晚仪式闹钟（晨计划 / 晚总结） ============ */
 function tickRitualAlarms() {
@@ -5215,7 +5217,7 @@ function tickRitualAlarms() {
   if (!state.meta.alarmFired) state.meta.alarmFired = {};
   const dk = dateKey();
   const now = new Date();
-  // 周一晨间：未排大石头则先弹周计划
+  // 周一晨间：未排本周重点则滚到今日内联周计划区
   const wk = weekKey();
   if (now.getDay() === 1 && !(state.meta.weekPlans && state.meta.weekPlans[wk]) && !state.meta.alarmFired['weekplan|' + wk]) {
     const mt = String(r.morning || '08:30').split(':');
@@ -5688,10 +5690,50 @@ function weekPlanCandidates() {
   });
   return out.sort((a, b) => b._s - a._s).slice(0, 12);
 }
-function openWeekPlan() {
-  if (!document.getElementById('ritualModal')) return;
+function renderWeekPlanPanel() {
+  const panel = document.getElementById('weekPlanPanel');
+  if (!panel) return;
+  if (!_weekPlanOpen) {
+    panel.hidden = true;
+    panel.setAttribute('aria-hidden', 'true');
+    panel.innerHTML = '';
+    syncWeekPlanSideHighlight();
+    return;
+  }
+  panel.hidden = false;
+  panel.setAttribute('aria-hidden', 'false');
   ensureScoreMeta();
   const wk = weekKey();
+  if (_weekPlanStep === 'commit' && _weekPlanPicks && _weekPlanPicks.length) {
+    panel.innerHTML = `<div class="week-plan-panel__head">
+      <div><b>📜 本周承诺卡</b><span class="hint"> · 周一 ${wk} 起 · 周回顾时先对照</span></div>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="wpPanelClose">收起</button>
+    </div>
+    <div class="commit-card rt-body">
+      <div class="commit-card-h">本周我将推进这 ${_weekPlanPicks.length} 件重点：</div>
+      <ul class="commit-card-list">${_weekPlanPicks.map(p => `<li>★ ${esc(p.text)}</li>`).join('')}</ul>
+      <textarea class="gf-input commit-intent" id="ccIntent" rows="2" placeholder="一句话意图（可选）：如「这周守住核心，不被救火牵着走」"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="gf-btn gf-btn--ghost" id="ccBack">返回改选</button>
+      <button type="button" class="gf-btn gf-btn--primary" id="ccCommit">✍️ 我承诺</button>
+    </div>`;
+    panel.querySelector('#wpPanelClose').onclick = closeWeekPlanPanel;
+    panel.querySelector('#ccBack').onclick = () => { _weekPlanStep = 'pick'; renderWeekPlanPanel(); };
+    panel.querySelector('#ccCommit').onclick = () => {
+      const intent = (panel.querySelector('#ccIntent').value || '').trim();
+      state.meta.weekPlans[wk] = { rocks: _weekPlanPicks, intent, committedAt: Date.now(), savedAt: Date.now() };
+      if (!state.meta.alarmFired) state.meta.alarmFired = {};
+      state.meta.alarmFired['weekplan|' + wk] = true;
+      if (!saveMeta()) return;
+      closeWeekPlanPanel();
+      afterChange();
+      showToast('本周重点已承诺');
+    };
+    syncWeekPlanSideHighlight();
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
   const plan = (state.meta.weekPlans || {})[wk];
   const cands = weekPlanCandidates();
   const savedIds = new Set((plan && plan.rocks || []).map(r => r.wfId + '|' + r.nodeId));
@@ -5700,74 +5742,48 @@ function openWeekPlan() {
     return `<label class="wp-cand"><input type="checkbox" data-rock="${i}" ${savedIds.has(key) ? 'checked' : ''}>
           <span class="rt-t">${esc(c.node.text)}</span><span class="rt-m">${esc(c.wfName)} · 分 ${c._s}${c.node.estimateMinutes ? ` · ${c.node.estimateMinutes}′` : ''}</span></label>`;
   }).join('') : '<div class="hint">暂无候选——先解析目标，或把重要叶子提到重要度 ≥4。</div>';
-  const html = buildModalHtml({
-    wide: true,
-    icon: '🗓',
-    title: '周计划 · 本周重点',
-    sub: '先选 3–5 件最重要的事，日常琐事往后排 · 周一 ' + wk + ' 起',
-    closeId: 'wpClose',
-    bodyClass: 'rt-body',
-    body: `<div class="rt-list">${listHtml}</div>
-      <div class="hint">勾选 ≤5 件；保存后会出现在「今日」顶部的本周重点条，整周可见。</div>`,
-    buttons: [
-      { id: 'wpSave', label: '保存本周重点', primary: true },
-      { id: 'wpCancel', label: '取消', ghost: true },
-    ],
-  });
-  const api = openModalMask('ritualModal', html, { closeId: 'wpClose', onClose: closeRitualModal });
-  if (!api) return;
-  const overlay = api.overlay;
-  overlay.querySelector('#wpClose').onclick = closeRitualModal;
-  overlay.querySelector('#wpCancel').onclick = closeRitualModal;
-  overlay.onclick = e => { if (e.target === overlay) closeRitualModal(); };
-  overlay.querySelector('#wpSave').onclick = () => {
+  panel.innerHTML = `<div class="week-plan-panel__head">
+      <div><b>🗓 周计划 · 本周重点</b><span class="hint"> · 周一 ${wk} 起 · 选 3–5 件</span></div>
+      <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="wpPanelClose">收起</button>
+    </div>
+    <div class="rt-body"><div class="rt-list">${listHtml}</div>
+      <div class="hint">勾选 ≤5 件；承诺后显示在上方本周重点条。</div></div>
+    <div class="modal-foot">
+      <button type="button" class="gf-btn gf-btn--ghost" id="wpCancel">取消</button>
+      <button type="button" class="gf-btn gf-btn--primary" id="wpSave">下一步：写承诺</button>
+    </div>`;
+  panel.querySelector('#wpPanelClose').onclick = closeWeekPlanPanel;
+  panel.querySelector('#wpCancel').onclick = closeWeekPlanPanel;
+  panel.querySelector('#wpSave').onclick = () => {
     const picks = [];
-    overlay.querySelectorAll('input[data-rock]:checked').forEach(cb => {
+    panel.querySelectorAll('input[data-rock]:checked').forEach(cb => {
       const c = cands[+cb.dataset.rock];
       if (c) picks.push({ wfId: c.wfId, nodeId: c.node.id, text: c.node.text });
     });
     if (picks.length > 5) { showToast('本周重点最多 5 件——少即是多'); return; }
     if (!picks.length) { showToast('至少选 1 件本周重点'); return; }
-    openCommitCard(wk, picks);
+    _weekPlanPicks = picks;
+    _weekPlanStep = 'commit';
+    renderWeekPlanPanel();
   };
+  syncWeekPlanSideHighlight();
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-/* v6.5 承诺卡（commitment device）：周计划确认后先生成承诺卡，签名式「我承诺」才落库。
-   理论：损失厌恶 + 一致性偏见（stickK/Beeminder）——明确承诺+对照显著提升履约率。 */
+function openWeekPlan() {
+  if (!document.getElementById('weekPlanPanel')) return;
+  if (currentView() !== 'today') switchView('today');
+  _weekPlanOpen = true;
+  _weekPlanStep = 'pick';
+  _weekPlanPicks = null;
+  renderWeekPlanPanel();
+}
+/* 承诺卡逻辑并入 #weekPlanPanel（同页第二步） */
 function openCommitCard(wk, picks) {
-  const html = buildModalHtml({
-    icon: '📜',
-    title: '本周承诺卡',
-    sub: `周一 ${wk} 起 · 周回顾时先对照这张卡`,
-    closeId: 'ccClose',
-    style: 'max-width:480px',
-    bodyClass: 'rt-body',
-    body: `<div class="commit-card">
-        <div class="commit-card-h">本周我将推进这 ${picks.length} 件重点：</div>
-        <ul class="commit-card-list">${picks.map(p => `<li>★ ${esc(p.text)}</li>`).join('')}</ul>
-        <textarea class="gf-input commit-intent" id="ccIntent" rows="2" placeholder="一句话意图（可选）：如「这周守住核心，不被救火牵着走」"></textarea>
-      </div>`,
-    buttons: [
-      { id: 'ccCommit', label: '✍️ 我承诺', primary: true },
-      { id: 'ccBack', label: '返回改选', ghost: true }
-    ]
-  });
-  const api = openModalMask('ritualModal', html, {
-    closeId: 'ccClose',
-    onClose: closeRitualModal
-  });
-  if (!api) return;
-  // × / 遮罩走 closeRitualModal（不只清 innerHTML）
-  api.overlay.querySelector('#ccClose').onclick = closeRitualModal;
-  api.overlay.onclick = e => { if (e.target === api.overlay) closeRitualModal(); };
-  api.overlay.querySelector('#ccBack').onclick = openWeekPlan;
-  api.overlay.querySelector('#ccCommit').onclick = () => {
-    ensureScoreMeta();
-    const intent = (api.overlay.querySelector('#ccIntent').value || '').trim();
-    state.meta.weekPlans[wk] = { rocks: picks, intent, committedAt: Date.now(), savedAt: Date.now() };
-    if (!state.meta.alarmFired) state.meta.alarmFired = {};
-    state.meta.alarmFired['weekplan|' + wk] = true;
-    saveMeta(); closeRitualModal(); afterChange();
-  };
+  _weekPlanOpen = true;
+  _weekPlanStep = 'commit';
+  _weekPlanPicks = picks;
+  if (currentView() !== 'today') switchView('today');
+  renderWeekPlanPanel();
 }
 function renderTodayRocks() {
   const box = document.getElementById('todayRocks'); if (!box) return;
@@ -5781,6 +5797,7 @@ function renderTodayRocks() {
     });
     const b = box.querySelector('#btnWeekPlan2');
     if (b) b.onclick = () => openWeekPlan();
+    renderWeekPlanPanel();
     return;
   }
   const chips = plan.rocks.map(r => {
@@ -5795,11 +5812,15 @@ function renderTodayRocks() {
     return `<button type="button" class="rock-chip${done ? ' done' : ''}" data-rock-done="${r.nodeId}" data-wf="${r.wfId}" title="${done ? '已完成 · 点击撤销' : '点击标记完成这件重点'}">${inner}</button>`;
   }).join('');
   const doneCount = plan.rocks.filter(r => { const n = nodeInWorkflow(r.wfId, r.nodeId); return n && n.done; }).length;
-  box.innerHTML = `<div class="today-rocks"><span class="rocks-lbl">本周重点 ${doneCount}/${plan.rocks.length}</span>${chips}</div>`;
+  box.innerHTML = `<div class="today-rocks"><span class="rocks-lbl">本周重点 ${doneCount}/${plan.rocks.length}</span>${chips}
+    <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnWeekPlanEdit">调整</button></div>`;
   box.querySelectorAll('[data-rock-done]').forEach(b => b.onclick = () => {
     const n = nodeInWorkflow(b.dataset.wf, b.dataset.rockDone);
     if (n) { setNodeDoneInWorkflow(b.dataset.wf, b.dataset.rockDone, !n.done); afterChange(); }
   });
+  const editBtn = box.querySelector('#btnWeekPlanEdit');
+  if (editBtn) editBtn.onclick = () => openWeekPlan();
+  renderWeekPlanPanel();
 }
 
 /* ============ v8.12 仪式历史（晨计划 / 晚回顾 / 周计划 / 周期回顾记录） ============ */
@@ -5916,7 +5937,7 @@ function historyTabBodyHtml(tab) {
         return `<li>${mark} ${esc(s.text || r.text)}${hint ? `<span class="his-dim">（${hint}）</span>` : ''}</li>`;
       }).join('')}</ul>
       </div>`;
-    }).join('') : '<div class="hint">还没有周计划记录——周一早上到点自动弹，或侧栏「🗓 周计划」随时选出本周重点。</div>';
+    }).join('') : '<div class="hint">还没有周计划记录——周一到点会展开今日周计划区，或侧栏「🗓 周计划」随时选本周重点。</div>';
   }
   const rows = historyReviews(meta);
   return rows.length ? rows.map(r => {
@@ -6013,9 +6034,37 @@ const VIEW_GROUP = {
   plan: () => [renderSmart, renderTreeEditor, renderPlanJourneyHint],
   insights: () => [renderRhythm, renderQuadrant, renderCanvas, renderCompletionHistory],
   history: () => [renderHistoryView],
+  review: () => [renderReviewViewPlaceholder],
   ai: () => [renderAIView, renderSmart],
 };
-const _viewStale = { today: true, plan: true, insights: true, history: true, ai: true };
+const _viewStale = { today: true, plan: true, insights: true, history: true, review: true, ai: true };
+function renderReviewViewPlaceholder() {
+  const ws = document.getElementById('reviewWorkspace');
+  if (ws && !ws.querySelector('.wr-cycle')) openReview(_reviewCycle || 'week');
+}
+function leaveReviewWorkspace(opts) {
+  opts = opts || {};
+  const back = _reviewOpenerEl;
+  const target = opts.toView || _reviewReturnView || 'today';
+  if (currentView() === 'review') switchView(target);
+  _reviewOpenerEl = null;
+  if (opts.focusOpener && back && typeof back.focus === 'function') {
+    try { back.focus(); } catch (e) { }
+  }
+}
+function syncWeekPlanSideHighlight() {
+  const sideWp = document.getElementById('sideWeekPlan');
+  if (sideWp) sideWp.classList.toggle('on', currentView() === 'today' && _weekPlanOpen);
+}
+function closeWeekPlanPanel() {
+  _weekPlanOpen = false;
+  _weekPlanStep = 'pick';
+  _weekPlanPicks = null;
+  const panel = document.getElementById('weekPlanPanel');
+  if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+  syncWeekPlanSideHighlight();
+  if (currentView() === 'today') try { renderTodayRocks(); } catch (e) { /* renderWeekPlanPanel 已收起 */ }
+}
 function renderViewGroup(name) {
   const get = VIEW_GROUP[name]; if (!get) return;
   _viewStale[name] = false;

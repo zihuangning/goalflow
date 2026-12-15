@@ -126,7 +126,7 @@ adoptChecks.forEach(([name, ok]) => ok ? L.ok('采纳行动 · ' + name) : L.bad
   stubs.__confirmRet = true;
   await ctx.clearAll();
   const cleared = [
-    ['重建空白默认项目', s.workflows.length === 1 && s.workflows[0].id === 'wf_new'],
+    ['清空后无默认项目（v8.96）', s.workflows.length === 0 && s.activeWorkflowId == null],
     ['大石头清空', s.meta.weekPlans['2026-W48'].rocks.length === 0],
     ['习惯打卡清空', Object.keys(s.meta.habitStreaks).length === 0],
     ['明晚预选清空', !s.meta.tomorrowMit],

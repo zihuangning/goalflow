@@ -159,14 +159,19 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
   const ctrl = {}, input = { focus() {}, select() {}, value: '乙方后续' }, add = {};
   const row = { querySelector: () => null, appendChild() {} };
   const button = { dataset: { mvact: 'n1', wf: 'b' }, closest: () => row };
-  const overlay = {
+  const ws = {
     querySelector: key => ctrl[key] || (ctrl[key] = {}),
     querySelectorAll: key => key === '[data-mvact]' ? [button] : key === 'textarea[data-k]' ? [{ dataset: { k: 'next' }, value: '通用行动' }] : [],
+    set innerHTML(html) {
+      assert.match(html, /项目乙 · 乙目标.*data-mvact="n1" data-wf="b"/);
+    },
   };
   const ctx = L.buildCtx(['captureFields', 'openReview'], {
     state: s, REVIEW_STORE: { month: 'monthReviews' }, PALETTE_UR: [],
+    currentView: () => 'review',
+    switchView: () => {},
     document: {
-      getElementById: () => overlay,
+      getElementById: id => (id === 'reviewWorkspace' ? ws : null),
       createElement: () => ({ querySelector: () => input, querySelectorAll: () => [add, {}], remove() {} }),
     },
     periodRange: () => ({ key: 'month', label: '本月' }),
@@ -178,11 +183,7 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
     workflowById: id => s.workflows.find(w => w.id === id),
     nodeInWorkflow: (wfId, id) => s.workflows.find(w => w.id === wfId)?.nodes.find(n => n.id === id),
     ensureScoreMeta() {}, saveMeta: () => true, renderReviewBanner() {}, showToast() {},
-    buildModalHtml: opts => {
-      assert.match(opts.body, /项目乙 · 乙目标.*data-mvact="n1" data-wf="b"/);
-      return '';
-    },
-    openModalMask: () => ({ overlay, close: () => {} }),
+    leaveReviewWorkspace: () => {},
   });
   ctx.openReview('month');
   button.onclick();

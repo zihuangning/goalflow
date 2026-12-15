@@ -98,9 +98,9 @@ test('周回顾写入失败仍保留草稿，取消时恢复焦点', async ({ pa
   if (testInfo.project.name === 'mobile') await page.locator('#btnDrawer').click();
   const opener = page.locator('#sideWeekReview');
   await opener.click();
-  const notes = page.locator('#weekReviewModal textarea[data-k]').first();
+  const notes = page.locator('#reviewWorkspace textarea[data-k]').first();
   await notes.evaluate(el => { el.value = '保留草稿'; });
-  await page.locator('#weekReviewModal textarea[data-k="next"]').evaluate(el => { el.value = '不可落盘的行动'; });
+  await page.locator('#reviewWorkspace textarea[data-k="next"]').evaluate(el => { el.value = '不可落盘的行动'; });
   const saved = await page.evaluate(() => JSON.stringify([state.meta.weekReviews, state.meta.pendingActions]));
   await rejectWrite(page, META);
   await page.locator('#wrSave').click();
@@ -160,7 +160,7 @@ test('重存旧回顾只替换能匹配上次保存的待确认行动', async ({
     if (!saveMeta()) throw Error('旧档夹具未保存');
     openWeekReview();
   });
-  await page.locator('#weekReviewModal textarea[data-k="next"]').evaluate(el => { el.value = '新调整'; });
+  await page.locator('#reviewWorkspace textarea[data-k="next"]').evaluate(el => { el.value = '新调整'; });
   await page.locator('#wrSave').click();
   const actions = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).pendingActions, META);
   expect(actions.map(a => a.id)).toEqual(expect.arrayContaining([
