@@ -39,7 +39,8 @@ const stubs = {
 };
 const ctx = L.buildCtx([
   'todayExecutionPoolFor', 'computeTree', 'pickRanked', 'isNodeParked', 'isNodeWaiting', 'isNodeBlocked',
-  'backfillAISchedule', 'resolveTimeConflicts',
+  'backfillAISchedule', 'resolveTimeConflicts', 'scheduleSpans', 'scheduledBlocks', 'firstScheduleSlot',
+  'activeWorkflows', 'wfStarted',
 ], stubs);
 
 const mkLeaf = (id, extra) => Object.assign({ id, parentId: 'root', text: id, scale: 'day', im: 3, estimateMinutes: 60 }, extra);

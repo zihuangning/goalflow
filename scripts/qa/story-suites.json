@@ -44,7 +44,21 @@
         "story-journey-export-import-backup.json",
         "story-journey-project-edit-save-close.json",
         "story-journey-project-edit-cancel-close.json",
-        "story-journey-delete-project-confirm-cancel.json"
+        "story-journey-delete-project-confirm-cancel.json",
+        "story-journey-week-plan-commit.json",
+        "story-journey-week-plan-empty.json",
+        "story-journey-review-week-open.json",
+        "story-journey-pull-forward-cancel.json"
+      ]
+    },
+    "rhythm": {
+      "description": "周计划 / 周回顾 / 提前完成保持原排期 / 今日页无横向溢出",
+      "stories": [
+        "story-journey-week-plan-commit.json",
+        "story-journey-week-plan-empty.json",
+        "story-journey-review-week-open.json",
+        "story-journey-pull-forward-cancel.json",
+        "story-journey-mobile-no-hscroll.json"
       ]
     },
     "ai": {

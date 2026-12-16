@@ -1,6 +1,8 @@
 # Playwright MCP 探索性测试（对话内点填截图）
 
-GoalFlow **默认门禁不跑**这层；与仓库内 `scripts/e2e/*.spec.cjs`（CI 可选 `GF_E2E=1`）互补：**MCP 适合「边聊边点」探索回归**，**spec 适合固定回归**。探索结论沉淀为 Story 见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。
+GoalFlow **默认门禁不跑**这层；与仓库内 `scripts/e2e/*.spec.cjs`（CI 可选 `GF_E2E=1`）互补：**MCP 适合「边聊边点」探索回归**，**spec 适合固定回归**。
+
+**可重复的自动填表 + 每步截图**请用 **Story Pack**（`goalflow-story-pack-run.ps1`），不是 MCP 单条 CLI——选型表见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。探索结论沉淀为 Story 仍走该文档流程。
 
 | 测什么 | 用什么 |
 |--------|--------|

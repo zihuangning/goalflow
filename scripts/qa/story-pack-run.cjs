@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const net = require('net');
 const { spawn, spawnSync } = require('child_process');
+const { shotMode } = require('../e2e/lib/story-pack-layout.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const PORT = +(process.env.GF_E2E_PORT || 4173);
@@ -16,6 +17,7 @@ const desktopOnly = process.argv.includes('--desktop-only');
 const mobileOnly = process.argv.includes('--mobile-only');
 const suiteArg = process.argv.find((x) => x.startsWith('--suite='));
 const storySuite = suiteArg ? suiteArg.slice('--suite='.length) : (process.env.GF_STORY_SUITE || '');
+const mode = shotMode(process.argv.find(x => x.startsWith('--shot-mode='))?.slice('--shot-mode='.length));
 
 function runId() {
   const a = process.argv.find((x) => x.startsWith('--run-id='));
@@ -61,6 +63,7 @@ function runPlaywright(packDir) {
     GF_BASE_URL: BASE,
     GF_STORY_PACK_ROOT: packDir,
     GF_STORY_CAPTURE: '1',
+    GF_STORY_SHOT_MODE: mode,
   };
   if (storySuite) env.GF_STORY_SUITE = storySuite;
   const args = [
@@ -70,7 +73,7 @@ function runPlaywright(packDir) {
   if (desktopOnly) args.push('--project=desktop');
   else if (mobileOnly) args.push('--project=mobile');
 
-  console.log('Playwright Story Pack…');
+  console.log('Playwright Story Pack · 截图模式:', mode);
   const r = spawnSync('npx', args, {
     cwd: path.join(ROOT, 'scripts/e2e'),
     env,
@@ -99,6 +102,7 @@ async function main() {
       startedAt: new Date().toISOString(),
       base: BASE,
       storySuite: storySuite || 'full',
+      shotMode: mode,
     }, null, 2),
     'utf8',
   );
@@ -107,16 +111,18 @@ async function main() {
   try {
     serverChild = await ensureServer();
     const ok = runPlaywright(packDir);
-    spawnSync(process.execPath, [
+    const report = spawnSync(process.execPath, [
       path.join(__dirname, 'generate-story-pack-report.cjs'),
       '--dir', packDir,
     ], { cwd: ROOT, stdio: 'inherit' });
-    spawnSync(process.execPath, [
+    const reconciliation = spawnSync(process.execPath, [
       path.join(__dirname, 'reconcile-stories.cjs'),
       '--dir', packDir,
     ], { cwd: ROOT, stdio: 'inherit' });
 
+    if (report.status !== 0 || reconciliation.status !== 0) throw new Error('Story Pack 报告生成或对账失败');
     const latest = path.join(ROOT, 'artifacts', 'story-pack', 'LATEST_RUN_ID.txt');
+    fs.mkdirSync(path.dirname(latest), { recursive: true });
     fs.writeFileSync(latest, id + '\n', 'utf8');
 
     console.log('\n========================================');
@@ -124,7 +130,7 @@ async function main() {
     console.log('浏览: 打开', path.join(packDir, 'index.html'));
     console.log('摘要:', path.join(packDir, 'REPORT.md'));
     console.log('========================================\n');
-    process.exit(ok ? 0 : 1);
+    process.exitCode = ok ? 0 : 1;
   } finally {
     if (serverChild && serverChild.pid) {
       try { process.kill(-serverChild.pid); } catch (e) { serverChild.kill(); }

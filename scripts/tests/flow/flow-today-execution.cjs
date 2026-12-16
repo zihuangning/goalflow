@@ -47,7 +47,8 @@ const stubs = {
 stubs.state.workflows[0].nodes = stubs.state.nodes;
 
 // nextFreeTimeToday 只走 stub（勿列入 buildCtx 提取，否则实函数会遮蔽 stub）
-const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'promoteNodeToToday', 'clarifyInbox', 'adoptPendingAction'], stubs);
+const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'promoteNodeToToday', 'clarifyInbox', 'adoptPendingAction',
+  'commitWorkflowChanges', 'nodeInWorkflow', 'commitNodeFields', 'parseEstimateMinutes', 'ensureRemindDefaults', 'remindAtFromTime'], stubs);
 const s = stubs.state;
 
 // ① Backlog 提到今天 → scale=day + 自动排 19:00 + planDate 清

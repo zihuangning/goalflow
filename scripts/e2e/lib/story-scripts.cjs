@@ -128,6 +128,71 @@ function storyScriptMap() {
       /* 仅验证函数存在，不写入 */
       if (typeof importBackupText !== 'function') throw new Error('importBackupText missing');
     },
+    openWeekPlanPanel() {
+      if (typeof openWeekPlan !== 'function') throw new Error('openWeekPlan missing');
+      openWeekPlan();
+    },
+    openWeekReviewPage() {
+      if (typeof openWeekReview !== 'function') throw new Error('openWeekReview missing');
+      openWeekReview();
+    },
+    assertWeekPlanCommitted() {
+      const plan = (state.meta.weekPlans || {})[weekKey()];
+      if (!plan || !(plan.rocks || []).length) throw new Error('week plan rocks empty');
+    },
+    armPullForwardPrompt() {
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      const hm = (mins) => pad(Math.floor(mins / 60) % 24) + ':' + pad(mins % 60);
+      ensureScoreMeta();
+      // 每日窗口分钟数上限 720。12:00 起正好盖到午夜，晚上仍有空档可前移。
+      const wide = { wins: [{ start: '12:00', mins: 720 }] };
+      state.meta.capacity = Object.assign({}, state.meta.capacity, { wfA: wide, wfB: wide });
+      const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+      const winStart = 12 * 60;
+      const winEnd = winStart + 720;
+      const dur = 15;
+      const floor = nowM + 5;
+      if (floor > winEnd - dur) throw new Error('已过可排窗口');
+      let start = Math.max(winStart, nowM - dur + 10);
+      if (start > winEnd - dur - 30) throw new Error('剩余窗口放不下前移');
+      const laterMin = Math.max(start + 30, floor + dur + 10);
+      if (laterMin >= winEnd) throw new Error('后续任务超出窗口');
+      const wf = (state.workflows || []).find((w) => w.id === 'wfA');
+      const wfB = (state.workflows || []).find((w) => w.id === 'wfB');
+      const t09 = wf && (wf.nodes || []).find((n) => n.id === 't09');
+      const t11 = wf && (wf.nodes || []).find((n) => n.id === 't11');
+      const t14 = wf && (wf.nodes || []).find((n) => n.id === 't14');
+      const b0930 = wfB && (wfB.nodes || []).find((n) => n.id === 'b0930');
+      if (!t09 || !t11) throw new Error('fixture nodes missing');
+      [t14, b0930].forEach((n) => {
+        if (!n) return;
+        n.time = '08:30';
+        n.timeDk = dateKey();
+        n.done = false;
+        n.estimateMinutes = dur;
+        delete n.timeLockDk;
+      });
+      const snap = hm(start);
+      t09.time = snap;
+      t09.timeDk = dateKey();
+      t09.done = true;
+      t09.estimateMinutes = dur;
+      delete t09.timeLockDk;
+      t11.time = hm(laterMin);
+      t11.timeDk = dateKey();
+      t11.done = false;
+      t11.estimateMinutes = dur;
+      t11.planDate = '';
+      delete t11.timeLockDk;
+      if (typeof offerPullForwardAfterEarlyFinish !== 'function') throw new Error('offerPullForward missing');
+      offerPullForwardAfterEarlyFinish('wfA', 't09', snap, dur);
+    },
+    assertNoPageHScroll() {
+      const doc = document.documentElement;
+      if (doc.scrollWidth - doc.clientWidth > 2) {
+        throw new Error('横向溢出 ' + doc.scrollWidth + '>' + doc.clientWidth);
+      }
+    },
   };
 }
 
@@ -243,10 +308,75 @@ async function runStoryScript(page, name) {
         scrubStaleTodayTimes(state.nodes, dateKey());
         afterChange();
       },
-      rejectBadImportDryRun() {
-        if (typeof importBackupText !== 'function') throw new Error('importBackupText missing');
-      },
-    };
+    rejectBadImportDryRun() {
+      if (typeof importBackupText !== 'function') throw new Error('importBackupText missing');
+    },
+    openWeekPlanPanel() {
+      if (typeof openWeekPlan !== 'function') throw new Error('openWeekPlan missing');
+      openWeekPlan();
+    },
+    openWeekReviewPage() {
+      if (typeof openWeekReview !== 'function') throw new Error('openWeekReview missing');
+      openWeekReview();
+    },
+    assertWeekPlanCommitted() {
+      const plan = (state.meta.weekPlans || {})[weekKey()];
+      if (!plan || !(plan.rocks || []).length) throw new Error('week plan rocks empty');
+    },
+    armPullForwardPrompt() {
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      const hm = (mins) => pad(Math.floor(mins / 60) % 24) + ':' + pad(mins % 60);
+      ensureScoreMeta();
+      // 每日窗口分钟数上限 720。12:00 起正好盖到午夜，晚上仍有空档可前移。
+      const wide = { wins: [{ start: '12:00', mins: 720 }] };
+      state.meta.capacity = Object.assign({}, state.meta.capacity, { wfA: wide, wfB: wide });
+      const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+      const winStart = 12 * 60;
+      const winEnd = winStart + 720;
+      const dur = 15;
+      const floor = nowM + 5;
+      if (floor > winEnd - dur) throw new Error('已过可排窗口');
+      let start = Math.max(winStart, nowM - dur + 10);
+      if (start > winEnd - dur - 30) throw new Error('剩余窗口放不下前移');
+      const laterMin = Math.max(start + 30, floor + dur + 10);
+      if (laterMin >= winEnd) throw new Error('后续任务超出窗口');
+      const wf = (state.workflows || []).find((w) => w.id === 'wfA');
+      const wfB = (state.workflows || []).find((w) => w.id === 'wfB');
+      const t09 = wf && (wf.nodes || []).find((n) => n.id === 't09');
+      const t11 = wf && (wf.nodes || []).find((n) => n.id === 't11');
+      const t14 = wf && (wf.nodes || []).find((n) => n.id === 't14');
+      const b0930 = wfB && (wfB.nodes || []).find((n) => n.id === 'b0930');
+      if (!t09 || !t11) throw new Error('fixture nodes missing');
+      [t14, b0930].forEach((n) => {
+        if (!n) return;
+        n.time = '08:30';
+        n.timeDk = dateKey();
+        n.done = false;
+        n.estimateMinutes = dur;
+        delete n.timeLockDk;
+      });
+      const snap = hm(start);
+      t09.time = snap;
+      t09.timeDk = dateKey();
+      t09.done = true;
+      t09.estimateMinutes = dur;
+      delete t09.timeLockDk;
+      t11.time = hm(laterMin);
+      t11.timeDk = dateKey();
+      t11.done = false;
+      t11.estimateMinutes = dur;
+      t11.planDate = '';
+      delete t11.timeLockDk;
+      if (typeof offerPullForwardAfterEarlyFinish !== 'function') throw new Error('offerPullForward missing');
+      offerPullForwardAfterEarlyFinish('wfA', 't09', snap, dur);
+    },
+    assertNoPageHScroll() {
+      const doc = document.documentElement;
+      if (doc.scrollWidth - doc.clientWidth > 2) {
+        throw new Error('横向溢出 ' + doc.scrollWidth + '>' + doc.clientWidth);
+      }
+    },
+  };
     if (!map[hook]) throw new Error('unknown story script: ' + hook);
     map[hook]();
   }, name);

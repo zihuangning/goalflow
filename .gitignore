@@ -15,6 +15,7 @@ artifacts/goalflow-qa/
 
 # Story Pack 一键 E2E（scripts/goalflow-story-pack-run.ps1）
 artifacts/story-pack/
+artifacts/fullstack-test/
 
 # Kubai Icons Skill（本机 `git clone` 可选；勿作 submodule 入库，避免 ocr/快照工具报错）
 .cursor/skills/kubai-icons/

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-mobile-no-hscroll",
+  "title": "今日页无整页横向滚动",
+  "matrixIds": ["T-01"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "页面宽度不超出视口",
+      "action": { "type": "script", "name": "assertNoPageHScroll" }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "flow-story-pack-shots",
+  "title": "Story 截图复用与报告对账",
+  "flowSuite": "scripts/tests/flow/flow-story-pack-shots.cjs",
+  "steps": [
+    { "action": "依次执行画面变化、画面未变和断言失败步骤", "expect": "精简模式只存连续不同的帧，完整模式每步两张，仅失败模式只存失败现场" },
+    { "action": "按 manifest 生成报告", "expect": "保持实际操作顺序，复用图可追溯至所有步骤，节点实际值可见" }
+  ]
+}

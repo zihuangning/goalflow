@@ -5,6 +5,17 @@
  * 加载顺序：放在 main.css 的 @import 链最后，确保覆盖桌面规则。
  */
 
+@media (max-width: 900px) {
+  .thub-leaf:has([data-hub-time]) {
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+    gap:8px; align-items:center; font-size:14px;
+  }
+  .thub-leaf:has([data-hub-time]) .thub-leaf-t { grid-row:1; grid-column:1/-1; }
+  .thub-leaf [data-hub-time] { grid-column:3; min-height:42px; }
+  .thub-wf-hd > div { min-width:0; overflow-wrap:anywhere; }
+  .gf-time-lock, #sttTime { font-size:16px; }
+}
+
 /* ============================================================
    1. 触屏基线（不论宽度，只要是触屏设备就生效）
    ============================================================ */

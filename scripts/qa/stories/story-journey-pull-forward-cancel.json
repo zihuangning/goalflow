@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-pull-forward-cancel",
+  "title": "提前完成询问前移 · 保持原排期",
+  "matrixIds": [],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "制造提前完成并弹出确认",
+      "action": { "type": "script", "name": "armPullForwardPrompt" },
+      "waitFor": { "selector": "#smartModal.show #cfmCancel", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "选择保持原排期",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmCancel" } },
+      "settleMs": 300,
+      "expect": { "selectorHidden": ["smartModal"] }
+    }
+  ]
+}

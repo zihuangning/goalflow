@@ -14,16 +14,19 @@ const features = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/featur
 console.log('== v8.8 核查 ==');
 
 // ① 提到今天 + 自动排时间 + 撤回
-L.assertFnContains('空闲排程在所有活跃项目中查占用', 'nextFreeTimeToday', 'activeWorkflows()');
-L.assertFnContains('查看排期只补缺，不移动已有计划', 'todaySchedulePoolAll', 'preserveExisting: true');
+L.assertFnContains('单项排期读取共享占用', 'nextFreeTimeToday', 'scheduledBlocks(dayDk');
+L.assertFnContains('空闲排程在所有活跃项目中查占用', 'scheduledBlocks', 'activeWorkflows()');
+L.assertFnContains('查看排期默认不补排', 'todaySchedulePoolAll', 'if (opts.skipPack === false)');
 L.assertFnContains('时间流读取实际排期顺序', 'todayTimelineStreamEntries', 'return todayMergedScheduleEntries(pool);');
-L.assertFnContains('nextFreeTimeToday 用项目窗口', 'nextFreeTimeToday', 'wfTimeWindows(wfId)');
-L.assertFnContains('nextFreeTimeToday 块间 10 分钟缓冲', 'nextFreeTimeToday', 'be + 10');
-L.assertFnContains('nextFreeTimeToday 不排过去时间', 'nextFreeTimeToday', 'Math.max(ws, nowM)');
-L.assertFnContains('promoteNodeToToday 自动分配时间', 'promoteNodeToToday', 'nextFreeTimeToday(state.activeWorkflowId');
+L.assertFnContains('按目标日选项目窗口', 'scheduleSpans', 'wfTimeWindows(wfId, dayDk)');
+L.assertFnContains('任务前留 10 分钟缓冲', 'firstScheduleSlot', 'dur + 10');
+L.assertFnContains('任务后留 10 分钟缓冲', 'firstScheduleSlot', 'be + 10');
+L.assertFnContains('不排过去时间', 'firstScheduleSlot', 'Math.max(ws, nowM)');
+L.assertFnContains('promoteNodeToToday 自动分配时间', 'promoteNodeToToday', 'nextFreeTimeToday(wfId, estimate)');
 L.assertFnContains('promoteNodeToToday 字段快照', 'promoteNodeToToday', 'const snap = {');
 L.assertFnContains('promoteNodeToToday 撤回 toast', 'promoteNodeToToday', 'showUndoToast(');
-L.assertFnContains('promoteNodeToToday 撤回恢复快照', 'promoteNodeToToday', 'Object.assign(n, snap)');
+L.assertFnContains('promoteNodeToToday 拒写回滚', 'promoteNodeToToday', 'if (!commitWorkflowChanges(rollback)) return false');
+L.assertFnContains('promoteNodeToToday 撤回只恢复变更字段', 'promoteNodeToToday', 'commitNodeFields(wfId, id, Object.fromEntries(changed.map(key => [key, snap[key]])), n)');
 L.assertFnContains('promoteNodeToToday 窗口满提示', 'promoteNodeToToday', '今日窗口已满，未自动排时间');
 L.assertFnContains('clarifyInbox 备选也自动排时间', 'clarifyInbox', 'nextFreeTimeToday(targetWf');
 L.assertFnContains('clarifyInbox 撤回恢复原条目', 'clarifyInbox', 'rollbackItem()');

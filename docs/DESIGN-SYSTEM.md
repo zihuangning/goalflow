@@ -12,7 +12,7 @@
 - 两个独立维度：`<html data-theme="linear" data-mode="dark">`，存储键 `goalflow.theme` + `goalflow.mode`
 - CSS：`:root` = 结构 token + `linear` dark；`[data-theme="x"]` 覆盖各主题 dark；`[data-theme="x"][data-mode="light"]` 覆盖各主题 light
 - JS：`gf-tokens.js` 的 `THEMES[t].dark/.light`；桑基/导出/条形一律走 `PALETTE_UR` / `COLORS`，禁止硬编码 hex
-- 切换：顶栏 `#themeSelect` / `#modeToggle`；资源 `?v=` **六处**同步 bump（css + 五 script）
+- 切换：顶栏 `#themeSelect` / `#modeToggle`；资源 `?v=` 同步升级（CSS 与 `scripts/app-scripts.cjs` 清单中的全部脚本）
 - light：gold 调深保对比；走查 SVG/导出是否仍写死深底金线
 
 ## 布局（三视图 · 非英雄卡）

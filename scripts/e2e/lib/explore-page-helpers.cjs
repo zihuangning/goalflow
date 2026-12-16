@@ -67,10 +67,9 @@ async function exitTodayHubIfOpen(page) {
   }).catch(() => {});
 }
 
-/** 步间轻量清理：不关仪式/项目/设置弹窗，避免多步旅程被误关 */
+/** 步间轻量清理：仅关 toast，不点页面「知道了」（会误关 smartModal 主按钮 / 旅程条） */
 async function dismissLightUi(page) {
   await page.locator('#toast .toast-close').click({ timeout: 400 }).catch(() => {});
-  await page.getByRole('button', { name: '知道了' }).click({ timeout: 400 }).catch(() => {});
 }
 
 async function dismissBlockingUi(page) {
@@ -106,11 +105,11 @@ async function hardRecoverToRoute(page, base, hash) {
   await dismissBlockingUi(page);
 }
 
-async function prepareView(page, base, hash) {
+async function prepareView(page, base, hash, { openDrawer = true } = {}) {
   page.setDefaultTimeout(Math.min(STEP_MS, 20000));
   page.setDefaultNavigationTimeout(28000);
   await hardRecoverToRoute(page, base, hash);
-  if ((await page.viewportSize()?.width || 1280) <= 500) {
+  if (openDrawer && (page.viewportSize()?.width || 1280) <= 500) {
     const drawer = page.locator('#btnDrawer');
     if (await drawer.isVisible().catch(() => false)) {
       await drawer.click({ timeout: 3000 }).catch(() => {});
@@ -146,7 +145,7 @@ function resolveLocator(page, item) {
 
 async function takeStepScreenshot(page, absPath) {
   const full = process.env.GF_EXPLORE_FULL_PAGE === '1';
-  await page.screenshot({ path: absPath, fullPage: full, timeout: 15000 });
+  return page.screenshot({ path: absPath, fullPage: full, timeout: 15000 });
 }
 
 module.exports = {

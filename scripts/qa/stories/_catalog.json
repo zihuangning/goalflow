@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "description": "UI Story 全量目录 docs/qa/STORY-CATALOG.md",
-  "targetStoryCount": 72,
+  "targetStoryCount": 77,
   "runnableStoryFiles": [
     "story-journey-attention-full.json",
     "story-journey-attention-inbox-seeded.json",
@@ -74,7 +74,12 @@
     "story-t04-hub-top-back-exec.json",
     "story-t10-plan-mtab.json",
     "story-t11-hub-merged-schedule.json",
-    "story-t11-hub-thub-filter-exit.json"
+    "story-t11-hub-thub-filter-exit.json",
+    "story-journey-week-plan-commit.json",
+    "story-journey-week-plan-empty.json",
+    "story-journey-review-week-open.json",
+    "story-journey-pull-forward-cancel.json",
+    "story-journey-mobile-no-hscroll.json"
   ],
   "storyFiles": [
     "story-journey-attention-full.json",
@@ -148,13 +153,19 @@
     "story-t04-hub-top-back-exec.json",
     "story-t10-plan-mtab.json",
     "story-t11-hub-merged-schedule.json",
-    "story-t11-hub-thub-filter-exit.json"
+    "story-t11-hub-thub-filter-exit.json",
+    "story-journey-week-plan-commit.json",
+    "story-journey-week-plan-empty.json",
+    "story-journey-review-week-open.json",
+    "story-journey-pull-forward-cancel.json",
+    "story-journey-mobile-no-hscroll.json"
   ],
   "backlogIds": [],
   "matrixCoverage": {
     "T-01": [
       "story-t01-today-shell",
-      "story-nav-five-views"
+      "story-nav-five-views",
+      "story-journey-mobile-no-hscroll"
     ],
     "T-02": [
       "story-t02-wf-filter"

@@ -23,7 +23,7 @@ L.assertContains('仍藏次级 zone', 'body.simple-mode #zoneStatus', featCss);
 // 项目设置：去掉小时双轨
 L.assertFnNotContains('项目设置无工作日小时输入', 'openWorkflowMetaModal', 'wfmWorkdayHours');
 L.assertFnNotContains('项目设置无周末小时输入', 'openWorkflowMetaModal', 'wfmWeekendHours');
-L.assertFnContains('项目预算由 wins 派生', 'openWorkflowMetaModal', 'winsTotalHours(wins)');
+L.assertFnContains('项目预算由 wins 派生', 'stageWorkflowSettings', 'winsTotalHours(wins)');
 L.assertFnContains('模板不再填小时字段', 'openWorkflowMetaModal', "setForce('#wfmShare'");
 
 // 工程文档：六处 ?v= + 五 script

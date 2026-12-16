@@ -1,47 +1,160 @@
-# UI 自动化工作流（Playwright + Story，无 Midscene）
+# UI 自动化工作流（Playwright + Story）
 
-对标「AI 测试平台 + Playwright + 视觉 Agent」思路，GoalFlow **不引入 Midscene.js**（无验证码/纯 DOM SPA），用 **声明式 Story + 探针 + Playwright 执行** 完成「探索 → 试跑 → 沉淀 → 套件回归」。
+对标「AI 测试平台 + Playwright + 视觉 Agent」思路，GoalFlow **不引入 Midscene.js**（纯 DOM SPA），用 **声明式 Story（click / fill）+ 探针 + Playwright** 做可重复的「探索 → 试跑 → 沉淀 → 套件回归」。
 
-| 文章环节 | GoalFlow 做法 |
-|----------|----------------|
-| 配置 Base URL | `node scripts/e2e/serve-once.cjs` → `http://127.0.0.1:4173`；`GF_BASE_URL` |
-| 注入登录态 / Token | `localStorage` 预设：`scripts/e2e/fixtures/storage-presets/`；Story `boot` 含 `llm-stub` 或 `storage-preset:<id>` |
-| 有功能用例 → 自动化 | `TEST-CASES.md` 审过 → `scaffold-story.cjs` 从 **brief JSON** 生成 Story 骨架 → 人收紧 locator → 加入 `_catalog.json` |
-| 无用例 → AI 探索 | Cursor **Playwright MCP**：`browser_snapshot` → 点填 → 截图；结论写入 `scripts/qa/explore-briefs/*.brief.json` + 会话记 `2026-12-11-explore-session.md` 模板，再走 `scaffold-story.cjs`（见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)） |
-| **外站**一句话流程（非 goalflow URL） | **Skyvern** Task/Workflow + UI 执行记录；本仓 `scripts/qa/skyvern/smoke-api.cjs`（见 [`skyvern-external-flows.md`](./skyvern-external-flows.md)） |
-| 试跑 + 调试 | `goalflow-story-pack-run.ps1 -Suite smoke`；红步看 `artifacts/story-pack/<runId>/REPORT.md` 与 `EXPECT-ACTUAL.json` |
-| 沉淀 + 批量回归 | `scripts/qa/story-suites.json`：`smoke` / `fill-enrich` / `ai` / `pomo`；全量省略套件或 `full` |
-| AI 生成 Playwright 入库 | **不做默认路径**；易与 `wfId+nodeId`、版本 `?v=` 漂移；优先 Story JSON + unit/flow/verify |
+**发版矩阵与知行仓迁移对照**：见 [`qa-pipeline.md`](./qa-pipeline.md)。  
+**对话内点填截图（MCP）**：见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)。
 
-## 快速命令
+---
+
+## 选型：我要「自动填表 + 截图」用哪条？
+
+| 你要什么 | 用什么 | 一条命令（PowerShell，仓库根） |
+|----------|--------|--------------------------------|
+| **可重复用户旅程**：逐步 `click` / `fill` / `setTime`，中文连续截图 + 探针断言 | **Story Pack**（首选） | `.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke` |
+| 同上，只跑「要打字改数据」的子集 | Story Pack + `fill-enrich` 套件 | `node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich` |
+| 同上，并入发版 QA 报告 | QA 流水线嵌 Story Pack | `.\scripts\goalflow-qa-run.ps1 -StoryPackDesktopOnly -StoryPackSuite smoke` |
+| **边聊边点**、临时摸底、给人看一屏 | **Playwright MCP**（无固定单条 CLI） | 先 `node scripts/e2e/serve-once.cjs`，对话里让 Agent 用 MCP `browser_snapshot` → `fill` → `browser_take_screenshot` |
+| **五视图只读**：枚举按钮/输入框 + 每 hash 一张全页图（**不会**自动填表乱点） | `playwright.explore.config.cjs` | 见下文 [§ 探索 Playwright（非 Story Pack）](#探索-playwright非-story-pack) |
+| **调试 Story 路径**：逐步 a11y/DOM 落盘（截图可选） | `playwright.story-explore.config.cjs` | 见下文 § 探索 Playwright |
+| **固定双视口回归**（`*.spec.cjs` 断言，非 Story JSON） | 第 5 层 E2E | `$env:GF_E2E='1'; node scripts/e2e/run.cjs` 或 `.\scripts\goalflow-qa-run.ps1 -E2e` |
+| **外站**填表下单 | Skyvern | [`skyvern-external-flows.md`](./skyvern-external-flows.md) |
+| **后端 + 前端 + 云同步 HTTP 日志 + Story 填表截图** | 全栈联调 | [`fullstack-test.md`](./fullstack-test.md) → `.\scripts\goalflow-fullstack-test.ps1` |
+
+**共同前置（本仓 SPA）**：不要用裸 `file://`。先起静态服：
 
 ```powershell
-# 套件回归（比全量 51 条快）
-.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke
-
-# 填入类旅程子集
-node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
-
-# 从 brief 生成 Story 文件
-node scripts/qa/scaffold-story.cjs --brief scripts/qa/templates/story-brief.example.json --write
-
-# 校验 catalog + 套件引用
-node scripts/qa/validate-stories.cjs
+node scripts/e2e/serve-once.cjs
+# 默认 http://127.0.0.1:4173/index.html
+# 探索时建议带与 index 一致的 ?nocache=<当前?v=> 或硬刷新，避免旧脚本
 ```
 
-## Story `boot` 与存储预设
+---
+
+## Story Pack：自动填表 + 截图（主路径）
+
+Story 定义在 `scripts/qa/stories/*.json`：`steps[].action.type` 含 `click` `fill` `setTime` `press` `script` 等；断言用 `expect.probe`（见 `story-probes.cjs`）。与 Node `flow-*.cjs` 的 `scripts/qa/scenarios/*.json` **不是同一套**。
+
+### 常用命令
+
+```powershell
+# 套件 smoke（条数见 scripts/qa/story-suites.json，比跑全 catalog 快）
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke
+
+# 填入 / 改数据类旅程
+node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
+
+# 全量 catalog（desktop + mobile，耗时长）
+.\scripts\goalflow-story-pack-run.ps1
+
+# 其它套件：ai / pomo / full（环境变量 GF_STORY_SUITE 或 --suite=）
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite ai
+
+# 日常回归：只在失败时拍现场；逐帧排查：每步前后都留图
+.\scripts\goalflow-story-pack-run.ps1 -Suite smoke -ShotMode failures
+.\scripts\goalflow-story-pack-run.ps1 -MobileOnly -Suite pomo -ShotMode full
+```
+
+截图模式也可用 `--shot-mode=compact|failures|full` 或 `GF_STORY_SHOT_MODE`。默认 `compact` 仍实拍操作前后，只在同一视口、同一旅程内复用连续字节相同的 PNG。输入框、抽屉或滚动位置变了就保留新图。`failures` 跳过成功步骤的拍摄，适合减少运行开销。所有模式都执行相同的 DOM、探针和存储断言，截图不决定业务是否通过；截图异常单列并使本轮返回非零。
+
+例如「晚总结 · 未完成改期」：打开晚总结 → 点改期 → 输入新期限「下周」 → 确认改期。看最后一步 `wfA / t09` 的 `deadline` 实际值是否符合预期；通用探针没有变化不等于改期失败。报告中的「已执行（无结果断言）」表示只完成操作，建议给关键提交补 `expect`。
+
+### 产物（看图用 `index.html`）
+
+目录：`artifacts/story-pack/<runId>/`（`LATEST_RUN_ID.txt` 指向最近一次）
+
+| 路径 | 含义 |
+|------|------|
+| `index.html` | 优先列失败，按执行顺序看中文步骤、前后画面和验证详情；复用处可点开原图 |
+| `REPORT.md` / `EXPECT-ACTUAL.json` | 失败原因、期望 vs 实际 |
+| `shots/*.png` | 如 `移动端_019_晚总结-未完成改期_第04步_确认改期_000123_操作后.png` |
+| `SHOTS-INDEX.json` | 按图片序号索引；`references` 保留该图对应的所有步骤、阶段和时间 |
+| `METRICS-SUMMARY.json` | 实存图数、复用次数、各视口失败步数与截图异常数 |
+
+嵌入 QA 流水线时根目录为 `artifacts/goalflow-qa/<runId>/story-pack/`。
+
+### 从用例到 Story
+
+```powershell
+node scripts/qa/scaffold-story.cjs --brief scripts/qa/templates/story-brief.example.json --write
+node scripts/qa/validate-stories.cjs
+# 新文件须手动加入 scripts/qa/stories/_catalog.json → runnableStoryFiles
+```
+
+探索会话 → brief：`scripts/qa/explore-briefs/`（模板见同目录 `2026-12-11-explore-session.md`）。
+
+### Story `boot` 与 localStorage 预设
 
 | boot | 含义 |
 |------|------|
-| `e2e-quiet` | 关晨晚仪式弹窗 + onboarded |
-| `schedule-fixture` / `rank-repack-fixture` | 专用排程/顺位夹具 |
-| `llm-stub` | 注入 `gf_llm_key` / `gf_llm_model` 占位（不调用真实 API） |
-| `storage-preset:<id>` | 读取 `fixtures/storage-presets/<id>.json` 写入 localStorage |
+| `e2e-quiet` | 关晨晚仪式 / onboarded |
+| `schedule-fixture` / `rank-repack-fixture` | 排程夹具 |
+| `llm-stub` | 占位 Key/模型，不调真实 API |
+| `storage-preset:<id>` | `scripts/e2e/fixtures/storage-presets/<id>.json` |
 
-新增预设：复制 `llm-stub.json` 改 `localStorage` 键值（勿把真实 Key 写入仓库）。
+字段与增补清单：[`scripts/qa/stories/README.md`](../../scripts/qa/stories/README.md)。
 
-## 与 QA 流水线
+### 手动分步（等同 pack 内核，自定输出目录）
 
-发版可选：`.\scripts\goalflow-qa-run.ps1 -StoryPackDesktopOnly -StoryPackSuite smoke`（见 [`qa-pipeline.md`](./qa-pipeline.md)）。
+```powershell
+node scripts/e2e/serve-once.cjs
+$env:GF_STORY_PACK_ROOT='E:\selfwork\goalflow\artifacts\story-pack\manual'
+$env:GF_STORY_CAPTURE='1'
+cd scripts/e2e
+$env:GF_BASE_URL='http://127.0.0.1:4173'
+npx playwright test --config playwright.story-explore.config.cjs --project=desktop
+node ../../qa/generate-story-pack-report.cjs --dir $env:GF_STORY_PACK_ROOT
+```
 
-**明确不做**：Midscene 视觉点击、无审阅的 LLM 直写 `.spec.cjs` 入主门禁。
+---
+
+## 探索 Playwright（非 Story Pack）
+
+与 **Story Pack 一键报告** 不同：下列配置偏 **摸底 / DOM 归档**，不等价于发版硬门禁。
+
+### 五视图控件清单 + 每视图截图（不自动填表）
+
+```powershell
+node scripts/e2e/serve-once.cjs
+cd scripts/e2e
+$env:GF_BASE_URL='http://127.0.0.1:4173'
+npx playwright test --config playwright.explore.config.cjs --project=desktop
+```
+
+产出：`scripts/e2e/artifacts/explore-interactives/desktop|mobile/*.png`、`inventory.json`。
+
+### Story 路径 + 逐步 DOM（AI 审阅用 `--ai-dom`）
+
+```powershell
+node scripts/e2e/serve-once.cjs
+cd scripts/e2e
+$env:GF_BASE_URL='http://127.0.0.1:4173'
+npx playwright test --config playwright.story-explore.config.cjs --project=desktop
+node tools/analyze-explore.cjs --dir artifacts/story-explore/desktop --ai-dom
+```
+
+移动视口：同上命令 `--project=mobile`。
+
+### MCP 探索五视图
+
+无仓库「一条命令」；在 Cursor 中对 Agent 说明目标 URL（`#/today` … `#/ai`）。工具链见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md) §3。
+
+---
+
+## 与 QA 流水线、逻辑测试的分工
+
+| 层 | 命令 | 是否填表+截图 |
+|----|------|----------------|
+| 日常门禁 | `node scripts/tests/run.cjs --with-checks` | 否（Node 逻辑 + verify/smoke） |
+| 发版一键 + 矩阵 | `.\scripts\goalflow-qa-run.ps1` | 可选 `-E2e`；可选 `-StoryPackDesktopOnly [-StoryPackSuite smoke] [-StoryPackStrict]` |
+| UI 旅程报告 | `goalflow-story-pack-run.ps1` | **是** |
+
+读报告：`artifacts/goalflow-qa/<runId>/qa-report.md`。
+
+---
+
+## 明确不做（默认路径）
+
+- **Midscene** 视觉点击、无审阅的 LLM 直写 `.spec.cjs` 入主门禁  
+- **Patrol / 真机 AI 目录**（知行仓 Flutter 栈，未迁入）  
+- **Go `cmd/apitest` YAML**（未编入本仓；API 测 `server` 侧 `go test` + `curl`，见 [`goalflow-api.md`](./goalflow-api.md)）

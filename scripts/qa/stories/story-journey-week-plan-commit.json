@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-week-plan-commit",
+  "title": "周计划勾选重点并承诺",
+  "matrixIds": [],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "3",
+      "intent": "打开周计划区",
+      "action": { "type": "click", "locator": { "css": "#sideWeekPlan" } },
+      "waitFor": { "selector": "#weekPlanPanel:not([hidden]) #wpSave", "timeout": 15000 }
+    },
+    {
+      "id": "4",
+      "intent": "勾选第一件候选",
+      "action": { "type": "click", "locator": { "css": "#weekPlanPanel input[data-rock]" } }
+    },
+    {
+      "id": "5",
+      "intent": "进入承诺卡",
+      "action": { "type": "click", "locator": { "css": "#weekPlanPanel #wpSave" } },
+      "waitFor": { "selector": "#weekPlanPanel #ccCommit", "timeout": 15000 }
+    },
+    {
+      "id": "6",
+      "intent": "确认我承诺",
+      "action": { "type": "click", "locator": { "css": "#ccCommit" } },
+      "settleMs": 400
+    },
+    {
+      "id": "7",
+      "intent": "本周重点已写入 meta",
+      "action": { "type": "script", "name": "assertWeekPlanCommitted" }
+    }
+  ]
+}

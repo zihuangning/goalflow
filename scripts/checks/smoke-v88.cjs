@@ -22,7 +22,9 @@ const stubs = {
   dateKey: () => '2026-11-25',
   ensureEstimate: n => { if (!n.estimateMinutes) n.estimateMinutes = 30; },
   recomputeSchedule: () => {},
-  save: () => {}, saveMeta: () => {}, afterChange: () => {}, syncTreeToInput: () => {},
+  save: () => true, saveMeta: () => true, afterChange: () => {}, syncTreeToInput: () => {},
+  reconcileTodayWfFilter: () => {},
+  dismissModalMask: () => {},
   showToast: () => {},
   sysNotify: () => false,
   newWorkflowId: () => 'wf_new',
@@ -77,6 +79,9 @@ const stubs = {
 
 const ctx = L.buildCtx([
   'activeWorkflows', 'wfStarted', 'weekKey',
+  'captureFields', 'captureNodeRefs', 'stageWorkflowRemoval',
+  'commitWorkflowChanges', 'scheduledBlocks', 'scheduleFloor', 'scheduleSpans', 'firstScheduleSlot',
+  'nodeInWorkflow', 'commitNodeFields', 'parseEstimateMinutes', 'ensureRemindDefaults', 'remindAtFromTime',
   'nextFreeTimeToday', 'promoteNodeToToday', 'purgeWorkflowRefs', 'deleteWorkflow',
 ], stubs);
 

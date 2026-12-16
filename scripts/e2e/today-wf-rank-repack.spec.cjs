@@ -69,6 +69,7 @@ async function clickRankUp(page, wfId) {
 
 test.describe('今日项目顺位 confirm', () => {
   test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 16, 8, 0));
     page.on('pageerror', (err) => { console.error('[pageerror]', err.message); });
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
     await installE2eStorageQuiet(page);
@@ -109,15 +110,73 @@ test.describe('今日项目顺位 confirm', () => {
     await expect(modal).toHaveCount(0);
 
     await expect(page.locator('[data-peach-wf="wfB"] .peach-proj-rank')).toContainText('#1');
-    await expect.poll(() => nodeTime(page, 'wfB', 'b1')).not.toBe('11:00');
-    await expect.poll(() => nodeTime(page, 'wfA', 'a1')).not.toBe('09:00');
-    await expect.poll(() => nodeTime(page, 'wfB', 'b1')).not.toBe('');
-    await expect.poll(() => nodeTime(page, 'wfA', 'a1')).not.toBe('');
+    await expect.poll(() => nodeTime(page, 'wfB', 'b1')).toBe('08:05');
+    await expect.poll(() => nodeTime(page, 'wfA', 'a1')).toBe('09:15');
     await expect.poll(() => page.evaluate(() => {
       try {
         const meta = JSON.parse(localStorage.getItem('goalfocus.meta.v1') || '{}');
         return (meta.prefs && meta.prefs.todayWfOrder && meta.prefs.todayWfOrder[0]) || '';
       } catch (e) { return ''; }
     })).toBe('wfB');
+  });
+
+  test('只剩一项空闲时重排不抹掉另一项原时刻和提醒', async ({ page }) => {
+    await waitAppBoot(page);
+    expect(await page.evaluate(async () => {
+      const times = () => state.workflows.map(w => [w.nodes[1].time, w.nodes[1].remindAt]);
+      const before = times();
+      const result = await applyWorkflowTodayOrderMove('wfB', -1, { repack: true, nowMin: 18 * 60 + 30 });
+      return [result.moved, result.repacked, JSON.stringify(times()) === JSON.stringify(before)];
+    })).toEqual([true, false, true]);
+    await expect.poll(() => nodeTime(page, 'wfA', 'a1')).toBe('09:00');
+    await expect.poll(() => nodeTime(page, 'wfB', 'b1')).toBe('11:00');
+  });
+
+  test('汇总锁定 → 预览取消 → 确认 → 刷新保留，窄屏无横向溢出', async ({ page }, testInfo) => {
+    await waitAppBoot(page);
+    await dismissRitualModalIfOpen(page);
+    const width = testInfo.project.name === 'mobile' ? 360 : 900;
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => { setTodaySubview('hub'); });
+    const hub = page.locator('#todayHubPanel');
+    await expect(hub.locator('.gf-project-load').first()).toContainText('待做');
+    const edit = hub.locator('[data-wf="wfA"][data-hub-time="a1"]');
+    await expect(edit).toBeVisible();
+    expect((await edit.boundingBox()).height).toBeGreaterThanOrEqual(40);
+    await edit.click();
+    await page.locator('#sttLock').check();
+    await page.locator('#sttSave').click();
+    await expect(edit).toHaveText('已锁定');
+    const preview = page.locator('#smartModal .gf-confirm-details');
+    await hub.locator('#thubPack').click();
+    await expect(preview).toContainText('已锁定');
+    await expect(preview).toContainText('11:00 → 10:10');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+    expect(await preview.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(preview).toHaveCount(0);
+    expect(await nodeTime(page, 'wfB', 'b1')).toBe('11:00');
+    await hub.locator('#thubPack').click();
+    await page.locator('#cfmOk').click();
+    await expect.poll(() => nodeTime(page, 'wfB', 'b1')).toBe('10:10');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitAppBoot(page);
+    await page.evaluate(() => { setTodaySubview('hub'); });
+    await expect(edit).toHaveText('已锁定');
+    expect(await nodeTime(page, 'wfA', 'a1')).toBe('09:00');
+  });
+
+  test('顺位写入失败不继续重排，内存和存档顺位不变', async ({ page }) => {
+    await waitAppBoot(page);
+    expect(await page.evaluate(async () => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'goalfocus.meta.v1') throw new DOMException('拒写', 'QuotaExceededError');
+        write.call(this, key, value);
+      };
+      const result = await applyWorkflowTodayOrderMove('wfB', -1, { repack: true });
+      return [result.moved, workflowsOrderedForToday()[0].id,
+        JSON.parse(localStorage.getItem('goalfocus.meta.v1')).prefs.todayWfOrder[0]];
+    })).toEqual([false, 'wfA', 'wfA']);
   });
 });

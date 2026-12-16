@@ -23,15 +23,16 @@ L.assertFnContains('模板走 AI 带兜底', 'openWorkflowMetaModal', 'autoDecom
 L.assertContains('弹窗模板区提示 AI 分解', '创建时 AI 按模板方向分解');
 
 // ② 工作流过滤
-L.assertContains('_wfOnly 持久化写入', "localStorage.setItem('goalflow.todayWfOnly'", modelJs);
-L.assertFnContains('默认回落 active 项目', 'todayWfFilterId', 'state.activeWorkflowId', modelJs);
+L.assertFnContains('_wfOnly 持久化写入', 'setTodayWfFilter', "localStorage.setItem('goalflow.todayWfOnly'");
+L.assertFnContains('默认回落 active 项目', 'todayWfFilterId', 'state.activeWorkflowId');
 L.assertFnContains('toggleTodayWfOnly 写过滤', 'toggleTodayWfOnly', 'setTodayWfFilter');
 L.assertFnContains('toggleTodayWfOnly 触发重渲染', 'toggleTodayWfOnly', 'afterChange()');
 L.assertFnContains('全局 MIT 候选不受项目过滤', 'heroGlobalCandidates', 'todayAggregatedPool({ respectFilter: false })');
 L.assertFnContains('全项目排期池不受项目过滤', 'todaySchedulePoolAll', 'todayAggregatedPool({ respectFilter: false })');
 L.assertFnContains('项目筛选仅应用于执行清单', 'renderTodayPanel', 'poolFull.filter(ent => !todayWfFilterBlocks(ent.wfId))');
 L.assertFnContains('MIT 从未筛选的完整池读取', 'renderTodayPanel', 'resolveTodayStreamMit(poolFull)');
-L.assertFnContains('聚合池按调用方口径过滤', 'todayAggregatedPool', 'if (respectFilter && todayWfFilterBlocks(wf.id)) return;');
+L.assertFnContains('聚合池按调用方口径过滤', 'todayAggregatedPool', "const filter = respectFilter ? todayWfFilterId() : '';");
+L.assertFnContains('全局预算计算后再过滤结果', 'todayAggregatedPool', 'return filter ? out.filter(ent => ent.wfId === filter) : out;');
 L.assertNotContains('无头部过滤开关（v8.72+ 默认单项目）', 'todayWfOnlyBtn', html);
 L.assertFnContains('点项目只 set 不清', 'toggleTodayWfFilter', 'setTodayWfFilter(wfId)', uiJs);
 L.assertContains('开关样式（历史）', '.today-wfonly.on', features);
@@ -42,8 +43,9 @@ L.assertFnContains('排除判断在其他纳入条款之前', 'todayExecutionPoo
 L.assertFnContains('成功提醒只数有 time 的叶子', 'insertAITasks', 'collected.filter(n => n.time && !parents.has(n.id)).length');
 
 // ④ 顶栏计数口径
-L.assertFnContains('顶栏用全局汇总池', 'renderAppTitle', 'todayAggregatedPool()');
-L.assertFnContains('顶栏完成数取 executionLog', 'renderAppTitle', "executionLog || {})[dateKey()]");
+L.assertFnContains('顶栏和进度条共用计数', 'renderAppTitle', 'todayProgressCounts()');
+L.assertFnContains('顶栏用全局汇总池', 'todayProgressCounts', 'todayAggregatedPool({ respectFilter: false })');
+L.assertFnContains('完成数与历史同源', 'todayProgressCounts', 'completionByDay()[dateKey()]');
 L.assertFnNotContains('顶栏不再只算当前项目', 'renderAppTitle', 'pool = todayExecutionPoolFor(state.nodes)');
 L.assertFnNotContains('顶栏完成数不再恒 0', 'renderAppTitle', 'pool.filter(n => n.done)');
 

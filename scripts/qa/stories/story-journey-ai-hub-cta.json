@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "1",
-      "intent": "AI",
+      "intent": "打开 AI 视图",
       "goto": "#/ai",
       "expect": {
         "activeView": "view-ai"

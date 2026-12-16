@@ -76,10 +76,10 @@ try {
   steps.push({ name: 'ui-stories', ok: false });
 }
 
-['gf-model.js', 'gf-ui.js', 'app.js'].forEach((f) => {
-  const name = `syntax-${f}`;
+require('../app-scripts.cjs').APP_LOGIC_PARTS.forEach((f) => {
+  const name = `syntax-${path.basename(f)}`;
   try {
-    execFileSync(process.execPath, ['--check', path.join(ROOT, 'assets/js', f)], { stdio: 'pipe' });
+    execFileSync(process.execPath, ['--check', path.join(ROOT, f)], { stdio: 'pipe' });
     steps.push({ name, ok: true });
   } catch (e) {
     steps.push({ name, ok: false });

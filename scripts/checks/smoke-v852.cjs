@@ -21,7 +21,7 @@ const stubs = {
   },
   ensureScoreMeta: () => {},
   activeWorkflows: () => stubs.state.workflows.filter((w) => !w.archived),
-  save: () => {},
+  save: () => true,
   workflowById: (id) => stubs.state.workflows.find((w) => w.id === id),
   __confirmRet: true,
   __confirmCalls: 0,
@@ -31,14 +31,16 @@ const stubs = {
     return stubs.__confirmRet;
   },
   todayAggregatedPool: () => [{ wfId: 'wfB', node: stubs.state.workflows[1].nodes[1] }],
-  packTodayExecSchedule: () => { stubs.__packed = true; },
+  todayScheduleDraft: () => ({ rows: [] }),
+  schedulePreviewLines: () => ['预览'],
+  packTodayExecSchedule: opts => { stubs.__packed = !!opts.expected; },
   isSchedulableExecLeaf: () => true,
 };
 
 const ctx = L.buildCtx([
   'syncTodayWfOrder',
   'moveWorkflowTodayOrder',
-  'clearTodayExecTimesForRepack',
+  'captureFields', 'commitWorkflowChanges',
   'applyWorkflowTodayOrderMove',
 ], stubs);
 

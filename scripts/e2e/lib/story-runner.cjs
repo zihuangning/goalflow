@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { captureDomSnapshot, checkExpectDom } = require('./dom-snapshot.cjs');
 const { collectStoryProbes, checkProbeExpect, checkNodeTime, checkNodeField, probeDelta } = require('./story-probes.cjs');
-const { padStep, buildShotFileName } = require('./story-pack-layout.cjs');
+const { padStep, buildShotFileName, shotMode } = require('./story-pack-layout.cjs');
 const { takeStepScreenshot } = require('./explore-page-helpers.cjs');
 const { resolveStoryLocator } = require('./story-locator.cjs');
 const {
@@ -22,9 +22,11 @@ const {
   installStoragePresetScript,
   parseStoragePresetBootToken,
 } = require('./e2e-storage-presets.cjs');
+const { applyFullstackBoot } = require('./fullstack-boot.cjs');
 const { filterRunnableBySuite } = require('../../qa/lib/story-suites.cjs');
 
 async function applyStoryBoot(page, boot = []) {
+  await applyFullstackBoot(page);
   const list = Array.isArray(boot) ? boot : [boot].filter(Boolean);
   for (const token of list) {
     const presetId = parseStoragePresetBootToken(token);
@@ -129,33 +131,39 @@ function writeDomFile(domDir, storyId, stepId, phase, snap) {
   return name;
 }
 
-async function capturePackStep(page, ctx, rec, phase) {
-  if (!ctx.captureShots || !ctx.shotDir) return;
-  const capturedAt = new Date();
-  if (!ctx.shotOrdinal) ctx.shotOrdinal = { n: 0 };
-  ctx.shotOrdinal.n += 1;
-  const fname = buildShotFileName({
-    viewport: ctx.projectName,
-    storySeq: ctx.storySeq,
-    storyId: ctx.storyId || rec.storyId,
-    stepId: rec.stepId,
-    phase,
-    shotOrdinal: ctx.shotOrdinal.n,
-    capturedAt,
-  });
-  const abs = path.join(ctx.shotDir, fname);
-  await takeStepScreenshot(page, abs).catch(() => {});
-  const relRoot = ctx.packRoot || ctx.repoRoot;
-  const rel = path.relative(relRoot, abs).replace(/\\/g, '/');
-  if (phase === 'before') {
-    rec.screenshotBefore = rel;
-    rec.screenshotBeforeAt = capturedAt.toISOString();
-    rec.shotOrdinalBefore = ctx.shotOrdinal.n;
-  } else {
-    rec.screenshotAfter = rel;
-    rec.screenshotAfterAt = capturedAt.toISOString();
-    rec.shotOrdinalAfter = ctx.shotOrdinal.n;
-  }
+function storyCapture(page, ctx, story) {
+  const mode = shotMode(ctx.shotMode);
+  let previous;
+  return async (rec, phase) => {
+    if (!ctx.captureShots || !ctx.shotDir) return;
+    if (mode === 'failures' && (phase === 'before' || rec.ok)) return;
+    const suffix = phase === 'before' ? 'Before' : 'After';
+    try {
+      const png = await takeStepScreenshot(page);
+      // 仅复用同一旅程的上一帧；探针相同不代表输入框、弹窗或滚动位置相同。
+      if (mode !== 'compact' || !previous?.png.equals(png)) {
+        ctx.shotOrdinal ||= { n: 0 };
+        const ordinal = ++ctx.shotOrdinal.n;
+        const name = buildShotFileName({
+          viewport: ctx.projectName, storySeq: ctx.storySeq, storyTitle: story.title,
+          stepSeq: rec.stepSeq, intent: rec.intent, phase, shotOrdinal: ordinal,
+          failed: phase === 'after' && !rec.ok,
+        });
+        const abs = path.join(ctx.shotDir, name);
+        fs.writeFileSync(abs, png);
+        const rel = path.relative(ctx.packRoot || ctx.repoRoot, abs).replace(/\\/g, '/');
+        previous = { png, rel, ordinal };
+      }
+      rec[`screenshot${suffix}`] = previous.rel;
+      rec[`screenshot${suffix}At`] = new Date().toISOString();
+      rec[`shotOrdinal${suffix}`] = previous.ordinal;
+    } catch (error) {
+      previous = null;
+      const message = `${phase === 'before' ? '操作前' : '操作后'}截图失败：${error.message}`;
+      (rec.screenshotErrors ||= []).push(message);
+      console.warn(`${story.id} #${rec.stepId} ${message}`);
+    }
+  };
 }
 
 function writePackMetrics(ctx, rec, step) {
@@ -165,10 +173,13 @@ function writePackMetrics(ctx, rec, step) {
   const payload = {
     storyId: rec.storyId,
     stepId: rec.stepId,
+    stepSeq: rec.stepSeq,
     intent: rec.intent,
     ok: rec.ok,
     skipped: !!rec.skipped,
     expectProbe: step && step.expect && step.expect.probe,
+    nodeFieldActual: rec.nodeFieldActual,
+    screenshotErrors: rec.screenshotErrors,
     probeBefore: rec.probeBefore || null,
     probeAfter: rec.probeAfter || null,
     probeDelta: rec.probeDelta || {},
@@ -186,12 +197,14 @@ async function runStory(page, story, ctx) {
   const { base, projectName, domDir, repoRoot, probe } = ctx;
   const records = [];
   const storyId = story.id;
+  const capture = storyCapture(page, ctx, story);
 
-  for (const step of story.steps || []) {
+  for (const [index, step] of (story.steps || []).entries()) {
     if (!stepApplies(step, projectName)) {
       records.push({
         storyId,
         stepId: step.id,
+        stepSeq: index + 1,
         intent: step.intent,
         skipped: true,
         reason: `skipUnless/only vs project=${projectName}`,
@@ -202,6 +215,9 @@ async function runStory(page, story, ctx) {
     const rec = {
       storyId,
       stepId: step.id,
+      stepSeq: index + 1,
+      expected: step.expect || null,
+      waitSelector: step.waitFor?.selector,
       intent: step.intent,
       ok: false,
       domBefore: null,
@@ -218,15 +234,15 @@ async function runStory(page, story, ctx) {
     try {
       const projectName = ctx.projectName;
       await withTimeout(async () => {
-        if (step.goto) {
-          const hash = step.goto.startsWith('#') ? step.goto : `#/${step.goto}`;
-          await prepareView(page, base, hash);
-        } else if (step.route) {
-          await prepareView(page, base, `#/${step.route}`);
+        const route = step.goto || step.route;
+        if (route) {
+          // 控件遍历需展开侧栏；旅程应从用户看到的首页开始，开抽屉由显式步骤负责。
+          const hash = route.startsWith('#') ? route : `#/${route}`;
+          await prepareView(page, base, hash, { openDrawer: false });
         }
 
         rec.probeBefore = await collectStoryProbes(page);
-        await capturePackStep(page, ctx, rec, 'before');
+        await capture(rec, 'before');
 
         if (step.snapshot !== 'after-only') {
           const before = await captureDomSnapshot(page);
@@ -289,7 +305,6 @@ async function runStory(page, story, ctx) {
         rec.probeAfter = probes;
         rec.probe = probes;
         rec.probeDelta = probeDelta(rec.probeBefore, probes);
-        await capturePackStep(page, ctx, rec, 'after');
         if (step.expect && step.expect.probe) {
           rec.expectFailures.push(...checkProbeExpect(probes, step.expect.probe));
         }
@@ -301,6 +316,7 @@ async function runStory(page, story, ctx) {
         if (step.expect && step.expect.nodeField) {
           const nf = step.expect.nodeField;
           const r = await checkNodeField(page, nf);
+          rec.nodeFieldActual = r.value;
           if (!r.ok) {
             rec.expectFailures.push(`节点 ${nf.wfId}|${nf.nodeId}.${nf.field} 未满足（${r.reason}），实际「${r.value}」`);
           }
@@ -314,14 +330,16 @@ async function runStory(page, story, ctx) {
     } catch (e) {
       rec.actionError = String(e.message || e);
       try {
-        rec.probeAfter = await collectStoryProbes(page);
+        rec.probeAfter ||= await collectStoryProbes(page);
         rec.probeDelta = probeDelta(rec.probeBefore, rec.probeAfter);
-        await capturePackStep(page, ctx, rec, 'after');
-        const after = await captureDomSnapshot(page);
-        rec.domAfter = rec.domAfter || writeDomFile(domDir, storyId, step.id, 'after-fail', after);
+        if (!rec.domAfter) {
+          const after = await captureDomSnapshot(page);
+          rec.domAfter = writeDomFile(domDir, storyId, step.id, 'after-fail', after);
+        }
       } catch (e2) { /* ignore */ }
     }
 
+    await capture(rec, 'after');
     if (step && step.expect && step.expect.probe) rec.expectProbe = step.expect.probe;
     writePackMetrics(ctx, rec, step);
 

@@ -47,7 +47,23 @@ function fixture(initial = {}) {
 }
 
 async function main() {
+  const emptyTree = { activeWorkflowId: null, workflows: [] };
+  const zero = fixture({ [MAIN]: emptyTree, [BAK]: tree([root, leaf('old')]) });
+  zero.load();
+  L.eq('明确的零项目存档不能回退旧备份', [zero.state.workflows.length, zero.state.activeWorkflowId], [0, null]);
+  const restoreEmpty = fixture({ [MAIN]: tree([root, leaf('old')]) });
+  restoreEmpty.load();
+  await restoreEmpty.importBackupText(JSON.stringify({ ...full([]), ...emptyTree }));
+  L.eq('明确的空备份可恢复', [restoreEmpty.notice.confirms, restoreEmpty.read(MAIN)], [1, emptyTree]);
+  for (const entry of ['save', 'saveMeta']) {
+    const sync = fixture({ [MAIN]: tree([root, leaf('task')]), [META]: { prefs: { cloudSync: { enabled: true } }, sync: { revision: 4, pending: false } } });
+    sync.load();
+    sync.state.meta.dayNotes[dk] = '未保存';
+    sync.notice.failKey = META;
+    L.eq(entry + ' 拒写不得标记后台待推送', [sync[entry](), sync.state.meta.sync.pending, sync.state.meta.sync.revision], [false, false, 4]);
+  }
   for (const [label, change, reason] of [
+    ['空项目不能带非空活动镜像', p => { Object.assign(p, emptyTree); }, /镜像|nodes/],
     ['重复项目 ID', p => { p.workflows.push({ ...p.workflows[0] }); }, /重复.*项目 ID/i],
     ['活动项目不存在', p => { p.activeWorkflowId = 'ghost'; }, /activeWorkflowId.*不存在/i],
     ['重复节点 ID', p => { p.workflows[0].nodes.push(leaf('a')); }, /重复.*ID/i],

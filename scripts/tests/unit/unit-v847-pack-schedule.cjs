@@ -31,7 +31,7 @@ const pool = [
   { node: state.nodes[2], wfId: 'wf1', wfName: '主' },
   { node: state.nodes[3], wfId: 'wf1', wfName: '主' },
 ];
-const r = app.packTodayExecSchedule({ pool, quiet: true, nowMin: 8 * 60 });
+const r = app.packTodayExecSchedule({ pool, quiet: true, nowMin: 8 * 60, persist: false });
 L.eq('缺时叶子被排 2 项（跳过习惯）', r.packed, 2);
 L.eq('MIT 有开始时间', state.nodes[1].time, '09:00');
 L.eq('第二件顺接空闲', state.nodes[2].time, '09:40');
@@ -42,7 +42,7 @@ L.truthy('MIT 有闹钟默认', !!state.nodes[1].remindAt);
 state.nodes[1].time = ''; state.nodes[1].timeDk = ''; state.nodes[1].planDate = '';
 state.nodes[2].time = ''; state.nodes[2].timeDk = ''; state.nodes[2].planDate = '2026-11-26T00:00';
 state.meta.tomorrowMit = { forDate: '2026-11-26', wfId: 'wf1', nodeId: 'n1', text: 'MIT' };
-const tmr = app.packTomorrowPlanDates({ dayDk: '2026-11-26' });
+const tmr = app.packTomorrowPlanDates({ dayDk: '2026-11-26', persist: false });
 L.truthy('明日至少排 1 项', tmr.packed >= 1);
 L.eq('明日 MIT 优先占窗起点', state.nodes[1].planDate, '2026-11-26T09:00');
 L.eq('明日第二件顺接', state.nodes[2].planDate, '2026-11-26T09:40');

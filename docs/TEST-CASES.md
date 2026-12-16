@@ -1,9 +1,23 @@
 # GoalFlow 测试用例清单
 
 用例总览：模块 × 覆盖层。生成于 2026-11-25（测试基建落地），随套件增删手动同步。
-运行方式见 [TESTING.md](TESTING.md)。
+运行方式见 [TESTING.md](TESTING.md)。需求到用例的对照见 [spec/test-map.md](spec/test-map.md)；72 条 UI Story 见 [qa/STORY-CATALOG.md](qa/STORY-CATALOG.md)。
 
 **总量**：随套件增减；含 `unit-v831-features` 与 `verify-v831`。运行见 [TESTING.md](TESTING.md)。
+
+### v9.12 项目管理与排期
+
+- `unit-planning-boundaries`：跨日旧时刻、明确午夜与仅日期、工作日/周末及 AI 补排、分钟排序、前后 10 分钟间隔、自动与手动提醒、恢复归档和提到今天拒写、过期撤回。验证预览不提交、确认只提交一次、跨项目同 ID 避让、锁过期及项目负荷。
+- `verify-v910` / `verify-v912`：入口版本和脚本顺序、排期纯计算边界、项目命令与页面接线。`flow-today-execution`、`flow-today-pool`、`flow-goal-lifecycle` 覆盖今日执行与项目生命周期。
+- `today-wf-rank-repack.spec.cjs`：360 / 900 px 检查改时按钮、预览无横向溢出、Esc 取消、确认调整与刷新保留锁定；结合 `today-schedule-order`、`today-global-mit`、`today-hub-full-pool` 和 `storage-and-undo` 检查全局排序、筛选和存档拒写。
+
+### v9.11 跨页面数据一致性
+
+- `storage-and-undo.spec.cjs`（桌面 / 移动）：删除末项目与完整备份、空档解析、清空后撤销、另一标签页切换、拒写保留草稿及重试刷新。覆盖项目与时段、习惯、提醒、最小动作、自动顺排、晨计划预选、晚总结处置和整单、回顾清单。
+- 同一组任务比对项目筛选前后顶栏、执行清单、时间流、汇总容量；对照日历热力与明细、晚回顾、周重点及履约快照。验证部分旧日志、50 分钟番茄、不同项目同 ID、失效历史定位与固定失败。
+- `flow-audit-completion-review`、`flow-time-travel`：重复完成或取消、跨天习惯、KR 增量回退、循环任务和已复位习惯按日期与双键对账。`flow-storage-boundaries`、`flow-goal-lifecycle`：显式空档与孤立节点边界，拒写不新增待同步状态。
+- `today-global-mit`、`today-hub-full-pool`、`today-viewport`：移动侧栏保留连续切换行为，单次进入汇总后先关闭抽屉，再实际点击专注、完成和返回。
+- `today-wf-rank-repack`：固定 08:00 验证新第一项目优先占用 08:05、第二项排在 09:15；指定 18:30 只够一项时，保留两项原时刻和提醒；顺位拒写时不继续重排。
 
 **暖桃今日 · 双视口（≤900px，2026-12-01）**：断口与 `isPeachMobile()` / `isMobileLayout()` 一致（900px）。自动化分层：
 

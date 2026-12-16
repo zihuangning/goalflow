@@ -13,9 +13,11 @@ const stubs = {
   dateKey: () => '2026-11-25',
   recomputeSchedule: () => {}, save: () => !stubs.__saveFails, saveMeta: () => {}, afterChange: () => {},
   syncTreeToInput: () => {},
+  reconcileTodayWfFilter: () => {},
   showToast: () => {}, showUndoToast: (m, r) => { stubs.__undo = r; },
   sysNotify: () => false,
   confirmModal: () => Promise.resolve(true),
+  dismissModalMask: () => { stubs.__closed = true; },
   newWorkflowId: () => 'wf_new',
   normalizeWorkflowMeta: () => {},
   ensureWorkflows: () => {},
@@ -44,7 +46,7 @@ const stubs = {
   },
 };
 
-const ctx = L.buildCtx(['captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'restoreNodeRefs', 'purgeCurrentTreeRefs', 'stageActiveTreeReplacement', 'replaceTreeWithAITasks', 'purgeWorkflowRefs', 'doParse', 'applyWorkflowTemplate', 'deleteNode', 'deleteWorkflow', 'clearAll'], stubs);
+const ctx = L.buildCtx(['commitWorkflowChanges', 'captureFields', 'captureNodeRefs', 'purgeNodeRefs', 'restoreNodeRefs', 'purgeCurrentTreeRefs', 'stageActiveTreeReplacement', 'replaceTreeWithAITasks', 'purgeWorkflowRefs', 'stageWorkflowRemoval', 'doParse', 'applyWorkflowTemplate', 'deleteNode', 'deleteWorkflow', 'clearAll'], stubs);
 const s = stubs.state;
 
 // ① 解析目标 → 树就位
@@ -76,11 +78,17 @@ const step4u = s.nodes.length === 3 && s.meta.weekPlans['2026-W48'].rocks.length
 step4u ? L.ok('④ 撤销 → 节点与石头一并还原') : L.bad('④ 撤销', JSON.stringify({ n: s.nodes.length, rocks: s.meta.weekPlans['2026-W48'].rocks.length }));
 
 (async () => {
-  // ⑤ 删除最后一个项目 → 重建空白默认 + 石头清空
+  // ⑤ v8.96 起不再自动重建默认项目。
+  stubs.__saveFails = true;
   await ctx.deleteWorkflow('wf1');
-  const step5 = s.workflows.length === 1 && s.workflows[0].id === 'wf_new'
+  (!stubs.__closed ? L.ok : L.bad)('拒写时项目编辑草稿仍在');
+  (s.workflows.length === 1 && s.activeWorkflowId === 'wf1' && s.meta.weekPlans['2026-W48'].rocks.length === 1)
+    ? L.ok('⑤ 删除失败保留项目与引用') : L.bad('⑤ 删除失败后内存不完整');
+  stubs.__saveFails = false;
+  await ctx.deleteWorkflow('wf1');
+  const step5 = s.workflows.length === 0 && s.activeWorkflowId === null && s.nodes.length === 0
     && s.meta.weekPlans['2026-W48'].rocks.length === 0;
-  step5 ? L.ok('⑤ 删项目（最后一个）→ 重建空白默认 + 石头清空')
+  step5 ? L.ok('⑤ 删项目（最后一个）→ 零项目 + 石头清空')
     : L.bad('⑤ 删项目', JSON.stringify({ wf: s.workflows.length, rocks: s.meta.weekPlans }));
 
   // ⑥ 恢复数据后清空全部 → 引用全清；撤销 → 全量还原
@@ -95,9 +103,9 @@ step4u ? L.ok('④ 撤销 → 节点与石头一并还原') : L.bad('④ 撤销'
     : L.bad('⑥ 清空失败不应删除数据', JSON.stringify({ intact, removed: stubs.__removed }));
   stubs.__saveFails = false;
   await ctx.clearAll();
-  const step6 = s.workflows.length === 1 && s.workflows[0].id === 'wf_new'
+  const step6 = s.workflows.length === 0 && s.activeWorkflowId === null && s.nodes.length === 0
     && !s.meta.tomorrowMit && Object.keys(s.meta.habitStreaks).length === 0;
-  step6 ? L.ok('⑥ 清空全部 → 重建 + 引用全清') : L.bad('⑥ 清空', JSON.stringify(s.meta));
+  step6 ? L.ok('⑥ 清空全部 → 零项目 + 引用全清') : L.bad('⑥ 清空', JSON.stringify(s.meta));
   if (typeof stubs.__undo === 'function') stubs.__undo();
   const step6u = s.workflows.length === 1 && s.workflows[0].id === 'wf9'
     && s.meta.tomorrowMit && s.meta.habitStreaks['wf9|r9'].cur === 2;

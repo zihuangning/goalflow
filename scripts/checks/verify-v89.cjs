@@ -39,7 +39,9 @@ L.assertFnContains('deleteNode 一次提交树与引用，失败回退', 'delete
 L.assertFnContains('purgeCurrentTreeRefs 清旧树引用', 'purgeCurrentTreeRefs', 'purgeNodeRefs(state.activeWorkflowId, oldIds)');
 L.assertFnContains('purgeCurrentTreeRefs 清失效置顶', 'purgeCurrentTreeRefs', 'if (state.topPin && oldIds.has(state.topPin)) state.topPin = null;');
 L.assertFnContains('purgeCurrentTreeRefs 番茄钟按双键解绑', 'purgeCurrentTreeRefs', 'state.pomo.wfId === state.activeWorkflowId && oldIds.has(state.pomo.nodeId)) state.pomo.nodeId = null;');
-L.assertFnContains('doParse 调整树和引用后一次提交', 'doParse', 'stageActiveTreeReplacement(parseText(raw))');
+L.assertFnContains('doParse 解析一次', 'doParse', 'const parsed = parseText(raw)');
+L.assertFnContains('空项目列表直接提交新项目及其树', 'doParse', 'createWorkflow({ name: parsed[0].text }, null, parsed)');
+L.assertFnContains('doParse 调整树和引用后一次提交', 'doParse', 'stageActiveTreeReplacement(parsed)');
 L.assertFnContains('替换整树只暂存引用清理', 'stageActiveTreeReplacement', 'purgeCurrentTreeRefs(false)');
 L.assertFnContains('replaceTreeWithAITasks 走 stage', 'replaceTreeWithAITasks', 'stageActiveTreeReplacement');
 L.assertFnContains('AI 分解替换前清引用', 'autoDecomposeGoal', 'replaceTreeWithAITasks');

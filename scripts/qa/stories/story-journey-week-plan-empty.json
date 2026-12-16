@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-week-plan-empty",
+  "title": "无重要叶子时周计划空态",
+  "matrixIds": [],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "story-single-wf"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "3",
+      "intent": "打开周计划",
+      "action": { "type": "click", "locator": { "css": "#sideWeekPlan" } },
+      "waitFor": { "selector": "#weekPlanPanel:not([hidden]) .hint", "timeout": 15000 }
+    }
+  ]
+}

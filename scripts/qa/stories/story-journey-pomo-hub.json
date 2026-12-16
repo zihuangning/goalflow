@@ -19,7 +19,8 @@
       "id": "2",
       "intent": "移动：开抽屉",
       "skipUnless": "mobile",
-      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
     },
     {
       "id": "3",
@@ -27,6 +28,13 @@
       "action": { "type": "script", "name": "openTodayHub" },
       "waitFor": { "selector": "#todayHubPanel .thub-mit", "timeout": 15000 },
       "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "m-close-drawer",
+      "intent": "收起抽屉，查看今日汇总",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawerClose" } },
+      "expect": { "bodyClassExcludes": ["drawer-open"], "bodyClassIncludes": ["today-sub-hub"] }
     },
     {
       "id": "4",

@@ -29,7 +29,7 @@
 
 1. `node --check assets/js/app.js`
 2. `node scripts/tests/run.cjs --with-checks`
-3. `index.html` 六处 `?v=` 同号（CSS 与五个应用脚本）
+3. `index.html` 的 CSS 与 `scripts/app-scripts.cjs` 清单中全部应用脚本 `?v=` 同号，脚本顺序与清单一致。
 4. 若动存储 schema：备份 JSON version 说明 + 迁移/兼容路径
 5. 更新 `openmemory.md` 相关节；大功能同步 `docs/TEST-CASES.md`
 

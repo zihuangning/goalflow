@@ -5,6 +5,8 @@
 
 **project_id:** zihuangning/goalflow
 
+**产品规格（当前）：** [`docs/spec/README.md`](docs/spec/README.md) — 需求 FR-00–FR-32、模块、用户流程、需求→测试对照。`PRODUCT-FLOW.md` 保留科学依据与早期版本史。UI Story 目录 77 条：`docs/qa/STORY-CATALOG.md`。增补用例表 `docs/qa/cases-enrich-20261216.md`。
+
 ## Agent / 工程流程（从 wechat_fitness 适配）
 - **入口:** [`AGENTS.md`](AGENTS.md) · 规则 `.cursor/rules/00-project-core.mdc`（always）+ `10-frontend.mdc`（UI globs）
 - **Preflight / 六阶段:** `docs/preflight/goalflow.md` · `docs/preflight/six-stage-workflow.md`
@@ -56,6 +58,7 @@
 - **v8.84 顺位 E2E：** `today-wf-rank-repack.spec.cjs` 侧栏 ▲→`smartModal`「仅改顺序/重新排程」· 重排按各项目空闲窗独立起算（非跨项目比绝对先后）· 与 `unit-v852`/`smoke-v852` 互补
 - **v8.86–8.88 云同步预留：** `goalflow.deviceId`（localStorage）+ `meta.sync`（`revision`/`updatedAt`/`deviceId`/`schemaVersion`）· `prepareSyncCommit` 同批写 meta+deviceId · `unit-v886` / `flow-v888-import-sync-meta` / `verify-v886`
 - **v9.07–9.08 本地优先 + 可选后台同步：** `prefs.cloudSync`（默认关）· Owner 走 `?owner=`（可选 `If-Match`）· `meta.sync.serverRevision`/`conflictServerRevision`/`pending`（`schemaVersion:2`）· 启动 **pending 优先** 再 `pullOnStart` · 409 不推进 `serverRevision` · 恢复/拉取不 schedule push · `flushCloudPush`+`pagehide` · `save`/`saveMeta` debounce PUT · Go API 精简 PUT 响应、`If-Match`/owner 校验 · `main` 接线 `opsalert`+Logger 外层 · 脚本 `throw`/`$LASTEXITCODE`/停服安全 · `verify-v907`/`unit-v907`
+- **v9.10 全栈联调一键：** `goalflow-fullstack-test.ps1` / `fullstack-test-run.cjs` → Docker API + Story Pack + `GF_FULLSTACK` 注入 onboard/云同步 · `gf_cloud_sync_log` + `__GF_CLOUD_HTTP_LOG__`（`fetchGoalflowState` 请求/响应脱敏）· Playwright API 抓包 → `cloud-http-traffic.jsonl` + `api-docker.log` · 文档 `docs/dev/fullstack-test.md` · `verify-v910`
 - **v8.68 移动洞察图：** `#view-insights` 头 grid（title/双下拉/适应宽）· `canvas-title-row` 禁 flex-grow · 图区 order2+min 42vh · 脚栏 order3 · `syncMobileCanvasWrapHeight` floor 168 · `verify-v868`
 - **v8.67 移动三修：** peach 移动未固定 MIT 时跟「最早计划时间」· 顶栏 grid+概况卡 · MIT `peach-mit-hd` 卡结构 · `verify-v867` + `unit-v867-mobile-mit-time`
 - **v8.66 移动四修：** 顶栏移动双行（去日期）· MIT 左 `peach-t-check` + 右「操作|专注」· 洞察 `spacer-min` 隐藏 + `syncMobileCanvasWrapHeight` · `verify-v866`
@@ -74,6 +77,7 @@
 - **v9.06 AI 分解习惯误判**：`insertAITasks` 对 AI 叶子 `applySuggestions({skipRecur,skipHabitRole})`，仅以 `everyday` 设 `recur`+`role:habit`；prompt 限制 `everyday`≤1；`showAIResultModal` 习惯计 `role===habit`；向导「习惯」写 `time`+`recur`；`unit-v906`/`verify-v906`
 - **v9.05 周计划/周回顾页内化**：周计划 `#weekPlanPanel`（今日选重点→同页承诺卡）；周回顾 `#view-review` + `#reviewWorkspace`，深链 `#/review`；晨晚仍 `ritualModal`；`verify-v905`
 - **UI Story Pack**：`goalflow-story-pack-run.ps1` → `story-pack-run.cjs`；Runner 步预算 `timeoutMs`/`waitFor+8s`、**每条 story 独立 BrowserContext**、`dismissLightUi`、`openTodayHub`→`openTodayScheduleHub`（**v8.92** 先 `switchView` 再 `setTodaySubview`，避免 v8.89 误关 hub）；详见 `docs/dev/qa-pipeline.md`
+- **节奏套件 rhythm（77）**：周计划提交/空态、周回顾打开、提前完成保持原排期、今日页无横向溢出。`wfTimeWindows` 把 `wins.mins` 钳在 15–720，fixture 的 08:00+720 到 20:00 为止；`armPullForwardPrompt` 改用 12:00+720，并把其它未完成任务拨到窗口外，否则晚上 `todayScheduleDraft` 找不到更早空档、确认框不出现。`story-scripts` 双 map 同步。桌面 `20261216-201728`、移动 `20261216-201853` 均为 0 失败。360px 仍是人工项（自动化视口 390）。
 - **v9.03 Story 派生（项目设置/捕捉→关注）**：+9 条（`story-journey-project-*`×5、`story-journey-delete-project-confirm-cancel`、`story-journey-capture-then-attention`、`story-journey-peach-inbox-preview-click`、`story-t03-side-hub-double-click`）；catalog **72**；矩阵 **T-14**；`story-scripts` 增 `openProjectEditWfA/B`、`clearLLMKey`；suites **ai**+**fill-enrich**+**smoke**；`verify-v903`
 - **v9.04 周计划/回顾页内化**：`#weekPlanPanel` 今日内联（选重点→同页承诺）；`#/review` + `#reviewWorkspace` 替代周回顾弹窗主路径；`#weekReviewModal` 仅归档庆祝等；周一闹钟 `openWeekPlan` 滚入工作区；`verify-v904`
 - **v9.02 Story 派生（hub/关注）**：+8 条（`story-t03-*`×4、`story-t04-hub-top-back`、`story-t11-hub-thub-filter`、`story-journey-journey-hub-link`、`story-journey-attention-inbox-seeded`、`story-journey-simple-mode-attention`）；catalog **63**；smoke 扩编；`ensureJourneyScopeStrip`；`verify-v902`；`stories/README` 增补清单
@@ -222,6 +226,10 @@
 - **教训:** 用户否掉 v1「风格实验」方向（太丑），要求参考成熟个人管理产品的真实布局；文件名语义化（`NN-产品名.html`）
 
 ## Patterns
+- v9.11 **项目顺位重排**：`moveWorkflowTodayOrder` 拒写立即恢复顺位；`packTodayExecSchedule({ repack: true })` 在清时刻之前暂存原值，自动 MIT 不抢新顺位，显式固定优先。已有时刻的任务排不下时保留整批原排期和提醒。`today-wf-rank-repack.spec.cjs` 分别验证早间、晚间窗口和拒写。
+- v9.11 **前端读写与跨页对账**：`workflows: []` + `activeWorkflowId: null` 是有效空档，不回退历史备份；`doParse` 通过 `createWorkflow` 连同首树提交。`commitNodeFields`、`appendTodayNode`、`commitMitPin` 只在成功后刷新；`switchWorkflow` 失败必须停止依赖该切换的编辑。晚总结的明日排期通过 `packTomorrowPlanDates({ dayDk, undo })` 加入整单，拒写一起回退。`_sessionView` 隔离不同标签页的刷新目标。
+- v9.11 **展示范围**：`todayAggregatedPool` 全局扣预算后再过滤；`todayProgressCounts`、`todayCountsByWorkflow` 分别服务全局进度和各项目今日数。`completionByDay` 合并日计数和执行日志并补无记录日期的旧树；日历按渲染批次缓存，明细不足不虚构。`computePeriodStats` 在活跃项目内按日期和双键去重，`rockCompleted` 统一循环打卡与放弃语义，历史优先冻结快照。问题清单 `docs/dev/business-data-audit.md`；回归 `storage-and-undo.spec.cjs`、`flow-audit-completion-review`、`flow-time-travel`。
+- **Story Pack 连续截图**：`-ShotMode compact` 默认用同一旅程上一张 PNG 的实际字节去重，`full` 保留每步前后，`failures` 只拍失败现场。`shots/` 按中文场景与操作命名，`SHOTS-INDEX.json.references` 追踪复用，`index.html` 按 manifest 顺序区分断言、等待和仅执行。移动端抽屉由 Story 明确操作；控件遍历仍可预展开。回归：`unit-story-pack-layout`、`flow-story-pack-shots`。
 - v8.87 **搜索匹配、回顾来源与设置表单**：搜索打开任务同时按项目与节点判断今日归属和高亮，规划高亮前确认仍在目标项目。回顾只替换本项目同周期由「调整行动」生成的待确认项；旧档按上次保存的文本、时间和数量判断，不触碰歧义项、目标行动、已采纳项或其他项目。基础设置忽略全空时段，半填或有效分钟不足时定位输入，拒写前不改 `meta`。
 - v8.87 **同步版本只随成功提交**：`prepareSyncCommit` 暂存新版本并恢复原内存，将设备 ID 和新记录加入主档的 `storageWriteBatch`；成功才替换内存版本。读档不补写设备 ID，无内容变化不递增；拒写后原版本仍可重试。跨标签页测试的第二个及后续标签页只读共用的初始档，不再次运行种子写入。
 - v8.83 **hashchange 深链接监听器**：`applyHashRoute`（app.js IIFE 内 const，处理 `#/today|plan|insights|history|ai` + `#calendar/#cal=` + `#day|week|month|year`）首次已用于启动时路由，后需再注册 `window.addEventListener('hashchange', applyHashRoute)` 才能响应页内 hash 变化（书签跳转/前进后退/页内 hash 赋值）。`applyHashRoute` 调 `switchView(raw, {silent:true})` 不写 `replaceState`，不触发第二次 hashchange，无循环风险。**绝对不要在 app.js 的 beforeunload 段附近修改**（该段由另一人维护）。对应 E2E：`hash-nav-regression.spec.cjs`（冷加载/页内 hashchange/page.goto 三节）+ gf-audit-v8-83 深链接区块。

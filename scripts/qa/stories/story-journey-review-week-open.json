@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-review-week-open",
+  "title": "侧栏打开周回顾页",
+  "matrixIds": [],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "进入今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "2",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "3",
+      "intent": "点周回顾",
+      "action": { "type": "click", "locator": { "css": "#sideWeekReview" } },
+      "waitFor": { "selector": "#view-review.on #wrSave", "timeout": 15000 },
+      "expect": { "activeView": "view-review" }
+    }
+  ]
+}

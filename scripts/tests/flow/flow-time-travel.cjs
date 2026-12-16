@@ -66,6 +66,7 @@ ctx.setNodeDone(h1, true);                       // d1 重复进入（防重）
   ['d1 连打 · cur=2', HS().cur === 2],
   ['d1 连打 · best=2', HS().best === 2],
   ['d1 重复勾 · 防重 cur 仍 2', HS().cur === 2],
+  ['d1 重复勾 · 执行日志只有一条', s.meta.executionLog[dkNow()]?.entries.length === 1],
 ].forEach(([n, ok]) => ok ? L.ok('A ' + n) : L.bad('A ' + n, JSON.stringify(HS())));
 
 ctx.setNodeDone(h1, false);                      // d1 取消（误点）
@@ -106,12 +107,14 @@ ctx.logHabitCheck(h2, 'wf1', true);              // d5 重复勾（防重：prev
 [
   ['B 跨天 · d4/d5 各建一桶', !!(H2().log || {})[dk4] && !!H2().log[dk5]],
   ['B 跨天 · d4 桶 act=40', H2().log[dk4].act === 40],
+  ['B 重复勾 · d5 桶 act 仍为 40', H2().log[dk5].act === 40],
   ['B 计数 · 跨天累积 targetDone=2', h2.targetDone === 2],
   ['B 计数 · 同日重复勾防重 仍 2', h2.targetDone === 2],
   ['B 低频 · freqDecay=0.012', H2().freqDecay === 0.012],
 ].forEach(([n, ok]) => ok ? L.ok(n) : L.bad(n, JSON.stringify(H2()).slice(0, 120)));
 
 ctx.logHabitCheck(h2, 'wf1', false);             // d5 取消
+ctx.logHabitCheck(h2, 'wf1', false);             // 重放取消不应扣掉 d4
 [
   ['B 取消 · d5 桶删除', !H2().log[dk5]],
   ['B 取消 · d4 桶保留', !!H2().log[dk4]],

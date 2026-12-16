@@ -6,7 +6,7 @@ const L = require('./lib.cjs');
 
 const html = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
 const featCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/features.css'), 'utf8');
-const modelJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-model.js'), 'utf8');
+const workflowJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-workflow.js'), 'utf8');
 const uiJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/gf-ui.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(L.ROOT, 'assets/js/app.js'), 'utf8');
 const rule = fs.readFileSync(path.join(L.ROOT, '.cursor/rules/10-frontend.mdc'), 'utf8');
@@ -25,11 +25,12 @@ const applyPos = smartFoot.indexOf('id="mApply"');
 (cancelPos >= 0 && applyPos > cancelPos ? L.ok : L.bad)('SMART 脚栏：关闭在采用之前', `cancel=${cancelPos} apply=${applyPos}`);
 
 console.log('\n== v8.48 今日排期顺序 ==');
-L.assertFnContains('今日顺序 prefs', 'syncTodayWfOrder', 'todayWfOrder', modelJs);
-L.assertFnContains('汇总按顺序', 'workflowsOrderedForToday', 'syncTodayWfOrder', modelJs);
-L.assertFnContains('逾期补做名额', 'allowOverdueMakeupForWorkflow', 'workflowTodayRank', modelJs);
-L.assertFnContains('汇总池用顺序', 'todayAggregatedPool', 'workflowsOrderedForToday', modelJs);
-L.assertFnContains('顺排按项目顺位', 'packTodayExecSchedule', 'workflowTodayRank', uiJs);
+L.assertFnContains('今日顺序 prefs', 'syncTodayWfOrder', 'todayWfOrder', workflowJs);
+L.assertFnContains('汇总按顺序', 'workflowsOrderedForToday', 'syncTodayWfOrder', workflowJs);
+L.assertFnContains('逾期补做名额', 'allowOverdueMakeupForWorkflow', 'workflowTodayRank', workflowJs);
+L.assertFnContains('汇总池用顺序', 'todayAggregatedPool', 'workflowsOrderedForToday');
+L.assertFnContains('顺排按项目顺位', 'todayScheduleDraft', 'ranks.get(a.wfId)');
+L.assertFnContains('预览和提交使用同一份规则', 'packTodayExecSchedule', 'todayScheduleDraft(opts)');
 L.assertContains('测试导出排期 API', 'allowOverdueMakeupForWorkflow', appJs);
 L.assertFnContains('桃主题点项过滤', 'renderPeachWorkflowBar', 'toggleTodayWfFilter', uiJs);
 

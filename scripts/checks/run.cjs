@@ -15,10 +15,10 @@ function step(name, fn) {
   catch (e) { failed++; console.log('✗ ' + name + '\n' + (e.stdout ? e.stdout.toString() : e.message)); }
 }
 
-// 1. 语法检查（拆分后的三业务文件）
-['gf-model.js', 'gf-ui.js', 'app.js'].forEach(f => {
-  step('node --check assets/js/' + f, () => {
-    execFileSync(process.execPath, ['--check', path.join(ROOT, 'assets/js', f)], { stdio: 'pipe' });
+// 1. 业务脚本与浏览器入口使用同一清单。
+require('../app-scripts.cjs').APP_LOGIC_PARTS.forEach(f => {
+  step('node --check ' + f, () => {
+    execFileSync(process.execPath, ['--check', path.join(ROOT, f)], { stdio: 'pipe' });
   });
 });
 

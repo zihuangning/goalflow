@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "1",
-      "intent": "startPomo t09",
+      "intent": "为早九点任务启动番茄",
       "goto": "#/today",
       "action": {
         "type": "script",

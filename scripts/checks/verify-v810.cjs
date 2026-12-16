@@ -35,7 +35,7 @@ L.assertFnContains('removeExecutionLogEntry 从尾部找最新一条', 'removeEx
 L.assertFnContains('removeExecutionLogEntry 回退 byWorkflow', 'removeExecutionLogEntry', 'dayLog.byWorkflow[key] = Math.max(0');
 L.assertFnContains('removeExecutionLogEntry 回退 completedCount', 'removeExecutionLogEntry', 'dayLog.completedCount = Math.max(0');
 L.assertFnContains('removeExecutionLogEntry 回退 dailyCompletions', 'removeExecutionLogEntry', 'state.meta.dailyCompletions[dk]--');
-L.assertFnContains('removeExecutionLogEntry 只删一条', 'removeExecutionLogEntry', 'break;');
+L.assertFnContains('removeExecutionLogEntry 只删一条并返回记账信息', 'removeExecutionLogEntry', 'return en;');
 L.assertFnContains('setNodeDone 取消按项目回滚', 'setNodeDone', 'removeExecutionLogEntry(n.id, wfId);');
 
 // ③ 跨午夜自愈
@@ -88,7 +88,7 @@ L.assertFnContains('完整备份替换 meta 时跳过旧树解引用', 'save', '
 
 // ⑨ 晚总结期限走唯一写入口
 L.assertContains('晚总结明天继续走 setNodeDeadline', "setNodeDeadline(n, '明天');");
-L.assertContains('晚总结改期走 setNodeDeadline', 'setNodeDeadline(n, inp.value.trim());');
+L.assertFnContains('晚总结改期与处置记录一起提交', 'openRitualModal', 'commitDisposition(() => setNodeDeadline(n, inp.value.trim()))');
 L.assertNotContains('晚总结不再手搓期限字段', 'n.deadlineDate = tmr; n.daysLeft = 1;');
 L.assertNotContains('晚总结不再手搓 dl 字段', 'n.deadline = dl.label; n.deadlineDate = dl.date;');
 

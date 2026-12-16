@@ -8,7 +8,7 @@ Story 是**真实用户旅程**，例如：
 2. **开始一个番茄**（执行行或 hub MIT）  
 3. **改叶子节点开始时间** → 清单序、时间流、刷新后 localStorage 仍对  
 
-全量 **72 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
+全量 **77 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
 批量增补/改定义：编辑 `scripts/qa/sync-backlog-stories.cjs` 后 `node scripts/qa/sync-backlog-stories.cjs`。
 
 与 `scripts/qa/scenarios/*.json` 区分：**scenarios** 描述 Node `flow-*.cjs` 逻辑旅程；**stories** 描述浏览器 UI 点击/填入。

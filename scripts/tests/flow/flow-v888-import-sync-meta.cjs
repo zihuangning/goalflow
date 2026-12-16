@@ -60,7 +60,8 @@ async function main() {
   });
   await g.importBackupText(JSON.stringify(noSync));
   L.eq('无 sync 字段的备份恢复后首笔提交 revision 为 1', g.state.meta.sync.revision, 1);
-  L.eq('落盘补齐 sync', g.read(META).sync.schemaVersion, 1);
+  L.eq('落盘补齐当前 sync 格式', g.read(META).sync.schemaVersion, 2);
+  L.eq('旧备份恢复不触发后台上传', g.read(META).sync.pending, false);
 
   process.exitCode = L.summary('flow-v888-import-sync-meta') ? 1 : 0;
 }

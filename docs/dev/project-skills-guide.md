@@ -119,6 +119,26 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 
 产物：`artifacts/goalflow-qa/<runId>/`（已 gitignore）。说明见 [`qa-pipeline.md`](./qa-pipeline.md)。
 
+### 2.5 外部 QA Skill（已装入本仓 `.agents/skills`）
+
+通过 `npx skills add … -y` 安装；真源在 `.agents/skills/`，Cursor 经 `.cursor/skills/` 发现（含下方别名目录）。
+
+| @ 名 | 来源 | 何时用 | 与 GoalFlow 边界 |
+|------|------|--------|------------------|
+| `@qa-architect-requirement-specialist` | [autotest-skills](https://github.com/ruhedanghaoyigexuesheng/autotest-skills/tree/master/qa-architect-requirement-specialist) | PRD/截图需求解构、状态机、风险、**开发用测试点 Checklist** | 人审后再改 `scripts/`；不替代 Story Pack |
+| `@qa-requirement-specialist` | 上项**别名**（`.cursor/skills/qa-requirement-specialist/`） | 同左 | 同左 |
+| `@lemon-checkpoints` | [lemon_skills](https://github.com/summerliu90/lemon_skills/tree/main/lemon_checkpoints) | 需求/原型 → 风险排序测试点、Excel 五表 | 通用测试分析，非 `gf-` 业务专用矩阵 |
+| `@lemon-checklists` | 上项**别名**（口语「开发协同自测清单」） | 同左 | 同左 |
+
+安装/恢复：
+
+```powershell
+cd E:\selfwork\goalflow
+npx skills add ruhedanghaoyigexuesheng/autotest-skills@qa-architect-requirement-specialist -y
+npx skills add summerliu90/lemon_skills@lemon-checkpoints -y
+powershell -File scripts/dev/link-cursor-ui-skills.ps1
+```
+
 ---
 
 ## 3. 始终生效的规则（不是 Skill，但算「必用」）

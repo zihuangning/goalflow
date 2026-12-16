@@ -37,11 +37,15 @@ GF_E2E=1 node scripts/e2e/run.cjs          # Bash；PowerShell：`$env:GF_E2E='1
 
 # 发版前 QA 一键 + TEST-CASES 矩阵对账（自 wechat_fitness 迁移）
 .\scripts\goalflow-qa-run.ps1              # 语法 + tests --with-checks + qa-report.md
-.\scripts\goalflow-qa-run.ps1 -E2e        # 再上 Playwright
+.\scripts\goalflow-qa-run.ps1 -E2e        # 再上 Playwright spec 双视口
+.\scripts\goalflow-qa-run.ps1 -StoryPackDesktopOnly -StoryPackSuite smoke   # 嵌 Story Pack（填表+截图）
 node scripts/qa/generate-checklist.mjs     # 仅刷新 docs/qa/coverage-checklist.generated.json
+
+# UI 自动化：自动 click/fill + 每步截图（与上条 Story Pack 同内核，单独跑报告更快）
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke
 ```
 
-详见 [`dev/qa-pipeline.md`](./dev/qa-pipeline.md)。
+详见 [`dev/qa-pipeline.md`](./dev/qa-pipeline.md)。**填表 + 截图选型表**：[`dev/ui-automation-workflow.md`](./dev/ui-automation-workflow.md)。
 
 ## 各层怎么用
 

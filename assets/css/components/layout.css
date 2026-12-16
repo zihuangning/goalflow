@@ -2376,3 +2376,10 @@ body.today-sub-hub #todayPulse{display:none !important;}
 .thub-leaf-st{font-size:11px;font-weight:600;min-width:44px;}
 .thub-leaf-t{flex:1;min-width:0;color:var(--ink);}
 .thub-leaf-est{font-size:11px;color:var(--muted);}
+.gf-time-lock{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-size:14px;}
+.gf-project-load{font-size:14px;line-height:1.65;color:var(--ink-2);overflow-wrap:anywhere;}
+.gf-confirm-details{margin:12px 0 0;padding:0;list-style:none;overflow:auto;max-height:42vh;max-height:42dvh;}
+.gf-confirm-details li{padding:8px 0;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.55;border-top:1px solid var(--stroke-soft);}
+.gf-confirm-details li:first-child{color:var(--accent);font-weight:600;}
+.thub-leaf-t{overflow-wrap:anywhere;}
+.thub-leaf [data-hub-time]{white-space:nowrap;}

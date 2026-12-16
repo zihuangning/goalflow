@@ -10,8 +10,14 @@ const {
   runStory,
   loadStoriesFromCatalog,
 } = require('./lib/story-runner.cjs');
+const {
+  fullstackEnabled,
+  attachCloudApiTrafficLog,
+  flushFullstackHttpLogs,
+  resolveFullstackConfig,
+} = require('./lib/fullstack-boot.cjs');
 const { attachProbe } = require('./lib/explore-page-helpers.cjs');
-const { storyFolderName } = require('./lib/story-pack-layout.cjs');
+const { storyFolderName, SHOT_NAMING, shotMode } = require('./lib/story-pack-layout.cjs');
 
 const BASE = process.env.GF_BASE_URL || 'http://127.0.0.1:4173';
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -60,6 +66,10 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
     const flatShotsDir = path.join(PACK_ROOT, SHOTS_DIR);
     fs.mkdirSync(flatShotsDir, { recursive: true });
     const shotOrdinal = { n: loadShotOrdinal(PACK_ROOT) };
+    const httpLogPath = path.join(PACK_ROOT, 'cloud-http-traffic.jsonl');
+    if (fullstackEnabled() && fs.existsSync(httpLogPath)) fs.unlinkSync(httpLogPath);
+    const trafficBucket = [];
+    const fsConfig = resolveFullstackConfig();
 
     const suite = process.env.GF_STORY_SUITE || '';
     const stories = loadStoriesFromCatalog(REPO_ROOT);
@@ -74,7 +84,8 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       sampleText: SAMPLE_TEXT,
       captureShots: CAPTURE,
       shotsDir: SHOTS_DIR,
-      shotNaming: '{viewport}_{seq3}_{storyId}_{step}_{ordinal6}_{before|after}_{utcMs}.png',
+      shotMode: shotMode(),
+      shotNaming: SHOT_NAMING,
       stories: stories.map((s) => ({ id: s.id, title: s.title, matrixIds: s.matrixIds || [] })),
       steps: [],
     };
@@ -110,6 +121,7 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       });
       const page = await ctx.newPage();
       await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      if (fullstackEnabled()) attachCloudApiTrafficLog(page, trafficBucket, fsConfig);
       const probe = attachProbe(page);
 
       await applyStoryBoot(page, story.boot || ['e2e-quiet']);
@@ -126,6 +138,7 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
         storySeq,
         storyId: story.id,
         shotOrdinal,
+        shotMode: manifest.shotMode,
         captureShots: CAPTURE,
         probe,
         sampleText: SAMPLE_TEXT,
@@ -138,6 +151,9 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
         manifest.steps.push(rec);
         saveManifest(outDir, manifest);
       }
+      if (fullstackEnabled()) {
+        await flushFullstackHttpLogs(page, trafficBucket, httpLogPath);
+      }
       await ctx.close();
     }
 
@@ -145,6 +161,7 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       storyCount: storySeq,
       stepRecords: manifest.steps.filter((s) => !s.skippedStory).length,
       failed: manifest.steps.filter((s) => !s.skipped && !s.skippedStory && !s.ok).length,
+      screenshotErrors: manifest.steps.reduce((n, s) => n + (s.screenshotErrors?.length || 0), 0),
       skippedSteps: manifest.steps.filter((s) => s.skipped).length,
     };
     saveManifest(outDir, manifest);
@@ -155,9 +172,9 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       contentType: 'application/json',
     });
 
-    if (manifest.summary.failed > 0) {
+    if (manifest.summary.failed || manifest.summary.screenshotErrors) {
       throw new Error(
-        `Story Pack 有 ${manifest.summary.failed} 个失败步骤（见 manifest / index.html）`,
+        `Story Pack 有 ${manifest.summary.failed} 个失败步骤，${manifest.summary.screenshotErrors} 次截图失败（见 manifest / index.html）`,
       );
     }
   });

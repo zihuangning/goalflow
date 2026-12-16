@@ -2,12 +2,13 @@
 
 **目标流（GoalFlow）** — 纯前端单页应用：年度目标树 → 桑基精力图 → 算法选出「当下最重要」→ 今日执行闭环。数据仅存浏览器 `localStorage`，无账号、无云端、无构建。
 
-> **栈边界**：`index.html` + `assets/css/**` + `assets/js/{gf-tokens,gf-demos,gf-model,gf-ui,app}.js`（顺序见 `scripts/app-scripts.cjs`）。禁止引入 React/Vue/打包器作为主路径。文档冲突时以 **本文件 + `docs/preflight/goalflow.md` + `.cursor/rules/00-project-core.mdc`** 为准。
+> **栈边界**：`index.html` + `assets/css/**` + `assets/js/{gf-tokens,gf-demos,gf-scheduler,gf-workflow,gf-model,gf-ui,app}.js`（顺序见 `scripts/app-scripts.cjs`）。禁止引入 React/Vue/打包器作为主路径。文档冲突时以 **本文件 + `docs/preflight/goalflow.md` + `.cursor/rules/00-project-core.mdc`** 为准。
 
 ## 快速入口
 
 | 文档 | 用途 |
 |------|------|
+| [`docs/spec/README.md`](docs/spec/README.md) | **当前**需求 / 模块 / 用户流程 / 用例对照 |
 | [`docs/preflight/goalflow.md`](docs/preflight/goalflow.md) | 产品边界、不做清单、发版门禁 |
 | [`docs/preflight/six-stage-workflow.md`](docs/preflight/six-stage-workflow.md) | 从想法到发布的六阶段 |
 | [`docs/dev/agent-scenario-workflows.md`](docs/dev/agent-scenario-workflows.md) | 新功能 / Bug / 测试 / UI 场景流程 |
@@ -17,7 +18,7 @@
 | [`docs/dev/goalflow-api.md`](docs/dev/goalflow-api.md) | 可选 Go API（Redis 同步，自 wechat_fitness 平台层拷贝） |
 | [`docs/dev/goalflow-server-porting.md`](docs/dev/goalflow-server-porting.md) | 登录/DevAuth/worker/apitest **未端口**；按需从 wechat 拷 identity + 裁剪路由 |
 | [`docs/TEST-CASES.md`](docs/TEST-CASES.md) | 覆盖矩阵 |
-| [`docs/PRODUCT-FLOW.md`](docs/PRODUCT-FLOW.md) | 产品全景 |
+| [`docs/PRODUCT-FLOW.md`](docs/PRODUCT-FLOW.md) | 行为科学依据与 v8.35 前版本史（功能清单以 `docs/spec/` 为准） |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | `gf-` 设计系统 |
 | [`openmemory.md`](openmemory.md) | 项目活索引（改码必读/必更） |
 
@@ -50,7 +51,7 @@
 ## 项目硬约束（摘要）
 
 - **纯本地**：禁止默认要求账号/云同步/服务端权威状态
-- **版本串**：改 `assets/**` 或 `index.html` 引用资源时，**六处** `?v=`（css + 五 script）必须同步 bump
+- **版本串**：改 `assets/**` 或 `index.html` 引用资源时，CSS 与 `APP_SCRIPT_PARTS` 全部 `?v=` 必须同步升级（v9.12 起原六处加排期、项目脚本，共八处）。
 - **节点工厂**：所有新节点走 `newNode(partial)`，禁止散落字面量漏字段
 - **期限唯一写入口**：`deadline/deadlineDate/daysLeft/overdue/deadlineText` 只经 `setNodeDeadline`
 - **删除级联**：删节点/项目/整树替换必须走 `purgeNodeRefs` / `purgeWorkflowRefs` / `purgeCurrentTreeRefs`
@@ -83,6 +84,8 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 | PRD → 脑图大纲 | 本机 `@prd-to-xmind-testcases`（若已装） |
 | UI / demo 视觉 | `docs/DESIGN-SYSTEM.md`；对外物料 `@huashu-design`；开源 UI Skills **用法/范围**见 [`docs/dev/ui-open-skills.md`](docs/dev/ui-open-skills.md)（**勿**重写主 SPA `gf-`） |
 | 质量门禁设计 | 本机 `@ai-quality-governance`（若已装） |
-| 对话内浏览器探索（点/填/截图） | `docs/dev/playwright-mcp-explore.md` + Cursor `plugin-ecc-playwright` |
+| 前端自动填表 + 截图（可重复） | `docs/dev/ui-automation-workflow.md` → `goalflow-story-pack-run.ps1` |
+| 前后端联调 + HTTP 日志 + 一键自动化 | `docs/dev/fullstack-test.md` → `goalflow-fullstack-test.ps1` |
+| 对话内浏览器探索（点/填/截图） | `docs/dev/playwright-mcp-explore.md` + Playwright MCP |
 
 完整用法（触发方式、示例话术、gstack、本机可选、勿用清单）见 [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md)。

@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(L.ROOT, 'index.html'), 'utf8');
 
 L.assertFnContains('ensureWorkflows 不造默认项目', 'ensureWorkflows', 'state.activeWorkflowId = null');
 L.assertFnNotContains('ensure 不再写默认目标', 'ensureWorkflows', "name: '默认目标'");
-L.assertFnContains('removeWorkflowIfNoLeaves', 'removeWorkflowIfNoLeaves', 'workflowLeafCount', model);
+L.assertFnContains('removeWorkflowIfNoLeaves', 'removeWorkflowIfNoLeaves', 'workflowLeafCount');
 L.assertFnContains('AI 失败移除空项目', 'autoDecomposeGoal', 'removeWorkflowIfNoLeaves', model);
 L.assertFnNotContains('autoDecompose 不再要求多项目才删', 'autoDecomposeGoal', 'workflows.length > 1');
 L.assertFnContains('clearAll 清空到 0 项目', 'clearAll', 'state.workflows = []', ui);

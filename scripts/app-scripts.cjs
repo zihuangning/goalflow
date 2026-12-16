@@ -5,20 +5,18 @@ const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..');
 
-/** 相对仓库根的路径，顺序不可乱 */
-const APP_SCRIPT_PARTS = [
-  'assets/js/gf-tokens.js',
-  'assets/js/gf-demos.js',
+/** 经典脚本共享作用域；浏览器和测试用同一业务顺序。 */
+const APP_LOGIC_PARTS = [
+  'assets/js/gf-scheduler.js',
+  'assets/js/gf-workflow.js',
   'assets/js/gf-model.js',
   'assets/js/gf-ui.js',
   'assets/js/app.js',
 ];
-
-/** 仅业务逻辑三件（不含 tokens/demos），供 requireApp / APP_JS 字符串扫描 */
-const APP_LOGIC_PARTS = [
-  'assets/js/gf-model.js',
-  'assets/js/gf-ui.js',
-  'assets/js/app.js',
+const APP_SCRIPT_PARTS = [
+  'assets/js/gf-tokens.js',
+  'assets/js/gf-demos.js',
+  ...APP_LOGIC_PARTS,
 ];
 
 function absParts(parts) {

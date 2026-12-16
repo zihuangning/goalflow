@@ -121,6 +121,10 @@ test.describe('今日页双视口', () => {
     await dismissRitualModalIfOpen(page);
     await ensureSideHubVisible(page, testInfo);
     await page.locator('#sideTodayHub').click();
+    if (testInfo.project.name === 'mobile') {
+      await page.locator('#btnDrawerClose').click();
+      await expect(page.locator('body')).not.toHaveClass(/drawer-open/);
+    }
     await page.waitForSelector('.thub-page', { timeout: 30000 });
     await expect(page.locator('body')).toHaveClass(/today-sub-hub/);
     await expect(page.locator('#todayHubPanel')).toBeVisible();

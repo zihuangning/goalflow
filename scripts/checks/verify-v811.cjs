@@ -31,7 +31,8 @@ L.assertFnContains('renderToday 提醒默认值仍在', 'renderTodayPanel', 'ens
 
 // ② backfill 全局避让 + 尾部纠偏
 L.assertFnContains('backfill 避让项目已占用', 'backfillAISchedule', 'const batchIds = new Set(collected.map(n => n.id));');
-L.assertFnContains('backfill 旧 time 计入占用', 'backfillAISchedule', "if (n.time) bump(dateKey(), hmToMin(n.time), n.estimateMinutes || 30);");
+L.assertFnContains('backfill 只计今日时刻', 'backfillAISchedule', "(!n.timeDk || n.timeDk === dateKey())) bump(dateKey(), hmToMin(n.time)");
+L.assertFnContains('backfill 按目标日查找多段空闲', 'backfillAISchedule', 'scheduleSpans(state.activeWorkflowId, dk)');
 L.assertFnContains('backfill 旧 planDate 计入占用', 'backfillAISchedule', "if (pd.length >= 16) bump(pd.slice(0, 10), hmToMin(pd.slice(11, 16)), n.estimateMinutes || 30);");
 L.assertFnContains('backfill 尾部本批纠偏', 'backfillAISchedule', 'resolveTimeConflicts(tasks.filter(n => n.time));');
 
@@ -43,7 +44,8 @@ L.assertFnContains('todayAggregatedPool 池内占用扣减', 'todayAggregatedPoo
 L.assertFnContains('todayAggregatedPool 预算传入池', 'todayAggregatedPool', 'todayExecutionPoolFor(nodes, budgetLeft');
 
 // ④ 溢出留池 + 渲染分区
-L.assertFnContains('溢出任务留在池里', 'todayExecutionPoolFor', 'if (!habit && est > budget && out.length) { n._overflow = true; out.push(n); return; }');
+L.assertFnContains('溢出任务留在池里', 'todayExecutionPoolFor', 'n._overflow = true; out.push(n); return;');
+L.assertFnContains('跨项目不重复给首项豁免', 'todayAggregatedPool', 'hasEarlierItems: items.length > 0');
 L.assertFnContains('syncTop 用共享 MIT 候选', 'syncTop', 'heroGlobalCandidates(schedulePool)');
 L.assertFnContains('全局 MIT 候选排除溢出', 'heroGlobalCandidates', '!node._overflow');
 // v8.23: 排序抽到 sortTodayExecEntries，溢出仍沉底
@@ -52,7 +54,7 @@ L.assertContains('溢出沉底在 sortTodayExecEntries', '.concat(overflowed)', 
 L.assertFnContains('renderToday 溢出分隔行', 'renderTodayPanel', '溢出 · 超出今日可投入，建议顺延或删减');
 L.assertFnContains('todayRowHtml 溢出行 class', 'todayRowHtml', "n._overflow ? 'is-overflow'");
 L.assertFnContains('todayRowHtml 溢出标记', 'todayRowHtml', '🌊 溢出');
-L.assertContains('晨计划预览只列预算内', 'pool.filter(ent => !ent.node._overflow).slice(0, 8)');
+L.assertFnContains('晨计划预览列出全部预算内任务', 'openRitualModal', 'pool.filter(ent => !ent.node._overflow).map(');
 L.assertContains('CSS 溢出降权', '.today-row.is-overflow { opacity: .62; }', css);
 L.assertContains('CSS 顺排提示条样式', '.today-shifted-hint', css);
 

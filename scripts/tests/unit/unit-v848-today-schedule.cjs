@@ -80,7 +80,7 @@ const packPool = [
   { node: state.workflows[1].nodes[1], wfId: 'wfB', wfName: '乙' },
   { node: state.workflows[0].nodes[1], wfId: 'wfA', wfName: '甲' },
 ];
-const r = app.packTodayExecSchedule({ pool: packPool, quiet: true, nowMin: 8 * 60 });
+const r = app.packTodayExecSchedule({ pool: packPool, quiet: true, nowMin: 8 * 60, persist: false });
 L.truthy('顺排至少 1 项', r.packed >= 1);
 L.eq('顺位靠前先占 09:00', state.workflows[0].nodes[1].time, '09:00');
 

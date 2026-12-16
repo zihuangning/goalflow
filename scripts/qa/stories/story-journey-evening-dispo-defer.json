@@ -33,7 +33,7 @@
     },
     {
       "id": "3",
-      "intent": "自然语言期限",
+      "intent": "输入新期限「下周」",
       "action": {
         "type": "fill",
         "locator": {

@@ -78,8 +78,7 @@ console.log('\n-- B. archiveWorkflow --');
   let saveOk = true, celebrates = 0, renders = 0;
   const toasts = [];
 
-  // 只抽出 archiveWorkflow，isWorkflowComplete 和其他依赖作为 stub 传入
-  const ctx = L.buildCtx(['archiveWorkflow'], {
+  const ctx = L.buildCtx(['captureFields', 'commitWorkflowChanges', 'archiveWorkflow'], {
     state,
     workflowById: id => state.workflows.find(w => w.id === id),
     isWorkflowComplete: w => !!(w && w._complete),
@@ -103,6 +102,7 @@ console.log('\n-- B. archiveWorkflow --');
   toasts.length = 0; celebrates = 0;
   ctx.archiveWorkflow('wf1');
   (!wf.archived && celebrates === 0 && toasts.some(t => /归档保存失败/.test(t)) ? L.ok : L.bad)('B2 保存失败时回退归档状态，不庆祝');
+  (renders === 0 ? L.ok : L.bad)('归档未提交不刷新');
 
   // B3: 完成 + 保存成功 → 归档成功并庆祝
   wf.archived = false; // 重置状态

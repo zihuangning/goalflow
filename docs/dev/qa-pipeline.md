@@ -1,8 +1,36 @@
 # QA 流水线（自 wechat_fitness 迁移）
 
-> **日期**：2026-12-10  
+> **日期**：2026-12-10（文档整理 2026-12-16）  
 > **来源**：[wechat_fitness](E:/selfwork/wechat_fitness) 的 `flutter-qa-run` / `generate-test-report` / `e2e-checklist-lib` / apitest「发版前一键」模式。  
-> **栈差异**：知行仓 = Flutter integration_test + Go apitest + Patrol；本仓 = **Node 四层测试 + 可选 Playwright**，不引入第二套 npm 主构建链。
+> **栈差异**：知行仓 = Flutter integration_test + Go apitest + Patrol；本仓 = **Node 四层测试 + 可选 Playwright + Story Pack**，不引入第二套 npm 主构建链。
+
+**前端「自动填表 + 截图」选型与命令（Story Pack / MCP / explore 配置）**：真源 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。
+
+## 已迁入 GoalFlow 的内容
+
+### 工具与脚本
+
+| 新文件 | 对标（wechat_fitness） |
+| --- | --- |
+| `scripts/goalflow-qa-run.ps1` | `flutter-qa-run.ps1` |
+| `scripts/goalflow-qa-report.ps1` | `flutter-qa-report.ps1` |
+| `scripts/goalflow-story-pack-run.ps1` | （无直接对标；UI 旅程 + 截图报告） |
+| `scripts/qa/run-pipeline.cjs` | 语法 + `tests --with-checks` + 可选 E2E / Story Pack |
+| `scripts/qa/story-pack-run.cjs` | 同上 Story Pack 内核 |
+| `scripts/qa/generate-checklist.mjs` | `generate-e2e-checklist.mjs` |
+| `scripts/qa/generate-report.mjs` | `generate-test-report.mjs` |
+| `scripts/qa/lib.mjs` | `e2e-checklist-lib.mjs` |
+| `scripts/ps-utf8.ps1` | 中文日志 UTF-8 |
+
+### 流程与文档
+
+- 本文件 + [`ui-automation-workflow.md`](./ui-automation-workflow.md) + [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)
+- 已挂钩：`docs/TESTING.md`、`agent-scenario-workflows.md` §3.4、`project-skills-guide.md`、`AGENTS.md`
+- 清单产物：`docs/qa/coverage-checklist.generated.json`（T-01–T-12）；运行产物 `artifacts/goalflow-qa/`、`artifacts/story-pack/` **已 gitignore**
+
+### 明确不迁入
+
+Patrol / ARTEMIS / 真机 AI 目录、Flutter QA loop、Fastbot、Go **`cmd/apitest`** YAML 进 CI（本仓 API 见 `server/` + [`goalflow-api.md`](./goalflow-api.md)）。
 
 ## 对照表
 
@@ -37,9 +65,17 @@
 5. **手测**：矩阵中 `H` 列与 `@goalflow-mobile-layout` 清单（360px / 1280px）。  
 6. **不做的迁移**：Flutter QA loop、Fastbot、真机 AI 目录、Go apitest 二进制。
 
-### Story Pack（48 条产品旅程）
+### Story Pack（产品旅程 · click/fill + 截图）
 
-适合「全量 UI 旅程 + 截图 + 关键指标是否变化」的快速人工走查（非发版硬门禁）：
+适合「全量或套件 UI 旅程 + 每步前后截图 + 探针」；默认 **软门禁**（红步不单独拉垮 `goalflow-qa-run` exit，除非 `-StoryPackStrict`）。命令速查见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。
+
+```powershell
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke
+node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
+.\scripts\goalflow-qa-run.ps1 -StoryPackDesktopOnly -StoryPackSuite smoke
+```
+
+全 catalog（desktop + mobile，较慢）：
 
 ```powershell
 .\scripts\goalflow-story-pack-run.ps1           # desktop + mobile 各跑一遍 catalog
@@ -50,14 +86,14 @@
 
 | 文件/目录 | 含义 |
 |-----------|------|
-| `index.html` | 左栏 **001-story-…** 序号导航；每步前后截图并排 + 探针字段表 |
+| `index.html` | 中文旅程导航、失败步骤直达、按执行顺序展示操作与验证结果 |
 | `REPORT.md` | 文本摘要（指标 `before → after`、失败原因） |
 | `METRICS-SUMMARY.json` | 各视口 story 数 / 失败步数 |
 | `story-reconcile.json` | Story 期望 vs 实际 + `matrixRollup`（`reconcile-stories.cjs`） |
 | `EXPECT-ACTUAL.json` | 逐步扁平期望/实际 + `shotPath` |
-| `shots/*.png` | **全 pack 同一文件夹**（desktop/mobile 共用；名：`{viewport}_{seq3}_{storyId}_{step}_{ordinal6}_{before\|after}_{utc}.png`） |
+| `shots/*.png` | **全 pack 同一文件夹**；端、场景序号、中文标题、步骤、意图、图片序号和阶段；默认 `compact` 合并旅程内连续相同帧 |
 | `desktop\|mobile/001-…/step-*-metrics.json` | 每 story 探针 JSON |
-| `SHOTS-INDEX.json` | 截图清单（按拍摄顺序） |
+| `SHOTS-INDEX.json` | 按拍摄顺序列出图片和复用关系 `references` |
 
 嵌入 QA 流水线时 Story Pack 根目录为 `artifacts/goalflow-qa/<runId>/story-pack/`（`GF_STORY_PACK_ROOT`），对账拷贝到上级 `story-reconcile.json`。
 
@@ -73,7 +109,7 @@ Story JSON：`scripts/qa/stories/`（`validate-stories.cjs` / `verify-v891`）�
 | `scripts/qa/validate-scenarios.cjs` | flow 套件 ↔ 场景 JSON 双射校验（`verify-v890` / run-pipeline） |
 | `scripts/qa/stories/*.json` | UI Story：固化点击/填入 + DOM 期望（`validate-stories` / `verify-v891`） |
 | `scripts/e2e/story-explore-run.manual.cjs` | 按 Story 跑 Playwright，产出 a11y 快照 manifest |
-| `scripts/qa/story-pack-run.cjs` / `scripts/goalflow-story-pack-run.ps1` | **48 Story 一键**：截图 + 探针前后对比 → `artifacts/story-pack/<runId>/` |
+| `scripts/qa/story-pack-run.cjs` / `scripts/goalflow-story-pack-run.ps1` | **Story 一键**：截图 + 探针前后对比 → `artifacts/story-pack/<runId>/`；`-ShotMode compact / failures / full` |
 | `scripts/qa/generate-story-pack-report.cjs` | 生成 `index.html`、`REPORT.md`、`METRICS-SUMMARY.json` |
 | `scripts/qa/generate-report.mjs` | report + 清单 → `qa-report.md` |
 | `scripts/goalflow-qa-run.ps1` | Windows 入口（UTF-8，对标 flutter-qa-run） |

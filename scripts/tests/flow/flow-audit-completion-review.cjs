@@ -66,7 +66,7 @@ check('跨项目完成不切换编辑项目；目标失效时提示且不修改�
   const a = node('n1', 'r', '甲任务'), b = node('n1', 'r', '乙任务');
   setup([a], [b]);
   const warnings = [];
-  const ctx = L.buildCtx(['setNodeDoneInWorkflow'], {
+  const ctx = L.buildCtx(['nodeInWorkflow', 'commitWorkflowChanges', 'setNodeDoneInWorkflow'], {
     state: s, workflowById: id => s.workflows.find(w => w.id === id),
     ensureScoreMeta: () => {}, dateKey: () => dk, nodeHabitKey: (n, wfId) => `${wfId}|${n.id}`,
     setNodeDone: app.setNodeDone, save: () => true,
@@ -88,7 +88,7 @@ check('完成写入失败不保留半笔日志或勾选，重试只记一次', (
   setup([], [b]);
   storage.clear();
   let canSave = false;
-  const ctx = L.buildCtx(['setNodeDoneInWorkflow'], {
+  const ctx = L.buildCtx(['nodeInWorkflow', 'commitWorkflowChanges', 'setNodeDoneInWorkflow'], {
     state: s, workflowById: id => s.workflows.find(w => w.id === id),
     ensureScoreMeta: () => {}, dateKey: () => dk, nodeHabitKey: (n, wfId) => `${wfId}|${n.id}`,
     setNodeDone: app.setNodeDone, fireHabitAnchorsFromText: () => {},
@@ -135,6 +135,49 @@ check('完成历史同一日不把日志、计数、节点重复相加', () => {
   assert.deepEqual(app.completionByDay(), { [dk]: 2, [old]: 3, [legacy]: 1 });
 });
 
+check('同日重复提交完成只记一次，撤销 KR 同步回退进度', () => {
+  const a = node('n1', 'r', '甲目标', { role: 'KR', targetNum: 10, targetDone: 3 });
+  setup([a], []);
+  app.setNodeDone(a, true);
+  app.setNodeDone(a, true);
+  assert.equal(app.completionByDay()[dk], 1);
+  assert.equal(a.targetDone, 4);
+  app.setNodeDone(a, false);
+  app.setNodeDone(a, false);
+  assert.equal(a.targetDone, 3);
+  assert.equal(app.completionByDay()[dk], 0);
+  assert.equal(s.meta.scoreLog[dk].entries.length, 0);
+});
+
+check('循环任务同日重复打卡不重复计分，撤销后当天可重新打卡', () => {
+  const a = node('n1', 'r', '循环', { recurrence: { type: 'daily' } });
+  setup([a], []);
+  app.setNodeDone(a, true);
+  app.setNodeDone(a, true);
+  assert.equal(s.meta.scoreLog[dk].entries.length, 1);
+  assert.equal(app.completionByDay()[dk], 1);
+  app.setNodeDone(a, false);
+  assert.notEqual(a.lastRecDone, dk);
+  assert.equal(app.completionByDay()[dk], 0);
+  app.setNodeDone(a, true);
+  assert.equal(app.computePeriodStats('week').total, 1);
+});
+
+check('回顾按项目、节点、日期合并日志和树，保留已复位习惯，不猜无归属记录', () => {
+  const a = node('n1', 'r', '甲循环', { recurrence: { type: 'daily' } });
+  const b = node('n1', 'r', '乙普通'), h = node('h', 'r', '已复位习惯', { role: 'habit' });
+  setup([a, h], [b]);
+  app.setNodeDone(a, true);
+  app.setNodeDone(b, true, 'b');
+  app.setNodeDone(h, true);
+  h.done = false; h.doneAt = null;
+  s.meta.executionLog[dk].entries.push({ nodeId: 'n1', text: '不可归属' });
+  const review = app.computePeriodStats('week');
+  assert.equal(review.total, 3);
+  assert.equal(review.estSum, 60);
+  assert.deepEqual(review.completedTexts.sort(), ['甲循环', '乙普通', '已复位习惯'].sort());
+});
+
 check('晚总结放弃不算实际完成（即使当日还没有执行日志）', () => {
   setup([node('n1', 'r', '放弃任务', { done: true, dropped: true, doneAt: +now })], []);
   assert.equal(app.completionByDay()[dk], undefined);
@@ -166,8 +209,10 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
       assert.match(html, /项目乙 · 乙目标.*data-mvact="n1" data-wf="b"/);
     },
   };
+  const stale = { history: false };
   const ctx = L.buildCtx(['captureFields', 'openReview'], {
     state: s, REVIEW_STORE: { month: 'monthReviews' }, PALETTE_UR: [],
+    _viewStale: stale,
     currentView: () => 'review',
     switchView: () => {},
     document: {
@@ -192,6 +237,7 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
   add.onclick();
   assert.equal(s.meta.pendingActions[0].wfId, 'b');
   ctrl['#wrSave'].onclick();
+  assert.equal(stale.history, true);
   assert.deepEqual(s.meta.pendingActions.map(x => [x.wfId, x.text]), [['b', '乙方后续'], ['a', '通用行动']]);
   ctx.openReview('month');
   ctrl['#wrSave'].onclick();

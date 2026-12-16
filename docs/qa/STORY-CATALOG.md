@@ -1,92 +1,123 @@
-# GoalFlow UI Story 全量目录（50 条 · 全部 runnable）
+# UI Story 目录（77）
 
-见 `scripts/qa/stories/*.json`；生成 backlog：`node scripts/qa/sync-backlog-stories.cjs`（勿手改 39 条批量定义，改 `sync-backlog-stories.cjs` 内 `BACKLOG`）。
+机器清单：`scripts/qa/stories/_catalog.json` 的 `runnableStoryFiles`。需求对照：[spec/test-map.md](../spec/test-map.md)。套件：`scripts/qa/story-suites.json`。
 
-**状态：全部 ✅ runnable**（2026-12-10）
+批量改定义用 `scripts/qa/sync-backlog-stories.cjs`，不要手改生成结果。字段说明见 `scripts/qa/stories/README.md`。
 
-## 项目与规划（9）
+## 项目与规划
 
-| ID | 标题 |
-|----|------|
-| story-journey-new-project-blank | 新建空白项目 |
-| story-journey-new-project-template-study | 模板「学习考试」 |
-| story-journey-switch-active-wf | 切换活动项目 |
-| story-journey-delete-wf-undo | 项目设置/删除入口 |
-| story-journey-wf-rank-repack | 顺位 ▲ + smartModal |
-| story-journey-plan-paste-tree | 规划视图壳 |
-| story-journey-wizard-steps | 新建向导 |
-| story-journey-template-replace | 项目重命名保存 |
-| story-journey-project-settings-capacity | 项目时段行 |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-journey-new-project-blank | 新建空白项目（无 AI） | FR-02 |
+| story-journey-new-project-template-study | 模板「学习考试」 | FR-02 |
+| story-journey-wizard-steps | 规划向导入口 | FR-02 |
+| story-journey-plan-paste-tree | 规划视图壳 + 粘贴区 | FR-02 FR-25 |
+| story-journey-switch-active-wf | 规划页切换活动项目 | FR-01 |
+| story-journey-template-replace | 项目设置改名保存 | FR-29 |
+| story-journey-project-settings-capacity | 项目设置时段行 | FR-09 |
+| story-journey-project-edit-save-close | 保存后关闭设置弹窗 | T-14 |
+| story-journey-project-edit-cancel-close | 取消关闭设置弹窗 | T-14 |
+| story-journey-delete-wf-undo | 删除入口可见 | FR-03 |
+| story-journey-delete-project-confirm-cancel | 删除确认可取消 | FR-03 T-14 |
+| story-journey-zero-workflows | 零项目只剩新建 | FR-03 |
+| story-journey-wf-rank-repack | 顺位 ▲ 确认框 | T-06 |
 
-## 今日执行与排程（11）
+## 今日执行与时刻
 
-| ID | 标题 |
-|----|------|
-| story-journey-edit-leaf-time | 行内改时 + 排序 |
-| story-journey-edit-time-stream-panel | 时间流改时面板 |
-| story-journey-promote-backlog-today | 今日池时刻序 |
-| story-journey-complete-undo-node | 完成/撤销 |
-| story-journey-mit-global-filter | 过滤与 MIT |
-| story-t02-wf-filter | T-02 项目过滤 |
-| story-t11-hub-merged-schedule | T-11 hub 全池 |
-| story-t03-hub-inline | T-03 hub 内联 |
-| story-journey-chain-highlight-on | 链高亮 |
-| story-journey-today-skip-snooze | 今日跳过壳 |
-| story-journey-cross-midnight-scrub | 跨日 scrub |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-t01-today-shell | 今日壳 | T-01 |
+| story-t02-wf-filter | 点项目过滤 | T-02 FR-07 |
+| story-journey-mit-global-filter | 今日只看仍保留全局 MIT | FR-06 |
+| story-journey-edit-leaf-time | 改叶子时刻，清单与时间流一致 | FR-08 T-05 |
+| story-journey-edit-time-stream-panel | 时间流改时面板 | FR-08 |
+| story-journey-promote-backlog-today | 今日池时刻序 | FR-08 |
+| story-journey-complete-undo-node | 勾选完成再撤销 | FR-16 |
+| story-journey-chain-highlight-on | 开启链高亮 | FR-28 |
+| story-journey-today-skip-snooze | 今日跳过入口 | FR-06 |
+| story-journey-cross-midnight-scrub | 跨日清掉过期 time | FR-09 |
 
-## 番茄与专注（5）
+## 今日汇总
 
-| ID | 标题 |
-|----|------|
-| story-journey-pomo-hub | hub 专注 |
-| story-journey-pomo-exec-row | 脚本开番茄 |
-| story-journey-pomo-finish-score | 番茄文案 |
-| story-journey-pomo-cross-wf | 番茄不随筛选 |
-| story-journey-pomo-cancel | 取消番茄 |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-t03-hub-inline | 汇总内联 ↔ 执行 | T-03 |
+| story-t03-hub-toggle | 再点汇总退回，过滤不变 | FR-12 |
+| story-t03-side-hub-double-click | 侧栏汇总连点 | FR-12 |
+| story-t03-nav-today-hub-exit | 汇总态再点「今日」 | FR-12 |
+| story-t03-hub-drawer-stays-open | 点汇总不关抽屉 | FR-12 |
+| story-t03-hub-mobile-summary-toggle | 移动汇总后底栏今日退回 | FR-12 |
+| story-t04-hub-top-back-exec | 顶栏返回执行 | FR-13 |
+| story-t11-hub-merged-schedule | 过滤时汇总仍见全池 | FR-07 |
+| story-t11-hub-thub-filter-exit | 汇总内「今日只看」退出并收窄 | FR-07 |
+| story-journey-journey-hub-link | 旅程条汇总链接 toggle | FR-12 |
 
-## 收件箱与捕捉（5）
+## 关注与收件箱
 
-| ID | 标题 |
-|----|------|
-| story-journey-capture-quick | 移动捕捉 |
-| story-journey-inbox-clarify-today | inbox 种子 |
-| story-journey-inbox-snooze-trash | inbox 稳定 |
-| story-journey-inbox-remind-time | 桌面 ibQuick |
-| story-journey-adopt-review-action | 晚回顾 |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-journey-attention-full | 查看全部关注（含空态） | FR-14 |
+| story-journey-attention-inbox-seeded | 弹窗含待澄清 | FR-14 |
+| story-journey-simple-mode-attention | 简洁模式仍能开关注 | FR-15 |
+| story-journey-capture-quick | 移动快速捕捉 | FR-19 |
+| story-journey-inbox-remind-time | 桌面常驻捕捉 | FR-19 |
+| story-journey-capture-then-attention | 捕捉后关注弹窗有收件箱 | FR-20 |
+| story-journey-peach-inbox-preview-click | 预览卡进收件箱 | FR-20 |
+| story-journey-inbox-clarify-today | 澄清为今日任务 | FR-19 |
+| story-journey-inbox-snooze-trash | 稍后、待澄清清空 | FR-19 |
 
-## 存储、备份、仪式（6）
+## 番茄
 
-| ID | 标题 |
-|----|------|
-| story-journey-export-import-backup | 设置导出 |
-| story-journey-snapshot-restore | 快照区 |
-| story-journey-morning-ritual-keep | 晨间仪式 |
-| story-journey-evening-good-moments | 晚总结三时刻+落盘 |
-| story-journey-evening-mit-pick | 明日 MIT 改选保存 |
-| story-journey-morning-evening-mit-line | 晚预选→晨确认 |
-| story-journey-clear-all-undo | 设置体 |
-| story-journey-bad-import-reject | 导入契约 |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-journey-pomo-hub | 汇总里对 MIT 开始专注 | FR-17 |
+| story-journey-pomo-exec-row | 执行行启动番茄 | FR-17 |
+| story-journey-pomo-finish-score | 结束后仍有任务文案 | FR-17 |
+| story-journey-pomo-cross-wf | 过滤别的项目时番茄仍绑原项目 | FR-17 |
+| story-journey-pomo-cancel | 取消番茄 | FR-17 |
 
-## 洞察、历史、AI（6）
+## 晨晚与周节奏
 
-| ID | 标题 |
-|----|------|
-| story-journey-insights-sankey | 洞察 |
-| story-journey-history-tabs | 仪式历史 |
-| story-journey-ai-hub-cta | AI 视图 |
-| story-journey-ai-decompose-race | AI 壳 |
-| story-journey-ai-error-visible | AI 视图壳 |
-| story-nav-five-views | 五视图 hash |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-journey-morning-ritual-keep | 晨间 MIT 障碍预案 | FR-21 |
+| story-journey-evening-good-moments | 三个时刻 + 一句话 | FR-22 |
+| story-journey-evening-mit-pick | 明日 MIT 改选落盘 | FR-22 |
+| story-journey-evening-dispo-defer | 未完成改期 | FR-22 |
+| story-journey-morning-evening-mit-line | 晚预选到晨确认 | FR-21 FR-22 |
+| story-journey-adopt-review-action | 晚回顾弹窗 | FR-22 |
+| story-journey-history-tabs | 仪式历史视图 | FR-24 |
+| story-journey-week-plan-commit | 周计划勾选并承诺 | FR-23 |
+| story-journey-week-plan-empty | 无候选时周计划空态 | FR-23 |
+| story-journey-review-week-open | 侧栏打开周回顾 | FR-24 |
+| story-journey-pull-forward-cancel | 提前完成保持原排期 | FR-11 |
+| story-journey-mobile-no-hscroll | 今日页无整页横滚 | T-01 |
 
-## 壳与导航（6）
+## 洞察、AI、导航、设置
 
-| ID | 标题 |
-|----|------|
-| story-t01-today-shell | T-01 今日壳 |
-| story-t10-plan-mtab | T-10 移动规划 |
-| story-journey-top-mood-touch | 心情钮 |
-| story-journey-drawer-nav | 抽屉设置 |
-| story-journey-settings-backup-entry | 备份高亮 |
-| story-journey-simple-mode | 简洁模式 |
+| Story | 标题 | 需求 |
+|-------|------|------|
+| story-nav-five-views | 五视图 hash | FR-25 |
+| story-t10-plan-mtab | 移动底栏进规划 | T-10 |
+| story-journey-insights-sankey | 洞察壳 | FR-26 |
+| story-journey-ai-hub-cta | AI 视图壳 | FR-00c |
+| story-journey-ai-error-visible | AI 历史区 | FR-00c |
+| story-journey-ai-decompose-race | AI 页无阻塞 | FR-27 |
+| story-journey-project-ai-redo-cancel | 重分解确认取消 | T-14 |
+| story-journey-project-ai-redo-closes-modal | 确认后关项目弹窗 | FR-27 |
+| story-journey-project-ai-redo-no-key | 无 Key 走配置弹层 | FR-00c |
+| story-journey-drawer-nav | 移动抽屉 + 设置 | FR-29 |
+| story-journey-simple-mode | 简洁模式切换 | FR-15 |
+| story-journey-top-mood-touch | 心情打卡落盘 | T-04 |
+| story-journey-clear-all-undo | 称呼保存 | FR-29 |
+| story-journey-settings-ai-config | AI 地址 / 模型 / Key | FR-00c |
+| story-journey-settings-backup-entry | 设置内备份高亮 | FR-30 |
+| story-journey-export-import-backup | 设置内备份区 | FR-30 |
+| story-journey-snapshot-restore | 快照区 | FR-32 |
+| story-journey-bad-import-reject | 导入契约在页内 | FR-32 |
 
-运行：`npx playwright test --config scripts/e2e/playwright.story-explore.config.cjs`
+运行：
+
+```powershell
+.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke
+```
