@@ -7,11 +7,17 @@ goal-focus.html
 # 内联打包产物（node scripts/inline-bundle.mjs）
 dist/
 
+# Go API 本机编译产物
+server/bin/
+
 # QA 流水线本地产物（scripts/goalflow-qa-run.ps1）
 artifacts/goalflow-qa/
 
 # Story Pack 一键 E2E（scripts/goalflow-story-pack-run.ps1）
 artifacts/story-pack/
+
+# Kubai Icons Skill（本机 `git clone` 可选；勿作 submodule 入库，避免 ocr/快照工具报错）
+.cursor/skills/kubai-icons/
 
 # 系统杂物
 Thumbs.db

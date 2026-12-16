@@ -24,13 +24,13 @@ L.eq('初始化业务元数据不写设备 ID', global.localStorage.getItem('goa
 
 const oldMeta = { scoreLog: {}, dayNotes: {}, ritual: { morning: '08:30', evening: '21:30', on: true } };
 app.setStoredMeta(oldMeta);
-L.truthy('旧档缺 sync 时 setStoredMeta 补齐', state.meta.sync && state.meta.sync.revision === 0 && state.meta.sync.schemaVersion === 1);
+L.truthy('旧档缺 sync 时 setStoredMeta 补齐', state.meta.sync && state.meta.sync.revision === 0 && state.meta.sync.schemaVersion >= 1);
 L.eq('补齐 sync 仍不写 deviceId', global.localStorage.getItem('goalflow.deviceId'), null);
 L.eq('补齐 sync 设备字段为空串', state.meta.sync.deviceId, '');
 
 app.ensureSyncMeta();
 L.eq('初始 revision 为 0', state.meta.sync.revision, 0);
-L.eq('schemaVersion', state.meta.sync.schemaVersion, 1);
+L.eq('schemaVersion', state.meta.sync.schemaVersion, 2);
 
 const r1 = app.bumpSyncRevision();
 L.eq('bump 返回新 revision', r1, 1);

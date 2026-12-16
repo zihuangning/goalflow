@@ -134,6 +134,34 @@ function openSettingsModal(opts) {
         <div class="hint">用于目标拆解 / SMART 评估；与上方地址配套使用。</div>
       </div>
 
+      <div class="wfm-section" id="setCloudSyncSection">
+        <h4>☁️ 可选后台同步（实验）</h4>
+        <div class="hint" style="margin-bottom:8px">主数据仍在浏览器；换机/清缓存请用下方 JSON 导出。开启后会在保存时<strong>后台</strong>尝试上传到自建 API（须用 http 打开页面以便联调 CORS）。</div>
+        <label class="set-fs-row" style="align-items:flex-start;gap:10px">
+          <input type="checkbox" id="setCloudSyncEnabled"${ensureCloudSyncPrefs().enabled ? ' checked' : ''}>
+          <span>启用后台同步</span>
+        </label>
+        <label class="wfm-row wfm-row--stack"><span>API 根地址</span>
+          <input id="setCloudSyncApi" type="url" class="gf-input" value="${esc(normalizeApiBase(ensureCloudSyncPrefs().apiBase) || CLOUD_SYNC_DEFAULT_API)}" placeholder="${esc(CLOUD_SYNC_DEFAULT_API)}">
+        </label>
+        <label class="wfm-row wfm-row--stack"><span>同步密钥（prod）</span>
+          <input id="setCloudSyncToken" type="password" class="gf-input" value="${esc(ensureCloudSyncPrefs().syncToken || '')}" placeholder="与服务器 GOALFLOW_SYNC_SECRET 一致；本地可留空" autocomplete="off">
+        </label>
+        <label class="wfm-row"><span>租户 Owner ID</span>
+          <input id="setCloudSyncOwner" type="text" class="gf-input" readonly value="${esc(ensureSyncOwner())}">
+        </label>
+        <div class="set-fs-row" style="margin-top:6px">
+          <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setCloudSyncOwnerReset">重新生成 Owner</button>
+          <button type="button" class="gf-btn gf-btn--sm" id="setCloudSyncPush">立即上传</button>
+          <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setCloudSyncPull">从服务器拉取</button>
+        </div>
+        <label class="set-fs-row" style="align-items:flex-start;gap:10px;margin-top:8px">
+          <input type="checkbox" id="setCloudSyncPullStart"${ensureCloudSyncPrefs().pullOnStart ? ' checked' : ''}>
+          <span>每次打开页面时，若云端版本更新且无未上传改动，则静默拉取（不阻塞界面）</span>
+        </label>
+        <div class="hint" id="setCloudSyncStatus" style="margin-top:8px">${esc(cloudSyncStatusLine())}</div>
+      </div>
+
       <div class="wfm-section${opts.highlightBackup || journeyNeedsFirstWeekBackup() ? ' wfm-section--journey-em' : ''}" id="setBackupSection">
         <h4>💾 数据安全 · 备份与恢复</h4>
         <div class="hint" style="margin-bottom:8px">备份入口只在设置里。滚动快照最近 ${SNAP_KEEP} 份（每小时一份）；也可导出 JSON / 绑定本地文件做多设备同步。${journeyNeedsFirstWeekBackup() ? ' <b>首周建议至少导出一次 JSON。</b>' : ''}</div>
@@ -268,7 +296,7 @@ function openSettingsModal(opts) {
       captureFields(state.meta.capacity, ['globalWorkdayWins', 'globalWeekendWins', 'globalWorkdayHours', 'globalWeekendHours']),
       captureFields(state.meta.profile, ['displayName']),
       captureFields(state.meta.ritual, ['morning', 'evening']),
-      captureFields(state.meta.prefs, ['pomoMinutes', 'simpleMode', 'restRemind', 'inboxFreshDays'])
+      captureFields(state.meta.prefs, ['pomoMinutes', 'simpleMode', 'restRemind', 'inboxFreshDays', 'cloudSync'])
     );
 
     state.meta.capacity.globalWorkdayWins = wd;
@@ -300,6 +328,18 @@ function openSettingsModal(opts) {
     const base = baseIn ? String(baseIn.value || '').trim() : null;
     const modelIn = overlay.querySelector('#setApiModel');
     const model = modelIn ? String(modelIn.value || '').trim() : null;
+    const csEn = overlay.querySelector('#setCloudSyncEnabled');
+    const csApi = overlay.querySelector('#setCloudSyncApi');
+    const csPullStart = overlay.querySelector('#setCloudSyncPullStart');
+    const csToken = overlay.querySelector('#setCloudSyncToken');
+    if (csEn || csApi || csPullStart || csToken) {
+      ensureCloudSyncPrefs();
+      if (csEn) state.meta.prefs.cloudSync.enabled = !!csEn.checked;
+      if (csApi) state.meta.prefs.cloudSync.apiBase = normalizeApiBase(csApi.value) || CLOUD_SYNC_DEFAULT_API;
+      if (csPullStart) state.meta.prefs.cloudSync.pullOnStart = !!csPullStart.checked;
+      if (csToken) state.meta.prefs.cloudSync.syncToken = String(csToken.value || '').trim();
+      if (state.meta.prefs.cloudSync.enabled) ensureSyncOwner();
+    }
     const md = overlay.querySelector('#setMode');
     const mode = md ? (md.value === 'light' ? 'light' : 'dark') : null;
     const switchMode = mode && mode !== (document.documentElement.dataset.mode || 'dark');
@@ -357,6 +397,62 @@ function openSettingsModal(opts) {
     const fin = document.getElementById('importFile');
     if (fin) fin.click();
     else showToast('⚠️ 找不到恢复入口');
+  };
+  const readCloudSyncForm = () => {
+    ensureCloudSyncPrefs();
+    const csEn = overlay.querySelector('#setCloudSyncEnabled');
+    const csApi = overlay.querySelector('#setCloudSyncApi');
+    const csPullStart = overlay.querySelector('#setCloudSyncPullStart');
+    const csToken = overlay.querySelector('#setCloudSyncToken');
+    if (csEn) state.meta.prefs.cloudSync.enabled = !!csEn.checked;
+    if (csApi) state.meta.prefs.cloudSync.apiBase = normalizeApiBase(csApi.value) || CLOUD_SYNC_DEFAULT_API;
+    if (csPullStart) state.meta.prefs.cloudSync.pullOnStart = !!csPullStart.checked;
+    if (csToken) state.meta.prefs.cloudSync.syncToken = String(csToken.value || '').trim();
+    if (state.meta.prefs.cloudSync.enabled) ensureSyncOwner();
+    return state.meta.prefs.cloudSync;
+  };
+  const persistCloudSyncForm = () => {
+    readCloudSyncForm();
+    return saveMeta([]);
+  };
+  const refreshCloudStatus = () => {
+    const el = overlay.querySelector('#setCloudSyncStatus');
+    if (el) el.textContent = cloudSyncStatusLine();
+  };
+  const owIn = overlay.querySelector('#setCloudSyncOwner');
+  const owReset = overlay.querySelector('#setCloudSyncOwnerReset');
+  if (owReset && owIn) {
+    owReset.onclick = async () => {
+      const ok = await confirmModal({
+        icon: '🔑', title: '重新生成 Owner', danger: true, okText: '生成',
+        text: '更换 Owner 等于切换到另一套云端数据空间，是否继续？',
+      });
+      if (!ok) return;
+      owIn.value = resetSyncOwner();
+      refreshCloudStatus();
+    };
+  }
+  const btnPush = overlay.querySelector('#setCloudSyncPush');
+  if (btnPush) btnPush.onclick = async () => {
+    if (!persistCloudSyncForm()) { showToast('⚠️ 设置未保存'); return; }
+    if (!cloudSyncEnabled()) { showToast('请先勾选启用并填写 API'); return; }
+    btnPush.disabled = true;
+    try {
+      const ok = await pushCloudState({});
+      refreshCloudStatus();
+      if (ok) showToast('已上传到服务器');
+    } finally { btnPush.disabled = false; }
+  };
+  const btnPull = overlay.querySelector('#setCloudSyncPull');
+  if (btnPull) btnPull.onclick = async () => {
+    if (!persistCloudSyncForm()) { showToast('⚠️ 设置未保存'); return; }
+    if (!cloudSyncEnabled()) { showToast('请先勾选启用并填写 API'); return; }
+    btnPull.disabled = true;
+    try {
+      const ok = await pullCloudState({ apply: true });
+      refreshCloudStatus();
+      if (ok) close();
+    } finally { btnPull.disabled = false; }
   };
   overlay.onclick = e => { if (e.target === overlay) close(); };
   if (opts.highlightBackup || journeyNeedsFirstWeekBackup()) {
@@ -4016,15 +4112,29 @@ function prepareSyncCommit(entries) {
     return { sync, json: prepareStoredMeta() };
   } finally { undo(); }
 }
+function prepareSyncAckWrite(entries) {
+  const sync = ensureSyncMeta();
+  const json = prepareStoredMeta();
+  if (sync.deviceId) entries.push([GOALFLOW_DEVICE_ID_KEY, sync.deviceId]);
+  return { sync, json };
+}
+function exportSyncSnapshot() {
+  const tree = workflowsPayload();
+  const metaJson = prepareStoredMeta();
+  return { tree, meta: JSON.parse(metaJson) };
+}
 /* meta 落盘走内容比对：节点改动带不动 meta 内容时不写磁盘（原来每次 save 都全文重写一遍） */
-function saveMeta(extras = []) {
+function saveMeta(extras = [], options = {}) {
   try {
     const json = prepareStoredMeta();
     const changed = json !== _lastMetaJson;
-    if (!changed && !extras.length) return true;
+    if (!changed && !extras.length && !options.syncAck) return true;
     assertStorageCurrent();
     const entries = [];
-    const commit = changed ? prepareSyncCommit(entries) : null;
+    let commit = null;
+    if (changed && cloudSyncEnabled() && !options.syncAck) markCloudSyncPending();
+    if (changed) commit = options.syncAck ? prepareSyncAckWrite(entries) : prepareSyncCommit(entries);
+    else if (options.syncAck) commit = prepareSyncAckWrite(entries);
     if (commit) entries.push([_metaWriteKey, commit.json]);
     storageWriteBatch(entries.concat(extras));
     if (commit) {
@@ -4032,6 +4142,9 @@ function saveMeta(extras = []) {
       _lastMetaJson = commit.json;
       _savedMetaData = JSON.parse(commit.json);
       fsWrite();
+    }
+    if (!options.syncAck && changed) {
+      try { scheduleCloudPush(); } catch (syncErr) { console.warn('[GoalFlow] 后台同步调度失败', syncErr); }
     }
     return true;
   } catch (e) { storageSaveError(e); return false; }
@@ -4130,6 +4243,7 @@ function save(options) {
     const now = Date.now();
     const refs = storedTreeRefs(current.workflows);
     const undoRefs = options?.replaceMeta ? () => {} : reconcileRefsAfterRestore(_savedTreeRefs, refs);
+    let cloudDirty = false;
     try {
       const prevTree = _readStorageValues.get(_treeWriteKey);
       const treeChanged = payload !== prevTree;
@@ -4137,6 +4251,8 @@ function save(options) {
       const metaChanged = meta !== _lastMetaJson;
       const entries = [[_treeWriteKey, payload]];
       if (!_protectedStorageKeys.has(LS_KEY)) entries.push([LS_KEY, JSON.stringify(serializeStoredNodes(state.nodes))]);
+      cloudDirty = !options?.restore && cloudSyncEnabled() && (treeChanged || metaChanged || options?.replaceMeta);
+      if (cloudDirty) markCloudSyncPending();
       const commit = treeChanged || metaChanged || options?.replaceMeta ? prepareSyncCommit(entries) : null;
       if (commit) {
         meta = commit.json;
@@ -4159,6 +4275,9 @@ function save(options) {
     } catch (e) { undoRefs(); throw e; }
     if (!options?.restore) pushSnapshot();
     fsWrite();
+    if (!options?.restore && cloudDirty) {
+      try { scheduleCloudPush(); } catch (syncErr) { console.warn('[GoalFlow] 后台同步调度失败', syncErr); }
+    }
     return true;
   } catch (e) {
     storageSaveError(e);

@@ -237,6 +237,18 @@ if (typeof document !== 'undefined') {
       }
       catch (e) { afterChange(); }
     }
+    try {
+      initCloudSyncHooks();
+      ensureCloudSyncPrefs();
+      const cs = state.meta.prefs.cloudSync;
+      if (cloudSyncEnabled() && ensureSyncMeta().pending) {
+        scheduleCloudPush();
+      } else if (cloudSyncEnabled() && cs.pullOnStart && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+        pullCloudState({ apply: 'ifServerNewer' }).catch(() => {});
+      }
+    } catch (cloudBoot) {
+      console.warn('[GoalFlow] 云同步启动', cloudBoot);
+    }
     if (!applyHashRoute()) switchView(loaded ? currentView() : 'today', { silent: true });
     window.addEventListener('hashchange', applyHashRoute);
     window.goalflowStorageReport = storageReport;
@@ -344,6 +356,10 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     scrubStaleTodayTimes, stampNodeTimeDk, compareHm, hmToMin, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
     modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal,
     prefsSimpleMode, ensureScoreMeta, ensureDeviceId, ensureSyncMeta, bumpSyncRevision, syncSimpleModeClass,
+    ensureCloudSyncPrefs, cloudSyncEnabled, normalizeApiBase, pickIfRevision, parseGoalflowEnvelope,
+    shouldAutoPullServerNewer, scheduleCloudPush, pushCloudState, pullCloudState, initCloudSyncHooks,
+    cloudSyncStatusLine, ensureSyncOwner, resetSyncOwner, GOALFLOW_SYNC_OWNER_KEY, CLOUD_SYNC_DEFAULT_API,
+    exportSyncSnapshot,
     ancestorChainIds, todaySkipKey, todaySkipsFor, isTodaySkipped, skipTodayCandidate, filterUnskippedCandidates,
     inboxFreshDays, prefsRestRemind, prefsChainHighlight, expireStaleInbox, buildDayTimelineBlocks, restMinutesForPomo,
     searchAll, skipTodayMit,

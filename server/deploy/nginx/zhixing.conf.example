@@ -1,0 +1,79 @@
+# /etc/nginx/sites-available/zhixing
+# Replace YOUR_DOMAIN; then: sudo ln -s .../zhixing /etc/nginx/sites-enabled/
+# TLS: certbot --nginx -d api.YOUR_DOMAIN -d www.YOUR_DOMAIN
+
+upstream zhixing_api {
+    server 127.0.0.1:8081;
+    keepalive 8;
+}
+
+server {
+    listen 80;
+    server_name api.YOUR_DOMAIN;
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name api.YOUR_DOMAIN;
+
+    # ssl_certificate     /etc/letsencrypt/live/api.YOUR_DOMAIN/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/api.YOUR_DOMAIN/privkey.pem;
+
+    client_max_body_size 64k;
+
+    # Album photo uploads — Go accepts up to 8 MiB per photo (multipart); give the
+    # request envelope headroom and a longer timeout than ordinary API calls.
+    # Keep in sync with server/cmd/api/main.go BodyLimitMiddleware override.
+    location = /api/v1/family/album/photos {
+        client_max_body_size 10m;
+        proxy_pass http://zhixing_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    location / {
+        proxy_pass http://zhixing_api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+}
+
+server {
+    listen 80;
+    server_name www.YOUR_DOMAIN;
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name www.YOUR_DOMAIN;
+
+    root /var/www/zhixing;
+    index index.html;
+
+    location /zhixing/ {
+        try_files $uri $uri/ =404;
+    }
+
+    # Pretty URLs (optional): map /zhixing/privacy -> privacy.html
+    location = /zhixing/privacy {
+        try_files /privacy.html =404;
+    }
+    location = /zhixing/terms {
+        try_files /terms.html =404;
+    }
+}

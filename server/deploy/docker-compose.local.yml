@@ -1,0 +1,48 @@
+# GoalFlow 本地 Docker 栈：Redis + API :8091
+# 在 server/ 目录执行，或 .\scripts\goalflow-api-docker-up.ps1
+name: goalflow-local
+
+x-logging: &gf-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  redis:
+    image: ${GF_REDIS_IMAGE:-redis:7-alpine}
+    command: redis-server --appendonly yes
+    volumes:
+      - gf_redis_data:/data
+    restart: unless-stopped
+    logging: *gf-logging
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.goalflow
+      args:
+        GO_IMAGE: ${GF_GO_IMAGE:-golang:1.22-alpine}
+        ALPINE_IMAGE: ${GF_ALPINE_IMAGE:-alpine:3.20}
+        GOPROXY_ARG: ${GF_GOPROXY:-https://proxy.golang.org,direct}
+        USE_CN_APK_MIRROR: ${GF_USE_CN_APK_MIRROR:-0}
+    ports:
+      - "127.0.0.1:8091:8091"
+    environment:
+      APP_ENV: local
+      CONFIG_FILE: /app/config/goalflow.docker.local.json
+      REDIS_ADDR: redis:6379
+      REDIS_DB: "2"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *gf-logging
+
+volumes:
+  gf_redis_data:

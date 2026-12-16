@@ -1,0 +1,25 @@
+# GoalFlow API only (no worker / 知行仓 CSV)
+# 中国网络：构建时传 --build-arg 或 compose 环境变量 GF_* + USE_CN_APK_MIRROR=1（见 goalflow-api-deploy.ps1 -UseChinaMirror）
+ARG GO_IMAGE=golang:1.22-alpine
+ARG ALPINE_IMAGE=alpine:3.20
+ARG GOPROXY_ARG=https://proxy.golang.org,direct
+ARG USE_CN_APK_MIRROR=0
+
+FROM ${GO_IMAGE} AS build
+WORKDIR /src
+ENV GOPROXY=${GOPROXY_ARG}
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/goalflow-api ./cmd/api
+
+FROM ${ALPINE_IMAGE}
+ARG USE_CN_APK_MIRROR=0
+RUN if [ "$USE_CN_APK_MIRROR" = "1" ]; then sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories; fi \
+    && apk add --no-cache ca-certificates
+WORKDIR /app
+COPY --from=build /out/goalflow-api /usr/local/bin/goalflow-api
+COPY config /app/config
+ENV HTTP_ADDR=:8091
+EXPOSE 8091
+CMD ["/usr/local/bin/goalflow-api"]

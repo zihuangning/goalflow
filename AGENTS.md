@@ -14,6 +14,8 @@
 | [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md) | Skill 索引与闭环出口 |
 | [`docs/TESTING.md`](docs/TESTING.md) | 四层测试体系 |
 | [`docs/dev/qa-pipeline.md`](docs/dev/qa-pipeline.md) | 发版 QA 一键 + 矩阵对账（自 wechat_fitness 迁移） |
+| [`docs/dev/goalflow-api.md`](docs/dev/goalflow-api.md) | 可选 Go API（Redis 同步，自 wechat_fitness 平台层拷贝） |
+| [`docs/dev/goalflow-server-porting.md`](docs/dev/goalflow-server-porting.md) | 登录/DevAuth/worker/apitest **未端口**；按需从 wechat 拷 identity + 裁剪路由 |
 | [`docs/TEST-CASES.md`](docs/TEST-CASES.md) | 覆盖矩阵 |
 | [`docs/PRODUCT-FLOW.md`](docs/PRODUCT-FLOW.md) | 产品全景 |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | `gf-` 设计系统 |

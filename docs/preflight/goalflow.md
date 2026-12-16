@@ -12,7 +12,8 @@
 |----|------|
 | 运行 | 浏览器；无构建；可选静态托管 |
 | 存储 | `localStorage`：`goalfocus.workflows.v2` + `.bak`、`goalfocus.meta.v1` |
-| 跨浏览器 | **不共享**；迁移靠 JSON 备份/恢复 |
+| 可选 Go API | 自建 Redis API（`docs/dev/goalflow-api.md`）；**设置里默认关闭**后台同步，不替代 JSON 备份 |
+| 跨浏览器 | **不共享**；迁移靠 JSON 备份/恢复（云同步为实验联调） |
 | LLM | 可选；Key 仅用户本机设置；失败要可见 |
 | 通知 | 晨/晚仪式可弹窗；**周计划 / 周回顾**在今日内联区与 `#/review` 页；`Notification` 仅 opt-in |
 

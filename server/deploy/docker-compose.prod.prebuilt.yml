@@ -1,0 +1,12 @@
+# Override prod compose to skip in-container Go toolchain (Windows-friendly).
+# From server/: docker compose -f deploy/docker-compose.prod.yml -f deploy/docker-compose.prod.prebuilt.yml up -d --build
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.prebuilt
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.prebuilt

@@ -12,7 +12,7 @@ L.assertContains('deviceId 键', "GOALFLOW_DEVICE_ID_KEY = 'goalflow.deviceId'",
 L.assertFnContains('bumpSyncRevision', 'bumpSyncRevision', 'revision', modelJs);
 L.assertFnNotContains('读取设备 ID 不写存储', 'ensureDeviceId', 'setItem', modelJs);
 L.assertFnContains('同批提交设备 ID 和新元数据', 'prepareSyncCommit', 'entries.push([GOALFLOW_DEVICE_ID_KEY, sync.deviceId])', uiJs);
-L.assertFnContains('saveMeta 准备同步版本', 'saveMeta', 'prepareSyncCommit', uiJs);
+L.assertContains('saveMeta 准备同步版本', 'prepareSyncAckWrite(entries)', uiJs);
 L.assertFnContains('save 准备同步版本', 'save', 'prepareSyncCommit', uiJs);
 L.assertFnContains('setStoredMeta 补齐 sync', 'setStoredMeta', 'ensureSyncMeta', uiJs);
 

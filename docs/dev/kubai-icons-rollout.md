@@ -19,6 +19,7 @@ git clone --depth 1 https://github.com/kubai087/kubai-icons.git .cursor/skills/k
 ```
 
 - **Cursor**：对话可 `@kubai-icons` / 读 `styles/line/SKILL.md` 搜名、导出。
+- **勿 `git submodule add`**：索引里若出现 `160000` 却无 `.gitmodules`，`git submodule status` 与 `ocr review` 等工作区快照会失败；应从索引移除 gitlink 并 `.gitignore` 该目录（本仓已处理）。
 - **运行时**：主 SPA **不**依赖 npm / 无头 Chrome；静态线稿来自 `kubai-icons-static` CDN 抓取或 jsDelivr，落盘 `assets/icons/kubai-line/`。
 - **同步内联**：`node scripts/dev/kubai-line-paths-snippet.cjs` → 粘贴到 `GF_KUBAI_LINE_INNER`。
 

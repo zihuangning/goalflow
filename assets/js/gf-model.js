@@ -593,7 +593,10 @@ function ensureScoreMeta() {
   if (!state.meta.journey || typeof state.meta.journey !== 'object') state.meta.journey = {};
 }
 const GOALFLOW_DEVICE_ID_KEY = 'goalflow.deviceId';
-const SYNC_SCHEMA_VERSION = 1;
+const GOALFLOW_SYNC_OWNER_KEY = 'goalflow.syncOwner';
+const CLOUD_SYNC_DEFAULT_API = 'http://127.0.0.1:8091';
+const SYNC_SCHEMA_VERSION = 2;
+const CLOUD_PUSH_DEBOUNCE_MS = 1800;
 function newDeviceId() {
   try {
     if (typeof crypto !== 'undefined' && crypto.randomUUID) return 'gf-' + crypto.randomUUID();
@@ -612,6 +615,11 @@ function ensureSyncMeta() {
   if (!s.deviceId) s.deviceId = '';
   if (s.revision == null || !Number.isFinite(+s.revision)) s.revision = 0;
   if (s.updatedAt == null) s.updatedAt = '';
+  if (s.serverRevision == null || !Number.isFinite(+s.serverRevision)) s.serverRevision = 0;
+  if (s.pending == null) s.pending = false;
+  if (s.lastPushAt == null) s.lastPushAt = '';
+  if (s.lastPullAt == null) s.lastPullAt = '';
+  if (s.lastError == null) s.lastError = '';
   return state.meta.sync = s;
 }
 function bumpSyncRevision() {
@@ -622,6 +630,392 @@ function bumpSyncRevision() {
   s.deviceId = deviceId;
   s.schemaVersion = SYNC_SCHEMA_VERSION;
   return s.revision;
+}
+function ensureCloudSyncPrefs() {
+  ensureScoreMeta();
+  if (!state.meta.prefs || typeof state.meta.prefs !== 'object') state.meta.prefs = {};
+  const p = state.meta.prefs.cloudSync;
+  const c = p && typeof p === 'object' && !Array.isArray(p) ? { ...p } : {};
+  if (c.enabled == null) c.enabled = false;
+  if (!c.apiBase) c.apiBase = CLOUD_SYNC_DEFAULT_API;
+  if (c.pullOnStart == null) c.pullOnStart = false;
+  if (c.syncToken == null) c.syncToken = '';
+  return state.meta.prefs.cloudSync = c;
+}
+function cloudSyncBlockingModalOpen() {
+  if (typeof document === 'undefined') return false;
+  return [...document.querySelectorAll('.modal-mask.show')].some(el => el.id && el.id !== 'cloudConflictModal');
+}
+function normalizeApiBase(url) {
+  const u = String(url || '').trim();
+  if (!u) return '';
+  return u.replace(/\/+$/, '');
+}
+function cloudSyncEnabled() {
+  ensureCloudSyncPrefs();
+  const c = state.meta.prefs.cloudSync;
+  return !!c.enabled && !!normalizeApiBase(c.apiBase);
+}
+function newSyncOwnerId() {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  } catch (e) { /* ignore */ }
+  return 'own-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}
+function ensureSyncOwner() {
+  let id = '';
+  try { id = String(localStorage.getItem(GOALFLOW_SYNC_OWNER_KEY) || '').trim(); } catch (e) { /* ignore */ }
+  if (id.length >= 8) return id;
+  id = newSyncOwnerId();
+  try { localStorage.setItem(GOALFLOW_SYNC_OWNER_KEY, id); } catch (e) { /* ignore */ }
+  return id;
+}
+function resetSyncOwner() {
+  const id = newSyncOwnerId();
+  try { localStorage.setItem(GOALFLOW_SYNC_OWNER_KEY, id); } catch (e) { /* ignore */ }
+  const s = ensureSyncMeta();
+  s.serverRevision = 0;
+  s.conflictServerRevision = null;
+  s.pending = true;
+  s.lastError = '';
+  return id;
+}
+function pickIfRevision(sync, force) {
+  if (force) return -1;
+  const s = sync && typeof sync === 'object' ? sync : {};
+  const rev = Math.floor(+(s.serverRevision));
+  return Number.isFinite(rev) && rev >= 0 ? rev : 0;
+}
+function parseGoalflowEnvelope(status, text) {
+  let body = null;
+  const raw = text == null ? '' : String(text);
+  if (raw) {
+    try { body = JSON.parse(raw); } catch (e) { body = null; }
+  }
+  if (status === 409 && body && typeof body === 'object') {
+    const sr = body.data && body.data.serverRevision != null ? +body.data.serverRevision : NaN;
+    return { ok: false, conflict: true, serverRevision: Number.isFinite(sr) ? sr : null, code: body.code, msg: body.msg || '', data: body.data };
+  }
+  if (body && typeof body === 'object' && body.code === 0) {
+    return { ok: true, conflict: false, data: body.data, msg: body.msg || 'ok' };
+  }
+  const msg = (body && body.msg) || raw.slice(0, 200) || ('HTTP ' + status);
+  return { ok: false, conflict: false, msg, code: body && body.code };
+}
+function shouldAutoPullServerNewer(localServerRev, remoteServerRev, pending) {
+  if (pending) return false;
+  const l = Math.floor(+(localServerRev) || 0);
+  const r = Math.floor(+(remoteServerRev) || 0);
+  if (l <= 0) return false;
+  return r > l;
+}
+function markCloudSyncPending() {
+  if (!cloudSyncEnabled()) return;
+  const s = ensureSyncMeta();
+  s.pending = true;
+  s.schemaVersion = SYNC_SCHEMA_VERSION;
+}
+function cloudSyncStatusLine() {
+  ensureSyncMeta();
+  ensureCloudSyncPrefs();
+  if (!state.meta.prefs.cloudSync.enabled) return '未启用';
+  if (!normalizeApiBase(state.meta.prefs.cloudSync.apiBase)) return '请填写 API 地址';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return '离线 · 改动已保存在本机';
+  const s = state.meta.sync;
+  if (s.pending) return '待上传' + (s.lastError ? ' · ' + s.lastError : '');
+  if (s.lastPushAt) return '已同步 · ' + s.lastPushAt.slice(0, 19).replace('T', ' ');
+  return '已开启 · 等待首次上传';
+}
+let _cloudPushTimer = null;
+let _cloudSyncInFlight = false;
+let _cloudConflictBusy = false;
+let _cloudConflictPendingRev = null;
+function scheduleCloudPush() {
+  if (!cloudSyncEnabled()) return;
+  if (_cloudSyncInFlight) return;
+  markCloudSyncPending();
+  if (_cloudPushTimer) clearTimeout(_cloudPushTimer);
+  _cloudPushTimer = setTimeout(() => { _cloudPushTimer = null; pushCloudState({}).catch(() => {}); }, CLOUD_PUSH_DEBOUNCE_MS);
+}
+function flushCloudPush() {
+  if (!cloudSyncEnabled()) return Promise.resolve(false);
+  if (_cloudPushTimer) { clearTimeout(_cloudPushTimer); _cloudPushTimer = null; }
+  if (_cloudSyncInFlight) return Promise.resolve(false);
+  return pushCloudState({ keepalive: true }).catch(() => false);
+}
+const CLOUD_FETCH_TIMEOUT_MS = 12000;
+async function fetchGoalflowState(method, pathSuffix, bodyObj, fetchOpts) {
+  fetchOpts = fetchOpts || {};
+  ensureCloudSyncPrefs();
+  const base = normalizeApiBase(state.meta.prefs.cloudSync.apiBase);
+  if (!base) throw Error('未配置 API 地址');
+  const owner = ensureSyncOwner();
+  const path = pathSuffix || '/api/v1/goalflow/state';
+  const sep = path.includes('?') ? '&' : '?';
+  const url = base + path + sep + 'owner=' + encodeURIComponent(owner);
+  const headers = { Accept: 'application/json' };
+  const opts = { method: method || 'GET', headers };
+  if (bodyObj != null) {
+    headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(bodyObj);
+  }
+  if (bodyObj && bodyObj.ifRevision != null && bodyObj.ifRevision >= 0) {
+    headers['If-Match'] = '"' + String(bodyObj.ifRevision) + '"';
+  }
+  const tok = String(ensureCloudSyncPrefs().syncToken || '').trim();
+  if (tok) headers['X-GoalFlow-Sync-Token'] = tok;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  if (ctrl) {
+    opts.signal = ctrl.signal;
+    setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } }, CLOUD_FETCH_TIMEOUT_MS);
+  }
+  if (fetchOpts.keepalive) opts.keepalive = true;
+  let res;
+  try { res = await fetch(url, opts); }
+  catch (e) {
+    if (ctrl && e && e.name === 'AbortError') throw Error('请求超时');
+    throw Error('网络不可用：' + (e.message || String(e)));
+  }
+  const text = await res.text();
+  const env = parseGoalflowEnvelope(res.status, text);
+  if (env.conflict) {
+    const err = Error(env.msg || '版本冲突');
+    err.code = 409;
+    err.serverRevision = env.serverRevision;
+    throw err;
+  }
+  if (!env.ok) throw Error(env.msg || ('HTTP ' + res.status));
+  return env.data;
+}
+function buildCloudPutBody(snapshot, force) {
+  if (!snapshot || !snapshot.tree || !snapshot.meta) throw Error('同步快照未就绪');
+  const sync = ensureSyncMeta();
+  return {
+    ifRevision: pickIfRevision(sync, !!force),
+    workflows: snapshot.tree,
+    meta: snapshot.meta,
+  };
+}
+function persistSyncAck(patch) {
+  const s = ensureSyncMeta();
+  Object.assign(s, patch || {});
+  s.schemaVersion = SYNC_SCHEMA_VERSION;
+  if (typeof saveMeta === 'function') saveMeta([], { syncAck: true });
+}
+function isEmptyCloudBlob(data) {
+  if (!data || typeof data !== 'object') return true;
+  const sr = Math.floor(+(data.serverRevision) || 0);
+  let w = data.workflows;
+  if (typeof w === 'string') {
+    try { w = JSON.parse(w); } catch (e) { return sr <= 0; }
+  }
+  if (Array.isArray(w)) return sr <= 0 && w.length === 0;
+  if (w && Array.isArray(w.workflows)) return sr <= 0 && w.workflows.length === 0;
+  return sr <= 0;
+}
+function applyServerBlobData(data, opts) {
+  opts = opts || {};
+  if (!data || typeof data !== 'object') throw Error('服务器数据无效');
+  if (isEmptyCloudBlob(data) && !opts.allowEmpty) throw Error('云端暂无数据');
+  if (_cloudPushTimer) { clearTimeout(_cloudPushTimer); _cloudPushTimer = null; }
+  let treeRaw = data.workflows;
+  if (typeof treeRaw === 'string') {
+    try { treeRaw = JSON.parse(treeRaw); } catch (e) { throw Error('workflows JSON 无效'); }
+  }
+  let metaRaw = data.meta;
+  if (typeof metaRaw === 'string') {
+    try { metaRaw = JSON.parse(metaRaw); } catch (e) { throw Error('meta JSON 无效'); }
+  }
+  const treeEnvelope = treeRaw && Array.isArray(treeRaw.workflows)
+    ? treeRaw
+    : { activeWorkflowId: state.activeWorkflowId, workflows: treeRaw };
+  const text = JSON.stringify({ activeWorkflowId: treeEnvelope.activeWorkflowId, workflows: treeEnvelope.workflows, meta: metaRaw });
+  if (typeof parseBackupText !== 'function' || typeof applyStorageRestore !== 'function') throw Error('恢复链路未就绪');
+  const candidate = parseBackupText(text);
+  const sr = Math.floor(+(data.serverRevision));
+  if (!applyStorageRestore(candidate)) throw Error('无法应用服务器数据');
+  const s = ensureSyncMeta();
+  s.pending = false;
+  s.conflictServerRevision = null;
+  s.lastPullAt = new Date().toISOString();
+  s.lastError = '';
+  if (Number.isFinite(sr) && sr >= 0) s.serverRevision = sr;
+  persistSyncAck({});
+  if (!opts.silent && typeof showToast === 'function') showToast('已从服务器拉取并覆盖本机数据');
+  try { if (typeof afterChange === 'function') afterChange(); } catch (e) { /* ignore */ }
+  return true;
+}
+async function handleCloudConflict(serverRevision) {
+  if (_cloudConflictBusy) return;
+  if (cloudSyncBlockingModalOpen()) {
+    _cloudConflictPendingRev = serverRevision;
+    if (typeof showToast === 'function') showToast('云端冲突：请先关闭当前弹窗后再处理', 8000);
+    return;
+  }
+  if (typeof dismissModalMask === 'function') dismissModalMask('settingsModal');
+  _cloudConflictBusy = true;
+  try {
+    const overlay = document.getElementById('cloudConflictModal');
+    if (!overlay || typeof buildModalHtml !== 'function' || typeof openModalMask !== 'function') {
+      if (typeof showToast === 'function') showToast('⚠️ 云端版本冲突（服务器 rev ' + serverRevision + '），请在设置里手动同步', 8500);
+      return;
+    }
+    const choice = await new Promise(resolve => {
+      let settled = false;
+      const html = buildModalHtml({
+        icon: '⚠️',
+        title: '云端数据冲突',
+        closeId: 'cfsClose',
+        body: `<div class="cfm-text">另一设备或标签页已更新云端数据（版本 ${serverRevision}）。</div>
+          <div class="hint" style="margin-top:8px">本机改动已保存在浏览器；请选择如何处理。</div>`,
+        buttons: [
+          { id: 'cfsServer', label: '用云端覆盖本机', ghost: true },
+          { id: 'cfsLocal', label: '保留本机并覆盖云端', primary: true, danger: true },
+          { id: 'cfsLater', label: '稍后处理', ghost: true },
+        ],
+      });
+      const done = v => {
+        if (settled) return;
+        settled = true;
+        if (apiRef) apiRef.close();
+        resolve(v);
+      };
+      let apiRef = openModalMask('cloudConflictModal', html, { closeId: 'cfsClose', backdrop: true, escape: false, onClose: () => done('later') });
+      if (!apiRef) { resolve('later'); return; }
+      const bind = (id, v) => { const el = apiRef.overlay.querySelector(id); if (el) el.onclick = () => done(v); };
+      bind('#cfsServer', 'server');
+      bind('#cfsLocal', 'local');
+      bind('#cfsLater', 'later');
+      bind('#cfsClose', 'later');
+      apiRef.overlay.onclick = e => { if (e.target === apiRef.overlay) done('later'); };
+    });
+    if (choice === 'server') {
+      try {
+        const data = await fetchGoalflowState('GET');
+        await applyServerBlobData(data, { silent: false });
+      } catch (e) {
+        markCloudSyncPending();
+        if (typeof showToast === 'function') showToast('⚠️ 拉取云端失败：' + ((e && e.message) || '未知'), 7500);
+      }
+    } else if (choice === 'local') {
+      await pushCloudState({ force: true });
+    } else {
+      const s = ensureSyncMeta();
+      s.lastError = '冲突未解决';
+      s.conflictServerRevision = Number.isFinite(+serverRevision) ? +serverRevision : null;
+      markCloudSyncPending();
+      persistSyncAck({});
+      if (typeof showToast === 'function') showToast('已保留本机数据 · 仍标记待上传', 6500);
+    }
+  } finally {
+    _cloudConflictBusy = false;
+    if (_cloudConflictPendingRev != null && !cloudSyncBlockingModalOpen()) {
+      const rev = _cloudConflictPendingRev;
+      _cloudConflictPendingRev = null;
+      handleCloudConflict(rev).catch(() => {});
+    }
+  }
+}
+async function pushCloudState(opts) {
+  opts = opts || {};
+  if (!cloudSyncEnabled()) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    markCloudSyncPending();
+    return false;
+  }
+  if (_cloudSyncInFlight) return false;
+  if (typeof exportSyncSnapshot !== 'function') return false;
+  _cloudSyncInFlight = true;
+  try {
+    const snapshot = exportSyncSnapshot();
+    const body = buildCloudPutBody(snapshot, opts.force);
+    const data = await fetchGoalflowState('PUT', '/api/v1/goalflow/state', body, { keepalive: !!opts.keepalive });
+    const sr = data && data.serverRevision != null ? +data.serverRevision : NaN;
+    persistSyncAck({
+      serverRevision: Number.isFinite(sr) ? sr : (ensureSyncMeta().serverRevision || 0),
+      pending: false,
+      lastPushAt: new Date().toISOString(),
+      lastError: '',
+    });
+    return true;
+  } catch (e) {
+    if (e && e.code === 409) {
+      const s = ensureSyncMeta();
+      s.conflictServerRevision = Number.isFinite(+e.serverRevision) ? +e.serverRevision : null;
+      s.lastError = '版本冲突';
+      markCloudSyncPending();
+      persistSyncAck({});
+      try { await handleCloudConflict(e.serverRevision); } catch (ce) { /* ignore */ }
+      return false;
+    }
+    const s = ensureSyncMeta();
+    s.lastError = (e && e.message) ? String(e.message).slice(0, 120) : '上传失败';
+    markCloudSyncPending();
+    persistSyncAck({});
+    if (typeof showToast === 'function') showToast('⚠️ 后台同步失败：' + s.lastError, 7500);
+    return false;
+  } finally {
+    _cloudSyncInFlight = false;
+    if (cloudSyncEnabled() && ensureSyncMeta().pending && !_cloudPushTimer) scheduleCloudPush();
+  }
+}
+async function pullCloudState(opts) {
+  opts = opts || {};
+  if (!cloudSyncEnabled()) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (typeof showToast === 'function') showToast('当前离线，无法拉取服务器');
+    return false;
+  }
+  try {
+    const data = await fetchGoalflowState('GET');
+    const sr = data && data.serverRevision != null ? +data.serverRevision : 0;
+    const s = ensureSyncMeta();
+    if (isEmptyCloudBlob(data)) {
+      s.lastError = '';
+      persistSyncAck({});
+      if (opts.apply && typeof showToast === 'function') showToast('云端暂无数据，可继续在本机编辑后上传');
+      return opts.apply ? false : data;
+    }
+    if (opts.apply === 'ifServerNewer') {
+      if (!shouldAutoPullServerNewer(s.serverRevision, sr, s.pending)) return false;
+      return applyServerBlobData(data, { silent: true });
+    }
+    if (opts.apply) {
+      if (s.pending && typeof confirmModal === 'function') {
+        if (typeof dismissModalMask === 'function') dismissModalMask('settingsModal');
+        const ok = await confirmModal({
+          icon: '☁️', title: '从服务器拉取', danger: true, okText: '覆盖本机',
+          text: '本机有未上传的改动，拉取将用云端数据覆盖本机，是否继续？',
+        });
+        if (!ok) return false;
+      }
+      return applyServerBlobData(data, { silent: false });
+    }
+    persistSyncAck({ serverRevision: Number.isFinite(sr) ? sr : s.serverRevision, lastPullAt: new Date().toISOString(), lastError: '' });
+    return data;
+  } catch (e) {
+    const s = ensureSyncMeta();
+    s.lastError = (e && e.message) ? String(e.message).slice(0, 120) : '拉取失败';
+    persistSyncAck({});
+    if (typeof showToast === 'function') showToast('⚠️ 拉取失败：' + s.lastError, 7500);
+    return false;
+  }
+}
+let _cloudHooksBound = false;
+function initCloudSyncHooks() {
+  if (_cloudHooksBound || typeof window === 'undefined') return;
+  _cloudHooksBound = true;
+  window.addEventListener('online', () => {
+    if (!cloudSyncEnabled()) return;
+    const s = ensureSyncMeta();
+    if (s.pending) scheduleCloudPush();
+    if (typeof showToast === 'function') showToast('网络已恢复 · 将尝试上传', 4000);
+  });
+  const onHide = () => { try { flushCloudPush(); } catch (e) { /* ignore */ } };
+  window.addEventListener('pagehide', onHide);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') onHide();
+  });
 }
 
 function ensureJourneyMeta() {

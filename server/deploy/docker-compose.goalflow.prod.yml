@@ -1,0 +1,55 @@
+# GoalFlow 生产范例（单机 Redis + API，无 Worker）
+# 受控冒烟：deploy/.env.goalflow.prod.smoke（SMS_ALLOW_NO_GATEWAY）
+#   .\scripts\goalflow-api-deploy.ps1 -Mode prod-smoke
+# 在 server/ 目录：
+#   docker compose -f deploy/docker-compose.goalflow.prod.yml --env-file deploy/.env.goalflow.prod.smoke up -d --build
+
+name: goalflow-prod
+
+x-logging: &gf-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  redis:
+    image: ${GF_REDIS_IMAGE:-redis:7-alpine}
+    command: redis-server --appendonly yes
+    volumes:
+      - gf_prod_redis:/data
+    restart: unless-stopped
+    logging: *gf-logging
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.goalflow
+      args:
+        GO_IMAGE: ${GF_GO_IMAGE:-golang:1.22-alpine}
+        ALPINE_IMAGE: ${GF_ALPINE_IMAGE:-alpine:3.20}
+        GOPROXY_ARG: ${GF_GOPROXY:-https://proxy.golang.org,direct}
+        USE_CN_APK_MIRROR: ${GF_USE_CN_APK_MIRROR:-0}
+    command: ["/usr/local/bin/goalflow-api"]
+    environment:
+      APP_ENV: prod
+      CONFIG_FILE: /app/config/goalflow.prod.smoke.json
+      REDIS_ADDR: redis:6379
+      REDIS_DB: "2"
+      HTTP_ADDR: ":8091"
+      SMS_ALLOW_NO_GATEWAY: ${SMS_ALLOW_NO_GATEWAY:-false}
+    ports:
+      - "127.0.0.1:8091:8091"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *gf-logging
+
+volumes:
+  gf_prod_redis:

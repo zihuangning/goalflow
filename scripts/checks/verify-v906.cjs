@@ -13,7 +13,8 @@ L.assertContains('prompt 习惯上限', 'everyday:true 最多 1 条', model);
 L.assertContains('结果弹窗习惯计数', "n.role === 'habit'", model);
 L.assertContains('向导习惯 time', 'stampNodeTimeDk(node)', model);
 L.assertContains('向导习惯 recur', "x.type === '习惯'", model);
-(/9\.06/.test(html) ? L.ok : L.bad)('index ?v=9.06', '');
+const vs = [...html.matchAll(/\?v=([\d.]+)/g)].map(m => parseFloat(m[1]));
+(vs.length && vs.every(v => v >= 9.06) ? L.ok : L.bad)('index 全部 ?v≥9.06', '当前 ' + vs.join('/'));
 L.assertContains('export insertAITasks', 'insertAITasks, validAITaskBatch', app);
 
 process.exit(L.summary('verify-v906') ? 1 : 0);

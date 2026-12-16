@@ -1,0 +1,23 @@
+{
+  "app_env": "local",
+  "http_addr": ":8091",
+  "redis_addr": "redis:6379",
+  "redis_password": "",
+  "redis_db": 2,
+  "jwt_secret": "goalflow-dev-change-me",
+  "jwt_issuer": "goalflow-local",
+  "jwt_audience": "goalflow-spa",
+  "jwt_access_ttl_minutes": 10080,
+  "jwt_refresh_ttl_minutes": 43200,
+  "log_level": "info",
+  "log_format": "json",
+  "dev_auth_enabled": true,
+  "gm_enabled": false,
+  "evidence_sync_enabled": false,
+  "seed_on_start": false,
+  "max_request_body_bytes": 8388608,
+  "read_timeout_seconds": 30,
+  "write_timeout_seconds": 60,
+  "idle_timeout_seconds": 120,
+  "max_header_bytes": 1048576
+}

@@ -1,0 +1,57 @@
+# 历史文件名（bootstrap-centos8 / redis-backup / deploy.sh 仍引用此路径）。
+# 现为 GoalFlow API + Redis（Dockerfile.goalflow），无知行 Worker / 无 data/*.csv 挂载。
+#   docker compose -f deploy/docker-compose.prod.yml up -d --build
+# 冒烟：--env-file deploy/.env.prod.smoke（或 deploy/.env.goalflow.prod.smoke）
+# GoalFlow 默认端口栈见 deploy/docker-compose.goalflow.prod.yml（:8091）。
+
+name: goalflow-prod-legacy-8081
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - ea_redis:/data
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.goalflow
+      args:
+        GO_IMAGE: ${GF_GO_IMAGE:-golang:1.22-alpine}
+        ALPINE_IMAGE: ${GF_ALPINE_IMAGE:-alpine:3.20}
+        GOPROXY_ARG: ${GF_GOPROXY:-https://proxy.golang.org,direct}
+        USE_CN_APK_MIRROR: ${GF_USE_CN_APK_MIRROR:-0}
+    command: ["/usr/local/bin/goalflow-api"]
+    environment:
+      APP_ENV: prod
+      CONFIG_FILE: /app/config/goalflow.prod.smoke.json
+      HTTP_ADDR: ":8081"
+      REDIS_ADDR: redis:6379
+      REDIS_DB: "2"
+      SMS_ALLOW_NO_GATEWAY: ${SMS_ALLOW_NO_GATEWAY:-false}
+      GOALFLOW_SYNC_SECRET: ${GOALFLOW_SYNC_SECRET:-}
+      GOALFLOW_CORS_ALLOWED_ORIGINS: ${GOALFLOW_CORS_ALLOWED_ORIGINS:-}
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  ea_redis:

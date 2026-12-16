@@ -1256,6 +1256,10 @@
     display: flex;
   }
 
+  .modal-mask--cloud-conflict {
+    z-index: 130;
+  }
+
   .modal {
     width: min(640px, 96vw);
     max-height: 88vh;
