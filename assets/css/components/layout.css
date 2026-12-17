@@ -791,6 +791,40 @@ header.topbar {
   color: var(--accent-2);
 }
 
+.gf-archive-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.gf-archive-row + .gf-archive-row {
+  margin-top: 8px;
+}
+
+.gf-archive-row summary,
+.gf-archive-row .wf-unarch {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.gf-archive-row summary {
+  padding-block: 10px;
+  white-space: normal;
+}
+
+.gf-archive-list {
+  white-space: pre-line;
+  color: var(--muted);
+}
+
+.gf-archive-row [role="alert"] {
+  grid-column: 1 / -1;
+  color: var(--ink);
+}
+
 .ws-store {
   font-size: 10.5px;
   color: var(--muted-2);
@@ -1815,6 +1849,12 @@ header.topbar {
     background:var(--topbar-bg);backdrop-filter:blur(12px);
     border-top:1px solid var(--stroke);
     padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));}
+  /* 底栏在 .app-shell 的层叠上下文外，打开抽屉时须同时让出触控区。 */
+  body.drawer-open .mtab{visibility:hidden;}
+  /* 退场时立即禁用抽屉，遮罩随淡出结束才隐藏，防止连击穿透到汇总页。 */
+  #sideDrawer:not(.open){pointer-events:none;}
+  #drawerScrim{visibility:hidden;pointer-events:auto;transition:opacity .28s,visibility .28s;}
+  #drawerScrim.on{visibility:visible;}
   .mtab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
     padding:6px 0 4px;border:none;background:transparent;color:var(--muted);
     font-size:10.5px;font-family:inherit;border-radius:8px;cursor:pointer;}

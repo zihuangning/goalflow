@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const catalog = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'scripts/qa/stories/_catalog.json'), 'utf8'));
 const suites = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'scripts/qa/story-suites.json'), 'utf8'));
-const scripts = fs.readFileSync(path.join(L.ROOT, 'scripts/e2e/lib/story-scripts.cjs'), 'utf8');
+const scripts = require('../e2e/lib/story-scripts.cjs').storyScriptMap();
 
 const derived = [
   'story-journey-week-plan-commit.json',
@@ -45,8 +45,7 @@ derived.forEach((f) => {
   rhythm.includes(f) ? L.ok(`rhythm ${f}`) : L.bad(`rhythm 缺 ${f}`, '');
 });
 ['openWeekPlanPanel', 'openWeekReviewPage', 'assertWeekPlanCommitted', 'armPullForwardPrompt', 'assertNoPageHScroll'].forEach((name) => {
-  const n = scripts.split(name).length - 1;
-  (n >= 2 ? L.ok : L.bad)(`${name} 双 map`, String(n));
+  (typeof scripts[name] === 'function' ? L.ok : L.bad)(`Story 脚本已注册：${name}`);
 });
 
 process.exit(L.summary('verify-v912') ? 1 : 0);

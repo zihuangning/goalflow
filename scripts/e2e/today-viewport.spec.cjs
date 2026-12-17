@@ -2,6 +2,7 @@
    依赖：@playwright/test（npx，非仓库 npm 依赖）
    由 scripts/e2e/run.cjs 在本地静态服上启动 */
 const { test, expect } = require('@playwright/test');
+const { installScheduleOrderFixtureScript } = require('./lib/schedule-order-fixture.cjs');
 
 /** 抑制晨/晚仪式与周计划弹窗，避免遮罩挡住 hub 点击 */
 async function installE2eStorageQuiet(page) {
@@ -42,7 +43,7 @@ async function dismissRitualModalIfOpen(page) {
 
 async function ensureSideHubVisible(page, testInfo) {
   if (testInfo.project.name === 'mobile') {
-    await page.locator('#btnDrawer').click();
+    await page.locator('#btnDrawer').tap();
     await page.waitForFunction(
       () => document.body.classList.contains('drawer-open'),
       null,
@@ -52,6 +53,14 @@ async function ensureSideHubVisible(page, testInfo) {
   const hubBtn = page.locator('#sideTodayHub');
   await hubBtn.scrollIntoViewIfNeeded();
   await expect(hubBtn).toBeVisible();
+}
+
+async function expectDrawerClosed(page) {
+  await expect(page.locator('body')).not.toHaveClass(/drawer-open/, { timeout: 3000 });
+  await expect(page.locator('#btnDrawer')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#sideDrawer')).not.toBeInViewport();
+  await expect(page.locator('#drawerScrim')).not.toHaveClass(/\bon\b/);
+  await expect(page.locator('#drawerScrim')).toBeHidden();
 }
 
 /** 应用脚本初始化完成（移动桃用 .peach-top-today；桌面可能仍有 #peachTodayHead） */
@@ -115,44 +124,39 @@ test.describe('今日页双视口', () => {
     }
   });
 
+  test('移动抽屉 · 关闭按钮和底栏位置的遮罩都能收起，不切视图', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', '仅移动');
+    await waitAppBoot(page);
+    await dismissRitualModalIfOpen(page);
+    const ai = await page.locator('nav.mtab [data-nav="ai"]').boundingBox();
+    await ensureSideHubVisible(page, testInfo);
+    await page.locator('#btnDrawerClose').tap();
+    await expectDrawerClosed(page);
+    await ensureSideHubVisible(page, testInfo);
+    await page.touchscreen.tap(ai.x + ai.width / 2, ai.y + ai.height / 2);
+    await expectDrawerClosed(page);
+    await expect(page.locator('#view-today')).toHaveClass(/\bon\b/);
+  });
+
   test('今日汇总 hub ↔ 执行 内联切换', async ({ page }, testInfo) => {
     test.setTimeout(120000);
     await waitAppBoot(page);
     await dismissRitualModalIfOpen(page);
     await ensureSideHubVisible(page, testInfo);
-    await page.locator('#sideTodayHub').click();
     if (testInfo.project.name === 'mobile') {
-      await page.locator('#btnDrawerClose').click();
-      await expect(page.locator('body')).not.toHaveClass(/drawer-open/);
-    }
+      await page.locator('#sideTodayHub').tap();
+      await expectDrawerClosed(page);
+    } else await page.locator('#sideTodayHub').click();
     await page.waitForSelector('.thub-page', { timeout: 30000 });
     await expect(page.locator('body')).toHaveClass(/today-sub-hub/);
     await expect(page.locator('#todayHubPanel')).toBeVisible();
     await expect(page.locator('#todayPanel.today-exec-only')).toBeHidden();
     const back = page.locator('#thubBackExec');
     await expect(back).toBeVisible({ timeout: 15000 });
-    await back.click();
+    if (testInfo.project.name === 'mobile') await back.tap();
+    else await back.click();
     await expect(page.locator('body')).not.toHaveClass(/today-sub-hub/);
     await expect(page.locator('#todayPanel')).toBeVisible();
-  });
-
-  test('侧栏今日汇总连点 toggle · 过滤不变', async ({ page }, testInfo) => {
-    test.setTimeout(120000);
-    await waitAppBoot(page);
-    await dismissRitualModalIfOpen(page);
-    await page.evaluate(() => {
-      localStorage.setItem('goalflow.todayWfFilter', 'wfA');
-      afterChange();
-    });
-    await ensureSideHubVisible(page, testInfo);
-    const hubBtn = page.locator('#sideTodayHub');
-    await hubBtn.click();
-    await page.waitForSelector('.thub-page', { timeout: 30000 });
-    await expect(page.locator('body')).toHaveClass(/today-sub-hub/);
-    await hubBtn.click();
-    await expect(page.locator('body')).not.toHaveClass(/today-sub-hub/);
-    const filt = await page.evaluate(() => localStorage.getItem('goalflow.todayWfFilter'));
-    expect(filt).toBe('wfA');
   });
 
   test('顶栏全项目总览与桌面当前项目进度分开', async ({ page }, testInfo) => {
@@ -180,5 +184,61 @@ test.describe('今日页双视口', () => {
     await dismissRitualModalIfOpen(page);
     await btn.click({ timeout: 5000 });
     await expect(btn).toHaveClass(/on/);
+  });
+});
+
+test.describe('侧栏 · 两项目', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
+    await page.addInitScript(installScheduleOrderFixtureScript());
+    await page.goto('/index.html');
+    await waitAppBoot(page);
+    await dismissRitualModalIfOpen(page);
+  });
+
+  for (const width of [360, 390, 900]) {
+    test(`移动抽屉 · ${width}px 底栏位置能点周回顾`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'mobile', '仅移动');
+      await page.setViewportSize({ width, height: 640 });
+      const nav = page.locator('nav.mtab');
+      const navBox = await nav.boundingBox();
+      await page.locator('#btnDrawer').tap();
+      const review = page.locator('#sideWeekReview');
+      await review.scrollIntoViewIfNeeded();
+      await review.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      const box = await review.boundingBox();
+      expect(box.y + box.height / 2).toBeGreaterThan(navBox.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // locator.tap 遭遮挡会自动滚动重试；直接触摸原坐标，不能让测试替用户挪开底栏。
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page.locator('#view-review.on .wr-ctab.on[data-cycle="week"]')).toBeVisible({ timeout: 3000 });
+      await expectDrawerClosed(page);
+      await expect(nav).toBeVisible();
+      await nav.locator('[data-nav="today"]').tap();
+      await expect(page.locator('#view-today')).toHaveClass(/\bon\b/);
+    });
+  }
+
+  test('侧栏今日汇总连点 toggle · 过滤不变', async ({ page }, testInfo) => {
+    const mobile = testInfo.project.name === 'mobile';
+    await ensureSideHubVisible(page, testInfo);
+    const hubBtn = page.locator('#sideTodayHub');
+    if (mobile) {
+      const box = await hubBtn.boundingBox();
+      const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await tap();
+      await tap();
+      await expectDrawerClosed(page);
+    } else await hubBtn.click();
+    await expect(page.locator('.thub-page')).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/today-sub-hub/);
+    if (mobile) {
+      await ensureSideHubVisible(page, testInfo);
+      await hubBtn.tap();
+      await expectDrawerClosed(page);
+    } else await hubBtn.click();
+    await expect(page.locator('body')).not.toHaveClass(/today-sub-hub/);
+    await expect(page.locator('#todayPanel')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('goalflow.todayWfFilter'))).toBe('wfA');
   });
 });

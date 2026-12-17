@@ -22,10 +22,11 @@
     {
       "id": "3",
       "intent": "点侧栏「今日汇总」",
-      "action": { "type": "script", "name": "openTodayHub" },
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
       "waitFor": { "selector": ".thub-page", "timeout": 15000 },
       "expect": {
         "bodyClassIncludes": ["today-sub-hub"],
+        "bodyClassExcludes": ["drawer-open"],
         "selectorVisible": ["todayHubPanel"]
       }
     },

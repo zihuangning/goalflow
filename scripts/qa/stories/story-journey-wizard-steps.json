@@ -18,6 +18,13 @@
       "goto": "#/plan"
     },
     {
+      "id": "m-drawer",
+      "intent": "移动：打开项目抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
       "id": "2",
       "intent": "打开新建后可见描述区",
       "action": {

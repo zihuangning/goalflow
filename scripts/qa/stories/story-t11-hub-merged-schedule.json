@@ -23,10 +23,11 @@
     {
       "id": "3",
       "intent": "打开汇总 hub",
-      "action": { "type": "script", "name": "openTodayHub" },
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
       "waitFor": { "selector": ".thub-sched--merged", "timeout": 15000 },
       "expect": {
         "bodyClassIncludes": ["today-sub-hub"],
+        "bodyClassExcludes": ["drawer-open"],
         "selectorVisible": ["todayHubPanel"]
       }
     },

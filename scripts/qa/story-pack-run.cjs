@@ -9,6 +9,7 @@ const path = require('path');
 const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const { shotMode } = require('../e2e/lib/story-pack-layout.cjs');
+const { validateStories } = require('./validate-stories.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const PORT = +(process.env.GF_E2E_PORT || 4173);
@@ -92,6 +93,8 @@ function resolvePackDir(id) {
 }
 
 async function main() {
+  const validation = validateStories();
+  if (!validation.ok) throw new Error('Story 校验失败：\n' + validation.errors.join('\n'));
   const id = runId();
   const packDir = resolvePackDir(id);
   fs.mkdirSync(packDir, { recursive: true });

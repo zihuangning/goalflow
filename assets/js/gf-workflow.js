@@ -101,7 +101,9 @@ function applyActiveWorkflow() {
   if (state.nodes.length) recomputeSchedule(state.nodes);
 }
 function switchWorkflow(id) {
-  if (!id || !workflowById(id)) { showToast('项目已不存在'); return false; }
+  const target = workflowById(id);
+  if (!id || !target) { showToast('项目已不存在'); return false; }
+  if (target.archived) { showToast('请先恢复归档项目'); return false; }
   if (id === state.activeWorkflowId) return true;
   flushActiveWorkflow();
   const undo = captureFields(state, ['activeWorkflowId', 'nodes', 'topId', 'topWfId', 'topPin']);
@@ -158,6 +160,7 @@ function stageWorkflowSettings(id, settings) {
 function updateWorkflowMeta(id, meta, settings) {
   const w = workflowById(id);
   if (!w) { showToast('项目已不存在'); return false; }
+  if (w.archived) { showToast('请先恢复归档项目'); return false; }
   const undo = captureFields(w, ['name', 'tags', 'startDate', 'endDate', 'description', 'color']);
   const undoSettings = stageWorkflowSettings(id, settings);
   meta = meta || {};

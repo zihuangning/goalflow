@@ -12,17 +12,6 @@
   ],
   "steps": [
     {
-      "id": "m-drawer",
-      "intent": "移动：打开抽屉",
-      "skipUnless": "mobile",
-      "action": {
-        "type": "click",
-        "locator": {
-          "css": "#btnDrawer"
-        }
-      }
-    },
-    {
       "id": "1",
       "intent": "打开设置备份区",
       "goto": "#/today",

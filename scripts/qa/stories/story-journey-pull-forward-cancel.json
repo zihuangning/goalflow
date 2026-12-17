@@ -4,7 +4,7 @@
   "title": "提前完成询问前移 · 保持原排期",
   "matrixIds": [],
   "viewports": ["desktop", "mobile"],
-  "boot": ["e2e-quiet", "schedule-fixture"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
     {
       "id": "1",

@@ -9,9 +9,11 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const storiesDir = path.join(ROOT, 'scripts/qa/stories');
 const { validateStorySuites } = require('./lib/story-suites.cjs');
+const { storyScriptMap } = require('../e2e/lib/story-scripts.cjs');
 
 function validateStories() {
   const errors = [];
+  const scripts = storyScriptMap();
   if (!fs.existsSync(storiesDir)) {
     return { ok: false, errors: ['缺少 scripts/qa/stories'] };
   }
@@ -78,8 +80,13 @@ function validateStories() {
       if (step.action && ['click', 'fill'].includes(step.action.type) && !step.action.locator) {
         errors.push(`${file} steps[${i}]: click/fill 需 locator`);
       }
-      if (step.action && step.action.type === 'script' && !step.action.name) {
-        errors.push(`${file} steps[${i}]: script 需 name`);
+      if (step.action?.type === 'script') {
+        const { name } = step.action;
+        if (typeof name !== 'string' || !name) {
+          errors.push(`${file} steps[${i}]: script 需非空字符串 name`);
+        } else if (!Object.hasOwn(scripts, name)) {
+          errors.push(`${file} steps[${i}]: 未登记的脚本 ${name}`);
+        }
       }
     });
   }

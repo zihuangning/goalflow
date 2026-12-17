@@ -26,6 +26,23 @@
       "settleMs": 400,
       "expect": {
         "probe": { "workflowCountMin": 2 },
+        "selectorHidden": ["smartModal"],
+        "selectorVisible": ["workflowMetaModal"]
+      }
+    },
+    {
+      "id": "4",
+      "intent": "再次请求删除",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmDelete" } },
+      "waitFor": { "selector": "#smartModal.show #cfmCancel", "timeout": 15000 }
+    },
+    {
+      "id": "5",
+      "intent": "Esc 只关闭确认层，保留项目设置",
+      "action": { "type": "press", "key": "Escape" },
+      "expect": {
+        "probe": { "workflowCountExact": 2 },
+        "selectorHidden": ["smartModal"],
         "selectorVisible": ["workflowMetaModal"]
       }
     }

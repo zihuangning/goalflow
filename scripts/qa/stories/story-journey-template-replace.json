@@ -6,16 +6,17 @@
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
+    { "id": "start", "intent": "进入今日", "goto": "#/today" },
     {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
       "skipUnless": "mobile",
+      "expect": { "bodyClassIncludes": ["drawer-open"] },
       "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
     },
     {
       "id": "1",
       "intent": "打开 wfA 设置",
-      "goto": "#/today",
       "action": { "type": "click", "locator": { "css": "[data-peach-edit=\"wfA\"]" } },
       "waitFor": { "selector": "#workflowMetaModal.show #wfmName", "timeout": 15000 }
     },

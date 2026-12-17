@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <script>try { var d = document.documentElement; d.dataset.theme = 'peach'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark'; try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e2) { } } catch (e) { document.documentElement.dataset.theme = 'peach'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=9.12">
+  <link rel="stylesheet" href="assets/css/main.css?v=9.14">
 </head>
 
 <body>
@@ -217,8 +217,8 @@
 
             <!-- 区 3 · 提醒：需要关注（默认折叠 + 角标） -->
             <details class="zone zone-attention today-exec-only" id="zoneAttention">
-              <summary aria-expanded="false" title="停滞/暂停/待澄清等着办的事 + 备份/倦怠等系统提示；角标 = 实际事项数（悬停看构成）">需要关注 <span
-                  class="zone-badge" id="attentionBadge"></span></summary>
+              <summary aria-expanded="false" title="停滞/暂停/待澄清等着办的事 + 备份/倦怠等系统提示；角标 = 实际事项数（悬停看构成）"><span class="gf-attention-label">需要关注 <span
+                  class="zone-badge" id="attentionBadge"></span></span><span class="gf-inbox-label" hidden>收件箱</span></summary>
               <div class="zone-body">
                 <div class="review-banner" id="reviewBanner">
                   <span>本周还未做周回顾——花 2 分钟对齐「做了啥、核心投入、下周深潜块」。</span>
@@ -582,13 +582,13 @@
     <option value="gpt-6-sol"></option>
     <option value="qwen4-max"></option>
   </datalist>
-  <script src="assets/js/gf-tokens.js?v=9.12"></script>
-  <script src="assets/js/gf-demos.js?v=9.12"></script>
-  <script src="assets/js/gf-scheduler.js?v=9.12"></script>
-  <script src="assets/js/gf-workflow.js?v=9.12"></script>
-  <script src="assets/js/gf-model.js?v=9.12"></script>
-  <script src="assets/js/gf-ui.js?v=9.12"></script>
-  <script src="assets/js/app.js?v=9.12"></script>
+  <script src="assets/js/gf-tokens.js?v=9.14"></script>
+  <script src="assets/js/gf-demos.js?v=9.14"></script>
+  <script src="assets/js/gf-scheduler.js?v=9.14"></script>
+  <script src="assets/js/gf-workflow.js?v=9.14"></script>
+  <script src="assets/js/gf-model.js?v=9.14"></script>
+  <script src="assets/js/gf-ui.js?v=9.14"></script>
+  <script src="assets/js/app.js?v=9.14"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

@@ -149,8 +149,12 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
         rec.storyFolder = folder;
         rec.storyTitle = story.title;
         manifest.steps.push(rec);
-        saveManifest(outDir, manifest);
+        if (!rec.skipped && !rec.ok) {
+          const reason = rec.expectFailures?.join('; ') || rec.actionError?.split('\n')[0] || '未知错误';
+          console.error(`[${proj}] ${story.id} #${rec.stepId} ${rec.intent}：${reason}`);
+        }
       }
+      saveManifest(outDir, manifest);
       if (fullstackEnabled()) {
         await flushFullstackHttpLogs(page, trafficBucket, httpLogPath);
       }
@@ -167,14 +171,14 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
     saveManifest(outDir, manifest);
     if (CAPTURE) saveShotOrdinal(PACK_ROOT, shotOrdinal.n);
 
-    test.info().attach('manifest.json', {
+    await test.info().attach('manifest.json', {
       path: path.join(outDir, 'manifest.json'),
       contentType: 'application/json',
     });
 
     if (manifest.summary.failed || manifest.summary.screenshotErrors) {
       throw new Error(
-        `Story Pack 有 ${manifest.summary.failed} 个失败步骤，${manifest.summary.screenshotErrors} 次截图失败（见 manifest / index.html）`,
+        `Story Pack 有 ${manifest.summary.failed} 个失败步骤，${manifest.summary.screenshotErrors} 次截图失败：${path.join(outDir, 'manifest.json')}`,
       );
     }
   });

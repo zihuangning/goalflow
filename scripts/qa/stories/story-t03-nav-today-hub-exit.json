@@ -17,7 +17,7 @@
     {
       "id": "2",
       "intent": "再点「今日」导航（v8.89 toggle）",
-      "action": { "type": "click", "locator": { "css": "[data-nav=\"today\"]" } },
+      "action": { "type": "click", "locator": { "css": ".peach-nav [data-nav=\"today\"]:visible, nav.mtab [data-nav=\"today\"]:visible" } },
       "settleMs": 400,
       "expect": {
         "bodyClassExcludes": ["today-sub-hub"],

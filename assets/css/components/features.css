@@ -1256,6 +1256,11 @@
     display: flex;
   }
 
+  /* 项目和设置表单保留草稿，二次确认要盖过移动端的 120 层。 */
+  #smartModal.show:has(#cfmOk) {
+    z-index: 125;
+  }
+
   .modal-mask--cloud-conflict {
     z-index: 130;
   }
@@ -3165,6 +3170,40 @@ button.ve-more:hover { text-decoration: underline; }
 .set-body { max-height: min(72vh, 640px); overflow-y: auto; flex: 1 1 auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .set-pomo-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 
+@media (max-width: 900px) {
+  .set-body .gf-set-group {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .set-body .gf-set-group > summary {
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .set-body .gf-set-group > summary:active {
+    background: var(--panel-tint-plan);
+  }
+  .gf-set-group > .wfm-section {
+    margin: 0;
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+  .gf-set-group > .wfm-section:last-child {
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+  .gf-set-group .wfm-row,
+  .gf-set-group .gf-input {
+    min-width: 0;
+  }
+  .gf-set-group .gf-input {
+    font-size: 16px;
+  }
+}
+
 /* ===== 情境标签 context ===== */
 .today-ctx-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
 .today-ctx-bar:empty { display: none; }
@@ -3633,7 +3672,7 @@ body.simple-mode #todayHint,
 body.simple-mode #flowIndicator,
 body.simple-mode .today-alarm-bar { display: none !important; }
 /* v8.46：有待澄清收件箱时强制露出「需要关注」（否则简洁模式藏区 → 捕捉后找不到入口） */
-body.simple-mode.has-inbox-pend #zoneAttention { display: block !important; }
+body:not(.today-sub-hub).simple-mode.has-inbox-pend #zoneAttention { display: block !important; }
 /* 简洁模式：未专注时压掉空 hero 占位；有 .pomo-bar.show 时照常显示控制条 */
 body.simple-mode #heroWrap:not(:has(.pomo-bar.show)) { display: none !important; }
 @keyframes gf-modal-in {

@@ -11,10 +11,12 @@
     "e2e-quiet"
   ],
   "steps": [
+    { "id": "start", "intent": "进入今日", "goto": "#/today" },
     {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
       "skipUnless": "mobile",
+      "expect": { "bodyClassIncludes": ["drawer-open"] },
       "action": {
         "type": "click",
         "locator": {
@@ -25,10 +27,9 @@
     {
       "id": "1",
       "intent": "开设置",
-      "goto": "#/today",
       "action": {
-        "type": "script",
-        "name": "openSettings"
+        "type": "click",
+        "locator": { "css": "#sideSettings" }
       },
       "waitFor": {
         "selector": "#settingsModal.show #setExportJson",

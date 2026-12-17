@@ -19,7 +19,7 @@
 - **勿迁入:** Flutter/Go/商店/Firebase 技能与第二套测试驾驶舱；思想对齐知行仓，执行真源仍是本仓 node scripts
 
 ## Architecture
-- **入口:** `index.html` + `assets/css/main.css` + `assets/js/{gf-tokens,gf-demos,gf-model,gf-ui,app}.js`（顺序由 `scripts/app-scripts.cjs` `APP_SCRIPT_PARTS` 统一；inline-bundle / requireApp / checks `APP_JS` 同清单）
+- **入口:** `index.html` + `assets/css/main.css` + `assets/js/{gf-tokens,gf-demos,gf-scheduler,gf-workflow,gf-model,gf-ui,app}.js`（顺序由 `scripts/app-scripts.cjs` `APP_SCRIPT_PARTS` 统一；inline-bundle / requireApp / checks `APP_JS` 同清单）
 - **设计系统:** `gf-` 前缀；`docs/DESIGN-SYSTEM.md`（Linear 工作台锁定；三视图+MIT pin+zone；存储键权威表；快捷键表）
 - **状态:** `state.workflows[]` **项目** + `state.activeWorkflowId` + `state.nodes` 镜像 + `state.meta`（含 `prefs.simpleMode` 默认 true）
 - **持久化:** 权威数据 `goalfocus.*`；UI prefs `goalflow.*`；遗留只读 v1/v3；特例 `gf_llm_key` / `gf_llm_base` / `gf_llm_model`
@@ -226,6 +226,10 @@
 - **教训:** 用户否掉 v1「风格实验」方向（太丑），要求参考成熟个人管理产品的真实布局；文件名语义化（`NN-产品名.html`）
 
 ## Patterns
+- **Story 脚本清单**：`scripts/e2e/lib/story-scripts.cjs` 只维护一份 `storyScriptMap`。无参供 `validateStories()` 检查目录，`page.evaluate(storyScriptMap, name)` 在页面执行自有方法，不能引用 Node 闭包。`story-pack-run.cjs` 创建产物和启动浏览器前先校验，未登记的脚本按 JSON 文件及步骤下标报错。
+- v9.14 **Story Pack 失败定位**：按本次 `runId` 查看 `desktop` / `mobile` 的 `manifest.json` 与 `REPORT.md`；控制台逐旅程打印失败步骤，末尾抛错只汇总。移动先 `goto` 再打开抽屉或展开设置分组，侧栏汇总走真实按钮；桌面旅程条在汇总页消失，返回走 `#thubBackExec`。项目设置的二次确认层需在表单上方，Esc 仅关闭确认。`applyStoryBoot` 经 `addInitScript(fn, pairs)` 传存储预设，`llm-stub` 本地拦截模型请求，`fixed-noon` 配合浏览器时钟与 `refreshTodayIfNeeded` 验证实际跨日。回归 `flow-story-pack-shots` 和双端 compact 包。
+- v9.13 **移动今日与收件箱**：≤900px 保留时间流和可展开 `#peachExecAll`；执行行及其改时预览跟随项目筛选，时间流与汇总共享全项目池。只有没有待办和 MIT 时才展示清空或收工。`bindPeachAttention` 把捕捉、预览和摘要的澄清入口指向同一 `#inboxPanel`，汇总不显示收件箱。跨布局断点更新模板，不因软键盘改变高度重建任务行。
+- v9.13 **触控与设置**：移动点侧栏汇总收起抽屉，退场防连击，底栏不能截获抽屉触点（替代 v9.01 保持抽屉的方案）。项目栏和切换器共用 `archivedWorkflowsHtml` / `bindArchivedWorkflows`，只读查看，恢复经 `commitWorkflowChanges`，拒写留在原处。手机设置折叠原表单，备份跳转和校验错误需展开并定位。触屏回归见 `mobile-execution`、`mobile-settings`、`archive-restore`、`today-viewport`。
 - v9.11 **项目顺位重排**：`moveWorkflowTodayOrder` 拒写立即恢复顺位；`packTodayExecSchedule({ repack: true })` 在清时刻之前暂存原值，自动 MIT 不抢新顺位，显式固定优先。已有时刻的任务排不下时保留整批原排期和提醒。`today-wf-rank-repack.spec.cjs` 分别验证早间、晚间窗口和拒写。
 - v9.11 **前端读写与跨页对账**：`workflows: []` + `activeWorkflowId: null` 是有效空档，不回退历史备份；`doParse` 通过 `createWorkflow` 连同首树提交。`commitNodeFields`、`appendTodayNode`、`commitMitPin` 只在成功后刷新；`switchWorkflow` 失败必须停止依赖该切换的编辑。晚总结的明日排期通过 `packTomorrowPlanDates({ dayDk, undo })` 加入整单，拒写一起回退。`_sessionView` 隔离不同标签页的刷新目标。
 - v9.11 **展示范围**：`todayAggregatedPool` 全局扣预算后再过滤；`todayProgressCounts`、`todayCountsByWorkflow` 分别服务全局进度和各项目今日数。`completionByDay` 合并日计数和执行日志并补无记录日期的旧树；日历按渲染批次缓存，明细不足不虚构。`computePeriodStats` 在活跃项目内按日期和双键去重，`rockCompleted` 统一循环打卡与放弃语义，历史优先冻结快照。问题清单 `docs/dev/business-data-audit.md`；回归 `storage-and-undo.spec.cjs`、`flow-audit-completion-review`、`flow-time-travel`。

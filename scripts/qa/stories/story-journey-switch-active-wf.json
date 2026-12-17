@@ -13,22 +13,21 @@
   ],
   "steps": [
     {
+      "id": "1",
+      "intent": "进入规划",
+      "goto": "#/plan",
+      "expect": { "activeView": "view-plan" }
+    },
+    {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
       "skipUnless": "mobile",
+      "expect": { "bodyClassIncludes": ["drawer-open"] },
       "action": {
         "type": "click",
         "locator": {
           "css": "#btnDrawer"
         }
-      }
-    },
-    {
-      "id": "1",
-      "intent": "进入规划",
-      "goto": "#/plan",
-      "expect": {
-        "activeView": "view-plan"
       }
     },
     {

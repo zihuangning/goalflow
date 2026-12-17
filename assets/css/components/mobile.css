@@ -2662,9 +2662,9 @@
   [data-theme='peach'] .peach-top-streak { display: none; }
   [data-theme='peach'] .peach-top-moods { gap: 8px; }
   [data-theme='peach'] .peach-top-mood {
-    font-size: 14px;
-    min-width: 40px;
-    min-height: 40px;
+    font-size: 16px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   [data-theme='peach'] .peach-topbar {
@@ -2730,35 +2730,69 @@
     line-height: 1.3;
   }
   [data-theme='peach'] .peach-top-row--b {
-    justify-content: space-between;
+    justify-content: center;
     gap: 8px;
   }
-  [data-theme='peach'] .peach-top-sep {
+  [data-theme='peach'] .peach-top-details {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+  [data-theme='peach'] .peach-top-details summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  [data-theme='peach'] .peach-top-details summary::after,
+  [data-theme='peach'] .peach-exec-sum::after {
+    content: '⌄';
     color: var(--muted);
-    opacity: 0.7;
+  }
+  [data-theme='peach'] .peach-top-details[open] summary::after,
+  [data-theme='peach'] .peach-exec-all[open] .peach-exec-sum::after { transform: rotate(180deg); }
+  [data-theme='peach'] .peach-top-details .peach-top-today-n { font-size: 15px; margin-right: auto; }
+  [data-theme='peach'] .peach-top-details .peach-top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  [data-theme='peach'] .peach-top-details :is(.peach-top-leaf,.peach-top-cap,.peach-top-grade) {
+    font-size: 13px;
+    padding: 3px 6px;
+  }
+  @media (max-width: 480px) {
+    [data-theme='peach'] .wfm-2col { grid-template-columns: minmax(0, 1fr); }
+  }
+  [data-theme='peach'] .wfm-row { min-width: 0; }
+  [data-theme='peach'] .wfm-row input { min-width: 0; max-width: 100%; }
+  [data-theme='peach'] .rt-body .rt-note { flex: none; min-height: 56px; }
+  [data-theme='peach'] .peach-proj-hd { flex-wrap: wrap; align-items: center; }
+  [data-theme='peach'] .peach-proj h4 {
+    flex: 1 1 4em;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  [data-theme='peach'] .peach-proj :is(.peach-proj-rank-btn,.peach-proj-edit,.peach-proj-plan,.peach-proj-arch) {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 14px;
     flex-shrink: 0;
   }
-  [data-theme='peach'] .peach-top-bar--leaf {
-    flex: 1 1 48px;
-    max-width: 72px;
-    margin-left: auto;
+  [data-theme='peach'] .peach-proj-progress {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    margin-bottom: 8px;
   }
-  [data-theme='peach'] .peach-top-meta {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-left: auto;
-    min-width: 0;
-  }
-  [data-theme='peach'] .peach-top-meta .peach-top-cap,
-  [data-theme='peach'] .peach-top-meta .peach-top-grade {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 8px;
-    white-space: nowrap;
-  }
+  [data-theme='peach'] .peach-proj-meta { font-size: 13px; margin-bottom: 0; }
 
   [data-theme='peach'] .main-scroll {
     padding-left: calc(12px + env(safe-area-inset-left, 0px));
@@ -2772,9 +2806,10 @@
     box-shadow: none;
   }
   [data-theme='peach'] .today-head { display: none !important; }
-  /* v8.64：移动时间流为主路径，藏桌面清单壳与底部分区框 */
+  /* 移动主屏保留时间流和可展开的执行清单，隐藏重复的桌面区块。 */
   [data-theme='peach'] #todayPanel .today-journey-bar,
-  [data-theme='peach'] #todayPanel .today-grid,
+  [data-theme='peach'] #todayPanel #todayMit,
+  [data-theme='peach'] #todayPanel #todayMicro,
   [data-theme='peach'] #todayPanel .today-checklist,
   [data-theme='peach'] #todayPanel #todayRocks,
   [data-theme='peach'] #todayPanel #todayAttnPill,
@@ -2787,6 +2822,39 @@
   [data-theme='peach'] #peachTodayPulse,
   [data-theme='peach'] #peachTodaySub { display: none !important; }
 
+  [data-theme='peach'] #todayPanel .today-grid {
+    display: block;
+    min-width: 0;
+    margin-top: 12px;
+  }
+  [data-theme='peach'] #todayPanel #todaySlots {
+    background: transparent !important;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  [data-theme='peach'] body:not(.today-sub-hub) #view-today > #zoneAttention:has(#inboxPanel:not(:empty)) {
+    display: block !important;
+  }
+  [data-theme='peach'] #view-today > #zoneAttention .zone-body > :not(#inboxPanel) { display: none; }
+  [data-theme='peach'] #zoneAttention .gf-attention-label { display: none; }
+  [data-theme='peach'] #zoneAttention .gf-inbox-label { display: inline !important; }
+  [data-theme='peach'] #inboxPanel { scroll-margin-block: 16px 88px; overflow-wrap: anywhere; }
+  [data-theme='peach'] #inboxPanel .ib-overflow { flex-wrap: wrap; gap: 8px; }
+  [data-theme='peach'] #inboxPanel .ib-wf { max-width: 100%; min-width: 0; }
+  [data-theme='peach'] :is(#inboxPanel,#peachExecAll) .gf-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  [data-theme='peach'] :is(#todayMobileStream,#todayHubPanel,.attn-modal-body) { overflow-wrap: anywhere; }
+  [data-theme='peach'] .peach-attn-card--inbox { width: 100%; text-align: left; min-height: 44px; }
+  [data-theme='peach'] #peachOpenHub { flex: none; white-space: nowrap; min-height: 44px; }
+  [data-theme='peach'] .thub-row { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  [data-theme='peach'] .thub-row--merged { grid-template-columns: minmax(0, 22%) 52px minmax(0, 1fr) auto; }
+  [data-theme='peach'] .thub-wf-hd { flex-wrap: wrap; }
+  [data-theme='peach'] .thub-wf-hd > :first-child { flex: 1 1 120px; min-width: 0; }
+  [data-theme='peach'] .thub-wf-hd button { flex: none; }
   [data-theme='peach'] .today-mobile-stream {
     margin: 0;
     padding: 0;
@@ -2830,7 +2898,7 @@
   }
   [data-theme='peach'] .peach-m-card-h--row {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 8px;
@@ -2918,15 +2986,36 @@
     padding: 0;
     margin: 0;
   }
-  [data-theme='peach'] .peach-m-card--day .peach-t-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    max-width: 42%;
+  [data-theme='peach'] .peach-mit-inline .peach-t-item--mit-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
   }
-  [data-theme='peach'] .peach-m-card--day .peach-t-actions .peach-chip {
-    min-height: 36px;
-    padding: 6px 10px;
-    font-size: 12px;
+  [data-theme='peach'] .peach-mit-inline .peach-t-check {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+  }
+  [data-theme='peach'] .peach-mit-inline .peach-t-check::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  [data-theme='peach'] .peach-mit-inline .peach-t-actions {
+    grid-column: 1 / -1;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  [data-theme='peach'] .peach-mit-inline .peach-t-actions .peach-chip {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 14px;
   }
   [data-theme='peach'] .peach-day-rest-h {
     font-size: 11px;
@@ -2975,8 +3064,20 @@
     border: 1px solid var(--stroke);
     border-radius: 14px;
   }
-  [data-theme='peach'] #todaySlots.peach-slots .today-block-h,
-  [data-theme='peach'] #todaySlots .today-block-h { display: none; }
+  [data-theme='peach'] .peach-exec-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-block: 4px 12px;
+  }
+  [data-theme='peach'] .peach-exec-tools button {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  [data-theme='peach'] .peach-exec-sum .cnt { margin-left: auto; }
   [data-theme='peach'] .peach-exec-all summary.peach-exec-sum {
     display: flex;
     align-items: center;

@@ -5,7 +5,7 @@
   "domain": "journey",
   "matrixIds": ["T-12"],
   "viewports": ["desktop", "mobile"],
-  "boot": ["e2e-quiet", "schedule-fixture"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
     {
       "id": "1",
@@ -36,7 +36,7 @@
     },
     {
       "id": "4",
-      "intent": "模拟跨日（预选 forDate 对齐今日）",
+      "intent": "推进浏览器时钟到预选日早晨，执行真实跨日转换",
       "action": { "type": "script", "name": "syncTomorrowMitForMorning" }
     },
     {

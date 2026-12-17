@@ -166,10 +166,7 @@ if (typeof document !== 'undefined') {
     bindRit('sideWeekReview', () => openWeekReview());
     bindRit('sideHistory', () => openHistory());   // v8.12 仪式历史
     bindRit('sideSettings', () => openSettingsModal()); // v8.20 基础设置
-    bindRit('sideTodayHub', (e) => {
-      if (e) { e.stopPropagation(); }
-      openTodayScheduleHub();
-    }); // v8.51 汇总=内联页；v9.01 统一 toggle
+    bindRit('sideTodayHub', () => openTodayScheduleHub()); // 切换内联页，移动端冒泡给抽屉收起
     // URL 深链：#/today|plan|insights|history|ai 切视图；#day|week|month|year|all 设尺度并跳到「归纳洞察」
     // #calendar 或 #cal=2026-11-24 → 直接进「归纳洞察 · 日历视角」并选中该日
     const applyHashRoute = () => {

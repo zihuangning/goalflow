@@ -69,7 +69,8 @@ async function exitTodayHubIfOpen(page) {
 
 /** 步间轻量清理：仅关 toast，不点页面「知道了」（会误关 smartModal 主按钮 / 旅程条） */
 async function dismissLightUi(page) {
-  await page.locator('#toast .toast-close').click({ timeout: 400 }).catch(() => {});
+  const close = page.locator('#toast .toast-close');
+  if (await close.isVisible()) await close.click({ timeout: 400 }).catch(() => {});
 }
 
 async function dismissBlockingUi(page) {
@@ -85,8 +86,9 @@ async function dismissBlockingUi(page) {
       await smart.locator('button').filter({ hasText: /取消|关闭|不了/ }).first()
         .click({ timeout: 1500 }).catch(() => {});
     }
-    await page.locator('#toast .toast-close').click({ timeout: 400 }).catch(() => {});
-    await page.getByRole('button', { name: '知道了' }).click({ timeout: 400 }).catch(() => {});
+    await dismissLightUi(page);
+    const acknowledge = page.getByRole('button', { name: '知道了' }).first();
+    if (await acknowledge.isVisible()) await acknowledge.click({ timeout: 400 }).catch(() => {});
     await exitTodayHubIfOpen(page);
     await page.waitForTimeout(120);
   }

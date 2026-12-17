@@ -9,7 +9,7 @@ Story 是**真实用户旅程**，例如：
 3. **改叶子节点开始时间** → 清单序、时间流、刷新后 localStorage 仍对  
 
 全量 **77 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
-批量增补/改定义：编辑 `scripts/qa/sync-backlog-stories.cjs` 后 `node scripts/qa/sync-backlog-stories.cjs`。
+直接维护本目录的 Story JSON 和 `_catalog.json`，运行 `node scripts/qa/validate-stories.cjs`。旧 `sync-backlog-stories.cjs` 会用早期定义覆盖现有步骤和目录，不用于当前全量包。
 
 与 `scripts/qa/scenarios/*.json` 区分：**scenarios** 描述 Node `flow-*.cjs` 逻辑旅程；**stories** 描述浏览器 UI 点击/填入。
 
@@ -18,6 +18,7 @@ Story 是**真实用户旅程**，例如：
 1. **路径固化**：`action.locator` / `setTime` / `reload` 与 E2E spec 同源。  
 2. **AI / 报告以 DOM 为准**：每步 `dom/*-before|after.json`（a11y + 探针）。  
 3. **业务断言用 `expect.probe`**：时刻数组、`streamOrder`、`pomoBarVisible`、`workflowCountMin` 等（见 `story-probes.cjs`）。
+4. **先到页面再操作**：`goto` 会重置抽屉。移动端先打开抽屉或对应设置分组，再点实际可见的控件；跨日测试用 `fixed-noon` 和 `syncTomorrowMitForMorning` 推进浏览器时钟。
 
 ### v9.01+ 增补清单（同一能力多入口 / Peach 藏 DOM）
 
@@ -25,7 +26,8 @@ Story 是**真实用户旅程**，例如：
 
 | 模式 | 代表 Story |
 |------|------------|
-| 同一入口连点 toggle | `story-t03-hub-toggle`、`story-journey-journey-hub-link` |
+| 同一入口连点 toggle | `story-t03-hub-toggle` |
+| 桌面旅程条或移动时间流进汇总，页内返回 | `story-journey-journey-hub-link` |
 | 不同入口同一能力 | `story-t03-nav-today-hub-exit`、`story-t04-hub-top-back-exec`、`story-t03-hub-mobile-summary-toggle` |
 | hub 内动作退出子页 | `story-t11-hub-thub-filter-exit` |
 | 移动抽屉不误触 | `story-t03-hub-drawer-stays-open` |
@@ -85,7 +87,7 @@ Story `boot` 可含 `llm-stub`（注入占位 Key/模型，不请求真实 API�
 
 - `index.html` — 左栏按 **001-story-…** 序号导航，每步 **前/后截图并排** + 探针指标表  
 - `REPORT.md` — 文本摘要（指标前后变化、失败原因）  
-- `shots/` — **全部 PNG 同一文件夹**（desktop+mobile 共用；命名：`{viewport}_007_story-id_02_000019_before_<UTC>.png`）
+- `shots/` — **全部 PNG 同一文件夹**（如 `移动端_007_进入汇总_第02步_点击汇总_000019_操作后.png`；compact 模式复用同一旅程相邻的相同画面）
 - `desktop|mobile/001-story-xxx/` — 仅 `story.meta.json` · `step-*-metrics.json`（**不再**放 `step-01-before.png`）
 - 根目录 `SHOTS-INDEX.json` — 截图路径清单（按 ordinal 排序）
 

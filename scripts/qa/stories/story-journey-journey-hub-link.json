@@ -1,29 +1,44 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-journey-hub-link",
-  "title": "旅程条「今日汇总」链接 toggle",
+  "title": "今日汇总入口与返回执行清单",
   "matrixIds": ["T-03"],
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
       "id": "1",
-      "intent": "露出多项目口诀条",
+      "intent": "进入今日执行清单",
       "goto": "#/today",
+      "expect": { "activeView": "view-today", "bodyClassExcludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "hint",
+      "intent": "桌面：露出多项目口诀条",
+      "only": "desktop",
       "action": { "type": "script", "name": "ensureJourneyScopeStrip" },
       "waitFor": { "selector": "#journeyOpenHub", "timeout": 15000 }
     },
     {
       "id": "2",
-      "intent": "点链接进汇总",
+      "intent": "桌面：点旅程条链接进汇总",
+      "only": "desktop",
       "action": { "type": "click", "locator": { "css": "#journeyOpenHub" } },
       "waitFor": { "selector": ".thub-page", "timeout": 15000 },
       "expect": { "bodyClassIncludes": ["today-sub-hub"] }
     },
     {
+      "id": "2m",
+      "intent": "移动：从时间流进入汇总",
+      "only": "mobile",
+      "action": { "type": "click", "locator": { "css": "#peachOpenHub" } },
+      "waitFor": { "selector": ".thub-page", "timeout": 15000 },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
       "id": "3",
-      "intent": "再点链接回执行",
-      "action": { "type": "click", "locator": { "css": "#journeyOpenHub" } },
+      "intent": "从汇总页返回执行清单",
+      "action": { "type": "click", "locator": { "css": "#thubBackExec" } },
       "settleMs": 400,
       "expect": { "bodyClassExcludes": ["today-sub-hub"] }
     }

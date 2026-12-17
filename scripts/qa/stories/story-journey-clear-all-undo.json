@@ -11,6 +11,13 @@
       "intent": "打开设置",
       "goto": "#/today",
       "action": { "type": "script", "name": "openSettings" },
+      "waitFor": { "selector": "#settingsModal.show .set-body", "timeout": 15000 }
+    },
+    {
+      "id": "profile",
+      "only": "mobile",
+      "intent": "移动：展开个人资料与外观",
+      "action": { "type": "click", "locator": { "css": "#settingsModal details:has(#setDisplayName) > summary" } },
       "waitFor": { "selector": "#settingsModal.show #setDisplayName", "timeout": 15000 }
     },
     {

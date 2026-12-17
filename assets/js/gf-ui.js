@@ -39,7 +39,15 @@ function openSettingsModal(opts) {
     : `<div class="usage-row"><span>本项目净值</span><b>${fmtHours(weekCap())}h</b>（日预算 ${c.workdayHours}h，来自时段合计）</div>
           <div class="hint" style="margin-top:6px">尚未配置全局空闲时段——上方添加工作日/周末时段后，才会按「全局每周」校验全部项目承诺。</div>`;
 
-  const body = `
+  const mobile = isMobileLayout();
+  const firstWeekBackup = journeyNeedsFirstWeekBackup();
+  const highlightBackup = opts.highlightBackup || firstWeekBackup;
+  // 手机只折叠原表单，不重建控件；桌面仍直接平铺各节。
+  const group = (title, content, open = false) => mobile
+    ? `<details class="fold gf-set-group"${open ? ' open' : ''}><summary tabindex="0">${esc(title)}</summary>${content}</details>`
+    : content;
+  const body = [
+    group('个人资料与外观', `
       <div class="wfm-section">
         <h4>👤 个人资料</h4>
         <label class="wfm-row"><span>显示名 / 称呼</span><input id="setDisplayName" class="gf-input" maxlength="24" value="${esc(profile.displayName || '')}" placeholder="如：阿宁 · 出现在顶栏问候"></label>
@@ -54,8 +62,8 @@ function openSettingsModal(opts) {
             <option value="light"${curMode === 'light' ? ' selected' : ''}>浅色</option>
           </select>
         </label>
-      </div>
-
+      </div>`),
+    group('空闲时段与容量', `
       <div class="wfm-section">
         <h4>🌍 我的空闲时段</h4>
         <div class="hint" style="margin-bottom:8px">人有空闲时段；项目可再收窄。容量与 AI 排期都按这些时段算；留空 = 不设全局限制。</div>
@@ -74,8 +82,8 @@ function openSettingsModal(opts) {
         <div class="set-usage-info">
           ${capOverview}
         </div>
-      </div>
-
+      </div>`),
+    group('晨晚提醒与通知', `
       <div class="wfm-section" id="setRitualSection">
         <h4>⏰ 晨晚提醒</h4>
         <div class="wfm-2col">
@@ -86,8 +94,8 @@ function openSettingsModal(opts) {
           <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setNotifyPerm">🔔 开启系统通知</button>
           <span class="hint" id="setNotifyStatus"></span>
         </div>
-      </div>
-
+      </div>`),
+    group('今日界面、专注与收件箱', `
       <div class="wfm-section">
         <h4>今日界面</h4>
         <label class="set-fs-row" style="align-items:flex-start;gap:10px">
@@ -114,8 +122,8 @@ function openSettingsModal(opts) {
           <input id="setInboxFresh" type="number" class="gf-input" min="0" max="90" step="1" value="${inboxFreshDays()}" title="0 = 关闭自动迁入 someday">
         </label>
         <div class="hint" style="margin-top:6px">默认 7 天；填 0 关闭。迁入后仍可在「以后再说」收回。</div>
-      </div>
-
+      </div>`),
+    group('AI 接口、模型与密钥', `
       <div class="wfm-section" id="setApiBaseSection">
         <h4>🌐 AI · 接口地址</h4>
         <label class="wfm-row wfm-row--stack"><span>Chat Completions 地址</span><input id="setApiBase" type="url" class="gf-input" value="${esc(getLLMBaseUrl() || '')}" placeholder="默认 https://api.deepseek.com；或 OpenAI 兼容根地址"></label>
@@ -132,8 +140,8 @@ function openSettingsModal(opts) {
         <h4>🔑 AI · API Key</h4>
         <label class="wfm-row"><span>密钥</span><input id="setApiKey" type="password" class="gf-input" value="${esc(getLLMKey() || '')}" placeholder="${hasKey ? '已保存 ' + keyMasked + ' · 留空清除' : 'sk-... 仅存本机'}"></label>
         <div class="hint">用于目标拆解 / SMART 评估；与上方地址配套使用。</div>
-      </div>
-
+      </div>`),
+    group('后台同步（实验）', `
       <div class="wfm-section" id="setCloudSyncSection">
         <h4>☁️ 可选后台同步（实验）</h4>
         <div class="hint" style="margin-bottom:8px">主数据仍在浏览器；换机/清缓存请用下方 JSON 导出。开启后会在保存时<strong>后台</strong>尝试上传到自建 API（须用 http 打开页面以便联调 CORS）。</div>
@@ -160,11 +168,11 @@ function openSettingsModal(opts) {
           <span>每次打开页面时，若云端版本更新且无未上传改动，则静默拉取（不阻塞界面）</span>
         </label>
         <div class="hint" id="setCloudSyncStatus" style="margin-top:8px">${esc(cloudSyncStatusLine())}</div>
-      </div>
-
-      <div class="wfm-section${opts.highlightBackup || journeyNeedsFirstWeekBackup() ? ' wfm-section--journey-em' : ''}" id="setBackupSection">
+      </div>`),
+    group('备份与恢复', `
+      <div class="wfm-section${highlightBackup ? ' wfm-section--journey-em' : ''}" id="setBackupSection">
         <h4>💾 数据安全 · 备份与恢复</h4>
-        <div class="hint" style="margin-bottom:8px">备份入口只在设置里。滚动快照最近 ${SNAP_KEEP} 份（每小时一份）；也可导出 JSON / 绑定本地文件做多设备同步。${journeyNeedsFirstWeekBackup() ? ' <b>首周建议至少导出一次 JSON。</b>' : ''}</div>
+        <div class="hint" style="margin-bottom:8px">备份入口只在设置里。滚动快照最近 ${SNAP_KEEP} 份（每小时一份）；也可导出 JSON / 绑定本地文件做多设备同步。${firstWeekBackup ? ' <b>首周建议至少导出一次 JSON。</b>' : ''}</div>
         <div class="set-snap-list" id="setSnapList"></div>
         <div class="set-fs-row">
           <span class="set-fs-status" id="setFsStatus">检测中…</span>
@@ -176,8 +184,8 @@ function openSettingsModal(opts) {
           <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setExportJson">💾 导出备份</button>
           <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="setImportJson">📂 恢复备份</button>
         </div>
-      </div>
-
+      </div>`, highlightBackup),
+    group('关于与快捷键', `
       <div class="wfm-section">
         <h4>ℹ️ 关于</h4>
         <div class="set-usage-info">
@@ -192,7 +200,8 @@ function openSettingsModal(opts) {
           <code>/</code> 或 <code>⌘/Ctrl+K</code> 搜索 ·
           <code>空格</code> 暂停番茄 · <code>Esc</code> 关弹窗
         </div>
-      </div>`;
+      </div>`),
+  ].join('');
 
   const html = buildModalHtml({
     wide: true,
@@ -207,7 +216,10 @@ function openSettingsModal(opts) {
       { id: 'setCancel', label: '取消', ghost: true },
     ],
   });
-  const api = openModalMask('settingsModal', html, { closeId: 'setClose' });
+  const api = openModalMask('settingsModal', html, {
+    closeId: 'setClose',
+    focusSelector: mobile && highlightBackup ? '.gf-set-group[open] > summary' : null,
+  });
   if (!api) return;
   const overlay = api.overlay;
   const close = api.close;
@@ -231,6 +243,8 @@ function openSettingsModal(opts) {
       if (!start.value && !duration.value && !start.validity.badInput && !duration.validity.badInput) continue;
       const mins = Math.round(duration.valueAsNumber * 60);
       if (!start.value || !Number.isFinite(mins) || mins <= 0) {
+        const groupEl = row.closest('.gf-set-group');
+        if (groupEl) groupEl.open = true;
         (start.value ? duration : start).focus();
         showToast('请同时填写时段的开始时间和有效时长');
         return null;
@@ -455,10 +469,11 @@ function openSettingsModal(opts) {
     } finally { btnPull.disabled = false; }
   };
   overlay.onclick = e => { if (e.target === overlay) close(); };
-  if (opts.highlightBackup || journeyNeedsFirstWeekBackup()) {
-    setTimeout(() => {
-      const sec = overlay.querySelector('#setBackupSection');
-      if (sec) try { sec.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+  if (highlightBackup) {
+    const sec = overlay.querySelector('#setBackupSection');
+    if (mobile) sec.closest('.gf-set-group').scrollIntoView({ block: 'start' });
+    else setTimeout(() => {
+      if (sec && sec.isConnected) try { sec.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
     }, 120);
   }
 }
@@ -1250,7 +1265,7 @@ function renderInboxPanel() {
   const pend = inboxPending();
   const somedayItems = inboxItems().filter(i => i.status === 'someday');
   if (!pend.length && !somedayItems.length) { box.innerHTML = ''; return; }
-  const wfOpts = (state.workflows || []).map(w => `<option value="${w.id}"${w.id === state.activeWorkflowId ? ' selected' : ''}>${esc(w.name || '项目')}</option>`).join('');
+  const wfOpts = activeWorkflows().map(w => `<option value="${esc(w.id)}"${w.id === state.activeWorkflowId ? ' selected' : ''}>${esc(w.name || '项目')}</option>`).join('');
   const ibRow = (it, mode) => {
     const dl = it.deadlineDate ? `<span class="ib-meta">⏱ ${esc(it.deadline || dateKey(new Date(it.deadlineDate)))}</span>` : '';
     const remind = it.remindAt ? `<span class="ib-meta">⏰ ${new Date(it.remindAt).getHours()}:${pad2(new Date(it.remindAt).getMinutes())}</span>` : '';
@@ -1649,10 +1664,14 @@ function renderTodayPanel() {
       sh = `<div class="peach-section peach-section--exec"><h3 class="peach-sec-h"><span>执行清单</span><span class="peach-sec-sub">点 ⋯ 番茄 / 改时 / 更多</span></h3>` +
         `<div class="peach-sec-tools">${chainBtn}<button type="button" class="help-icon" id="todayExecHelp" title="排序说明">❓</button><span style="flex:1"></span><button type="button" class="today-add" data-add="task" data-add-wf="${addWf}">＋ 任务</button></div>` +
         `<div class="peach-sec-list">`;
+    } else if (isPeachMobile()) {
+      sh = `<div class="peach-exec-tools"><button type="button" class="help-icon" id="todayExecHelp" aria-label="排序说明">❓</button>${chainBtn}` +
+        `<button type="button" class="today-add" data-add="task" data-add-wf="${addWf}">＋ 任务</button>` +
+        `<button type="button" class="today-add" data-add="habit" data-add-wf="${addWf}">＋ 习惯</button></div>`;
     } else {
       sh = `<div class="today-block-h">📋 今日执行 · 按时间 <span class="cnt">${execCount}</span><button type="button" class="help-icon" id="todayExecHelp" title="排序规则 · 点击展开/收起说明">❓</button>${chainBtn}<span style="flex:1"></span><button type="button" class="today-add" data-add="task" data-add-wf="${addWf}" title="新增今日任务">＋ 任务</button><button type="button" class="today-add" data-add="habit" data-add-wf="${addWf}" title="新增每日习惯">＋ 习惯</button></div>`;
     }
-    // v8.31: 轻量日时间轴（仅有 time 的条目）
+    // 清单内的改时预览跟随项目筛选；上方时间流和今日汇总始终展示全项目。
     try { sh += renderTodayTimelineHtml(pool, mitId, mitEntry && mitEntry.wfId) || ''; } catch (e) { }
     // v8.11: 「被吞」可见性 —— 排到明/后天（≤+3 天）的叶子给提示条，不再无声消失
     {
@@ -1781,7 +1800,10 @@ function renderTodayPanel() {
       sh += '</div></div>';
     }
     if (isPeachMobile()) {
-      sh = `<details class="peach-exec-all" id="peachExecAll"><summary class="peach-exec-sum">查看全部任务 <span class="cnt">${execCount}</span></summary><div class="peach-exec-body">${sh}</div></details>`;
+      const expanded = slots.querySelector('#peachExecAll')?.open;
+      const scope = addWf ? workflowById(todayWfFilterId())?.name : '';
+      sh = `<details class="peach-exec-all" id="peachExecAll"${expanded ? ' open' : ''}><summary class="peach-exec-sum">查看全部任务 <span class="cnt">${execCount}</span></summary>` +
+        `<div class="peach-exec-body">${scope ? `<p class="hint">执行清单只看：${esc(scope)}</p>` : ''}${sh}</div></details>`;
     }
     slots.classList.toggle('peach-slots', !!peachDesk);
     slots.innerHTML = sh;
@@ -1794,7 +1816,7 @@ function renderTodayPanel() {
       const old = slots.querySelector('.today-exec-help');
       if (old) { old.remove(); helpEl.classList.remove('on'); return; }
       helpEl.classList.add('on');
-      (helpEl.closest('.today-block-h, .peach-sec-tools') || helpEl).insertAdjacentHTML('afterend',
+      (helpEl.closest('.today-block-h, .peach-sec-tools, .peach-exec-tools') || helpEl).insertAdjacentHTML('afterend',
         `<div class="today-exec-help">排序规则：置顶（⋯里点「置顶」，仅今日有效）→ 设了计划时间的按时间升序 → 未设时间按重要度 → 补做（逾期）→ 溢出沉底。隔夜会清掉昨日的计划时间，避免「上一天」混进今日。MIT / ② 由算法钉选。「换一批」跳过当前 MIT。</div>`);
     };
     // v8.13: MIT 区「📌 取消固定」（英雄卡移除后的承接入口）
@@ -2217,11 +2239,8 @@ function revealInboxClarify() {
     z.open = true;
     try { z.classList.add('force-inbox'); } catch (e) { }
   }
-  const peachHidden = isPeachTheme() && (isPeachMobile() || isMobileLayout());
-  if (peachHidden) {
-    openAttentionPanelModal(attentionItemsSnapshot(), '✨ 没有需要关注的事——逾期、停滞、暂停与待澄清都已清空');
-    return;
-  }
+  // 捕捉只更新收件箱；移动预览也要刷新。直接定位可操作的列表，不能重开关注摘要。
+  if (isPeachMobile()) refreshTodayAsideTimeline();
   setTimeout(() => {
     const ip = document.getElementById('inboxPanel');
     if (ip) {
@@ -2253,7 +2272,7 @@ function openQuickCaptureModal() {
     if (!item) { if (inp) inp.focus(); return; }
     close();
     revealInboxClarify();
-    showToast('📥 已捕获 · 下方「需要关注 → 收件箱」可澄清成任务');
+    showToast('📥 已捕获 · 在收件箱中可转为任务');
   };
   const addBtn = overlay.querySelector('#qcAdd');
   if (addBtn) addBtn.onclick = doAdd;
@@ -4587,10 +4606,27 @@ function bindAppShell() {
   if (x) x.addEventListener('click', close);
   if (scrim) scrim.addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  // 仅布局跨档时更新两套模板，避免软键盘引起的高度变化重建正在编辑的行。
+  const mobileLayout = window.matchMedia?.('(max-width: 900px)');
+  mobileLayout?.addEventListener?.('change', () => {
+    close();
+    if (!isPeachTheme() || currentView() !== 'today') return;
+    try {
+      renderTodayPanel();
+      renderAppTitle();
+    } catch (error) {
+      console.error('[today layout]', error);
+      showToast('今日布局更新失败，请刷新页面');
+    }
+  });
+  window.matchMedia?.('(max-width: 1100px)')?.addEventListener?.('change', () => {
+    if (!mobileLayout?.matches && currentView() === 'today') refreshTodayAsideTimeline();
+  });
   // 抽屉里点导航 / 项目 / 设置 / 树 之后自动收起
   drawer.addEventListener('click', e => {
-    // v9.01：点「今日汇总」不关抽屉——避免连点时下移误触左侧项目卡切过滤
-    if (e.target.closest('#sideTodayHub')) return;
+    if (!drawer.classList.contains('open')) return;
+    // 汇总立即收起，退场期间由遮罩接住连击，避免再次切换或点到项目。
+    if (e.target.closest('#sideTodayHub')) { close(); return; }
     if (e.target.closest('[data-nav], .si, .wf-item, .wf-add, .side-tree .trow, #sideSettings, [data-peach-wf]')) setTimeout(close, 60);
   });
   // 顶栏：大标题滚出后显示迷你标题
@@ -6418,18 +6454,18 @@ function peachTopTodayStripHtml() {
   if (mobile) {
     return `<div class="peach-top-today peach-top-today--m2" aria-label="今日概况（全项目汇总）">
       <div class="peach-top-row peach-top-row--a">
-        <span class="peach-top-today-n" title="今日清单进度（全项目）">今日 <b>${doneN}/${totalN || '—'}</b><small>${todayPct}%</small></span>
-        <span class="peach-top-sep" aria-hidden="true">·</span>
-        <span class="peach-top-leaf" title="全部项目树叶完成度">全叶 <b>${leafPct}%</b><small>${leafFrac}</small></span>
-        <span class="peach-top-bar peach-top-bar--leaf" aria-hidden="true"><i style="width:${leafPct}%"></i></span>
+        <details class="peach-top-details">
+          <summary><span class="peach-top-today-n">今日 <b>${doneN}/${totalN || '—'}</b> · ${todayPct}%</span>
+            <span class="peach-top-cap${capOver ? ' warn' : ''}">${esc(capTxt)}</span></summary>
+          <span class="peach-top-meta">
+            <span class="peach-top-leaf">全叶 <b>${leafPct}%</b> · ${leafFrac}</span>
+            <span class="peach-top-grade">表现 ${esc(grade)}${scoreN ? ` ${scoreN}` : ''}</span>
+          </span>
+        </details>
         ${hubBackBtn}
       </div>
       <div class="peach-top-row peach-top-row--b">
         <span class="peach-top-moods" title="心情打卡">${moodBtns}</span>
-        <span class="peach-top-meta">
-          <span class="peach-top-cap${capOver ? ' warn' : ''}" title="今日可做完性">${esc(capTxt)}</span>
-          <span class="peach-top-grade" title="今日表现分">${esc(grade)}${scoreN ? ` ${scoreN}` : ''}</span>
-        </span>
       </div>
     </div>`;
   }
@@ -6762,7 +6798,7 @@ function buildPeachAttentionAsideHtml(opts) {
       cards.push(`<div class="peach-attn-card"><b>${esc((p.node && p.node.text) || '暂停中')}</b>${esc(p.node && p.node.waitNote ? p.node.waitNote : '等待 / 阻塞')}</div>`);
     });
     inbox.slice(0, lim.inbox).forEach(it => {
-      cards.push(`<div class="peach-attn-card peach-attn-card--inbox" data-peach-inbox="1"><b>📥 ${esc((it.text || '').slice(0, 28) || '待澄清')}</b>点此去收件箱澄清</div>`);
+      cards.push(`<button type="button" class="peach-attn-card peach-attn-card--inbox" data-peach-inbox="1"><b>📥 ${esc((it.text || '').slice(0, 28) || '待澄清')}</b>点此去收件箱澄清</button>`);
     });
   } catch (e) { }
   const body = cards.length
@@ -6770,8 +6806,15 @@ function buildPeachAttentionAsideHtml(opts) {
       ? `<p class="hint peach-attn-more-n">另有 ${totalN - cards.length} 项</p>`
       : '')
     : '<p class="hint peach-attn-empty">✨ 暂无逾期、停滞、暂停或待澄清</p>';
-  return `<p class="peach-aside-lbl">需要关注</p>${body}
-    <button type="button" class="peach-attn-more" id="peachExpandAttn">查看全部关注区</button>`;
+  return `${body}
+    <button type="button" class="peach-attn-more">查看全部关注区</button>`;
+}
+function bindPeachAttention(root, active = true) {
+  root.querySelectorAll('[data-peach-inbox]').forEach(el => { el.onclick = () => revealInboxClarify(); });
+  const expand = root.querySelector('.peach-attn-more');
+  if (!expand) return;
+  if (active) expand.id = 'peachExpandAttn';
+  expand.onclick = (e) => { e.stopPropagation(); openFullAttentionPanel(); };
 }
 function renderTodayAside(pool) {
   const asideE = document.getElementById('todayAsideEnergy');
@@ -6823,15 +6866,10 @@ function renderTodayAside(pool) {
     bindTodayTimelineStream(asideT);
     bindPeachMobileChrome(asideT);
   }
-  if (asideA) asideA.innerHTML = attnHtml;
+  const narrowDesk = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1100px)').matches;
   if (asideA) {
-    asideA.querySelectorAll('[data-peach-inbox]').forEach(el => {
-      el.onclick = (e) => { e.preventDefault(); revealInboxClarify(); };
-    });
-  }
-  const expand = document.getElementById('peachExpandAttn');
-  if (expand) {
-    expand.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFullAttentionPanel(); };
+    asideA.innerHTML = `<p class="peach-aside-lbl">需要关注</p>${attnHtml}`;
+    bindPeachAttention(asideA, !narrowDesk);
   }
   let tipTxt = '';
   try {
@@ -6848,70 +6886,55 @@ function renderTodayAside(pool) {
   let grade = '—';
   try { grade = (todayScore() || {}).grade || '—'; } catch (e) { }
   if (!tipTxt) tipTxt = streak ? `连续 ${streak} 天 · 表现 ${grade}` : '';
-  const narrowDesk = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1100px)').matches;
   if (mobile) {
     if (isPeachMobile()) {
       const scopeLbl = '全项目（与今日汇总）';
       const timedN = todayMergedScheduleEntries(pool).length;
-      let mitBlk = untimedMit;
-      const doneHtml = todayDoneStreamHtml();
+      const streamCount = (pool || []).filter(e => e?.node && !e.node.done).length;
+      const idle = !streamCount && !mitEnt;
+      const doneHtml = idle ? todayDoneStreamHtml() : '';
       const doneN = completionByDay()[dateKey()] || 0;
-      const wrapped = eveningWrappedToday();
-      // v8.44：晚总结后未完成已处置 / 全天勾完时，简洁模式又藏了 #todayChecklist → 主屏不能空白
-      if (!mitBlk && wrapped) {
-        mitBlk = `<div class="peach-mit-inline peach-mit-wrap">
+      const wrapped = idle && eveningWrappedToday();
+      let statusHtml = '';
+      if (wrapped) {
+        statusHtml = `<div class="peach-mit-inline peach-mit-wrap">
           <div class="ph-lbl">今夜已收工</div>
           <div class="ph-title">今日完成 ${doneN} 项</div>
           <div class="ph-meta peach-mit-time">未完成已顺延或放下 · 明天见</div>
         </div>`;
-      } else if (!mitBlk && doneN && !(pool || []).some(e => e && e.node && !e.node.done)) {
-        mitBlk = `<div class="peach-mit-inline peach-mit-wrap">
+      } else if (idle && doneN) {
+        statusHtml = `<div class="peach-mit-inline peach-mit-wrap">
           <div class="ph-lbl">今日清单已清空</div>
           <div class="ph-title">完成 ${doneN} 项 · 干得漂亮</div>
         </div>`;
       }
-      let streamCount = 0;
-      try {
-        streamCount = (pool || []).filter(e => e && e.node && !e.node.done).length;
-      } catch (e) { }
-      let tlSec;
-      if (streamInner) {
-        tlSec = `<div class="peach-timeline">${streamInner}</div>`;
-      } else if (doneHtml && !mitBlk) {
-        tlSec = `<div class="peach-timeline">${doneHtml}</div>` +
-          (wrapped ? '<p class="hint">今晚已总结 · 上面是今日完成记录</p>' : '<p class="hint">今日待办已清空 · 上面是完成记录</p>');
-      } else if (mitBlk && streamCount <= 1) {
-        tlSec = '<p class="hint peach-stream-alone">今日池目前只有 MIT；更多任务可在下方「查看全部任务」添加或从规划生成</p>';
-      } else {
-        tlSec = '<p class="hint">暂无其它安排 · 点下方「查看全部任务」可新增</p>';
-      }
-      const streamTitle = doneHtml && !mitBlk && !streamInner ? '今日完成' : '时间流';
+      const timeline = streamInner || doneHtml;
+      const tlSec = timeline ? `<div class="peach-timeline">${timeline}</div>` : '';
+      const streamTitle = statusHtml ? '今日完成' : '时间流';
       const streamSub = [
         scopeLbl,
-        streamInner ? `已排 ${timedN} · 池内 ${streamCount} 项` : (doneHtml && !mitBlk ? `${doneN} 项` : (mitBlk ? '先做 MIT' : '')),
+        streamCount ? `已排 ${timedN} · 池内 ${streamCount} 项` : '',
         todayWfOnlyOn() ? '清单仍只看单项目' : '',
         tipTxt,
       ].filter(Boolean).join(' · ');
       // v8.64：单卡时间流，去掉重复的「今日安排」头卡
       mobile.innerHTML =
         `<div class="peach-m-card peach-m-card--day peach-m-card--stream">` +
-        `<div class="peach-m-card-h peach-m-card-h--row"><div><h2>${streamTitle}</h2><p>${esc(streamSub)}</p></div>` +
-        `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="peachOpenHub" title="全项目排期与今日池">📊 汇总</button></div>` +
-        (mitBlk || (!streamInner && !doneHtml ? '<p class="hint">暂无 MIT——从规划生成或新增任务</p>' : '')) +
+        `<div class="peach-m-card-h"><div class="peach-m-card-h--row"><h2>${streamTitle}</h2>` +
+        `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="peachOpenHub" title="全项目排期与今日池">📊 汇总</button></div><p>${esc(streamSub)}</p></div>` +
+        (untimedMit || statusHtml || (!timeline ? `<p class="hint">${idle ? '今天暂无安排，可从规划生成任务' : '尚未安排时间，可在执行清单中调整'}</p>` : '')) +
         tlSec +
         `</div>` +
         `<div class="peach-m-card peach-m-card--attn"><details class="peach-m-fold" open><summary>需要关注</summary>${attnHtml}</details></div>`;
       mobile.hidden = false;
       bindTodayTimelineStream(mobile);
       bindPeachMobileChrome(mobile);
-      const exM = mobile.querySelector('#peachExpandAttn');
-      if (exM) exM.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFullAttentionPanel(); };
+      bindPeachAttention(mobile);
     } else if (narrowDesk) {
-      mobile.innerHTML = energyHtml + streamHtml + attnHtml;
+      mobile.innerHTML = energyHtml + streamHtml + `<p class="peach-aside-lbl">需要关注</p>` + attnHtml;
       mobile.hidden = false;
       bindTodayTimelineStream(mobile);
-      const exM = mobile.querySelector('#peachExpandAttn');
-      if (exM) exM.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFullAttentionPanel(); };
+      bindPeachAttention(mobile);
     } else {
       mobile.innerHTML = '';
       mobile.hidden = true;
@@ -7322,6 +7345,46 @@ async function applyWorkflowTodayOrderMove(wfId, delta, opts) {
   }
   return { moved: true, repacked: !!repack };
 }
+// 抽屉与切换器共用只读入口，避免进入带规划、项目设置和 KR 打卡的项目总览。
+function archivedWorkflowsHtml() {
+  const archived = state.workflows.filter(w => w.archived);
+  if (!archived.length) return '';
+  return `<section class="wf-rel wf-archived">
+    <div class="wf-rel-h">已归档 · ${archived.length} 个项目 · 展开只读查看</div>
+    ${archived.map(w => {
+      const name = esc(w.name || '未命名');
+      return `<div class="gf-archive-row">
+        <details><summary>${name}</summary><div class="gf-archive-list"></div></details>
+        <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost wf-unarch" data-wfu="${esc(w.id)}" aria-label="恢复项目「${name}」">恢复</button>
+        <div role="alert"></div>
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+function bindArchivedWorkflows(host, onRestored) {
+  host.querySelectorAll('.gf-archive-row').forEach(row => {
+    const button = row.querySelector('[data-wfu]');
+    const id = button.dataset.wfu;
+    const details = row.querySelector('details');
+    details.ontoggle = () => {
+      if (!details.open) return;
+      const w = workflowById(id);
+      const nodes = w?.archived && Array.isArray(w.nodes) ? w.nodes : [];
+      details.querySelector('.gf-archive-list').textContent =
+        nodes.map(n => `${n.done ? '✓' : '·'} ${n.text || '未命名'}`).join('\n') || '暂无节点';
+    };
+    button.onclick = () => {
+      if (!unarchiveWorkflow(id)) {
+        const error = row.querySelector('[role="alert"]');
+        error.textContent = workflowById(id)?.archived ? '恢复保存失败，项目仍在归档中。' : '项目已变化，请重新打开列表。';
+        error.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (onRestored) onRestored();
+      showToast('已恢复到项目列表');
+    };
+  });
+}
 function renderPeachWorkflowBar() {
   const bar = document.getElementById('wfBar');
   if (!bar) return;
@@ -7348,13 +7411,15 @@ function renderPeachWorkflowBar() {
     html += `<div class="peach-proj${active ? ' on' : ''}${filt ? ' filt' : ''}" data-peach-wf="${w.id}" role="button" tabindex="0" style="--wf-color:${col}" title="点击切换今日行动到此项目 · 全项目排期见「📊 今日汇总」">
       <div class="peach-proj-hd">
         <span class="peach-proj-rank" title="今日排期顺位（越靠前越先占时间与逾期补做名额）">#${rank + 1}</span>
-        <button type="button" class="peach-proj-rank-btn" data-peach-rank-up="${w.id}" title="排期更靠前">▲</button>
-        <button type="button" class="peach-proj-rank-btn" data-peach-rank-dn="${w.id}" title="排期更靠后">▼</button>
+        <button type="button" class="peach-proj-rank-btn" data-peach-rank-up="${w.id}" aria-label="上移项目顺位" title="排期更靠前">▲</button>
+        <button type="button" class="peach-proj-rank-btn" data-peach-rank-dn="${w.id}" aria-label="下移项目顺位" title="排期更靠后">▼</button>
         <h4>${esc(w.name || '未命名')}</h4>
-        <button type="button" class="peach-proj-edit" data-peach-edit="${w.id}" title="项目设置：名称 / 标签 / 删除">✎</button>
+        <button type="button" class="peach-proj-edit" data-peach-edit="${w.id}" aria-label="编辑项目" title="项目设置：名称 / 标签 / 删除">✎</button>
       </div>
-      <div class="peach-proj-bar" data-peach-po="${w.id}" role="button" tabindex="0" title="查看完成 / 未完成叶子"><i style="width:${p}%;background:${col}"></i></div>
-      <div class="peach-proj-meta"><span data-peach-po="${w.id}" role="button" title="查看完成 / 未完成叶子">${done}/${total || '—'}</span><span>今日 ${todayN}</span></div>
+      <div class="peach-proj-progress" data-peach-po="${w.id}" role="button" tabindex="0" title="查看完成 / 未完成叶子">
+        <div class="peach-proj-bar"><i style="width:${p}%;background:${col}"></i></div>
+        <div class="peach-proj-meta"><span>已完成 ${done}/${total || '—'}</span><span>今日 ${todayN}</span></div>
+      </div>
       <div class="peach-proj-acts">
         <button type="button" class="peach-proj-plan" data-peach-plan="${w.id}">叶子清单</button>
         ${complete ? `<button type="button" class="peach-proj-arch" data-peach-arch="${w.id}" title="叶子全部完成 · 归档">🏆 归档</button>` : ''}
@@ -7362,7 +7427,8 @@ function renderPeachWorkflowBar() {
     </div>`;
   });
   html += `<button type="button" class="gf-btn gf-btn--sm wf-add" id="wfAdd" style="width:100%;margin-top:6px">＋ 新建项目</button>`;
-  bar.innerHTML = html;
+  bar.innerHTML = html + archivedWorkflowsHtml();
+  bindArchivedWorkflows(bar);
   bar.querySelectorAll('[data-peach-wf]').forEach(card => {
     const pick = (e) => {
       if (e.target.closest('[data-peach-plan],[data-peach-edit],[data-peach-arch],[data-peach-po],[data-peach-rank-up],[data-peach-rank-dn],.peach-proj-rank-btn')) return;

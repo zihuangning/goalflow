@@ -455,9 +455,10 @@ test('周回顾写入失败仍保留草稿，取消时恢复焦点', async ({ pa
   await expect(testInfo.project.name === 'mobile' ? page.locator('#btnDrawer') : opener).toBeFocused();
 });
 
-test('基础设置写入失败不关窗，称呼仍可重试', async ({ page }) => {
+test('基础设置写入失败不关窗，称呼仍可重试', async ({ page }, testInfo) => {
   await open(page);
   await page.evaluate(() => openSettingsModal());
+  if (testInfo.project.name === 'mobile') await page.locator('details:has(#setDisplayName) > summary').click();
   const name = page.locator('#setDisplayName');
   await name.fill('未保存的新称呼');
   await rejectWrite(page, META);
@@ -467,10 +468,11 @@ test('基础设置写入失败不关窗，称呼仍可重试', async ({ page }) 
   expect(await page.evaluate(() => state.meta.profile?.displayName)).not.toBe('未保存的新称呼');
 });
 
-test('基础设置必须补全时段，不丢输入；补全后可以保存', async ({ page }) => {
+test('基础设置必须补全时段，不丢输入；补全后可以保存', async ({ page }, testInfo) => {
   await open(page);
   await page.evaluate(() => openSettingsModal());
-  await page.locator('#setWdWinAdd').evaluate(b => b.click());
+  if (testInfo.project.name === 'mobile') await page.locator('details:has(#setWdWinAdd) > summary').click();
+  await page.locator('#setWdWinAdd').click();
   const row = page.locator('#setWdWinsList .wfm-win-row').last();
   await row.locator('.wfm-win-s').fill('09:00');
   const save = page.locator('#setSave');

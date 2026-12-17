@@ -31,7 +31,7 @@
     {
       "id": "4",
       "intent": "hub 态底栏「今日」退回（汇总按钮此时不可见）",
-      "action": { "type": "click", "locator": { "css": ".mtab[data-nav=\"today\"], [data-nav=\"today\"]" } },
+      "action": { "type": "click", "locator": { "css": "nav.mtab .mtab-btn[data-nav=\"today\"]" } },
       "settleMs": 400,
       "expect": {
         "bodyClassExcludes": ["today-sub-hub"],

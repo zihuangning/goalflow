@@ -32,11 +32,10 @@ test('global-mit：跨项目筛选、汇总专注与完成后对账', async ({ p
     await expect(page.locator('body')).not.toHaveClass(/drawer-open/);
     await page.locator('#btnDrawer').click();
   }
-  await page.locator('#sideTodayHub').click();
   if (mobile) {
-    await page.locator('#btnDrawerClose').click();
+    await page.locator('#sideTodayHub').tap();
     await expect(page.locator('body')).not.toHaveClass(/drawer-open/);
-  }
+  } else await page.locator('#sideTodayHub').click();
   const mit = page.locator('#todayHubPanel .thub-mit');
   await expect(mit.locator('[data-peach-pomo]')).toHaveAttribute('data-wf', 'wfA');
   await mit.getByRole('button', { name: '专注' }).click();

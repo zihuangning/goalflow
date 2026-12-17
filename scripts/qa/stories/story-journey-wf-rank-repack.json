@@ -12,21 +12,18 @@
     "rank-repack-fixture"
   ],
   "steps": [
+    { "id": "1", "intent": "进入今日", "goto": "#/today" },
     {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
       "skipUnless": "mobile",
+      "expect": { "bodyClassIncludes": ["drawer-open"] },
       "action": {
         "type": "click",
         "locator": {
           "css": "#btnDrawer"
         }
       }
-    },
-    {
-      "id": "1",
-      "intent": "今日见顺位控件",
-      "goto": "#/today"
     },
     {
       "id": "2",

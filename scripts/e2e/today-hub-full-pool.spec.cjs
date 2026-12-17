@@ -47,12 +47,9 @@ async function openHubFromSide(page, testInfo) {
       null,
       { timeout: 15000 },
     );
-  }
-  await page.locator('#sideTodayHub').click();
-  if (testInfo.project.name === 'mobile') {
-    await page.locator('#btnDrawerClose').click();
+    await page.locator('#sideTodayHub').tap();
     await expect(page.locator('body')).not.toHaveClass(/drawer-open/);
-  }
+  } else await page.locator('#sideTodayHub').click();
   await page.waitForSelector('.thub-page', { timeout: 30000 });
 }
 

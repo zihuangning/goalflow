@@ -45,12 +45,12 @@
 | story-t03-hub-toggle | 再点汇总退回，过滤不变 | FR-12 |
 | story-t03-side-hub-double-click | 侧栏汇总连点 | FR-12 |
 | story-t03-nav-today-hub-exit | 汇总态再点「今日」 | FR-12 |
-| story-t03-hub-drawer-stays-open | 点汇总不关抽屉 | FR-12 |
+| story-t03-hub-drawer-stays-open | 点汇总收起抽屉，返回后保留筛选 | FR-12 |
 | story-t03-hub-mobile-summary-toggle | 移动汇总后底栏今日退回 | FR-12 |
 | story-t04-hub-top-back-exec | 顶栏返回执行 | FR-13 |
 | story-t11-hub-merged-schedule | 过滤时汇总仍见全池 | FR-07 |
 | story-t11-hub-thub-filter-exit | 汇总内「今日只看」退出并收窄 | FR-07 |
-| story-journey-journey-hub-link | 旅程条汇总链接 toggle | FR-12 |
+| story-journey-journey-hub-link | 桌面旅程条或移动时间流进入汇总，页内返回执行清单 | FR-12 |
 
 ## 关注与收件箱
 

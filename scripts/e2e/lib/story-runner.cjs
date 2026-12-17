@@ -20,6 +20,7 @@ const { installRankRepackFixtureScript } = require('./rank-repack-fixture.cjs');
 const { runStoryScript } = require('./story-scripts.cjs');
 const {
   installStoragePresetScript,
+  loadStoragePreset,
   parseStoragePresetBootToken,
 } = require('./e2e-storage-presets.cjs');
 const { applyFullstackBoot } = require('./fullstack-boot.cjs');
@@ -28,9 +29,21 @@ const { filterRunnableBySuite } = require('../../qa/lib/story-suites.cjs');
 async function applyStoryBoot(page, boot = []) {
   await applyFullstackBoot(page);
   const list = Array.isArray(boot) ? boot : [boot].filter(Boolean);
+  if (list.includes('fixed-noon')) {
+    const noon = new Date();
+    noon.setHours(12, 0, 0, 0);
+    await page.clock.setFixedTime(noon);
+  }
   for (const token of list) {
     const presetId = parseStoragePresetBootToken(token);
-    if (presetId) await page.addInitScript(installStoragePresetScript(presetId));
+    if (!presetId) continue;
+    if (presetId === 'llm-stub') {
+      // 假配置必须配套本地响应，不能向模型服务发送测试请求。
+      await page.route(/\/chat\/completions(?:\?|$)/, route => route.fulfill({
+        json: { choices: [{ message: { content: JSON.stringify({ tasks: [{ text: 'Story 本地分解任务', minutes: 30 }] }) } }] },
+      }));
+    }
+    await page.addInitScript(installStoragePresetScript, loadStoragePreset(presetId).pairs);
   }
   if (list.includes('ritual-off') || list.includes('e2e-quiet')) {
     await suppressRitualModal(page);
@@ -265,7 +278,7 @@ async function runStory(page, story, ctx) {
             await runStoryScript(page, action.name);
           } else {
             const loc = resolveStoryLocator(page, action.locator);
-            if (!loc || (await loc.count()) === 0) throw new Error('story locator not found');
+            if (!loc) throw new Error(`无效 Story 定位器：${JSON.stringify(action.locator)}`);
             await loc.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
             if (action.type === 'fill') {
               await loc.click({ timeout: 5000 });

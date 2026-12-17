@@ -25,6 +25,13 @@
         "type": "script",
         "name": "openSettings"
       },
+      "waitFor": { "selector": "#settingsModal.show .set-body", "timeout": 15000 }
+    },
+    {
+      "id": "model",
+      "only": "mobile",
+      "intent": "移动：展开 AI 设置分组",
+      "action": { "type": "click", "locator": { "css": "#settingsModal details:has(#setApiModel) > summary" } },
       "waitFor": {
         "selector": "#settingsModal.show #setApiModelSection",
         "timeout": 15000

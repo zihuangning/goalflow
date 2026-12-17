@@ -14,6 +14,11 @@
       "waitFor": { "selector": "#workflowMetaModal.show #wfmAiRedo", "timeout": 15000 }
     },
     {
+      "id": "desc",
+      "intent": "填写重新分解必需的目标描述",
+      "action": { "type": "fill", "locator": { "css": "#workflowMetaModal.show #wfmDesc" }, "value": "三个月内完成项目原型" }
+    },
+    {
       "id": "2",
       "intent": "点重新 AI 分解",
       "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmAiRedo" } },

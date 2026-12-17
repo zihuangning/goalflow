@@ -28,16 +28,11 @@ function loadStoragePreset(presetId) {
   return { id, pairs };
 }
 
-/** 返回可传给 page.addInitScript(fn) 的函数体（闭包内已固化 pairs） */
-function installStoragePresetScript(presetId) {
-  const { pairs } = loadStoragePreset(presetId);
-  return () => {
-    for (const [key, val] of Object.entries(pairs)) {
-      try {
-        localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
-      } catch (e) { /* */ }
-    }
-  };
+/** Playwright 只序列化函数体，预设通过 addInitScript 的第二个参数传入。 */
+function installStoragePresetScript(pairs) {
+  for (const [key, val] of Object.entries(pairs)) {
+    localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+  }
 }
 
 /** boot 项：storage-preset:llm-stub 或别名 llm-stub */

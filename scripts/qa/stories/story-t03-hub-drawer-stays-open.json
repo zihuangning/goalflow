@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-t03-hub-drawer-stays-open",
-  "title": "T-03 点侧栏汇总不关抽屉（防连点误触项目）",
+  "title": "T-03 点侧栏汇总收起抽屉，保留项目筛选",
   "matrixIds": ["T-03"],
   "viewports": ["mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
@@ -19,7 +19,17 @@
       "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
       "waitFor": { "selector": ".thub-page", "timeout": 15000 },
       "expect": {
-        "bodyClassIncludes": ["today-sub-hub", "drawer-open"],
+        "bodyClassIncludes": ["today-sub-hub"],
+        "bodyClassExcludes": ["drawer-open"],
+        "localStorage": { "goalflow.todayWfFilter": "wfA" }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "直接点汇总页返回执行清单",
+      "action": { "type": "click", "locator": { "css": "#thubBackExec" } },
+      "expect": {
+        "bodyClassExcludes": ["drawer-open", "today-sub-hub"],
         "localStorage": { "goalflow.todayWfFilter": "wfA" }
       }
     }

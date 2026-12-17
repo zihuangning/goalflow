@@ -13,9 +13,13 @@ L.assertContains('story hub toggle', 'openTodayHub', fs.readFileSync(path.join(L
 L.assertContains('story 关注弹窗', 'peachExpandAttn', fs.readFileSync(path.join(L.ROOT, 'scripts/qa/stories/story-journey-attention-full.json'), 'utf8'));
 L.assertFnContains('汇总 toggle', 'openTodayScheduleHub', "_todaySubview === 'hub'");
 L.assertFnContains('关注弹窗', 'openFullAttentionPanel', 'openAttentionPanelModal');
-L.assertFnContains('peach 关注按钮', 'renderTodayAside', 'openFullAttentionPanel');
-(ui.includes("closest('#sideTodayHub')) return") ? L.ok('抽屉不关汇总') : L.bad('抽屉不关汇总', ''));
-(app.includes('openTodayScheduleHub()') && !app.includes("classList.contains('today-sub-hub')") ? L.ok('侧栏统一 toggle') : L.bad('侧栏统一 toggle', ''));
+L.assertFnContains('移动关注卡接入共用交互', 'renderTodayAside', 'bindPeachAttention(mobile)');
+L.assertFnContains('peach 关注按钮', 'bindPeachAttention', 'openFullAttentionPanel');
+L.assertFnContains('关注卡直接定位收件箱', 'bindPeachAttention', 'revealInboxClarify');
+L.assertFnNotContains('澄清不得重开关注摘要', 'revealInboxClarify', 'openAttentionPanelModal');
+L.assertFnContains('移动汇总立即收起抽屉', 'bindAppShell', "if (e.target.closest('#sideTodayHub')) { close(); return; }", ui);
+L.assertContains('侧栏统一 toggle 并允许冒泡', "bindRit('sideTodayHub', () => openTodayScheduleHub())", app);
+L.assertNotContains('侧栏不另判汇总状态', "classList.contains('today-sub-hub')", app);
 
 const curV = (html.match(/\?v=([\d.]+)/) || [])[1];
 (parseFloat(curV) >= 9.01 ? L.ok : L.bad)('版本 ≥ 9.01', '当前 ' + curV);

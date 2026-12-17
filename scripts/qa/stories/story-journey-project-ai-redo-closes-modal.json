@@ -39,12 +39,12 @@
     },
     {
       "id": "5",
-      "intent": "后续必有页内反馈（成功/失败/API 配置）",
+      "intent": "本地模拟响应生成新任务并展示分解结果",
       "waitFor": {
-        "selector": ".ai-analyzing-overlay, #smartModal.show .aierr-reason, #smartModal.show #airGoToday, #smartModal.show #apiKeySave",
-        "timeout": 45000
+        "selector": "#smartModal.show #airGoToday",
+        "timeout": 15000
       },
-      "expect": { "selectorVisible": ["smartModal"] }
+      "expect": { "selectorVisible": ["smartModal"], "probe": { "hasNodeTextContains": "Story 本地分解任务" } }
     }
   ]
 }

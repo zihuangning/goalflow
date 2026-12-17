@@ -4,7 +4,44 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { runStory } = require('../../e2e/lib/story-runner.cjs');
+const vm = require('node:vm');
+const { runStory, applyStoryBoot, loadStoriesFromCatalog } = require('../../e2e/lib/story-runner.cjs');
+const { runStoryScript, storyScriptMap } = require('../../e2e/lib/story-scripts.cjs');
+
+async function checkScripts() {
+  let opened = 0;
+  const page = {
+    evaluate: async (fn, name) => vm.runInNewContext(`(${fn.toString()})(name)`, {
+      name, openWeekPlan: () => { opened++; },
+    }),
+  };
+  assert.equal(typeof storyScriptMap().openWeekPlanPanel, 'function');
+  await runStoryScript(page, 'openWeekPlanPanel');
+  assert.equal(opened, 1);
+  for (const name of ['missingHook', 'constructor', 'toString']) {
+    await assert.rejects(runStoryScript(page, name), /unknown story script/);
+  }
+}
+
+async function checkBoot() {
+  // Playwright 把函数序列化到页面，不能引用 Node 闭包里的 pairs。
+  const storage = new Map();
+  const page = {
+    addInitScript: async (fn, arg) => {
+      vm.runInNewContext(`(${fn.toString()})(arg)`, {
+        arg, localStorage: { setItem: (k, v) => storage.set(k, v) },
+      });
+    },
+  };
+  await applyStoryBoot(page, ['storage-preset:zero-workflows']);
+  assert.deepEqual(JSON.parse(storage.get('goalfocus.workflows.v2')), { workflows: [], activeWorkflowId: null });
+  const stories = loadStoriesFromCatalog(path.resolve(__dirname, '../../..'), { suite: 'full' });
+  for (const story of stories) {
+    const steps = story.steps.filter(s => s.skipUnless !== 'desktop' && s.only !== 'desktop');
+    const drawer = steps.findIndex(s => s.id === 'm-drawer');
+    if (drawer >= 0) assert.ok(!steps[drawer + 1]?.goto, `${story.id} 打开抽屉后不应重新导航`);
+  }
+}
 
 async function check(mode) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gf-story-'));
@@ -60,6 +97,8 @@ async function check(mode) {
 }
 
 (async () => {
+  await checkScripts();
+  await checkBoot();
   for (const mode of ['compact', 'full', 'failures']) await check(mode);
   console.log('OK flow-story-pack-shots');
 })().catch(e => { console.error(e); process.exitCode = 1; });

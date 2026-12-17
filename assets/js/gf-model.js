@@ -2994,7 +2994,10 @@ function attachModalA11y(overlay, opts) {
   if (!dialog) return () => {};
   dialog.setAttribute('aria-modal', 'true');
   const prevFocus = document.activeElement;
+  const covered = () => !dialog.isConnected ||
+    (overlay.id !== 'smartModal' && document.querySelector('#smartModal.show #cfmOk'));
   const onKey = e => {
+    if (covered()) return;
     if (e.key === 'Escape' && typeof opts.onEscape === 'function') {
       e.preventDefault();
       e.stopPropagation();
@@ -3018,6 +3021,7 @@ function attachModalA11y(overlay, opts) {
   };
   document.addEventListener('keydown', onKey, true);
   setTimeout(() => {
+    if (covered()) return;
     const stops = modalFocusableEls(dialog);
     const prefer = opts.focusSelector ? dialog.querySelector(opts.focusSelector) : null;
     const target = prefer || stops.find(el => el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')
@@ -3564,7 +3568,7 @@ function openProjectSwitcher() {
   ensureWorkflows();
   flushActiveWorkflow();
   const todayCounts = todayCountsByWorkflow();
-  const rows = state.workflows.map(w => {
+  const rows = activeWorkflows().map(w => {
     const nodes = w.nodes || [];
     const active = w.id === state.activeWorkflowId;
     let pct = 0, leafTxt = '';
@@ -3588,7 +3592,7 @@ function openProjectSwitcher() {
         <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" data-ps-edit="${w.id}" title="项目设置">✎</button>
       </div>
     </div>`;
-  }).join('');
+  }).join('') + archivedWorkflowsHtml();
   const html = buildModalHtml({
     wide: true,
     icon: '🗂',
@@ -3607,6 +3611,7 @@ function openProjectSwitcher() {
   const { overlay, close } = api;
   overlay.querySelector('#psCancel').onclick = close;
   overlay.querySelector('#psAdd').onclick = () => { close(); openWorkflowMetaModal('create'); };
+  bindArchivedWorkflows(overlay, close);
   overlay.querySelectorAll('[data-ps-switch]').forEach(b => b.onclick = () => {
     if (!switchWorkflow(b.dataset.psSwitch)) return;
     close();
