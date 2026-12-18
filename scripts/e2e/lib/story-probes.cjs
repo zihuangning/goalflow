@@ -61,6 +61,7 @@ function storyProbePageFn() {
   let inboxSnoozedCount = 0;
   let energyBucketScore = 0;
   let energyBucketKey = '';
+  const projectWins = {};
   try {
     if (typeof dateKey === 'function') {
       planDateKey = dateKey();
@@ -82,6 +83,12 @@ function storyProbePageFn() {
       dayNoteToday = (meta.dayNotes && meta.dayNotes[planDateKey]) || '';
     }
     tomorrowMit = meta.tomorrowMit || null;
+    const cap = meta.capacity || {};
+    Object.keys(cap).forEach((id) => {
+      const wins = cap[id] && cap[id].wins;
+      if (!Array.isArray(wins)) return;
+      projectWins[id] = wins.map((w) => ({ start: String(w.start || ''), mins: +w.mins || 0 }));
+    });
     if (typeof energyBucketNow === 'function' && planDateKey && meta.energyLog) {
       energyBucketKey = energyBucketNow();
       const dayEn = meta.energyLog[planDateKey] || {};
@@ -141,6 +148,7 @@ function storyProbePageFn() {
     energyBucketScore,
     energyBucketKey,
     allNodeTexts,
+    projectWins,
   };
 }
 
@@ -274,6 +282,12 @@ function checkProbeExpect(probe, expectProbe) {
       failures.push(`今日总结应含「${expectProbe.dayNoteContains}」，实际「${note}」`);
     }
   }
+  if (expectProbe.dayNoteNotContains != null) {
+    const note = probe.dayNoteToday || '';
+    if (note.includes(expectProbe.dayNoteNotContains)) {
+      failures.push(`今日总结不应含「${expectProbe.dayNoteNotContains}」，实际「${note}」`);
+    }
+  }
   if (expectProbe.tomorrowMitNodeId != null) {
     const tm = probe.tomorrowMit || {};
     if (tm.nodeId !== expectProbe.tomorrowMitNodeId) {
@@ -334,6 +348,12 @@ function checkProbeExpect(probe, expectProbe) {
       failures.push(`项目 ${wfId} 名称应含「${expectProbe.workflowNameContains}」，实际「${name}」`);
     }
   }
+  if (expectProbe.projectWindow != null) {
+    const spec = expectProbe.projectWindow;
+    const wins = (probe.projectWins && probe.projectWins[spec.wfId]) || [];
+    const hit = wins.some((w) => w.start === spec.start && w.mins === spec.mins);
+    if (!hit) failures.push(`项目 ${spec.wfId} 时段期望 ${spec.start} / ${spec.mins} 分钟，实际 ${JSON.stringify(wins)}`);
+  }
   if (expectProbe.hasNodeTextContains != null) {
     const needle = expectProbe.hasNodeTextContains;
     const texts = probe.allNodeTexts || [];
@@ -385,6 +405,7 @@ const PROBE_DIFF_KEYS = [
   'taskStates', 'executionsToday', 'scoresToday', 'mit',
   'goodThingsToday', 'dayNoteToday', 'tomorrowMit', 'eveningMitPickChecked',
   'profileDisplayName', 'inboxPendingCount', 'inboxPendingTexts', 'inboxSnoozedCount', 'energyBucketScore',
+  'projectWins',
 ];
 
 function probeDelta(before, after) {

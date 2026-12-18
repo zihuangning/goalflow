@@ -13,7 +13,7 @@ L.assertContains('story hub toggle', 'openTodayHub', fs.readFileSync(path.join(L
 L.assertContains('story 关注弹窗', 'peachExpandAttn', fs.readFileSync(path.join(L.ROOT, 'scripts/qa/stories/story-journey-attention-full.json'), 'utf8'));
 L.assertFnContains('汇总 toggle', 'openTodayScheduleHub', "_todaySubview === 'hub'");
 L.assertFnContains('关注弹窗', 'openFullAttentionPanel', 'openAttentionPanelModal');
-L.assertFnContains('移动关注卡接入共用交互', 'renderTodayAside', 'bindPeachAttention(mobile)');
+L.assertFnContains('移动关注卡接入共用交互', 'fillTodayMobileStream', 'bindPeachAttention(mobile)');
 L.assertFnContains('peach 关注按钮', 'bindPeachAttention', 'openFullAttentionPanel');
 L.assertFnContains('关注卡直接定位收件箱', 'bindPeachAttention', 'revealInboxClarify');
 L.assertFnNotContains('澄清不得重开关注摘要', 'revealInboxClarify', 'openAttentionPanelModal');

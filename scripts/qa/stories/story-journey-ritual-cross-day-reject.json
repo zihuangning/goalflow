@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-ritual-cross-day-reject",
+  "title": "跨日仍开着仪式时拒交晚总结与晨计划",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
+  "steps": [
+    {
+      "id": "eve-1",
+      "intent": "中午打开晚总结并填写草稿",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtNote", "timeout": 15000 }
+    },
+    {
+      "id": "eve-2",
+      "intent": "填入仅应留在表单里的总结",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#ritualModal.show #rtNote" },
+        "value": "Story跨日拒交晚总结"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "eve-3",
+      "intent": "浏览器时钟跨过零点（不刷新页面）",
+      "action": { "type": "advanceClock", "ms": 43202000 }
+    },
+    {
+      "id": "eve-4",
+      "intent": "保存应被拒，草稿保留",
+      "outcome": "日期变化后晚总结不落盘，弹窗仍打开",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
+      "waitFor": { "ms": 400 },
+      "expect": {
+        "visibleText": { "selector": "#toast.show", "contains": "日期已变化" },
+        "inputValue": { "selector": "#ritualModal.show #rtNote", "equals": "Story跨日拒交晚总结" },
+        "probe": {
+          "ritualModalOpen": true,
+          "dayNoteNotContains": "Story跨日拒交晚总结"
+        }
+      }
+    },
+    {
+      "id": "eve-close",
+      "intent": "关闭失效的晚总结，准备晨计划场景",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtClose" } },
+      "waitFor": { "ms": 400 }
+    },
+    {
+      "id": "morn-1",
+      "intent": "新一天早晨打开晨计划",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtOk", "timeout": 15000 }
+    },
+    {
+      "id": "morn-2",
+      "intent": "再推进一天（仍不刷新）",
+      "action": { "type": "advanceClock", "ms": 86400000 }
+    },
+    {
+      "id": "morn-3",
+      "intent": "保持计划应被拒",
+      "outcome": "跨日后不能提交旧晨计划排程",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtOk" } },
+      "waitFor": { "ms": 400 },
+      "expect": {
+        "visibleText": { "selector": "#toast.show", "contains": "日期已变化" },
+        "probe": { "ritualModalOpen": true }
+      }
+    }
+  ]
+}

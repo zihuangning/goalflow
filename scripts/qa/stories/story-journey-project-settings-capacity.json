@@ -1,56 +1,110 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-project-settings-capacity",
-  "title": "项目设置时段行",
+  "title": "把项目时段收窄到下午三点，新任务排进该时段",
   "domain": "journey",
-  "viewports": [
-    "desktop",
-    "mobile"
-  ],
-  "boot": [
-    "e2e-quiet",
-    "schedule-fixture"
-  ],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
-    { "id": "start", "intent": "进入今日", "goto": "#/today" },
+    {
+      "id": "open",
+      "intent": "进入今日",
+      "goto": "#/today"
+    },
+    {
+      "id": "seed",
+      "intent": "准备一条还没排时刻的书摘",
+      "action": { "type": "script", "name": "seedUnscheduledLeaf" },
+      "expect": { "nodeField": { "wfId": "wfA", "nodeId": "bkLater", "field": "time", "equals": "" } }
+    },
     {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
       "skipUnless": "mobile",
       "expect": { "bodyClassIncludes": ["drawer-open"] },
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "edit",
+      "intent": "打开当前项目设置",
+      "action": { "type": "click", "locator": { "css": "[data-peach-edit=\"wfA\"]" } },
+      "waitFor": { "selector": "#workflowMetaModal.show .wfm-win-s", "timeout": 15000 }
+    },
+    {
+      "id": "start",
+      "intent": "把可安排时段改到下午三点",
       "action": {
-        "type": "click",
-        "locator": {
-          "css": "#btnDrawer"
-        }
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal.show .wfm-win-s" },
+        "value": "15:00"
       }
     },
     {
-      "id": "1",
-      "intent": "打开设置",
+      "id": "hours",
+      "intent": "时段长度改成 1 小时",
       "action": {
-        "type": "click",
-        "locator": {
-          "css": "[data-peach-edit=\"wfA\"]"
-        }
+        "type": "fill",
+        "locator": { "css": "#workflowMetaModal.show .wfm-win-m" },
+        "value": "1"
       }
     },
     {
-      "id": "2",
-      "intent": "时段列表存在",
-      "waitFor": {
-        "selector": "#workflowMetaModal.show #wfmWinsList",
-        "timeout": 15000
+      "id": "save",
+      "intent": "保存项目时段",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmSave" } },
+      "focus": "[data-peach-edit='wfA']",
+      "outcome": "时段收成 15:00 起 1 小时，已经排好的时刻没有被改写",
+      "expect": {
+        "selectorHidden": ["workflowMetaModal"],
+        "nodeTime": { "wfId": "wfA", "nodeId": "t09", "prefix": "09:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" },
+        "probe": { "projectWindow": { "wfId": "wfA", "start": "15:00", "mins": 60 } }
       }
     },
     {
-      "id": "3",
-      "intent": "加一行时段",
+      "id": "search-d",
+      "intent": "桌面从顶栏打开搜索",
+      "skipUnless": "desktop",
+      "action": { "type": "click", "locator": { "css": "#btnSearch" } },
+      "waitFor": { "selector": "#searchModal.show #gsInput", "timeout": 15000 }
+    },
+    {
+      "id": "search-m",
+      "intent": "手机从仍开着的侧栏打开搜索",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#sideSearch" } },
+      "waitFor": { "selector": "#searchModal.show #gsInput", "timeout": 15000 }
+    },
+    {
+      "id": "query",
+      "intent": "搜索这本书摘",
       "action": {
-        "type": "click",
-        "locator": {
-          "css": "#wfmWinAdd"
-        }
+        "type": "fill",
+        "locator": { "css": "#searchModal.show #gsInput" },
+        "value": "下周整理书摘"
+      },
+      "waitFor": { "selector": "#searchModal.show .gs-today", "timeout": 15000 }
+    },
+    {
+      "id": "today",
+      "intent": "把书摘排进今天",
+      "action": { "type": "click", "locator": { "css": "#searchModal.show .gs-today" } },
+      "outcome": "新任务落在 15:00，已有的九点和乙项目九点半仍在原处",
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "bkLater", "prefix": "15:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" },
+        "probe": { "projectWindow": { "wfId": "wfA", "start": "15:00", "mins": 60 } }
+      }
+    },
+    {
+      "id": "reload",
+      "intent": "刷新后核对时段和新时刻",
+      "action": { "type": "reload" },
+      "outcome": "刷新后书摘仍是 15:00，项目时段和乙项目时刻都还在",
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "bkLater", "prefix": "15:00" },
+        "nodeField": { "wfId": "wfA", "nodeId": "t11", "field": "time", "equals": "11:00" },
+        "probe": { "projectWindow": { "wfId": "wfA", "start": "15:00", "mins": 60 } }
       }
     }
   ]

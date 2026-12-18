@@ -19,7 +19,7 @@ L.assertFnContains('脉搏用 todayProgressCounts', 'renderTodayPulse', 'todayPr
 L.assertFnContains('peach 进度同口径', 'peachProgressBlockHtml', 'todayProgressCounts()');
 L.assertFnContains('全局进度不按项目筛选', 'todayProgressCounts', 'respectFilter: false');
 L.assertFnContains('清单角标统计本次实际呈现的任务和习惯', 'renderTodayPanel', 'const execCount = taskPool.length + habitPool.length');
-L.assertFnContains('peach 清单标 MIT 行', 'renderTodayPanel', 'opts.mitRow = true');
+L.assertFnContains('peach 清单标 MIT 行', 'todayExecOrderedRowsHtml', 'opts.mitRow = true');
 L.assertContains('勾选 appearance none', 'appearance:none', layoutCss);
 L.assertContains('勾选圆形在 input', 'border-radius:50%', layoutCss);
 L.assertFnContains('线索匹配', 'textMatchesHabitAnchor', 'includes');

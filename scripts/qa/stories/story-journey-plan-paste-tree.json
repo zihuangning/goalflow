@@ -1,37 +1,65 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-plan-paste-tree",
-  "title": "规划视图壳 + 粘贴区存在",
+  "title": "粘贴多层目标，核对树结构和另一个项目",
   "domain": "journey",
-  "viewports": [
-    "desktop",
-    "mobile"
-  ],
-  "boot": [
-    "e2e-quiet"
-  ],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
-      "id": "1",
-      "intent": "进入规划",
+      "id": "open",
+      "intent": "进入规划，确认当前项目和另一个项目都在",
       "goto": "#/plan",
       "expect": {
         "activeView": "view-plan",
-        "selectorVisible": [
-          "view-plan"
-        ]
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA" }
       }
     },
     {
-      "id": "2",
-      "intent": "规划主区有内容",
+      "id": "paste",
+      "intent": "粘贴带缩进的读书会计划",
       "action": {
-        "type": "wait",
-        "ms": 300
+        "type": "fill",
+        "locator": { "css": "#input" },
+        "value": "季度读书会\n- 选定书单\n  - 列出三本候选\n- 发出邀请"
       },
+      "keyframe": true,
+      "focus": "#panelInput",
+      "expect": { "inputValue": { "selector": "#input", "equals": "季度读书会\n- 选定书单\n  - 列出三本候选\n- 发出邀请" } }
+    },
+    {
+      "id": "parse",
+      "intent": "解析并生成当前项目的目标树",
+      "action": { "type": "click", "locator": { "css": "#btnParse" } },
+      "waitFor": { "selector": "#treeEditor .trow[data-id='n2'] .trow-txt", "timeout": 15000 },
+      "focus": "#treeEditor",
+      "outcome": "叶子挂在书单下，当前项目被替换成四层节点",
       "expect": {
+        "inputValue": { "selector": "#treeEditor .trow[data-id='n2'] .trow-txt", "equals": "列出三本候选" },
+        "nodeField": { "wfId": "wfA", "nodeId": "n2", "field": "parentId", "equals": "n1" },
         "probe": {
-          "workflowCountMin": 1
+          "activeWorkflowId": "wfA",
+          "workflowCountExact": 2,
+          "nodeCountMin": 4,
+          "hasNodeTextContains": "列出三本候选"
+        }
+      }
+    },
+    {
+      "id": "reload",
+      "intent": "刷新后核对树还在，另一个项目的任务没被覆盖",
+      "action": { "type": "reload" },
+      "goto": "#/plan",
+      "focus": "#treeEditor",
+      "outcome": "刷新后书单结构仍在，乙项目九点半任务保持原样",
+      "expect": {
+        "inputValue": { "selector": "#treeEditor .trow[data-id='n2'] .trow-txt", "equals": "列出三本候选" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" },
+        "probe": {
+          "workflowCountExact": 2,
+          "activeWorkflowId": "wfA",
+          "nodeCountMin": 4,
+          "hasNodeTextContains": "发出邀请"
         }
       }
     }

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-morning-keep-plan",
+  "title": "晨计划 · 保持计划顺排并开始一天",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-morning"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晨计划",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtOk", "timeout": 15000 },
+      "expect": { "probe": { "ritualModalOpen": true, "execTimesMonotonic": true } }
+    },
+    {
+      "id": "2",
+      "intent": "保持今日排程并开始执行",
+      "outcome": "晨计划关闭，执行清单仍按时刻顺排",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtOk" } },
+      "waitFor": { "ms": 500 },
+      "expect": {
+        "selectorHidden": ["ritualModal"],
+        "probe": {
+          "ritualModalOpen": false,
+          "execTimes": ["09:00", "11:00", "14:00"],
+          "execTimesMonotonic": true
+        }
+      }
+    },
+    {
+      "id": "mobile-slots",
+      "intent": "移动端可展开执行清单核对",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } },
+      "waitFor": { "selector": "#peachExecAll[open] #todaySlots .today-row", "timeout": 10000 },
+      "expect": { "probe": { "execTimes": ["09:00", "11:00", "14:00"] } }
+    }
+  ]
+}

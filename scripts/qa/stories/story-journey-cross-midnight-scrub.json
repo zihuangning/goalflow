@@ -24,6 +24,7 @@
     {
       "id": "2",
       "intent": "t09 不再占 09:00 槽",
+      "outcome": "昨日 timeDk 的任务清掉今日时刻，清单仍按时刻升序",
       "expect": {
         "probe": {
           "execTimesExcludes": ["09:00"],

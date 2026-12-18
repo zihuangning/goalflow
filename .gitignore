@@ -20,6 +20,9 @@ artifacts/fullstack-test/
 # Kubai Icons Skill（本机 `git clone` 可选；勿作 submodule 入库，避免 ocr/快照工具报错）
 .cursor/skills/kubai-icons/
 
+# CSS 重组临时备份
+assets/css/components/*.bak-before-*
+
 # 系统杂物
 Thumbs.db
 desktop.ini
@@ -28,4 +31,3 @@ desktop.ini
 # OpenMemory - IDE/Assistant specific rules
 .cursor\rules\openmemory.mdc
 .cursor\rules\openmemory.mdc
-AGENTS.md

@@ -11,7 +11,7 @@ const layout = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/layout.c
 
 console.log('== v8.80 今日四修 ==');
 L.assertFnContains('全局 MIT 对齐最早时刻', 'syncTop', 'earliestTimedTodayCandidate(pool)', uiJs);
-L.assertFnContains('无时刻 MIT 独立展示', 'renderTodayAside', 'untimedMit', uiJs);
+L.assertFnContains('无时刻 MIT 独立展示', 'buildPeachAsideModel', 'untimedMit', uiJs);
 L.assertFnContains('汇总侧栏共用排期池', 'renderTodayHubPanel', 'refreshTodayAsideTimeline(pool)', uiJs);
 L.assertContains('startPomo 显式节点', 'opts.nodeId', modelJs);
 L.assertContains('项目选中框', 'peach-proj.on.filt', layout);

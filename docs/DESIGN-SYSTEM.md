@@ -21,6 +21,10 @@
 
 **暖桃壳（`data-theme="peach"` · v8.37+）**：对照 `demos/today-lab/X-xiaoman-web-b.html`——隐藏 `.rail`，`.peach-topbar`（四视图 `data-nav`）+ `.peach-body` 栅格 **240｜1fr｜280**。左栏 v8.38：`renderPeachWorkflowBar` 项目卡（点卡片切项目、「规划树」进规划）；隐藏 `#sideHistory`/`#sideTree`（历史走仪式/回顾链）。正文：`#peachTodayPulse` 四格 + `#peachTodaySub` + MIT `peach-hero`（桌面）；v8.39 桌面 `#todaySlots.peach-slots` 分区 **执行清单 / 习惯** + `today-row--peach` 简行（⋯/🍅 保留）。时间流点击 `openPeachStreamSheet`（🍅/改时/⋯/勾完），禁止一点就完成。移动 ≤900px：E 式 `#todayMobileStream` 主屏时间轴 + `#peachExecAll` 收全量清单。仍用 `gf-btn` / `gf-input`。
 
+**布局模式 API（v9.20）**：`GF_LAYOUT_BP`（mobile=900 / narrowDesk=1100）+ `layoutMode()` → `{ mobile, narrowDesk, peach, peachDesk, peachMobile, legacyToday }`。今日清单模板按模式拆：`todayExecShellHtml` / `todayExecOrderedRowsHtml` / `todayHabitsBlockHtml` / `wrapPeachExecAllHtml`，编排入口 `buildTodaySlotsMarkup`；侧栏与手机流共用 `buildPeachAsideModel` + `fillTodayMobileStream`。`legacyToday`（非 peach）仅主题预览遗留，勿再扩展。`isMobileLayout` / `isPeachMobile` 仍保留字面量断点供既有 verify/smoke。
+
+**mobile.css 分区（v9.21）**：触屏基线与 ≤480 仍独立；所有 ≤900 规则收束为文末四处 `@media`——**壳 / 今日流 / 弹窗 / 画布**。新补丁写入对应分区，禁止再开 900 块。`verify-v921`。
+
 **三视图**（`switchView`，记忆 `goalflow.view`）：
 
 | 视图 | 容器 | 主内容 |
@@ -46,6 +50,13 @@
 | `assets/css/components/layout.css` | 顶栏、rail/side、视图壳（无英雄卡网格） |
 | `assets/css/components/features.css` | 桑基、四象限、弹窗、今日行、`.gf-row` |
 | `assets/js/gf-tokens.js` | `GoalFlowTheme` |
+
+### 复用、层级、扩展
+
+新界面先用上表 class 和下面的公共壳。缺的是变体时，给现有组件加修饰符或参数。
+
+- **层级**：页面壳（`.rail` / `.side` / `.main`，或 peach 顶栏 + 栅格）→ 视图 → 分区或行 → 控件。弹窗是遮罩层，不嵌进滚动区冒充新页面。
+- **扩展**：按钮走 `gf-btn--*` / `GoalFlowTheme.BTN.*`，节点走 `newNode`，主题走 `THEMES`，弹窗按钮走 `buttons`。同一交互只留一个实现，用参数区分，不复制一块再改。
 
 ### 公共 UI 壳（JS）
 

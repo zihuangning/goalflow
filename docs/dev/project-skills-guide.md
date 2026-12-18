@@ -3,8 +3,7 @@
 > 只收录**本仓会用到的** Skill / 规则；Flutter、Go、商店、Firebase 等栈外技能一律勿用。  
 > 真源：本仓 `.cursor/skills/*/SKILL.md` · 摘要 [`AGENTS.md`](../../AGENTS.md) · 场景 [`agent-scenario-workflows.md`](./agent-scenario-workflows.md)
 
-Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说「按某某 skill」。  
-规则 `.cursor/rules/*.mdc` **始终生效**，不必 @。
+Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow-skills-always.mdc`](../../.cursor/rules/28-goalflow-skills-always.mdc)（`alwaysApply: true`）：每轮只带路由和 `gf-` 硬约束摘要；动手改相关路径前 **必须 Read** 对应 `goalflow-*` 的 `SKILL.md` 或 `docs/DESIGN-SYSTEM.md`。`@` 可选，无 @ 时规则仍强制 Read。`speckit-*` 不在此规则内。
 
 ---
 
@@ -15,7 +14,8 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 | 任务 | 先读 / 先用 |
 |------|-------------|
 | 改业务 / 存储 / 今日池 | `@goalflow-engineering` + `openmemory.md` |
-| 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md` |
+| 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md`，然后才是 `@modern-web-guidance` |
+| 无障碍 / 表单 / 性能 / 旧写法 | `@modern-web-guidance` 的 `search` / `retrieve` / `legacy-scan`；Baseline **Widely available** |
 | 移动排版 / 错位 / 孤行 | `@goalflow-mobile-layout` + `mobile.css` |
 | 测 / 补覆盖 | `docs/TESTING.md` + `@goalflow-test-case-generator`；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
 | 大功能流程 | `docs/preflight/six-stage-workflow.md` |
@@ -30,7 +30,7 @@ Skill **不会**自动全量加载，需 `@skill名`、斜杠命令或明确说�
 | **@ 引用** | `@goalflow-engineering 修周预算口径` | Cursor 对话里最常用 |
 | **斜杠** | `/review` `/qa` `/investigate` | 本机已装 **gstack** 时 |
 | **自然语言** | 「按测试用例生成 skill 出表」 | Agent 应去读对应 `SKILL.md` |
-| **规则** | （无需操作） | `.cursor/rules/*.mdc` 自动注入 |
+| **规则** | （无需操作） | `28-goalflow-skills-always.mdc` 每轮注入摘要；命中后再 Read `SKILL.md` |
 
 **习惯**：大改先 @ 本仓工程 / 测试 skill，再补本机通用 skill（调试、评审、gstack）。
 

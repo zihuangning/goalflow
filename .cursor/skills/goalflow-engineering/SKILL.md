@@ -24,6 +24,7 @@ disable-model-invocation: false
 | 删除/整树替换 | `purgeNodeRefs` / `purgeWorkflowRefs` / `purgeCurrentTreeRefs` + undo 备份 |
 | 确认 | `confirmModal`，不用原生 confirm 当唯一路径 |
 | 弹窗 | 优先 `buildModalHtml` + `openModalMask` |
+| 组件 | 优先现成 `gf-` 壳；页面壳 → 视图 → 分区/行 → 控件；用修饰符/工厂参数扩展，不平行复制 |
 | 容量 | 全局 vs 单项目分子分母同口径；`dayCap`/`weekCap`/`dayCapGlobal` |
 | 排期 | `planDate`≠`deadlineDate`；今日池排除条款放最前并注释 |
 | 版本 | bump `index.html` 全部 `?v=` |

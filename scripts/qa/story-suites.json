@@ -36,7 +36,12 @@
         "story-journey-top-mood-touch.json",
         "story-journey-clear-all-undo.json",
         "story-journey-morning-ritual-keep.json",
+        "story-journey-morning-keep-plan.json",
+        "story-journey-morning-go-adjust.json",
+        "story-journey-morning-evening-mit-line.json",
         "story-journey-evening-dispo-defer.json",
+        "story-journey-evening-wrap-idle-mobile.json",
+        "story-journey-ritual-cross-day-reject.json",
         "story-journey-evening-good-moments.json",
         "story-journey-evening-mit-pick.json",
         "story-journey-settings-ai-config.json",
@@ -48,7 +53,20 @@
         "story-journey-week-plan-commit.json",
         "story-journey-week-plan-empty.json",
         "story-journey-review-week-open.json",
-        "story-journey-pull-forward-cancel.json"
+        "story-journey-pull-forward-cancel.json",
+        "story-journey-plan-paste-tree.json",
+        "story-journey-promote-backlog-today.json",
+        "story-journey-project-settings-capacity.json",
+        "story-journey-snapshot-restore.json"
+      ]
+    },
+    "real-flows": {
+      "description": "原先只有入口检查的四条真实路径：粘贴树、提到今天、收窄时段、快照恢复",
+      "stories": [
+        "story-journey-plan-paste-tree.json",
+        "story-journey-promote-backlog-today.json",
+        "story-journey-project-settings-capacity.json",
+        "story-journey-snapshot-restore.json"
       ]
     },
     "rhythm": {
@@ -58,6 +76,9 @@
         "story-journey-week-plan-empty.json",
         "story-journey-review-week-open.json",
         "story-journey-pull-forward-cancel.json",
+        "story-journey-cross-midnight-scrub.json",
+        "story-journey-ritual-cross-day-reject.json",
+        "story-journey-morning-evening-mit-line.json",
         "story-journey-mobile-no-hscroll.json"
       ]
     },

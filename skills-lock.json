@@ -255,6 +255,14 @@
       "source": "summerliu90/lemon_skills",
       "sourceType": "github"
     },
+    "modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
+      "installMode": "copy",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
     "oil-ui": {
       "commit": "f0febcebb4cefc11069c53bc895c11cb75960f5d",
       "computedHash": "3727a83500e638317d1a4f63971424db2ea2be8af96fa5f762308e66d3ef6d12",

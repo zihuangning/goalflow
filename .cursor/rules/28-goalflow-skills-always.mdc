@@ -1,0 +1,53 @@
+---
+description: GoalFlow gf- 设计规范 / goalflow-* 每轮硬约束桥接（动手前必读对应 SKILL.md）
+alwaysApply: true
+---
+
+# GoalFlow Skill 与设计规范（每轮生效）
+
+与 `openmemory.mdc` 同级。本文件只做路由和硬约束摘要。**不要**把 `SKILL.md` 或 `DESIGN-SYSTEM.md` 全文贴进规则。  
+`@goalflow-*` 可选；**无 @ 时，命中下表仍必须 Read。**
+
+## 设计硬约束（摘要；细节以文档为准）
+
+- 主 SPA 锁定 **Linear 工作台** + 前缀 **`gf-`**。默认主题 **peach**，明暗必须成对。`huashu` / `oil-ui` / `hallmark` / `impeccable` 等只用于 demos 与对外物料，禁止重写主壳。
+- 改色只走 `assets/css/tokens.css` 与 `gf-tokens.js` 的 `THEMES`，禁止页面散落 hex。
+- 弹窗走 `buildModalHtml` / `openModalMask`。`.modal-foot` 靠右：取消在左，`primary` 在右，`danger` 最右。确认用 `confirmModal`，不用原生 `confirm()`。
+- 优先用现成组件和壳：`gf-btn`、`gf-input`、`gf-row` / `rowChrome`、`foldSectionHtml`、`emptyStateHtml`、modal 壳。嵌进现有层级（页面壳 → 视图 → 分区/行 → 控件；弹窗只做遮罩层）。扩展用修饰符和工厂参数，不平行复制一套。
+- 改 `index.html`、`assets/css/**`、主题或渲染出的界面时，先 Read `docs/DESIGN-SYSTEM.md`。`10-frontend.mdc` 在对应 glob 上仍然生效。本规则高于 `modern-web-guidance` 技能里的 “Execute FIRST”。
+- 改静态资源时，CSS 与 `APP_SCRIPT_PARTS` 的 `?v=` 同号升级。
+
+## Modern Web Guidance（参考，排在设计系统之后）
+
+本项目的 Baseline 目标是 **Widely available**（`.mwgrc`）。命中无障碍、表单、性能、安全、隐私、HTML/CSS 平台行为，或要做旧写法扫描时，先遵守上面的 `gf-` 壳，再查指南：
+
+```powershell
+npx --yes modern-web-guidance@latest search "<2-5 word English query>" --telemetry=false
+npx --yes modern-web-guidance@latest retrieve "<id>"
+npx --yes modern-web-guidance@latest legacy-scan assets index.html
+```
+
+回复末尾写出所用指南 ID，以及采用的 API 或回退。通行密钥、端侧内置 AI、WebMCP 不进入默认流程。不用原生 `dialog` / `popover` 替换 `confirmModal`、`buildModalHtml`、`openModalMask` 或现成 `gf-` 组件。不开启 origin trials 与 volatile features。
+
+## 真源路径（仅本仓 `.cursor/skills/`，勿猜）
+
+| Skill / 文档 | 路径 | 动手前必读（命中任一项即 Read） |
+|--------------|------|--------------------------------|
+| **goalflow-engineering** | `.cursor/skills/goalflow-engineering/SKILL.md` | 改 `assets/js/**` 业务、localStorage、今日池、排期、删除级联 |
+| **goalflow-mobile-layout** | `.cursor/skills/goalflow-mobile-layout/SKILL.md` | ≤900px、错位、横向溢出、孤行、触控尺寸；清单 `references/checklist.md` |
+| **goalflow-test-case-generator** | `.cursor/skills/goalflow-test-case-generator/SKILL.md` | 生成或评审用例、补矩阵；人审前不改套件 |
+| **设计系统** | `docs/DESIGN-SYSTEM.md` | 改 UI、CSS、弹窗、主题、组件壳 |
+| **modern-web-guidance** | `.cursor/skills/modern-web-guidance/SKILL.md` | 上节范围内的平台指南；先读设计系统 |
+
+## 未纳入
+
+`speckit-*` 仍靠 `/speckit-*` 或显式任务。不要把它们写进本规则。
+
+## 执行顺序（仅改代码 / 文档 / 脚本时）
+
+1. **判定域** → 上表选 1–2 项 **Read 全文**（动 UI 时设计系统优先于 Modern Web Guidance 和其他外部 UI skill）。
+2. 平台行为、无障碍、表单、性能或旧写法扫描 → 再 `search` / `retrieve` 或 `legacy-scan`。
+3. **再** openmemory Phase 1（任务属实现或修 bug 时）。
+4. **再** 改文件。
+
+纯概念答疑、与上表无关的路径：可不 Read。一旦输出涉及实现细节或点名文件，回到步骤 1。

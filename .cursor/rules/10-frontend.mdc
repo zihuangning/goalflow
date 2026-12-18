@@ -15,6 +15,8 @@ alwaysApply: false
 1. 先读 [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) 与 `assets/css/tokens.css`。
 2. 组件前缀 **`gf-`**：按钮用 `.gf-btn` 及修饰符；输入用 `.gf-input`；勿引入 Inter/Roboto 以外的「默认 AI 审美」乱炖（主题已有 Linear/Raycast/RPG）。
 3. 主题双维度：`data-theme` + `data-mode`；改色走 token / `gf-tokens.js` 的 `THEMES`，禁止页面散落魔法色（金/iris 例外须写进 token）。
+4. 优先复用现成组件。DOM 服从页面壳 → 视图 → 分区/行 → 控件，弹窗只作为遮罩。新变体走修饰符或工厂参数，不另起平行组件。
+5. 平台行为、无障碍、表单和性能可查 Modern Web Guidance，但不得用原生 `dialog` / `popover` 换掉现有弹窗壳。Baseline 为广泛可用。
 
 ## 弹窗与确认
 

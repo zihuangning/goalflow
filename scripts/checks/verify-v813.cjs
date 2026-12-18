@@ -65,9 +65,9 @@ L.assertFnContains('btnUnpinTop 绑定在 renderTodayPanel', 'renderTodayPanel',
 
 // ⑤ 得分分解承接
 L.assertContains('MIT 得分折叠', 'mit-score-fold');
-L.assertFnContains('得分分解复用 focusScoreParts', 'renderTodayPanel', 'focusScoreParts(mitN)');
-L.assertFnContains('冲刺 pill 迁移', 'renderTodayPanel', 'pill-sprint');
-L.assertFnContains('节奏 pill 迁移', 'renderTodayPanel', 'paceStatus(mitN)');
+L.assertFnContains('得分分解复用 focusScoreParts', 'todayLegacyMitPinHtml', 'focusScoreParts(mitN)');
+L.assertFnContains('冲刺 pill 迁移', 'todayLegacyMitPinHtml', 'pill-sprint');
+L.assertFnContains('节奏 pill 迁移', 'todayLegacyMitPinHtml', 'paceStatus(mitN)');
 
 // ⑥ ② 次重要高亮
 L.assertFnContains('pickNextTopId 排除溢出', 'pickNextTopId', 'n._overflow');
@@ -78,7 +78,7 @@ L.assertFnContains('todayRowHtml ② 徽章', 'todayRowHtml', 'next-top-badge');
 L.assertFnContains('计算次重要时只排除池内的 MIT', 'renderTodayPanel', 'pickNextTopId(inPool, inPool.some(isMitEntry) ? mitId : null)');
 L.assertFnContains('清单 MIT 匹配项目和节点双键', 'renderTodayPanel', 'ent.wfId === mitEntry.wfId && ent.node.id === mitId');
 // v8.23: nextTop 经 opts 对象传入（兼 listPinned）
-L.assertFnContains('renderTodayPanel 行传 nextTop', 'renderTodayPanel', 'opts.nextTop = true');
+L.assertFnContains('renderTodayPanel 行传 nextTop', 'todayExecOrderedRowsHtml', 'opts.nextTop = true');
 
 // ⑦ 样式 + 导出 + 版本
 L.assertContains('next-top 行样式', '.today-row.next-top {', css);

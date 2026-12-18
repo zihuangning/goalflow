@@ -28,8 +28,10 @@
     {
       "id": "2",
       "intent": "仪式层",
+      "outcome": "晚回顾仪式弹窗可见，可继续填写或关闭",
       "expect": {
-        "selectorVisible": ["ritualModal"]
+        "selectorVisible": ["ritualModal"],
+        "probe": { "ritualModalOpen": true }
       }
     }
   ]

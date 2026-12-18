@@ -13,7 +13,7 @@ L.assertContains('侧栏每日节奏', '每日节奏', html);
 L.assertNotContains('侧栏无仪式', '<div class="slabel">仪式</div>', html);
 L.assertContains('复盘清单', '复盘清单', uiJs);
 L.assertFnContains('关注区构建', 'buildPeachAttentionAsideHtml', 'peach-attn-empty', uiJs);
-L.assertFnContains('移动关注常驻', 'renderTodayAside', 'peach-m-card--attn', uiJs);
+L.assertFnContains('移动关注常驻', 'fillTodayMobileStream', 'peach-m-card--attn', uiJs);
 L.assertContains('晨晚记录', '晨晚记录', html);
 L.assertContains('onboard 每日节奏', '每日节奏', modelJs);
 

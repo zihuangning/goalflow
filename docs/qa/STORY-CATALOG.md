@@ -1,4 +1,4 @@
-# UI Story 目录（78）
+# UI Story 目录（82）
 
 机器清单：`scripts/qa/stories/_catalog.json` 的 `runnableStoryFiles`。需求对照：[spec/test-map.md](../spec/test-map.md)。套件：`scripts/qa/story-suites.json`。
 
@@ -11,10 +11,10 @@
 | story-journey-new-project-blank | 新建空白项目（无 AI） | FR-02 |
 | story-journey-new-project-template-study | 模板「学习考试」 | FR-02 |
 | story-journey-wizard-steps | 规划向导入口 | FR-02 |
-| story-journey-plan-paste-tree | 规划视图壳 + 粘贴区 | FR-02 FR-25 |
+| story-journey-plan-paste-tree | 粘贴多层目标，核对树和另一个项目 | FR-02 FR-25 |
 | story-journey-switch-active-wf | 规划页切换活动项目 | FR-01 |
 | story-journey-template-replace | 项目设置改名保存 | FR-29 |
-| story-journey-project-settings-capacity | 项目设置时段行 | FR-09 |
+| story-journey-project-settings-capacity | 收窄时段后，新任务排进该窗口 | FR-09 |
 | story-journey-project-edit-save-close | 保存后关闭设置弹窗 | T-14 |
 | story-journey-project-edit-cancel-close | 取消关闭设置弹窗 | T-14 |
 | story-journey-delete-wf-undo | 确认删除当前项目，切换并刷新核对剩余任务（删除不可撤销） | FR-03 |
@@ -32,11 +32,11 @@
 | story-journey-mit-global-filter | 今日只看仍保留全局 MIT | FR-06 |
 | story-journey-edit-leaf-time | 改叶子时刻，清单与时间流一致 | FR-08 T-05 |
 | story-journey-edit-time-stream-panel | 时间流试填取消、重开保存，核对另一项目 | FR-08 |
-| story-journey-promote-backlog-today | 今日池时刻序 | FR-08 |
+| story-journey-promote-backlog-today | 搜索未排任务并排进今天 | FR-08 |
 | story-journey-complete-undo-node | 清单完成、规划树撤销，核对执行日志与评分 | FR-16 |
 | story-journey-chain-highlight-on | 开启链高亮 | FR-28 |
 | story-journey-today-skip-snooze | 次日晨计划放弃预选；不等同于今日换一批 | FR-21 |
-| story-journey-cross-midnight-scrub | 跨日清掉过期 time | FR-09 |
+| story-journey-cross-midnight-scrub | 跨日清掉过期 time（清单仍单调） | FR-09 |
 
 ## 今日汇总
 
@@ -82,10 +82,14 @@
 | Story | 标题 | 需求 |
 |-------|------|------|
 | story-journey-morning-ritual-keep | 晨间 MIT 障碍预案 | FR-21 |
+| story-journey-morning-keep-plan | 晨计划「保持计划」顺排并开始一天 | FR-21 |
+| story-journey-morning-go-adjust | 晨计划「去调整」进执行清单 | FR-21 |
 | story-journey-evening-good-moments | 三个时刻 + 一句话 | FR-22 |
+| story-journey-evening-wrap-idle-mobile | 清单清空 + 晚总结后移动「今夜已收工」 | FR-22 T-09 |
 | story-journey-evening-mit-pick | 明日 MIT 改选落盘 | FR-22 |
 | story-journey-evening-dispo-defer | 未完成改期 | FR-22 |
 | story-journey-morning-evening-mit-line | 晚预选到晨确认 | FR-21 FR-22 |
+| story-journey-ritual-cross-day-reject | 跨日仍开仪式时拒交晚总结与晨计划 | FR-21 FR-22 |
 | story-journey-adopt-review-action | 晚回顾弹窗 | FR-22 |
 | story-journey-history-tabs | 仪式历史视图 | FR-24 |
 | story-journey-week-plan-commit | 周计划勾选并承诺 | FR-23 |
@@ -114,7 +118,7 @@
 | story-journey-settings-ai-config | AI 地址 / 模型 / Key | FR-00c |
 | story-journey-settings-backup-entry | 设置内备份高亮 | FR-30 |
 | story-journey-export-import-backup | 下载真实备份、改时、上传恢复、刷新对账 | FR-30 |
-| story-journey-snapshot-restore | 快照区 | FR-32 |
+| story-journey-snapshot-restore | 改期后从快照恢复两个项目 | FR-32 |
 | story-journey-bad-import-reject | 拒绝无效活动项目，原始存档与排期不变 | FR-32 |
 
 运行：

@@ -18,10 +18,10 @@ const expectKeys = new Set([
 const probeKeys = new Set([
   'execTimes', 'execTimesExcludes', 'execTimesMonotonic', 'streamContains', 'streamOrder', 'workflowCountMin', 'workflowCountExact',
   'nodeCountMin', 'pomoBarVisible', 'pomoWfId', 'pomoNodeId', 'pomoActive', 'pomoPaused', 'pomoMinutes', 'pomoTaskContains',
-  'todayExecutionCount', 'todayScoreCount', 'taskLedger', 'mit', 'todayWfFilter', 'activeWorkflowId', 'goodThingsToday', 'dayNoteContains',
+  'todayExecutionCount', 'todayScoreCount', 'taskLedger', 'mit', 'todayWfFilter', 'activeWorkflowId', 'goodThingsToday', 'dayNoteContains', 'dayNoteNotContains',
   'tomorrowMitNodeId', 'tomorrowMitWfId', 'tomorrowMitForTomorrow', 'tomorrowMitCleared', 'eveningMitPickChecked', 'ritualModalOpen', 'morningMitPreLabel',
   'profileDisplayName', 'inboxPendingCount', 'inboxPendingMin', 'inboxPendingContains', 'inboxSnoozedMin', 'energyBucketScore',
-  'workflowNameContains', 'workflowId', 'hasNodeTextContains',
+  'workflowNameContains', 'workflowId', 'hasNodeTextContains', 'projectWindow',
 ]);
 
 function validateStories() {

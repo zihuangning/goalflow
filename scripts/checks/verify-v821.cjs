@@ -50,7 +50,7 @@ const globalCapacityKeys = L.APP_JS.match(/const STORAGE_GLOBAL_CAP = new Set\(\
 (['globalWorkdayWins', 'globalWeekendWins'].every(k => globalCapacityKeys.includes(`'${k}'`)) ? L.ok : L.bad)(
   '全局容量白名单含工作日与周末 wins');
 L.assertFnContains('容量诊断排除全局键，不当成孤儿项目', 'inspectStoredMeta', "k !== 'capacity' || !STORAGE_GLOBAL_CAP.has(id)");
-L.assertFnContains('MIT 番茄读 prefs', 'renderTodayPanel', 'prefs.pomoMinutes');
+L.assertFnContains('MIT 番茄读 prefs', 'todayLegacyMitPinHtml', 'prefs.pomoMinutes');
 
 // 版本滚动
 const curV = (html.match(/\?v=([\d.]+)/) || [])[1];

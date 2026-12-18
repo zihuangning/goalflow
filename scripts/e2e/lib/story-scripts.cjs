@@ -122,6 +122,14 @@ function storyScriptMap(hook) {
       scrubStaleTodayTimes(state.nodes, dateKey());
       afterChange();
     },
+    /** schedule-fixture 四件今日待办全部勾选完成（收工态 / 晚总结空白池） */
+    markScheduleFixtureAllDone() {
+      const pairs = [['wfA', 't09'], ['wfB', 'b0930'], ['wfA', 't11'], ['wfA', 't14']];
+      for (const [wfId, nodeId] of pairs) {
+        if (!setNodeDoneInWorkflow(wfId, nodeId, true)) throw new Error(`无法完成 ${wfId}|${nodeId}`);
+      }
+      afterChange();
+    },
     rejectBadImportDryRun() {
       /* 仅验证函数存在，不写入 */
       if (typeof importBackupText !== 'function') throw new Error('importBackupText missing');
@@ -184,6 +192,22 @@ function storyScriptMap(hook) {
       delete t11.timeLockDk;
       if (typeof offerPullForwardAfterEarlyFinish !== 'function') throw new Error('offerPullForward missing');
       offerPullForwardAfterEarlyFinish('wfA', 't09', snap, dur);
+    },
+    seedUnscheduledLeaf() {
+      const wf = (state.workflows || []).find((w) => w.id === 'wfA');
+      if (!wf || !(wf.nodes || []).some((n) => n.id === 'root')) throw new Error('wfA missing');
+      if (!(wf.nodes || []).some((n) => n.id === 'bkLater')) {
+        wf.nodes.push(newNode({
+          id: 'bkLater', parentId: 'root', text: '下周整理书摘', scale: 'week',
+          time: '', timeDk: '', planDate: '', estimateMinutes: 30, im: 3, ur: 2, done: false,
+        }));
+      }
+      if (state.activeWorkflowId === 'wfA') state.nodes = wf.nodes;
+      if (!save()) throw new Error('未排任务没有写入');
+      afterChange();
+    },
+    captureTreeSnapshot() {
+      if (!pushSnapshot(true) || !listSnapshots().length) throw new Error('没有留下可恢复的目标树快照');
     },
     assertNoPageHScroll() {
       const doc = document.documentElement;

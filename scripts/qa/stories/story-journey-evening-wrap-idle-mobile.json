@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-evening-wrap-idle-mobile",
+  "title": "晚总结后移动时间流显示收工态",
+  "domain": "journey",
+  "matrixIds": ["T-12", "T-09"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "今日夹具全部完成",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "markScheduleFixtureAllDone" },
+      "settleMs": 300,
+      "expect": {
+        "visibleText": { "selector": "#todayMobileStream", "contains": "今日清单已清空" }
+      }
+    },
+    {
+      "id": "2",
+      "intent": "打开晚总结并落盘一句话",
+      "action": { "type": "script", "name": "openEveningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtNote", "timeout": 15000 }
+    },
+    {
+      "id": "3",
+      "intent": "写下今天的一句话",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#ritualModal.show #rtNote" },
+        "value": "Story移动收工态探测"
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "4",
+      "intent": "保存并休息",
+      "outcome": "晚总结写入本机后，空闲池展示「今夜已收工」",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
+      "waitFor": { "ms": 600 },
+      "expect": {
+        "selectorHidden": ["ritualModal"],
+        "visibleText": { "selector": "#todayMobileStream", "contains": "今夜已收工" },
+        "probe": {
+          "ritualModalOpen": false,
+          "dayNoteContains": "Story移动收工态探测"
+        }
+      }
+    }
+  ]
+}

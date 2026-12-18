@@ -4,6 +4,8 @@
 
 > **栈边界**：`index.html` + `assets/css/**` + `assets/js/{gf-tokens,gf-demos,gf-scheduler,gf-workflow,gf-model,gf-ui,app}.js`（顺序见 `scripts/app-scripts.cjs`）。禁止引入 React/Vue/打包器作为主路径。文档冲突时以 **本文件 + `docs/preflight/goalflow.md` + `.cursor/rules/00-project-core.mdc`** 为准。
 
+本项目的 Baseline 目标是 **Baseline Widely available**（`.mwgrc`）。Modern Web Guidance 只在设计系统和现成 `gf-` 壳之后，用作无障碍、表单、性能、安全、隐私和 HTML/CSS 平台行为的参考。
+
 ## 快速入口
 
 | 文档 | 用途 |
@@ -57,6 +59,7 @@
 - **删除级联**：删节点/项目/整树替换必须走 `purgeNodeRefs` / `purgeWorkflowRefs` / `purgeCurrentTreeRefs`
 - **确认框**：用户确认用 `confirmModal`，禁止依赖原生 `confirm()`（WebView 会吞）
 - **弹窗脚栏**：`.modal-foot` 按钮强制靠右；主操作在组内最右（见 `docs/DESIGN-SYSTEM.md` / `10-frontend.mdc`）
+- **组件**：优先现成 `gf-` 壳；服从页面壳 → 视图 → 分区/行 → 控件；用修饰符和工厂参数扩展，不平行复制一套
 - **备份入口**：导出/恢复只放「基础设置」；顶栏/侧栏勿再挂第二份
 - **测试**：逻辑变更至少落一层（unit / flow / smoke / verify）；改 bug 先复现测试再修
 - **OpenMemory**：`project_id: zihuangning/goalflow`；改码遵循三阶段（搜 → 做 → 存）；MCP 不可用时只维护 `openmemory.md`
@@ -76,6 +79,8 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 
 ## Skill 桥接
 
+每轮只注入短规则 [`.cursor/rules/28-goalflow-skills-always.mdc`](.cursor/rules/28-goalflow-skills-always.mdc)（`alwaysApply`）。命中业务、移动布局、用例或 UI 时，再 Read 对应 `SKILL.md` / `docs/DESIGN-SYSTEM.md`，不要把全文塞进规则。
+
 | 场景 | 用 |
 |------|-----|
 | 改业务逻辑 / 今日池 / 存储 | `@goalflow-engineering` |
@@ -83,6 +88,7 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 | 生成可评审用例 | `@goalflow-test-case-generator` |
 | PRD → 脑图大纲 | 本机 `@prd-to-xmind-testcases`（若已装） |
 | UI / demo 视觉 | `docs/DESIGN-SYSTEM.md`；对外物料 `@huashu-design`；开源 UI Skills **用法/范围**见 [`docs/dev/ui-open-skills.md`](docs/dev/ui-open-skills.md)（**勿**重写主 SPA `gf-`） |
+| 无障碍 / 表单 / 性能 / 平台 API | `@modern-web-guidance`：`search` 再 `retrieve`；旧写法用 `legacy-scan`。不替换 `confirmModal` 与 `gf-` 壳；通行密钥、端侧 AI、WebMCP 不进默认流程 |
 | 质量门禁设计 | 本机 `@ai-quality-governance`（若已装） |
 | 前端自动填表 + 截图（可重复） | `docs/dev/ui-automation-workflow.md` → `goalflow-story-pack-run.ps1` |
 | 前后端联调 + HTTP 日志 + 一键自动化 | `docs/dev/fullstack-test.md` → `goalflow-fullstack-test.ps1` |

@@ -17,7 +17,7 @@ L.assertContains('btnSearchMore in ⋯', 'id="btnSearchMore"', html);
 L.assertContains('wire btnSearchMore', 'btnSearchMore', appJs);
 L.assertFnContains('pulse→head', 'renderPeachTodayPulse', 'renderPeachTodayHead');
 L.assertFnContains('mobile hide head', 'renderPeachTodayHead', 'isPeachMobile()');
-L.assertFnContains('mobile 余力瘦条', 'renderTodayAside', 'peach-energy-slim');
+L.assertFnContains('mobile 余力瘦条', 'buildPeachAsideModel', 'peach-energy-slim');
 L.assertFnContains('slim pulse progress', 'renderTodayPulse', 'pulse-progress');
 L.assertContains('hide peach-nav mobile', '.peach-nav { display: none', mobileCss);
 L.assertContains('peach-m-card style', '.peach-m-card', mobileCss);

@@ -1,31 +1,79 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-snapshot-restore",
-  "title": "设置内快照区按钮",
+  "title": "改过排期后，从设置里的快照恢复两个项目",
   "domain": "journey",
-  "viewports": [
-    "desktop",
-    "mobile"
-  ],
-  "boot": [
-    "e2e-quiet"
-  ],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
-      "id": "1",
-      "intent": "设置",
+      "id": "open",
+      "intent": "确认当前项目的任务原定在十一点",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "openSettings"
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" },
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA" }
       }
     },
     {
-      "id": "2",
-      "intent": "备份区",
-      "waitFor": {
-        "selector": "#settingsModal.show #setBackupSection",
-        "timeout": 15000
+      "id": "snap",
+      "intent": "留下此刻的目标树。产品默认每小时才记一份，这里立刻记一份，后面才能对比恢复",
+      "action": { "type": "script", "name": "captureTreeSnapshot" }
+    },
+    {
+      "id": "move",
+      "intent": "把十一点任务改到十六点四十分",
+      "action": { "type": "setTime", "wfId": "wfA", "nodeId": "t11", "value": "16:40" },
+      "outcome": "当前排期已经和快照不同，另一个项目仍是九点半",
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "16:40" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" }
+      }
+    },
+    {
+      "id": "m-drawer",
+      "intent": "移动：打开抽屉",
+      "skipUnless": "mobile",
+      "expect": { "bodyClassIncludes": ["drawer-open"] },
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "settings",
+      "intent": "打开基础设置里的快照列表",
+      "action": { "type": "click", "locator": { "css": "#sideSettings" } },
+      "waitFor": { "selector": "#settingsModal.show #setSnapList [data-snap]", "timeout": 15000 },
+      "focus": "#setBackupSection"
+    },
+    {
+      "id": "ask",
+      "intent": "点恢复，先看确认框",
+      "action": { "type": "click", "locator": { "css": "#settingsModal.show #setSnapList [data-snap]" } },
+      "waitFor": { "selector": "#smartModal.show #cfmOk", "timeout": 15000 },
+      "focus": "#smartModal .modal",
+      "keyframe": true,
+      "expect": { "visibleText": { "selector": "#smartModal.show", "contains": "恢复到该快照将覆盖当前全部目标流" } }
+    },
+    {
+      "id": "restore",
+      "intent": "确认恢复",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmOk" } },
+      "outcome": "十一点任务回到快照里的 11:00，乙项目九点半还在",
+      "expect": {
+        "selectorHidden": ["smartModal"],
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "text", "equals": "乙项目九点三" },
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA", "execTimes": ["09:00", "11:00", "14:00"] }
+      }
+    },
+    {
+      "id": "reload",
+      "intent": "刷新后再次核对两个项目",
+      "action": { "type": "reload" },
+      "outcome": "刷新后仍是快照里的 11:00，乙项目时刻没有被这次恢复改掉",
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" },
+        "probe": { "workflowCountExact": 2, "execTimes": ["09:00", "11:00", "14:00"] }
       }
     }
   ]

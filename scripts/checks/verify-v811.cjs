@@ -51,7 +51,7 @@ L.assertFnContains('全局 MIT 候选排除溢出', 'heroGlobalCandidates', '!no
 // v8.23: 排序抽到 sortTodayExecEntries，溢出仍沉底
 L.assertFnContains('renderToday 走统一排序', 'renderTodayPanel', 'sortTodayExecEntries');
 L.assertContains('溢出沉底在 sortTodayExecEntries', '.concat(overflowed)', L.APP_JS);
-L.assertFnContains('renderToday 溢出分隔行', 'renderTodayPanel', '溢出 · 超出今日可投入，建议顺延或删减');
+L.assertFnContains('renderToday 溢出分隔行', 'todayExecOrderedRowsHtml', '溢出 · 超出今日可投入，建议顺延或删减');
 L.assertFnContains('todayRowHtml 溢出行 class', 'todayRowHtml', "n._overflow ? 'is-overflow'");
 L.assertFnContains('todayRowHtml 溢出标记', 'todayRowHtml', '🌊 溢出');
 L.assertFnContains('晨计划预览列出全部预算内任务', 'openRitualModal', 'pool.filter(ent => !ent.node._overflow).map(');
@@ -59,8 +59,8 @@ L.assertContains('CSS 溢出降权', '.today-row.is-overflow { opacity: .62; }',
 L.assertContains('CSS 顺排提示条样式', '.today-shifted-hint', css);
 
 // ⑤ 顺排提示条（「被吞」可见性）
-L.assertFnContains('renderToday 顺排提示条', 'renderTodayPanel', '🗓 ${tmrw.length} 项排在今后几天');
-L.assertFnContains('顺排提示条只要叶子', 'renderTodayPanel', "if ((wf.nodes || []).some(x => x.parentId === n.id)) return;  // 只要叶子");
+L.assertFnContains('renderToday 顺排提示条', 'todayShiftedPlanHintHtml', '🗓 ${tmrw.length} 项排在今后几天');
+L.assertFnContains('顺排提示条只要叶子', 'todayShiftedPlanHintHtml', "if ((wf.nodes || []).some(x => x.parentId === n.id)) return;  // 只要叶子");
 
 // ⑥ 文案说人话
 L.assertContains('todayCapacity 超出分钟数', "`超出 ${d.est - d.cap}′`");

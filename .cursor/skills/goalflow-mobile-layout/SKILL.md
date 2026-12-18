@@ -17,7 +17,7 @@ disable-model-invocation: false
 
 1. [`docs/DESIGN-SYSTEM.md`](../../../docs/DESIGN-SYSTEM.md)（含 peach / ≤900 约定）
 2. [`.cursor/rules/10-frontend.mdc`](../../rules/10-frontend.mdc)
-3. 现有样式：`assets/css/components/mobile.css`、`layout.css`、`features.css`
+3. 现有样式：`assets/css/components/mobile.css`（v9.21 文末四分区：**壳 / 今日流 / 弹窗 / 画布**；新 ≤900 补丁写入对应 `@media`，勿再开 900 块）、`layout.css`、`features.css`
 4. 详细清单：[`references/checklist.md`](references/checklist.md)
 
 **栈边界**：纯 CSS SPA；禁止为修布局引入 Tailwind/React 组件库。demos 可实验，主 App 必须映射 `gf-` token。

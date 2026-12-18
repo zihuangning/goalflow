@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "description": "UI Story 全量目录 docs/qa/STORY-CATALOG.md",
-  "targetStoryCount": 78,
+  "targetStoryCount": 82,
   "runnableStoryFiles": [
     "story-journey-lock-preview-repack.json",
     "story-journey-attention-full.json",
@@ -25,6 +25,7 @@
     "story-journey-evening-dispo-defer.json",
     "story-journey-evening-good-moments.json",
     "story-journey-evening-mit-pick.json",
+    "story-journey-evening-wrap-idle-mobile.json",
     "story-journey-export-import-backup.json",
     "story-journey-history-tabs.json",
     "story-journey-inbox-clarify-today.json",
@@ -34,6 +35,8 @@
     "story-journey-journey-hub-link.json",
     "story-journey-mit-global-filter.json",
     "story-journey-morning-evening-mit-line.json",
+    "story-journey-morning-go-adjust.json",
+    "story-journey-morning-keep-plan.json",
     "story-journey-morning-ritual-keep.json",
     "story-journey-new-project-blank.json",
     "story-journey-new-project-template-study.json",
@@ -80,6 +83,7 @@
     "story-journey-week-plan-empty.json",
     "story-journey-review-week-open.json",
     "story-journey-pull-forward-cancel.json",
+    "story-journey-ritual-cross-day-reject.json",
     "story-journey-mobile-no-hscroll.json"
   ],
   "storyFiles": [
@@ -105,6 +109,7 @@
     "story-journey-evening-dispo-defer.json",
     "story-journey-evening-good-moments.json",
     "story-journey-evening-mit-pick.json",
+    "story-journey-evening-wrap-idle-mobile.json",
     "story-journey-export-import-backup.json",
     "story-journey-history-tabs.json",
     "story-journey-inbox-clarify-today.json",
@@ -114,6 +119,8 @@
     "story-journey-journey-hub-link.json",
     "story-journey-mit-global-filter.json",
     "story-journey-morning-evening-mit-line.json",
+    "story-journey-morning-go-adjust.json",
+    "story-journey-morning-keep-plan.json",
     "story-journey-morning-ritual-keep.json",
     "story-journey-new-project-blank.json",
     "story-journey-new-project-template-study.json",
@@ -160,6 +167,7 @@
     "story-journey-week-plan-empty.json",
     "story-journey-review-week-open.json",
     "story-journey-pull-forward-cancel.json",
+    "story-journey-ritual-cross-day-reject.json",
     "story-journey-mobile-no-hscroll.json"
   ],
   "backlogIds": [],
@@ -187,7 +195,8 @@
     "T-09": [
       "story-journey-attention-full",
       "story-journey-attention-inbox-seeded",
-      "story-journey-simple-mode-attention"
+      "story-journey-simple-mode-attention",
+      "story-journey-evening-wrap-idle-mobile"
     ],
     "T-05": [
       "story-journey-edit-leaf-time"
@@ -216,8 +225,12 @@
       "story-journey-evening-dispo-defer",
       "story-journey-evening-good-moments",
       "story-journey-evening-mit-pick",
+      "story-journey-evening-wrap-idle-mobile",
       "story-journey-morning-evening-mit-line",
-      "story-journey-morning-ritual-keep"
+      "story-journey-morning-go-adjust",
+      "story-journey-morning-keep-plan",
+      "story-journey-morning-ritual-keep",
+      "story-journey-ritual-cross-day-reject"
     ],
     "T-14": [
       "story-journey-project-edit-save-close",

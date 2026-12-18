@@ -1,30 +1,87 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-promote-backlog-today",
-  "title": "Backlog 提到今天（探针有今日叶）",
+  "title": "把未排任务搜出来并排进今天",
   "domain": "journey",
-  "viewports": [
-    "desktop",
-    "mobile"
-  ],
-  "boot": [
-    "e2e-quiet",
-    "schedule-fixture"
-  ],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
     {
-      "id": "1",
-      "intent": "今日池已有排时叶",
+      "id": "open",
+      "intent": "打开今日，确认清单里还没有这本书摘",
       "goto": "#/today",
       "expect": {
         "probe": {
-          "execTimesMonotonic": true,
-          "execTimes": [
-            "09:00",
-            "11:00",
-            "14:00"
-          ]
+          "activeWorkflowId": "wfA",
+          "todayWfFilter": "wfA",
+          "execTimes": ["09:00", "11:00", "14:00"]
         }
+      }
+    },
+    {
+      "id": "seed",
+      "intent": "当前项目里有一条还没排时刻的书摘",
+      "action": { "type": "script", "name": "seedUnscheduledLeaf" },
+      "expect": {
+        "nodeField": { "wfId": "wfA", "nodeId": "bkLater", "field": "time", "equals": "" },
+        "probe": { "hasNodeTextContains": "下周整理书摘", "execTimes": ["09:00", "11:00", "14:00"] }
+      }
+    },
+    {
+      "id": "search-d",
+      "intent": "桌面从顶栏打开搜索",
+      "skipUnless": "desktop",
+      "action": { "type": "click", "locator": { "css": "#btnSearch" } },
+      "waitFor": { "selector": "#searchModal.show #gsInput", "timeout": 15000 }
+    },
+    {
+      "id": "drawer-m",
+      "intent": "手机打开侧栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
+      "id": "search-m",
+      "intent": "手机从侧栏打开搜索",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#sideSearch" } },
+      "waitFor": { "selector": "#searchModal.show #gsInput", "timeout": 15000 }
+    },
+    {
+      "id": "query",
+      "intent": "搜索这本书摘",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#searchModal.show #gsInput" },
+        "value": "下周整理书摘"
+      },
+      "waitFor": { "selector": "#searchModal.show .gs-today", "timeout": 15000 },
+      "focus": "#searchModal .search-modal",
+      "keyframe": true
+    },
+    {
+      "id": "today",
+      "intent": "点「→今天」，让它排进今天的空档",
+      "action": { "type": "click", "locator": { "css": "#searchModal.show .gs-today" } },
+      "focus": "#todaySlots",
+      "outcome": "书摘排到 12:05，已有任务和另一个项目的时刻不变",
+      "expect": {
+        "selectorHidden": ["searchModal"],
+        "nodeTime": { "wfId": "wfA", "nodeId": "bkLater", "prefix": "12:05" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" },
+        "probe": { "execTimes": ["09:00", "11:00", "12:05", "14:00"], "todayWfFilter": "wfA" }
+      }
+    },
+    {
+      "id": "reload",
+      "intent": "刷新后核对这本书摘仍在今天",
+      "action": { "type": "reload" },
+      "outcome": "刷新后书摘仍是 12:05，乙项目仍是九点半",
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "bkLater", "prefix": "12:05" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" },
+        "probe": { "execTimes": ["09:00", "11:00", "12:05", "14:00"] }
       }
     }
   ]

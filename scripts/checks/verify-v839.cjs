@@ -11,8 +11,8 @@ const layoutCss = fs.readFileSync(path.join(L.ROOT, 'assets/css/components/layou
 console.log('== v8.39 核查 ==');
 
 L.assertContains('peachTodaySub', 'id="peachTodaySub"', html);
-L.assertFnContains('peach sections', 'renderTodayPanel', 'peach-section--exec');
-L.assertFnContains('habits section', 'renderTodayPanel', 'peach-section--habits');
+L.assertFnContains('peach sections', 'todayExecShellHtml', 'peach-section--exec');
+L.assertFnContains('habits section', 'todayHabitsBlockHtml', 'peach-section--habits');
 L.assertContains('peach-slots toggle', "peach-slots'", uiJs);
 L.assertContains('today-row--peach skin', 'today-row--peach', uiJs);
 L.assertContains('peach row css', 'peach-slots', layoutCss);

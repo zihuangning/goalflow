@@ -5,10 +5,11 @@
 
 **project_id:** zihuangning/goalflow
 
-**产品规格（当前）：** [`docs/spec/README.md`](docs/spec/README.md) — 需求 FR-00–FR-32、模块、用户流程、需求→测试对照。`PRODUCT-FLOW.md` 保留科学依据与早期版本史。UI Story 目录 78 条：`docs/qa/STORY-CATALOG.md`。增补用例表 `docs/qa/cases-enrich-20261216.md`。
+**产品规格（当前）：** [`docs/spec/README.md`](docs/spec/README.md) — 需求 FR-00–FR-32、模块、用户流程、需求→测试对照。`PRODUCT-FLOW.md` 保留科学依据与早期版本史。UI Story 目录 82 条：`docs/qa/STORY-CATALOG.md`。增补用例表 `docs/qa/cases-enrich-20261216.md`。
 
 ## Agent / 工程流程（从 wechat_fitness 适配）
-- **入口:** [`AGENTS.md`](AGENTS.md) · 规则 `.cursor/rules/00-project-core.mdc`（always）+ `10-frontend.mdc`（UI globs）
+- **入口:** [`AGENTS.md`](AGENTS.md) · 规则 `.cursor/rules/00-project-core.mdc`（always）+ `28-goalflow-skills-always.mdc`（always：`gf-` 摘要 + 命中再 Read skill）+ `10-frontend.mdc`（UI globs）
+- **Modern Web Guidance（2026-12）：** 项目技能 `.agents/skills/modern-web-guidance`（`.cursor/skills` 联接）；Baseline **widely** 写在 `.mwgrc`。设计系统与 `gf-` 壳优先；指南只补无障碍/表单/性能/安全/隐私/HTML/CSS。不换 `confirmModal`，不默认启用通行密钥、端侧 AI、WebMCP。
 - **Preflight / 六阶段:** `docs/preflight/goalflow.md` · `docs/preflight/six-stage-workflow.md`
 - **场景工作流:** `docs/dev/agent-scenario-workflows.md`（新功能/Bug/测试/UI）
 - **Skill 指南:** `docs/dev/project-skills-guide.md`（本仓必用 + 本机可选 + gstack + 场景速查 + 勿用清单；含示例话术）
@@ -58,6 +59,8 @@
 - **v8.84 顺位 E2E：** `today-wf-rank-repack.spec.cjs` 侧栏 ▲→`smartModal`「仅改顺序/重新排程」· 重排按各项目空闲窗独立起算（非跨项目比绝对先后）· 与 `unit-v852`/`smoke-v852` 互补
 - **v8.86–8.88 云同步预留：** `goalflow.deviceId`（localStorage）+ `meta.sync`（`revision`/`updatedAt`/`deviceId`/`schemaVersion`）· `prepareSyncCommit` 同批写 meta+deviceId · `unit-v886` / `flow-v888-import-sync-meta` / `verify-v886`
 - **v9.07–9.08 本地优先 + 可选后台同步：** `prefs.cloudSync`（默认关）· Owner 走 `?owner=`（可选 `If-Match`）· `meta.sync.serverRevision`/`conflictServerRevision`/`pending`（`schemaVersion:2`）· 启动 **pending 优先** 再 `pullOnStart` · 409 不推进 `serverRevision` · 恢复/拉取不 schedule push · `flushCloudPush`+`pagehide` · `save`/`saveMeta` debounce PUT · Go API 精简 PUT 响应、`If-Match`/owner 校验 · `main` 接线 `opsalert`+Logger 外层 · 脚本 `throw`/`$LASTEXITCODE`/停服安全 · `verify-v907`/`unit-v907`
+- **v9.21 mobile.css 四分区：** ≤900 合并为文末 **壳 / 今日流 / 弹窗 / 画布** 四处 `@media`；触屏基线与 ≤480 独立保留；新补丁进对应分区、禁止文末再开 900 块；重组脚本 `scripts/tools/reorg-mobile-css.cjs`；备份 `.bak-before-v921`；`verify-v921`
+- **v9.20 布局模式 API + 今日模板拆分：** `GF_LAYOUT_BP` + `layoutMode()`（mobile/narrowDesk/peach/peachDesk/peachMobile/legacyToday）；今日清单 `todayExecShellHtml` / `todayExecOrderedRowsHtml` / `todayHabitsBlockHtml` / `wrapPeachExecAllHtml` + `buildTodaySlotsMarkup`；侧栏/手机流 `buildPeachAsideModel` + `fillTodayMobileStream`；非 peach 今日 UI 标 LEGACY（`todayLegacyMitPinHtml`）勿扩展；`isMobileLayout`/`isPeachMobile` 保留字面量 900 供 smoke；`verify-v920`
 - **v9.19 跨日与复盘（覆盖旧顺排规则）：** `ensureCurrentDay` 在完成等操作前校验真实本地日期；`rolloverTodayState` 统一消费到期排期、复位已打卡习惯、清过期时刻，树与 `lastTodayDk` 一起提交，拒写返回 `null` 并回滚重试。晨晚弹窗跨日拒交；晚总结只补明日空档，预选可取消、排除习惯与循环，确认按项目和节点保留来源。`flow-day-rollover.cjs` 模拟跨年与拒写，无历史回填。
 - **v9.15–9.17 今日五修：** 左栏点项目 `switchWorkflow`（进度条不再开叶子清单）；活动项目与今日过滤同步，避免双选中框；晨计划 `placeUnscheduled` 给无时刻项排到最后一项之后，预览过期则按当前空档重算再提交；MIT 标题覆盖 `overflow-wrap:anywhere`；关注弹窗可滚动且条目可定位 · `verify-v915` / `unit-v915-mit-start`
 - **v9.10 全栈联调一键：** `goalflow-fullstack-test.ps1` / `fullstack-test-run.cjs` → Docker API + Story Pack + `GF_FULLSTACK` 注入 onboard/云同步 · `gf_cloud_sync_log` + `__GF_CLOUD_HTTP_LOG__`（`fetchGoalflowState` 请求/响应脱敏）· Playwright API 抓包 → `cloud-http-traffic.jsonl` + `api-docker.log` · 文档 `docs/dev/fullstack-test.md` · `verify-v910`
@@ -78,6 +81,8 @@
 - **QA 流水线（wechat_fitness 迁移）**：`goalflow-qa-run.ps1`（`-StoryPack*` 软/硬门禁）→ `run-pipeline.cjs` → `artifacts/goalflow-qa/<runId>/`：`qa-report.md`（矩阵 **Story/D/M** + Flow 场景表）、`coverage-reconcile.json`、`story-reconcile.json`、`flow-scenario-reconcile.json`；嵌套 `story-pack/` 含 `EXPECT-ACTUAL.json` + 扁平 `shots/`；`reconcile-stories.cjs` + `lib.mjs` `loadStoriesCatalog`/`reconcileFlowScenarios`；清单 mirrors `stories[]`/`matrixCoverage`；Story JSON `verify-v891`；管线契约 `verify-v892`
 - **v9.06 AI 分解习惯误判**：`insertAITasks` 对 AI 叶子 `applySuggestions({skipRecur,skipHabitRole})`，仅以 `everyday` 设 `recur`+`role:habit`；prompt 限制 `everyday`≤1；`showAIResultModal` 习惯计 `role===habit`；向导「习惯」写 `time`+`recur`；`unit-v906`/`verify-v906`
 - **v9.05 周计划/周回顾页内化**：周计划 `#weekPlanPanel`（今日选重点→同页承诺卡）；周回顾 `#view-review` + `#reviewWorkspace`，深链 `#/review`；晨晚仍 `ritualModal`；`verify-v905`
+- **Story 真实路径四条**：粘贴多层目标核对父子与另一项目、搜索未排任务排进今天、收窄项目时段后再排新任务、改期后从设置快照恢复。探针 `projectWindow`；脚本 `seedUnscheduledLeaf` / `captureTreeSnapshot`。套件 `real-flows`。今日「换一批」双端仍无按钮。
+- **v9.22 Story 晨晚真实流**：+4 条 — `morning-keep-plan`（`#rtOk` 顺排）、`morning-go-adjust`（`#rtAdjust`）、`evening-wrap-idle-mobile`（`markScheduleFixtureAllDone` +「今夜已收工」）、`ritual-cross-day-reject`（`advanceClock` + toast/拒交）；探针 `dayNoteNotContains`；catalog **82**；`fill-enrich`/`rhythm` 扩编；`verify-v922`。
 - **UI Story Pack**：`goalflow-story-pack-run.ps1` → `story-pack-run.cjs`；Runner 步预算 `timeoutMs`/`waitFor+8s`、**每条 story 独立 BrowserContext**、`dismissLightUi`、`openTodayHub`→`openTodayScheduleHub`（**v8.92** 先 `switchView` 再 `setTodaySubview`，避免 v8.89 误关 hub）；详见 `docs/dev/qa-pipeline.md`
 - **节奏套件 rhythm（77）**：周计划提交/空态、周回顾打开、提前完成保持原排期、今日页无横向溢出。`wfTimeWindows` 把 `wins.mins` 钳在 15–720，fixture 的 08:00+720 到 20:00 为止；`armPullForwardPrompt` 改用 12:00+720，并把其它未完成任务拨到窗口外，否则晚上 `todayScheduleDraft` 找不到更早空档、确认框不出现。`story-scripts` 双 map 同步。桌面 `20261216-201728`、移动 `20261216-201853` 均为 0 失败。360px 仍是人工项（自动化视口 390）。
 - **v9.03 Story 派生（项目设置/捕捉→关注）**：+9 条（`story-journey-project-*`×5、`story-journey-delete-project-confirm-cancel`、`story-journey-capture-then-attention`、`story-journey-peach-inbox-preview-click`、`story-t03-side-hub-double-click`）；catalog **72**；矩阵 **T-14**；`story-scripts` 增 `openProjectEditWfA/B`、`clearLLMKey`；suites **ai**+**fill-enrich**+**smoke**；`verify-v903`

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-morning-go-adjust",
+  "title": "晨计划 · 去调整今日行动",
+  "domain": "journey",
+  "matrixIds": ["T-12"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-morning"],
+  "steps": [
+    {
+      "id": "1",
+      "intent": "打开晨计划",
+      "goto": "#/today",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "waitFor": { "selector": "#ritualModal.show #rtAdjust", "timeout": 15000 }
+    },
+    {
+      "id": "2",
+      "intent": "进入执行清单自行改时间",
+      "outcome": "晨计划关闭，执行清单留在视区内可编辑",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtAdjust" } },
+      "waitFor": { "selector": "#todaySlots", "timeout": 15000 },
+      "expect": {
+        "selectorHidden": ["ritualModal"],
+        "selectorVisible": ["todaySlots"],
+        "probe": { "ritualModalOpen": false, "execTimesMonotonic": true }
+      }
+    },
+    {
+      "id": "expand",
+      "intent": "移动端展开全部任务",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } },
+      "waitFor": { "selector": "#peachExecAll[open] [data-node='t09']", "timeout": 10000 }
+    }
+  ]
+}

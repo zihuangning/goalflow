@@ -16,7 +16,7 @@ L.assertFnContains('quickCapture 走弹层', 'quickCapture', 'openQuickCaptureMo
 L.assertFnContains('晚总结收工检测', 'eveningWrappedToday', 'eveningDispo');
 L.assertFnContains('完成记录进时间流', 'todayDoneStreamHtml', 'executionLog');
 L.assertFnContains('晚总结继续→窗口满仅保存明日日期', 'openRitualModal', "n.planDate = hm ? tmrDk + 'T' + hm : tmrDk", uiJs);
-L.assertFnContains('peach 收工态文案', 'renderTodayAside', '今夜已收工');
+L.assertFnContains('peach 收工态文案', 'fillTodayMobileStream', '今夜已收工');
 L.assertContains('导出工具条', 'canvas-toolbar', html);
 L.assertContains('btnExport 存在', 'id="btnExport"', html);
 
