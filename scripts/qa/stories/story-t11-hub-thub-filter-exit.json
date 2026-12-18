@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-t11-hub-thub-filter-exit",
-  "title": "T-11 汇总内「今日只看」退出 hub 并收窄",
+  "title": "从全项目汇总切换到乙项目执行清单",
   "matrixIds": ["T-11"],
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
@@ -13,9 +13,16 @@
       "expect": { "localStorage": { "goalflow.todayWfFilter": "wfA" } }
     },
     {
+      "id": "drawer",
+      "only": "mobile",
+      "intent": "打开侧栏",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
       "id": "2",
       "intent": "打开汇总",
-      "action": { "type": "script", "name": "openTodayHub" },
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
+      "keyframe": true,
       "waitFor": { "selector": "[data-thub-filter=\"wfB\"]", "timeout": 15000 }
     },
     {
@@ -26,8 +33,15 @@
       "expect": {
         "bodyClassExcludes": ["today-sub-hub"],
         "localStorage": { "goalflow.todayWfFilter": "wfB" },
-        "probe": { "todayWfFilter": "wfB" }
-      }
+        "probe": { "todayWfFilter": "wfB", "execTimes": ["09:30"], "streamContains": ["09:00", "09:30", "11:00", "14:00"] }
+      },
+      "outcome": "只看乙项目时清单只有一项，时间流仍有两个项目的四项任务"
+    },
+    {
+      "id": "refresh", "intent": "重新打开今日",
+      "action": { "type": "reload" },
+      "expect": { "probe": { "todayWfFilter": "wfB", "execTimes": ["09:30"], "streamOrder": ["09:30", "11:00"] } },
+      "outcome": "刷新后仍只看乙项目，时间流保持跨项目顺序"
     }
   ]
 }

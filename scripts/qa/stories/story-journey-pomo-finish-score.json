@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-pomo-finish-score",
-  "title": "番茄后仍有任务文案",
+  "title": "完整专注25分钟，核对表现分与实计时长并刷新",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -14,19 +14,66 @@
   "steps": [
     {
       "id": "1",
-      "intent": "开番茄",
+      "intent": "点开早九点任务，确认从未计时的待办开始",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "startPomoWfAT09"
+      "action": { "type": "click", "locator": { "css": "[data-stream-wf='wfA'][data-stream-id='t09']:visible" } },
+      "expect": {
+        "visibleText": { "selector": "#smartModal .modal-body", "contains": "早九点任务" },
+        "probe": {
+          "todayScoreCount": 0, "todayExecutionCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": false, "actualMinutes": 0, "pomoCount": 0 }
+        }
       }
     },
     {
       "id": "2",
-      "intent": "条可见",
+      "intent": "开始本轮专注",
+      "action": { "type": "click", "locator": { "css": "#psPomo" } },
+      "focus": "#pomoBar",
+      "outcome": "早九点任务开始25分钟倒计时，尚未提前记分",
       "expect": {
         "probe": {
-          "pomoTaskContains": "早九点"
+          "pomoBarVisible": true, "pomoActive": true, "pomoPaused": false, "pomoMinutes": 25,
+          "pomoWfId": "wfA", "pomoNodeId": "t09", "pomoTaskContains": "早九点任务", "todayScoreCount": 0
+        }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "推进浏览器时钟，让倒计时自然结束",
+      "action": { "type": "advanceClock", "ms": 1501000 },
+      "outcome": "专注结束只计一次25分钟和20分，不将待办误记为已完成",
+      "expect": {
+        "bodyClassExcludes": ["focus-timer-on"],
+        "probe": {
+          "pomoActive": false, "pomoBarVisible": false, "todayExecutionCount": 0, "todayScoreCount": 1,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": false, "actualMinutes": 25, "executionCount": 0, "doneCount": 0, "pomoCount": 1, "pomoMinutes": 25, "pomoPoints": 20 }
+        }
+      }
+    },
+    {
+      "id": "expand-score",
+      "intent": "移动端展开顶栏的今日概况",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": ".peach-top-details > summary" } },
+      "expect": { "visibleText": { "selector": ".peach-top-today-n", "contains": "0/4" } }
+    },
+    {
+      "id": "4",
+      "intent": "查看本轮专注贡献的今日表现分",
+      "outcome": "顶栏显示20分，与专注评分账一致",
+      "expect": { "visibleText": { "selector": ".peach-top-grade", "contains": "表现 C 20" } }
+    },
+    {
+      "id": "5",
+      "intent": "刷新页面核对专注成果",
+      "action": { "type": "reload" },
+      "outcome": "任务仍在时间流，存档保留25分钟和一笔20分奖励，未重复记账",
+      "expect": {
+        "visibleText": { "selector": "[data-stream-wf='wfA'][data-stream-id='t09']", "contains": "早九点任务" },
+        "probe": {
+          "pomoActive": false, "pomoBarVisible": false, "todayExecutionCount": 0, "todayScoreCount": 1,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": false, "actualMinutes": 25, "pomoCount": 1, "pomoMinutes": 25, "pomoPoints": 20 }
         }
       }
     }

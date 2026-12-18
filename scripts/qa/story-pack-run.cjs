@@ -104,6 +104,7 @@ async function main() {
       runId: id,
       startedAt: new Date().toISOString(),
       base: BASE,
+      projects: desktopOnly ? ['desktop'] : mobileOnly ? ['mobile'] : ['desktop', 'mobile'],
       storySuite: storySuite || 'full',
       shotMode: mode,
     }, null, 2),
@@ -123,7 +124,7 @@ async function main() {
       '--dir', packDir,
     ], { cwd: ROOT, stdio: 'inherit' });
 
-    if (report.status !== 0 || reconciliation.status !== 0) throw new Error('Story Pack 报告生成或对账失败');
+    if (![0, 2].includes(report.status) || reconciliation.status !== 0) throw new Error('Story Pack 报告生成或对账失败');
     const latest = path.join(ROOT, 'artifacts', 'story-pack', 'LATEST_RUN_ID.txt');
     fs.mkdirSync(path.dirname(latest), { recursive: true });
     fs.writeFileSync(latest, id + '\n', 'utf8');
@@ -133,7 +134,7 @@ async function main() {
     console.log('浏览: 打开', path.join(packDir, 'index.html'));
     console.log('摘要:', path.join(packDir, 'REPORT.md'));
     console.log('========================================\n');
-    process.exitCode = ok ? 0 : 1;
+    process.exitCode = ok && report.status === 0 ? 0 : 1;
   } finally {
     if (serverChild && serverChild.pid) {
       try { process.kill(-serverChild.pid); } catch (e) { serverChild.kill(); }

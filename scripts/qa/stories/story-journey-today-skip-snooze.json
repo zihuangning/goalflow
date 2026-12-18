@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-today-skip-snooze",
-  "title": "今日跳过入口脚本存在",
+  "title": "晨计划放弃昨晚预选，改用自动推荐",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -9,18 +9,47 @@
   ],
   "boot": [
     "e2e-quiet",
-    "schedule-fixture"
+    "schedule-fixture", "fixed-noon"
   ],
   "steps": [
     {
       "id": "1",
-      "intent": "今日执行区可见",
+      "intent": "打开晚总结",
       "goto": "#/today",
-      "expect": {
-        "selectorVisible": [
-          "todayPanel"
-        ]
-      }
+      "action": { "type": "script", "name": "openEveningRitual" }
+    },
+    {
+      "id": "pick", "intent": "选择十一点任务作为明日首要任务",
+      "action": { "type": "click", "locator": { "css": "#ritualModal input[name=rtMitPick][value=t11]" } }
+    },
+    {
+      "id": "save", "intent": "保存预选",
+      "action": { "type": "click", "locator": { "css": "#rtSave" } },
+      "expect": { "probe": { "tomorrowMitNodeId": "t11", "tomorrowMitWfId": "wfA", "tomorrowMitForTomorrow": true } }
+    },
+    {
+      "id": "next", "intent": "到第二天早晨",
+      "action": { "type": "script", "name": "syncTomorrowMitForMorning" }
+    },
+    {
+      "id": "morning", "intent": "查看晨计划",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "expect": { "visibleText": { "selector": "#ritualModal .rt-mit", "contains": "十一点任务" }, "probe": { "morningMitPreLabel": true } },
+      "focus": "#ritualModal .rt-mit",
+      "outcome": "晨计划显示昨晚预选的十一点任务"
+    },
+    {
+      "id": "skip", "intent": "点击换一个",
+      "action": { "type": "click", "locator": { "css": "#rtMitSwap" } },
+      "focus": "#ritualModal .rt-mit",
+      "expect": { "probe": { "ritualModalOpen": true, "morningMitPreLabel": false, "tomorrowMitCleared": true, "todayExecutionCount": 0 } },
+      "outcome": "晨计划保留，昨晚预选标记和记录消失，未误记完成"
+    },
+    {
+      "id": "reload", "intent": "刷新后核对预选与得分",
+      "action": { "type": "reload" },
+      "expect": { "probe": { "tomorrowMitCleared": true, "todayScoreCount": 0 } },
+      "outcome": "刷新后预选没有恢复，换一个未加分"
     }
   ]
 }

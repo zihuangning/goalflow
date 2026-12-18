@@ -5,6 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { summarize, hasCheck } = require('./lib/story-coverage.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 
@@ -68,7 +69,7 @@ function formatProbeTable(delta, expectFailures, expectProbe) {
 
 function verification(rec) {
   if (!rec.ok) return '失败';
-  if (rec.expected && Object.keys(rec.expected).length || rec.expectProbe) return '断言通过';
+  if (hasCheck(rec)) return rec.outcome ? `已验证：${esc(rec.outcome)}` : '断言通过';
   return rec.waitSelector ? '已等到目标元素' : '已执行（无结果断言）';
 }
 
@@ -121,14 +122,15 @@ function buildHtml(packDir, manifests, stats) {
         }
         const relBefore = shotHref(packDir, project, rec.screenshotBefore);
         const relAfter = shotHref(packDir, project, rec.screenshotAfter);
-        const stepCls = rec.ok && !rec.screenshotErrors?.length ? 'ok' : 'fail';
+        const stepCls = rec.ok && !rec.screenshotErrors?.length && !rec.pageErrors?.length ? 'ok' : 'fail';
         if (stepCls === 'fail') failures.push(`<li><a href="#${stepAnchor}">${title} · ${heading}</a></li>`);
         body += `<div id="${stepAnchor}" class="step ${stepCls}"><h3>${heading} · ${verification(rec)}</h3>`;
         if (rec.actionError) body += `<p class="fail">${esc(rec.actionError)}</p>`;
         for (const err of rec.screenshotErrors || []) body += `<p class="fail">${esc(err)}</p>`;
         if (rec.expected?.nodeField && rec.nodeFieldActual != null) {
           const field = rec.expected.nodeField;
-          const expected = field.equals != null ? `等于「${field.equals}」` : `包含「${field.contains}」`;
+          const expected = field.relativeDate === 'nextSunday' ? '为下周日' :
+            field.equals != null ? `等于「${field.equals}」` : `包含「${field.contains}」`;
           body += `<p>节点 ${esc(field.wfId)} / ${esc(field.nodeId)} 的 ${esc(field.field)}：期望${esc(expected)}，实际「${esc(rec.nodeFieldActual)}」</p>`;
         }
         if (relBefore || relAfter) {
@@ -138,6 +140,7 @@ function buildHtml(packDir, manifests, stats) {
         body += `<details${rec.ok ? '' : ' open'}><summary>验证详情 · ${n} 项探针变化</summary>`;
         if (rec.waitSelector) body += `<p>等待可见：<code>${esc(rec.waitSelector)}</code></p>`;
         if (rec.expected) body += `<pre>预期：${esc(JSON.stringify(rec.expected))}</pre>`;
+        if (rec.visibleTextActual) body += `<pre>实际可见：${esc(rec.visibleTextActual)}</pre>`;
         body += '<table><thead><tr><th>字段</th><th>操作前</th><th>操作后</th></tr></thead><tbody>';
         body += formatProbeTable(rec.probeDelta, rec.expectFailures, rec.expectProbe);
         body += `</tbody></table></details></div>`;
@@ -178,7 +181,7 @@ td,th{border:1px solid #333;padding:6px;vertical-align:top}
 h1{padding:12px 16px;margin:0;background:#1a1a22;font-size:21px}
 @media(max-width:760px){.wrap{display:block}nav{position:static;height:auto;max-height:180px}main,.step{padding:8px}}
 </style></head><body>
-<h1>GoalFlow · ${toc.length} 条旅程 · ${stats.screenshotCount} 张截图 · 复用 ${stats.reusedCount} 次</h1>
+<h1><a href="index.html">返回用户流程</a> · ${toc.length} 次分端执行 · ${stats.screenshotCount} 张截图 · 复用 ${stats.reusedCount} 次</h1>
 <div class="wrap"><nav><ol>${toc.join('\n')}</ol></nav><main>
 ${failures.length ? `<h2>失败步骤与截图异常（${failures.length}）</h2><ul>${failures.join('')}</ul>` : ''}
 ${manifests.some(m => m.manifest.shotMode === 'failures') ? '<p>仅失败留图：成功步骤请查看验证详情。</p>' : ''}
@@ -186,44 +189,77 @@ ${sections.join('\n')}</main></div>
 </body></html>`;
 }
 
-function buildMarkdown(packDir, manifests) {
-  const lines = ['# Story Pack 报告', '', `生成时间: ${new Date().toISOString()}`, `目录: \`${packDir}\``, ''];
-  for (const { project, manifest } of manifests) {
-    lines.push(`## 视口: ${project}`, '');
-    lines.push(`- Stories: ${manifest.summary?.storyCount ?? '?'}`);
-    lines.push(`- 失败步骤: ${manifest.summary?.failed ?? '?'}`);
-    lines.push('');
-    for (const s of manifest.steps || []) {
-      if (s.skippedStory) continue;
-      if (s.skipped) {
-        lines.push(`- ⏭ ${s.storyFolder || s.storyId} #${s.stepId} ${s.intent}`);
-        continue;
-      }
-      lines.push(`- **${s.storyTitle || s.storyFolder || s.storyId}** #${s.stepId} ${s.intent} · ${verification(s)}`);
-      if (s.actionError) lines.push(`  - 操作失败：${s.actionError}`);
-      for (const error of s.screenshotErrors || []) lines.push(`  - ${error}`);
-      if (s.nodeFieldActual != null) lines.push(`  - 节点字段实际值：${s.nodeFieldActual}`);
-      if (s.probeDelta && Object.keys(s.probeDelta).length) {
-        for (const [k, v] of Object.entries(s.probeDelta)) {
-          lines.push(`  - ${k}: \`${JSON.stringify(v.before)}\` → \`${JSON.stringify(v.after)}\``);
-        }
-      }
-      if (s.expectFailures?.length) lines.push(`  - **期望失败**: ${s.expectFailures.join('; ')}`);
-      if (s.screenshotBefore) lines.push(`  - 前: \`${s.screenshotBefore}\``);
-      if (s.screenshotAfter) lines.push(`  - 后: \`${s.screenshotAfter}\``);
+function overview(packDir, coverage, stats) {
+  const c = coverage;
+  const side = p => p === 'mobile' ? '移动端' : '桌面端';
+  const title = `GoalFlow · 用户流程验收 · ${c.projects.map(side).join(' / ')}`;
+  const counts = `${c.total} 个不同场景 · ${c.verified} 个验证业务结果 · ${c.auxiliary} 个辅助检查 · ${c.failed} 个失败 · ${c.incomplete} 个未跑完`;
+  const note = `${c.steps} 步中 ${c.assertions} 步有明确断言，${c.persisted} 个场景在刷新步骤复验结果。共 ${stats.screenshotCount} 张截图。`;
+  const rule = '同一场景跨端只计一次。各适用端都完成且通过标注的结果断言才计入业务验证；辅助检查不代表功能已闭环。仅统计本次所选范围。';
+  const md = [`# ${title}`, '', counts, '', note, '', rule, '', '[关键画面](index.html) · [逐步明细](steps.html) · [覆盖数据](COVERAGE.json)'];
+  const html = [`<h1>${title}</h1><strong>${counts}</strong><p>${note}</p><p>${rule} <a href="steps.html">逐步明细</a> · <a href="COVERAGE.json">覆盖数据</a></p>`];
+  const link = (r, seq) => r.folder ? `steps.html#${r.project}-${r.folder}${seq ? '-step-' + seq : ''}` : 'steps.html';
+  const problems = [];
+  const gaps = [];
+  for (const project of c.missingProjects) problems.push([`${side(project)}没有生成运行记录`, 'steps.html']);
+  for (const s of c.groups.flatMap(g => g.stories)) {
+    if (s.gap) gaps.push(s.gap);
+    for (const r of s.runs) {
+      if (r.status === '未跑完' && !c.missingProjects.includes(r.project)) problems.push([`${side(r.project)} · ${s.title}：未跑完`, link(r)]);
+      for (const e of r.errors) problems.push([`${side(r.project)} · ${s.title} · ${e.intent}：${e.reason.split('\n')[0]}`, link(r, e.seq)]);
     }
-    lines.push('');
   }
-  lines.push('打开 `index.html` 可按旅程查看连续画面和验证详情。');
-  return lines.join('\n');
-}
-
-function loadStoryExpect(storyId, stepId) {
-  const file = path.join(ROOT, 'scripts/qa/stories', `${storyId}.json`);
-  if (!fs.existsSync(file)) return null;
-  const def = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const step = (def.steps || []).find((s) => String(s.id) === String(stepId));
-  return step && step.expect ? step.expect : null;
+  if (problems.length) {
+    md.push('', '## 需要处理', '', ...problems.map(([text, href]) => `- ${text} [定位](${href})`));
+    html.push(`<section class="bad"><h2>需要处理</h2>${problems.map(([text, href]) => `<p><a href="${esc(href)}">${esc(text)}</a></p>`).join('')}</section>`);
+  }
+  if (gaps.length) {
+    md.push('', '## 待补的用户路径', '', ...gaps.map(gap => `- ${gap}`));
+    html.push(`<section><h2>待补的用户路径</h2><ul>${gaps.map(gap => `<li>${esc(gap)}</li>`).join('')}</ul></section>`);
+  }
+  for (const { title: group, stories } of c.groups) {
+    const aux = stories.filter(s => s.status === '辅助检查');
+    const main = stories.filter(s => s.status !== '辅助检查');
+    const heading = `${group} · ${stories.filter(s => s.status === '结果已验证').length} 个结果已验证，${aux.length} 个辅助检查`;
+    md.push('', `## ${heading}`, '');
+    html.push(`<section><h2>${heading}</h2>`);
+    for (const story of main) {
+      const devices = story.runs.map(r => `[${side(r.project)}](${link(r)})`).join(' / ');
+      const results = [...new Set(story.runs.flatMap(r => r.results))];
+      const outcome = story.status === '结果已验证' ? results.join(' → ') :
+        `${story.status}${results.length ? '（预期：' + results.join(' → ') + '）' : ''}`;
+      md.push(`- **${story.title}**：${outcome} · ${devices}`);
+      html.push(`<article><h3>${esc(story.title)} <small>${story.status}</small></h3>`);
+      if (results.length) html.push(`${story.status === '结果已验证' ? '' : '预期结果（未全部验证）'}<ol>${results.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`);
+      for (const run of story.runs) {
+        const refs = new Map(run.frames.map(f => [f.path, f.label]));
+        const label = `${side(run.project)} · ${run.status} · ${run.assertions}/${run.steps} 步有断言`;
+        const frames = [...refs].map(([file, text]) => {
+          const href = esc(shotHref(packDir, run.project, file));
+          return `<figure><a href="${href}" target="_blank"><img loading="lazy" src="${href}" alt="${esc(text)}"></a><figcaption>${esc(text)}</figcaption></figure>`;
+        });
+        html.push(`<div class="run"><a href="${esc(link(run))}">${label} ›</a>${frames.length ? `<details${run.status === '失败' ? ' open' : ''}><summary>关键画面 (${frames.length})</summary><div class="frames">${frames.join('')}</div></details>` : ''}</div>`);
+      }
+      html.push('</article>');
+    }
+    if (aux.length) {
+      html.push(`<details><summary>辅助检查 (${aux.length})</summary><ul>${aux.map(s =>
+        `<li>${esc(s.title)} · ${s.runs.map(r => `<a href="${esc(link(r))}">${side(r.project)} ${r.assertions}/${r.steps} 步有断言</a>`).join(' / ')}</li>`
+      ).join('')}</ul></details>`);
+    }
+    html.push('</section>');
+  }
+  return {
+    markdown: md.join('\n') + '\n',
+    html: `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><style>
+body{max-width:1050px;margin:auto;padding:24px 4vw 80px;font:16px/1.65 system-ui,sans-serif;background:#f4f6fa;color:#203048;overflow-wrap:anywhere}
+h1{font-size:1.6rem}h2{font-size:1.15rem}h3{font-size:1rem}small{color:#365e54}a,summary{color:#15598a;cursor:pointer}
+section{background:white;padding:10px 20px 18px;border-radius:12px;margin:18px 0}article{border-top:1px solid #e6ebf0;padding-bottom:12px}
+li,figcaption{font-size:.93rem}.run{margin:8px 0}summary{padding:4px 0}.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+figure{margin:0;padding:10px;background:#f4f6fa}img{width:100%;max-height:430px;object-fit:contain}.bad{border-left:4px solid #b82d13}.bad a{color:#94210b}
+</style><body>${html.join('\n')}</body></html>`,
+  };
 }
 
 function writeExpectActual(packDir, manifests) {
@@ -234,6 +270,10 @@ function writeExpectActual(packDir, manifests) {
       const expected = rec.expected;
       const actual = {
         nodeField: rec.nodeFieldActual,
+        visibleText: rec.visibleTextActual,
+        pendingOwners: rec.pendingOwners,
+        screenshotErrors: rec.screenshotErrors || [],
+        pageErrors: rec.pageErrors || [],
         probeAfter: rec.probeAfter || null,
         probeDelta: rec.probeDelta || {},
         expectFailures: rec.expectFailures || [],
@@ -247,7 +287,7 @@ function writeExpectActual(packDir, manifests) {
         intent: rec.intent || null,
         expected,
         actual,
-        ok: !!rec.ok,
+        ok: !!rec.ok && !rec.pageErrors?.length && !rec.screenshotErrors?.length,
       };
       if (rec.screenshotBefore) {
         rows.push({
@@ -322,15 +362,18 @@ function writeShotsIndex(packDir, manifests) {
 
 function main() {
   const packDir = argDir();
+  const runFile = path.join(packDir, 'run.json');
+  const run = fs.existsSync(runFile) ? JSON.parse(fs.readFileSync(runFile, 'utf8')) : {};
   const manifests = [];
   for (const project of ['desktop', 'mobile']) {
+    if (run.projects && !run.projects.includes(project)) continue;
     const dir = path.join(packDir, project);
     if (!fs.existsSync(dir)) continue;
     const m = loadManifest(dir);
     if (m) {
       for (const step of m.steps || []) {
         if (!step.skipped && !step.skippedStory && step.expected === undefined) {
-          step.expected = loadStoryExpect(step.storyId, step.stepId) || (step.expectProbe ? { probe: step.expectProbe } : null);
+          step.expected = step.expectProbe ? { probe: step.expectProbe } : null;
         }
       }
       manifests.push({ project, manifest: m });
@@ -359,12 +402,19 @@ function main() {
     reusedCount: shotEntries.reduce((n, e) => n + Math.max(0, (e.references?.length || 0) - 1), 0),
   };
   fs.writeFileSync(path.join(packDir, 'METRICS-SUMMARY.json'), JSON.stringify(summary, null, 2) + '\n', 'utf8');
-  fs.writeFileSync(path.join(packDir, 'REPORT.md'), buildMarkdown(packDir, manifests), 'utf8');
-  fs.writeFileSync(path.join(packDir, 'index.html'), buildHtml(packDir, manifests, summary), 'utf8');
+  const coverage = summarize(manifests, run.projects);
+  const report = overview(packDir, coverage, summary);
+  fs.writeFileSync(path.join(packDir, 'COVERAGE.json'), JSON.stringify(coverage, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(path.join(packDir, 'REPORT.md'), report.markdown, 'utf8');
+  fs.writeFileSync(path.join(packDir, 'index.html'), report.html, 'utf8');
+  fs.writeFileSync(path.join(packDir, 'steps.html'), buildHtml(packDir, manifests, summary), 'utf8');
   fs.writeFileSync(path.join(packDir, 'LATEST.txt'), packDir, 'utf8');
   console.log('已写入', path.join(packDir, 'index.html'));
   console.log('已写入', path.join(packDir, 'REPORT.md'));
   console.log(`截图 ${summary.screenshotCount} 张，复用 ${summary.reusedCount} 次`);
+  console.log(`业务结果已验证 ${coverage.verified}，辅助检查 ${coverage.auxiliary}，失败 ${coverage.failed}，未跑完 ${coverage.incomplete}`);
+  // 2 表示报告已生成，但跑测失败；1 留给生成器本身的错误。
+  if (!coverage.total || coverage.failed || coverage.incomplete || coverage.missingProjects.length) process.exitCode = 2;
 }
 
 main();

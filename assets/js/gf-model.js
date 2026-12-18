@@ -1349,6 +1349,13 @@ function recomputeSchedule(nodes) {
     const label = n.deadline || n.deadlineText;
     if (label) {
       const dl = parseDeadline(label, n.deadlineAnchor || null);
+      // 「明天」「周五」只在录入时解析。换日后标签已不再指向原期限，改用已确定的日历日。
+      if (dl.date && !n.deadlineAnchor && !/^\d{4}-\d{2}-\d{2}$/.test(label) &&
+          n.deadlineDate instanceof Date && Number.isFinite(+n.deadlineDate) &&
+          dateKey(dl.date) !== dateKey(n.deadlineDate)) {
+        setNodeDeadline(n, n.deadlineDate);
+        return;
+      }
       n.deadline = dl.label || label; n.deadlineText = n.deadline;
       n.deadlineDate = dl.date; n.daysLeft = dl.daysLeft; n.overdue = dl.overdue;
     } else if (n.deadlineDate instanceof Date && !isNaN(n.deadlineDate)) {
@@ -3833,6 +3840,7 @@ function todayRemindValue(n) {
   return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 function setNodeRemind(wfId, nodeId, timeStr) {
+  if (!ensureCurrentDay()) return false;
   const n = nodeInWorkflow(wfId, nodeId);
   if (!n) { showToast('任务或所属项目已不存在'); return false; }
   if (timeStr && !validStoredTime(timeStr)) { showToast('请输入有效的提醒时间'); return false; }
@@ -3950,6 +3958,7 @@ function isTodayListPinned(wfId, nodeId) {
   return todayListPinsFor().indexOf(todayListPinKey(wfId, nodeId)) >= 0;
 }
 function toggleTodayListPin(wfId, nodeId) {
+  if (!ensureCurrentDay()) return;
   const pins = todayListPinsFor();
   const k = todayListPinKey(wfId, nodeId);
   const i = pins.indexOf(k);
@@ -3966,30 +3975,45 @@ function toggleTodayListPin(wfId, nodeId) {
   saveMeta();
   afterChange();
 }
-/* v8.23: 换日 / 启动时统一：到期 planDate→time，再 scrub 陈旧 time，更新 lastTodayDk。
-   首次升级（lastTodayDk 空）：不误清无 timeDk 的现有 time，先盖章为今天。 */
+/* 启动、唤醒和渲染共用一次换日提交。null 表示拒写，保留旧日期标记供下次重试。 */
 function rolloverTodayState() {
   ensureScoreMeta();
   const dk = dateKey();
   const firstBoot = !state.meta.lastTodayDk;
+  const changedDay = state.meta.lastTodayDk !== dk;
+  const undo = [];
   let dirty = false;
-  const touch = nodes => {
-    (nodes || []).forEach(n => { if (convertDuePlanDate(n)) dirty = true; });
-    if (firstBoot) {
-      (nodes || []).forEach(n => {
-        if (n && n.time && !n.timeDk) { n.timeDk = dk; dirty = true; }
-      });
-    } else if (scrubStaleTodayTimes(nodes || [], dk)) dirty = true;
+  const touch = (nodes, wfId) => {
+    for (const n of nodes || []) {
+      if (!n) continue;
+      const lastCheck = n.done && !n.dropped && isHabitLike(n)
+        ? state.meta.habitStreaks?.[nodeHabitKey(n, wfId)]?.lastDate || (n.doneAt && dateKey(new Date(n.doneAt)))
+        : null;
+      const reset = lastCheck && lastCheck < dk;
+      if (n.done && !reset && !(n.timeLockDk && n.timeLockDk < dk)) continue;
+      const expiredReminder = n._remindManual && n.remindAt && dateKey(new Date(n.remindAt)) < dk;
+      if (!reset && !expiredReminder && !(n.timeLockDk && n.timeLockDk < dk) &&
+          !(n.time && n.timeDk !== dk) && !(n.planDate && n.planDate.slice(0, 10) <= dk)) continue;
+      undo.push(captureFields(n, ['done', 'doneAt', 'planDate', 'time', 'timeDk', 'timeLockDk', 'remindAt', '_remindManual']));
+      if (reset) { n.done = false; n.doneAt = null; dirty = true; }
+      if (expiredReminder && !n.done) { n.remindAt = null; n._remindManual = false; dirty = true; }
+      if (convertDuePlanDate(n)) dirty = true;
+      if (firstBoot && n.time && !n.timeDk) { n.timeDk = dk; dirty = true; }
+      if (scrubStaleTodayTimes([n], dk)) dirty = true;
+    }
   };
-  (state.workflows || []).forEach(w => touch(w.nodes || []));
-  if (state.nodes && state.nodes.length && !(state.workflows || []).some(w => w.nodes === state.nodes)) {
-    touch(state.nodes);
+  for (const w of state.workflows || []) {
+    touch(w.id === state.activeWorkflowId && state.nodes ? state.nodes : w.nodes, w.id);
   }
-  if (state.meta.lastTodayDk !== dk) {
+  if (!(state.workflows || []).some(w => w.id === state.activeWorkflowId)) touch(state.nodes, state.activeWorkflowId);
+  if (changedDay) {
+    undo.push(captureFields(state.meta, ['lastTodayDk']));
     state.meta.lastTodayDk = dk;
-    saveMeta();
   }
-  if (dirty) save();
+  if ((dirty || changedDay) && !(dirty ? save() : saveMeta())) {
+    undo.forEach(revert => revert());
+    return null;
+  }
   return dirty;
 }
 /* v8.10: 跨午夜自愈 —— TODAY 此前只在启动时赋值，页面挂着过夜后「今日」面板/清单/MIT/日期全停在昨天，
@@ -4001,16 +4025,22 @@ function refreshTodayIfNeeded() {
   ensureScoreMeta();
   if (sameClock && state.meta.lastTodayDk === dateKey()) return false;
   TODAY = now;
-  rolloverTodayState();
+  if (rolloverTodayState() === null) return null;
   afterChange();
   return true;
+}
+/* 用户操作和定时器都可能先于 30 秒轮询。先换日，再取日志桶/排期快照。 */
+function ensureCurrentDay() {
+  const dk = dateKey(new Date());
+  if (dk === dateKey() && (!state.meta?.lastTodayDk || state.meta.lastTodayDk === dk)) return true;
+  return refreshTodayIfNeeded() !== null;
 }
 function normalizeNode(n) {
   if (n.slot == null) n.slot = '';
   if (n.time == null) n.time = '';
   if (n.timeDk == null) n.timeDk = '';  // v8.23: time 所属日期；跨日 scrub 依据
   if (n.planDate == null) n.planDate = '';  // v7.9: 未来排期日（'YYYY-MM-DDTHH:MM'），到当天自动转 time
-  convertDuePlanDate(n);
+  // 此处只读；到期转换留到树和 meta 都加载完的 rolloverTodayState，失败可一起撤回。
   if (!Array.isArray(n.tags)) n.tags = typeof n.tags === 'string' ? n.tags.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean) : [];
   if (typeof n.lastRecDone !== 'string') n.lastRecDone = '';
   // v7.7: 历史脏数据修复 —— 旧版曾把 parseDeadline() 的返回对象整体塞进 deadlineDate
@@ -5109,6 +5139,7 @@ function startPomo(minutes, opts) {
 }
 function stopPomo() { finishPomo(false); }
 function finishPomo(credit) {
+  if (credit && !ensureCurrentDay()) return;
   const pomoMin = (state.pomo && state.pomo.minutes) || 25;
   if (credit && state.pomo.nodeId) {
     // v7.9: 优先按 pomo.wfId 跨项目找（全局 MIT 可能不属当前项目）
@@ -5355,8 +5386,17 @@ function overdueLeaves() {
    返回 {od, stale} 两组互不重叠；供需要关注区块渲染与角标计数同口径 */
 function splitStaleOverdue(alerts, od) {
   const odList = od || [];
-  const ids = new Set(odList.map(o => o && o.node && o.node.id));
-  return { od: odList, stale: (alerts || []).filter(a => !(a && a.node && ids.has(a.node.id))) };
+  const byProject = new Map();
+  for (const o of odList) {
+    if (!o?.node) continue;
+    if (!byProject.has(o.wfId)) byProject.set(o.wfId, new Set());
+    byProject.get(o.wfId).add(o.node.id);
+  }
+  const stale = (alerts || []).filter(a => {
+    const ids = byProject.get(a?.wfId);
+    return !(a && a.node && ids && ids.has(a.node.id));
+  });
+  return { od: odList, stale };
 }
 function attentionStaleOverdue() {
   return splitStaleOverdue(stagnationAlerts(STALE_DAYS), overdueLeaves());
@@ -5485,6 +5525,7 @@ function energyBucketNow() {
   return 'eve';
 }
 function logEnergy(level) {
+  if (!ensureCurrentDay()) return;
   ensureScoreMeta();
   const dk = dateKey();
   const day = state.meta.energyLog[dk] || {};
@@ -5763,7 +5804,7 @@ function todayExecutionPoolFor(nodes, budgetCap, poolOpts) {
   const pool = leaves.filter(n => {
     // v8.7：排到未来的任务（planDate 日期 > 今天）一律不进今日池 —— backfill 顺排到次日/更远的
     // 任务会带 deadlineDate=排期日（daysLeft>=1），否则被下方 daysLeft<=1 / scale=day / 快赢条款
-    // 拉回今天，表现为「今日执行混进明天/后天的任务且没有时间」。到当天 normalizeNode 自动
+    // 拉回今天，表现为「今日执行混进明天/后天的任务且没有时间」。到当天 rolloverTodayState 自动
     // planDate→time 转换后再正常进入（此判断必须放最前，先于其他所有纳入条款）。
     const pdk = n.planDate ? String(n.planDate).slice(0, 10) : '';
     if (pdk && pdk > dateKey()) return false;
@@ -5899,15 +5940,30 @@ function globalCapacityHours() {
   return (wd > 0 || we > 0) ? { workday: wd, weekend: we } : null;
 }
 
+/* 本周工作量与周计划共用日历周边界。日期安排、今日时刻、截止日期分开判断。 */
+function weekTaskTiming(n, wf, range) {
+  const today = dateKey(), start = range.key, end = dateKey(range.end);
+  const planned = typeof n.planDate === 'string' && validStoredStamp(n.planDate) ? n.planDate.slice(0, 10) : '';
+  const timed = validStoredTime(n.time) && (!n.timeDk || n.timeDk === today);
+  const day = planned || (timed ? today : '');
+  const deadline = n.deadlineDate && validStoredStamp(n.deadlineDate)
+    ? (validStoredDate(n.deadlineDate) ? n.deadlineDate : dateKey(new Date(n.deadlineDate))) : '';
+  const later = (wf.startDate && wf.startDate >= end) || day >= end;
+  const scheduled = !later && day >= start && day < end;
+  const due = deadline >= start && deadline < end;
+  const overdue = !!deadline && deadline < today;
+  const paused = isNodeWaiting(n) || isNodeBlocked(n);
+  const budgeted = !n.done && !n.dropped && !later && !paused &&
+    (scheduled || due || n.scale === 'day' || n.scale === 'week' || isHabitLike(n));
+  return { day, deadline, scheduled, due, overdue, later, paused, budgeted };
+}
 /* 本周时间预算：跨全部项目统计「本周承诺」估时（日/周尺度、例行、本周到期叶子）。
    est  → 全部项目本周承诺；cap → 全局每周容量（同口径）
    projEst / projCap → 当前项目本周承诺 vs 当前项目净可投入（= 全局 − 其他项目占用） */
 function weekPlanFeasibility() {
   ensureWorkflows();
   flushActiveWorkflow();
-  const { start, end } = weekRange();
-  const inWeek = n => n.scale === 'day' || n.scale === 'week' || n.recur ||
-    (n.deadlineDate && n.deadlineDate >= start && n.deadlineDate < end);
+  const range = weekRange();
   let est = 0, count = 0, projEst = 0, projCount = 0;
   activeWorkflows().forEach(wf => {  // v6.5: 归档项目不进本周承诺
     const nodes = wf.nodes || [];
@@ -5915,7 +5971,7 @@ function weekPlanFeasibility() {
     computeTree(nodes);
     const isProj = wf.id === state.activeWorkflowId;
     nodes.filter(n => n.parentId && !n.done && n._children.length === 0).forEach(n => {
-      if (!inWeek(n)) return;
+      if (!weekTaskTiming(n, wf, range).budgeted) return;
       ensureEstimate(n, true);
       const e = n.estimateMinutes || 0;
       est += e; count++;

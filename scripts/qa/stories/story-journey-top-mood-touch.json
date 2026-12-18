@@ -15,6 +15,7 @@
     {
       "id": "2",
       "intent": "选 4 分心情",
+      "outcome": "当前时段的心情已记录为四分",
       "action": {
         "type": "click",
         "locator": { "css": ".peach-top-mood[data-energy=\"4\"]" }

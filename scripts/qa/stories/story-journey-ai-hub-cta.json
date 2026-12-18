@@ -1,23 +1,36 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-ai-hub-cta",
-  "title": "AI 视图壳",
+  "title": "从 AI 使用指南进入配置并查看模型与密钥说明",
   "domain": "journey",
   "viewports": [
     "desktop",
     "mobile"
   ],
   "boot": [
-    "e2e-quiet",
-    "llm-stub"
+    "e2e-quiet"
   ],
   "steps": [
     {
-      "id": "1",
-      "intent": "打开 AI 视图",
+      "id": "status",
+      "intent": "在 AI 使用指南中查看当前配置状态",
       "goto": "#/ai",
       "expect": {
-        "activeView": "view-ai"
+        "activeView": "view-ai",
+        "visibleText": { "selector": "#aiUsageStrip", "contains": "未配置 API" }
+      }
+    },
+    {
+      "id": "configure",
+      "intent": "点击 API Key / 设置，查看当前页的配置说明",
+      "action": { "type": "click", "locator": { "css": "#aiOpenSettings" } },
+      "waitFor": { "selector": "#panelAIConfigDetails[open] #aiApiKey:focus" },
+      "expect": {
+        "activeView": "view-ai",
+        "visibleText": {
+          "selector": "#panelAIConfigDetails[open] .ai-config-section:has(#aiApiBase):has(#aiApiModel):has(#aiApiKey)",
+          "contains": "Key 获取"
+        }
       }
     }
   ]

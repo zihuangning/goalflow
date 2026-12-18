@@ -993,23 +993,13 @@
     color: #7eb8e0;
   }
 
+  /* 长树由规划页统一滚动，展开行不再挤进固定高度的第二个滚动区。 */
   .tree-editor {
-    max-height: 400px;
-    overflow: auto;
     margin-top: 8px;
     padding-right: 4px;
     border: 1px solid var(--stroke-soft);
     border-radius: 12px;
-    background: rgba(0, 0, 0, .12);
-  }
-
-  .tree-editor::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .tree-editor::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, .12);
-    border-radius: 8px;
+    background: var(--panel);
   }
 
   .tree-editor-hint {
@@ -1048,7 +1038,8 @@
   .trow-meta {
     font-size: 12px;
     color: var(--muted-2);
-    width: 20px;
+    min-width: 20px;
+    max-width: 100%;
     text-align: center;
   }
 
@@ -1290,6 +1281,7 @@
   .modal-head .mh-main {
     flex: 1 1 auto;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .modal-head .mh-ic {
@@ -1501,6 +1493,19 @@
     width: min(720px, 96vw);
   }
 
+  /* 弹窗只有正文分配剩余高度。长表单按本身高度排版，滚到底能看全末项。 */
+  .modal > :is(.modal-body, .wfm-body, .rt-body, .po-body, .ps-body, .guide-body, .attn-modal-body) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+  }
+
+  .modal > :is(.modal-body, .wfm-body, .rt-body, .po-body, .ps-body) > * {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  .modal-body,
   .wfm-body {
     padding: 14px 20px;
     display: flex;
@@ -1805,19 +1810,30 @@
     color: var(--gold, #e8b84a);
   }
 
+  #reviewWorkspace, #weekPlanPanel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .wr-tabs, .wr-cycle {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+
   .wr-tabs {
-    display: flex;
-    gap: 8px;
-    padding: 0 20px 12px;
+    grid-template-columns: 4fr 5fr 6fr;
     border-bottom: 1px solid var(--stroke-soft);
   }
 
   .wr-tab {
-    border: 1px solid var(--stroke-soft);
-    background: rgba(0, 0, 0, .2);
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
     color: var(--muted);
-    padding: 7px 14px;
-    border-radius: 999px;
+    padding: 6px 2px;
+    min-height: 44px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -1825,33 +1841,66 @@
   }
 
   .wr-tab.on {
-    background: rgba(245, 196, 81, .15);
-    border-color: rgba(245, 196, 81, .45);
-    color: var(--gold-soft);
+    background: var(--panel-tint-rocks);
+    border-color: var(--gold);
+    color: var(--ink);
   }
 
   .wr-pane {
     display: none;
-    padding: 14px 20px;
-    max-height: 52vh;
-    overflow: auto;
+    padding: 14px 0;
   }
 
   .wr-pane.on {
     display: block;
   }
 
-  .wr-stats-grid {
+  .wr-stats-grid, .gf-review-projects, .wr-ritual {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-bottom: 14px;
   }
 
+  .gf-review-project {
+    display: grid;
+    gap: 6px;
+    border-inline-start: 3px solid var(--ur3);
+    border-radius: 8px;
+    background: var(--panel-strong);
+    color: var(--ink-2);
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .wr-check, .wr-ritual .wr-field:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #reviewWorkspace :is(.gf-btn, .wr-ctab, .wr-fold > summary, select),
+  #weekPlanPanel :is(.gf-btn, summary, label.wp-cand) {
+    min-height: 44px;
+  }
+
+  #reviewWorkspace .review-ws-foot {
+    position: static;
+  }
+
   @media(max-width:640px) {
-    .wr-stats-grid {
-      grid-template-columns: 1fr;
+    .wr-ritual, .gf-review-projects {
+      grid-template-columns: minmax(0, 1fr);
     }
+    .wr-tabs { gap: 2px; }
+    #reviewWorkspace .wr-tab { font-size: clamp(12px, 3.6vw, 14px); }
+    #reviewWorkspace .wr-ctab { padding-inline: 4px; }
+    #reviewWorkspace .rc-row {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px;
+    }
+    #reviewWorkspace .rc-acts { justify-content: flex-end; flex-wrap: wrap; }
+    #reviewWorkspace .wr-lbl { flex-basis: 68px; }
+    #reviewWorkspace :is(textarea, select) { font-size: 16px; }
   }
 
   .wr-stat {
@@ -1933,29 +1982,31 @@
     line-height: 1.6;
   }
 
-  .wr-ritual {
-    max-height: 46vh;
-  }
-
   .wr-field {
     display: block;
+    min-width: 0;
     margin-bottom: 12px;
     font-size: 13px;
     color: var(--ink-2);
   }
 
-  .wr-field textarea {
+  .wr-field :is(textarea, select) {
+    box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
     margin-top: 6px;
-    height: 56px;
+    background: var(--bg1);
+    color: var(--ink);
+  }
+
+  .wr-field textarea {
+    min-height: 90px;
     resize: vertical;
     border: 1px solid var(--stroke);
     border-radius: 10px;
     padding: 8px 10px;
     font-family: inherit;
     font-size: 13.5px;
-    background: rgba(0, 0, 0, .22);
-    color: var(--ink);
   }
 
   .wr-fl {
@@ -1987,9 +2038,7 @@
   }
 
   .wr-cycle {
-    display: flex;
-    gap: 8px;
-    padding: 0 20px 10px;
+    max-width: 420px;
   }
 
   .wr-ctab {
@@ -2228,6 +2277,7 @@
   .rt-note {
     width: 100%;
     height: 56px;
+    min-height: 56px;
     resize: vertical;
     border: 1px solid var(--stroke);
     border-radius: 10px;
@@ -2295,6 +2345,41 @@
   }
 
   /* 周计划候选 */
+  .gf-week-overview {
+    display: flex;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    margin-block: 12px;
+  }
+
+  .gf-week-project {
+    margin-block: 10px;
+    padding: 0 12px;
+    border: 1px solid var(--stroke);
+    border-inline-start: 3px solid var(--gold);
+    border-radius: var(--radius);
+    background: var(--panel-strong);
+  }
+
+  .gf-week-project > summary, #reviewWorkspace .wr-fold > summary {
+    padding-block: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .gf-week-group h4, .wp-cand small {
+    display: block;
+    margin: 4px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .gf-week-group { padding-bottom: 8px; }
+  .gf-week-group div.wp-cand { cursor: default; }
+  #weekPlanPanel .modal-foot { flex-wrap: wrap; gap: 8px; padding-inline: 0; }
+  #wpCount { margin-right: auto; font-size: 13px; }
+
   .wp-cand {
     display: flex;
     align-items: center;
@@ -2320,6 +2405,8 @@
   .wp-cand .rt-t {
     flex: 1;
     min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--ink);
   }
 
@@ -2886,6 +2973,11 @@
 .rt-dispo-h { font-size: 13px; color: var(--dim, #8a93ab); margin: 12px 0 6px; }
 .rt-row.dispo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .rt-dispo { display: flex; gap: 5px; }
+@media (max-width: 480px) {
+  .rt-row.dispo .rt-t { flex-basis: 100%; }
+  .rt-dispo { flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+  .rt-dispo .gf-btn { min-height: 44px; }
+}
 
 /* KR 信心 */
 .ms-conf { border: none; background: none; cursor: pointer; font-size: 13px; padding: 0 2px; }

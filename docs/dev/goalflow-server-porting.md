@@ -8,7 +8,7 @@
 
 | 类别 | wechat_fitness 位置 | 说明 |
 |------|---------------------|------|
-| **登录 / 会话** | `internal/identity/auth`、`internal/identity/login`、`internal/identity/app` | JWT / 刷新 / 微信·手机登录；挂载在 `interfaces/http` 的 `/api/v1/auth/*` |
+| **登录 / 会话** | 已接入 `server/internal/identity/{auth,login,app,ports,infra/redis,httpapi}` | JWT、刷新、大陆手机号验证码、微信小程序 `jscode2session`。`app` 只保留 `GetMember`。状态同步仍用 owner 头，不强制登录 |
 | **DevAuth** | `config` 的 `DevAuthEnabled` + `handler` 内 `POST /api/v1/auth/dev` 等 | 仅 `APP_ENV=local`；生产 config 会拒绝开启 |
 | **HTTP 业务域** | `interfaces/http` 中 evidence / family / advice / action / … | 知行仓产品 API，与目标流无关 |
 | **Worker** | `cmd/worker`、异步投递/队列消费 | GoalFlow 首期无推送/提醒服务端 |

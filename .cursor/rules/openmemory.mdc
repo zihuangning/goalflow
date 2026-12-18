@@ -20,6 +20,8 @@ Memory = accumulated understanding of codebase + user preferences. Like a collea
 
 Every **code implementation/modification task** = 3 phases. Other tasks (storage, recall, discussion) = skip phases.
 
+Phase 1/2/3 的 search-memory 是流程约束，用来补文档里没写死的决策、偏好和复盘。它不是技术判断，不表示 Codegraph 更差，也不代替读代码。代码结构真源（符号、调用链、影响面）走 Codegraph：有 `.codegraph/` 时用 `codegraph_explore`，没有索引就用 Read/Grep，不要自己建索引。见 `.cursor/rules/05-memory-and-codegraph.mdc`。
+
 ### Phase 1: Initial Search (BEFORE code)
 **🚨 BLOCKED until:** 2+ searches executed (3-4 for complex), show results, state application
 **Strategy:** New feature → user prefs + project facts + patterns | Bug → facts + debug memories + user debug prefs | Refactor → user org prefs + patterns | Architecture → user decision prefs + project arch

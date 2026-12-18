@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-pomo-exec-row",
-  "title": "脚本启动番茄",
+  "title": "从执行清单专注十四点任务，暂停、继续再结束",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -14,20 +14,57 @@
   "steps": [
     {
       "id": "1",
-      "intent": "为早九点任务启动番茄",
+      "intent": "查看今日项目的三项待办",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "startPomoWfAT09"
-      }
+      "expect": { "probe": { "todayWfFilter": "wfA", "execTimes": ["09:00", "11:00", "14:00"], "pomoActive": false } }
+    },
+    {
+      "id": "expand",
+      "intent": "移动端展开全部任务",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } },
+      "waitFor": { "selector": "#peachExecAll[open] [data-pomo='t14'][data-wf='wfA']" }
     },
     {
       "id": "2",
-      "intent": "番茄条",
+      "intent": "点击十四点任务行内的专注",
+      "action": { "type": "click", "locator": { "css": "#todaySlots [data-pomo='t14'][data-wf='wfA']" } },
+      "focus": "#pomoBar",
+      "outcome": "计时条绑定所点的十四点任务，默认专注25分钟",
       "expect": {
+        "probe": { "pomoBarVisible": true, "pomoActive": true, "pomoPaused": false, "pomoWfId": "wfA", "pomoNodeId": "t14", "pomoTaskContains": "MIT十四点", "pomoMinutes": 25 }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "被打断时暂停计时",
+      "action": { "type": "click", "locator": { "css": "#pomoPause" } },
+      "outcome": "计时条切换为已暂停，未记入评分",
+      "expect": {
+        "visibleText": { "selector": "#pomoBar", "contains": "已暂停" },
+        "probe": { "pomoActive": true, "pomoPaused": true, "todayScoreCount": 0 }
+      }
+    },
+    {
+      "id": "4",
+      "intent": "点击继续，恢复本轮专注",
+      "action": { "type": "click", "locator": { "css": "#pomoPause" } },
+      "outcome": "恢复计时，暂停按钮重新可用，任务绑定未变",
+      "expect": {
+        "visibleText": { "selector": "#pomoPause", "contains": "暂停" },
+        "probe": { "pomoActive": true, "pomoPaused": false, "pomoBarVisible": true, "pomoWfId": "wfA", "pomoNodeId": "t14", "pomoTaskContains": "MIT十四点" }
+      }
+    },
+    {
+      "id": "5",
+      "intent": "在继续计时后提前结束",
+      "action": { "type": "click", "locator": { "css": "#pomoStop" } },
+      "outcome": "计时条关闭，十四点任务仍待办，未产生专注得分",
+      "expect": {
+        "visibleText": { "selector": "[data-stream-wf='wfA'][data-stream-id='t14']", "contains": "MIT十四点" },
         "probe": {
-          "pomoBarVisible": true,
-          "pomoWfId": "wfA"
+          "pomoBarVisible": false, "pomoActive": false, "todayScoreCount": 0, "todayExecutionCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t14", "done": false, "actualMinutes": 0, "pomoCount": 0 }
         }
       }
     }

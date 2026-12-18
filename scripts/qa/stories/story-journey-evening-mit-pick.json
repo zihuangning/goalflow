@@ -28,6 +28,7 @@
     {
       "id": "3",
       "intent": "保存预选",
+      "outcome": "明日首要任务已改选为十一点任务",
       "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
       "waitFor": { "ms": 600 },
       "expect": {
@@ -55,6 +56,7 @@
     {
       "id": "5",
       "intent": "再次打开晚总结 UI 仍选中 t11",
+      "outcome": "刷新后重新打开晚总结，仍勾选了十一点任务",
       "action": { "type": "script", "name": "openEveningRitual" },
       "waitFor": { "selector": "#ritualModal.show", "timeout": 20000 },
       "timeoutMs": 35000,

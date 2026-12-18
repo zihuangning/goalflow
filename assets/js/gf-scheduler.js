@@ -252,9 +252,7 @@ function ensureTodayTimeResolved(pool) {
   return r;
 }
 
-/* v7.9: planDate 到期（今天）→ 转为今日 time，进入按时间排序。
-   v8.10 抽成独立函数：load 时 normalizeNode 调，跨午夜 refreshTodayIfNeeded 也要对全流补一遍——
-   否则页面挂着过夜，排到今天的任务一直躺在未来排期里不出现。 */
+/* 只接收当天的时刻。错过排期的任务仍可补做，但不冒充今天的预约。 */
 function convertDuePlanDate(n) {
   if (!n || !n.planDate || n.done) return false;
   const pd = String(n.planDate);
@@ -262,7 +260,7 @@ function convertDuePlanDate(n) {
   if (dk > dateKey()) return false;
   // 先丢弃昨天的时刻，不能给旧值盖今天的章。当天手动编辑的时刻优先。
   if (!n.time || (n.timeDk && n.timeDk !== dateKey())) {
-    n.time = pd.length > 10 ? pd.slice(11).padStart(5, '0') : '';
+    n.time = dk === dateKey() && pd.length > 10 ? pd.slice(11).padStart(5, '0') : '';
     if (!n._remindManual) n.remindAt = null;
     if (!n.time) n.timeDk = '';
   }
@@ -444,7 +442,8 @@ function todayScheduleDraft(opts) {
     if (ra !== rb) return ra - rb;
     return focusScore(b.node) - focusScore(a.node);
   });
-  const rows = buildDayPlan(ents, null, opts.nowMin ?? scheduleFloor());
+  const nowM = opts.nowMin ?? scheduleFloor();
+  const rows = buildDayPlan(ents, null, nowM);
   const retained = rows.some(r => !r.blocked && r.from && r.reason);
   if (retained) {
     for (const row of rows) {
@@ -452,7 +451,27 @@ function todayScheduleDraft(opts) {
       row.to = row.from;
     }
   }
+  // 晨计划确认：已有时刻保持不动；仍无时刻的项排到最后一项之后，避免停在「未排时」。
+  if (opts.placeUnscheduled) assignMissingStartTimes(rows, nowM);
   return { dk, rows, retained };
+}
+function assignMissingStartTimes(rows, nowM) {
+  const skip = new Set(['项目尚未开始', '已安排在未来日期', '已锁定', '保留原时间']);
+  let cursor = Math.max(0, nowM || 0);
+  const bump = (hm, dur) => {
+    const start = hmToMin(hm);
+    if (!isFinite(start)) return;
+    cursor = Math.max(cursor, start + Math.max(15, +dur || 30) + 10);
+  };
+  rows.forEach(r => bump(r.to || r.from, r.duration));
+  rows.forEach(r => {
+    if (r.to || r.from || skip.has(r.reason)) return;
+    if (cursor > 23 * 60 + 30) return;
+    r.to = minToHm(cursor);
+    r.reason = '';
+    r.blocked = false;
+    bump(r.to, r.duration);
+  });
 }
 // 项目窗口是允许投入的上限，并非各项目可相加的独立时间。完成任务只从当天日志统计。
 function workflowDayLoad(wfId, entries, log, spans) {
@@ -511,7 +530,7 @@ function packTodayExecSchedule(opts) {
   if (!quiet) showToast((packed ? `已调整 ${packed} 项` : '排期未变') + (failed.length ? ` · ${failed.length} 项窗口不足` : ''));
   return { packed, failed, moves: moves.map(r => ({ wfId: r.wfId, id: r.nodeId, from: r.from, to: r.to })) };
 }
-/* v8.47：晚总结后，把明日 planDate 块按空闲窗口重排（MIT 优先，不重叠） */
+/* 晚总结只为未排时刻的任务补空档；已有时间（含 00:00）作为占用块。 */
 function packTomorrowPlanDates(opts) {
   opts = opts || {};
   const tmrDk = opts.dayDk || dateKey(addDays(today0(), 1));
@@ -521,7 +540,7 @@ function packTomorrowPlanDates(opts) {
     const wf = workflowById(wfId);
     if (!wf || wf.archived || !isSchedulableExecLeaf(n)) return;
     if (wf.startDate && wf.startDate > tmrDk) return;
-    if (n.timeLockDk === tmrDk && n.planDate?.startsWith(tmrDk + 'T')) return;
+    if (n.planDate && n.planDate !== tmrDk) return;
     const key = todayListPinKey(wfId, n.id);
     if (seen.has(key)) return;
     seen.add(key);
@@ -539,10 +558,8 @@ function packTomorrowPlanDates(opts) {
   const undo = cands.map(({ node }) => captureFields(node, ['planDate', 'estimateMinutes']));
   if (opts.undo) opts.undo.push(...undo);
   let packed = 0, failed = 0;
-  // 已有时刻不能因插入明日重点而丢失；若装不下，保留所有原时刻。
-  const retained = rows.some(r => r.from && r.reason);
   for (const row of rows) {
-    const hm = retained ? row.from : row.to;
+    const hm = row.to;
     row.node.planDate = hm ? tmrDk + 'T' + hm : tmrDk;
     row.node.estimateMinutes = row.duration;
     if (hm) packed++;
@@ -552,5 +569,5 @@ function packTomorrowPlanDates(opts) {
     undo.forEach(revert => revert());
     return { packed: 0, failed: cands.length, total: cands.length, saveFailed: true };
   }
-  return { packed, failed, total: cands.length, retained };
+  return { packed, failed, total: cands.length };
 }

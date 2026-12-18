@@ -1,0 +1,8 @@
+---
+description: OpenMemory 与 Codegraph 分工——先搜记忆是流程约束，不是判定代码结构该靠谁
+alwaysApply: true
+---
+
+# OpenMemory 与 Codegraph
+
+改码仍走三阶段，先搜记忆。这是流程约束，用来补文档里没写死的决策、偏好和复盘，不是在说 Codegraph 更差。查符号、调用链和影响面时，有 `.codegraph/` 就用 Codegraph；没有索引再用 Read/Grep。两边都不互相代替。

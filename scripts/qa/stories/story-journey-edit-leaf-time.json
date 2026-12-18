@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-edit-leaf-time",
-  "title": "编辑叶子开始时间 · 清单序与时间流前后关系",
+  "title": "在执行清单改时，核对时间流和刷新结果",
   "domain": "journey",
   "matrixIds": ["T-05"],
   "viewports": ["desktop", "mobile"],
@@ -20,7 +20,9 @@
     },
     {
       "id": "2",
-      "intent": "行内改 MIT t14：14:00 → 10:30",
+      "intent": "把下午两点的任务提前到 10:30",
+      "outcome": "清单按新时刻重排，时间流同步",
+      "focus": "#todaySlots",
       "action": {
         "type": "setTime",
         "nodeId": "t14",
@@ -39,7 +41,8 @@
     },
     {
       "id": "3",
-      "intent": "刷新后时刻仍落盘",
+      "intent": "刷新今日页",
+      "outcome": "重新打开后仍按 09:00、10:30、11:00 排列",
       "action": { "type": "reload" },
       "settleMs": 1200,
       "expect": {

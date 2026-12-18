@@ -23,6 +23,7 @@
     {
       "id": "2",
       "intent": "填写称呼",
+      "keyframe": true,
       "action": {
         "type": "fill",
         "locator": { "css": "#settingsModal.show #setDisplayName" },
@@ -33,6 +34,7 @@
     {
       "id": "3",
       "intent": "保存设置",
+      "outcome": "设置已关闭，修改的称呼已保存",
       "action": { "type": "click", "locator": { "css": "#settingsModal.show #setSave" } },
       "settleMs": 500,
       "expect": {

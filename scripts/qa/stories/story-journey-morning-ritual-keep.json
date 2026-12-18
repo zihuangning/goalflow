@@ -33,6 +33,7 @@
     {
       "id": "3",
       "intent": "存入 MIT",
+      "outcome": "分心时的应对预案已存到当前项目的首要任务",
       "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtIfThenSave" } },
       "settleMs": 400,
       "expect": {

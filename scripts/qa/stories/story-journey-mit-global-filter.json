@@ -14,11 +14,11 @@
   "steps": [
     {
       "id": "1",
-      "intent": "过滤 wfA",
+      "intent": "确认最早开始的九点任务为全局首要任务",
       "goto": "#/today",
       "expect": {
         "probe": {
-          "todayWfFilter": "wfA"
+          "todayWfFilter": "wfA", "mit": { "wfId": "wfA", "nodeId": "t09" }
         }
       }
     },
@@ -35,7 +35,8 @@
     },
     {
       "id": "2",
-      "intent": "点 wfB 过滤",
+      "intent": "切换到乙项目",
+      "outcome": "乙项目只显示九点半任务，首要任务仍是甲项目的九点任务",
       "action": {
         "type": "click",
         "locator": {
@@ -44,7 +45,8 @@
       },
       "expect": {
         "probe": {
-          "todayWfFilter": "wfB"
+          "activeWorkflowId": "wfB", "todayWfFilter": "wfB", "execTimes": ["09:30"],
+          "mit": { "wfId": "wfA", "nodeId": "t09" }
         }
       }
     }

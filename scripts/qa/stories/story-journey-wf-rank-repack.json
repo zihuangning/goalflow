@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-wf-rank-repack",
-  "title": "顺位 ▲ 弹出 smartModal",
+  "title": "上调项目顺位，不改变任务时间",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -12,7 +12,7 @@
     "rank-repack-fixture"
   ],
   "steps": [
-    { "id": "1", "intent": "进入今日", "goto": "#/today" },
+    { "id": "1", "intent": "检查初始项目顺位", "goto": "#/today", "expect": { "workflowOrder": ["wfA", "wfB"] } },
     {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
@@ -28,6 +28,7 @@
     {
       "id": "2",
       "intent": "乙项目 ▲",
+      "keyframe": true,
       "action": {
         "type": "click",
         "locator": {
@@ -54,7 +55,19 @@
           "name": "仅改顺序"
         }
       },
-      "settleMs": 500
+      "settleMs": 500,
+      "expect": {
+        "workflowOrder": ["wfB", "wfA"], "selectorHidden": ["smartModal"],
+        "nodeTime": { "wfId": "wfA", "nodeId": "a1", "prefix": "09:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b1", "field": "time", "equals": "11:00" }
+      },
+      "outcome": "乙项目升至第一，甲乙任务仍是 09:00、11:00"
+    },
+    {
+      "id": "reload", "intent": "刷新后检查顺位与时间流",
+      "action": { "type": "reload" },
+      "expect": { "workflowOrder": ["wfB", "wfA"], "probe": { "streamOrder": ["09:00", "11:00"] } },
+      "outcome": "刷新后顺位保留，时间流仍按时刻排序"
     }
   ]
 }

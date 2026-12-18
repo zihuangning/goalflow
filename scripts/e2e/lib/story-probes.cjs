@@ -34,12 +34,19 @@ function storyProbePageFn() {
   const pomo = typeof state !== 'undefined' && state.pomo ? {
     nodeId: state.pomo.nodeId,
     wfId: state.pomo.wfId,
+    active: state.pomo.active,
+    paused: state.pomo.paused,
+    minutes: state.pomo.minutes,
   } : null;
 
   const allNodeTexts = [];
+  const taskStates = [];
   try {
     (wfPayload && wfPayload.workflows || []).forEach((wf) => {
-      (wf.nodes || []).forEach((n) => { allNodeTexts.push(String(n.text || '')); });
+      (wf.nodes || []).forEach((n) => {
+        allNodeTexts.push(String(n.text || ''));
+        taskStates.push({ wfId: wf.id, nodeId: n.id, done: n.done, actualMinutes: n.actualMinutes ?? 0 });
+      });
     });
   } catch (e) { /* ignore */ }
 
@@ -88,7 +95,23 @@ function storyProbePageFn() {
     ? (ritual.querySelector('input[name="rtMitPick"]:checked') || {}).value || null
     : null;
 
+  // 新存档尚无当日桶是正常空账；读不到存档或明细损坏不能视为成功撤销。
+  const dayEntries = (key) => {
+    if (!planDateKey || !metaPayload || typeof metaPayload !== 'object' || Array.isArray(metaPayload)) return null;
+    const log = metaPayload[key];
+    if (log === undefined) return [];
+    if (!log || typeof log !== 'object' || Array.isArray(log)) return null;
+    const day = log[planDateKey];
+    if (day === undefined) return [];
+    if (!Array.isArray(day?.entries) || day.entries.some(e => !e || typeof e !== 'object')) return null;
+    return day.entries.map(({ wfId, nodeId, kind, score, minutes }) => ({ wfId, nodeId, kind, score, minutes }));
+  };
+
   return {
+    taskStates,
+    mit: typeof state !== 'undefined' ? { wfId: state.topWfId, nodeId: state.topId } : null,
+    executionsToday: dayEntries('executionLog'),
+    scoresToday: dayEntries('scoreLog'),
     execTimes,
     streamTimes,
     todayWfFilter: localStorage.getItem('goalflow.todayWfFilter'),
@@ -107,6 +130,7 @@ function storyProbePageFn() {
     goodThingsToday,
     dayNoteToday,
     tomorrowMit,
+    tomorrowMitCleared: !!metaPayload && metaPayload.tomorrowMit == null,
     ritualModalOpen: ritualOpen,
     eveningMitPickChecked: eveningMitChecked,
     morningMitPreLabel: ritualOpen && !!ritual.querySelector('.rt-pre-tag'),
@@ -130,7 +154,8 @@ async function collectStoryProbes(page) {
  */
 function checkProbeExpect(probe, expectProbe) {
   const failures = [];
-  if (!expectProbe || !probe) return failures;
+  if (!expectProbe) return failures;
+  if (!probe) return ['未采集到旅程探针'];
 
   if (expectProbe.execTimes != null) {
     const exp = expectProbe.execTimes;
@@ -176,11 +201,54 @@ function checkProbeExpect(probe, expectProbe) {
     const n = w && w.nodeCount ? w.nodeCount : 0;
     if (n < expectProbe.nodeCountMin) failures.push(`活动项目节点数 ${n} < ${expectProbe.nodeCountMin}`);
   }
-  if (expectProbe.pomoBarVisible === true && !probe.pomoBarVisible) {
-    failures.push('番茄条未显示');
+  const exact = (name, actual, expected) => {
+    if (expected != null && actual !== expected) failures.push(`${name} 期望 ${expected}，实际 ${actual}`);
+  };
+  if (expectProbe.mit) {
+    exact('首要任务所属项目', probe.mit?.wfId, expectProbe.mit.wfId);
+    exact('首要任务', probe.mit?.nodeId, expectProbe.mit.nodeId);
   }
-  if (expectProbe.pomoWfId != null && (probe.pomo || {}).wfId !== expectProbe.pomoWfId) {
-    failures.push(`番茄 wfId 期望 ${expectProbe.pomoWfId}，实际 ${(probe.pomo || {}).wfId}`);
+  exact('番茄条可见', probe.pomoBarVisible, expectProbe.pomoBarVisible);
+  exact('番茄项目', probe.pomo?.wfId, expectProbe.pomoWfId);
+  exact('番茄任务', probe.pomo?.nodeId, expectProbe.pomoNodeId);
+  exact('番茄进行中', probe.pomo?.active, expectProbe.pomoActive);
+  exact('番茄暂停', probe.pomo?.paused, expectProbe.pomoPaused);
+  exact('番茄时长', probe.pomo?.minutes, expectProbe.pomoMinutes);
+  exact('今日执行记录数', probe.executionsToday?.length, expectProbe.todayExecutionCount);
+  exact('今日评分条数', probe.scoresToday?.length, expectProbe.todayScoreCount);
+  if (expectProbe.taskLedger != null) {
+    const specs = Array.isArray(expectProbe.taskLedger) ? expectProbe.taskLedger : [expectProbe.taskLedger];
+    if (!specs.length) failures.push('缺少任务记账期望');
+    for (const spec of specs) {
+      const { wfId, nodeId } = spec || {};
+      const key = `${wfId}|${nodeId}`;
+      const matches = e => e.wfId === wfId && e.nodeId === nodeId;
+      const nodes = (probe.taskStates || []).filter(matches);
+      if (!wfId || !nodeId || nodes.length !== 1) {
+        failures.push(`存档中无法唯一定位任务 ${key}`);
+        continue;
+      }
+      if (!Array.isArray(probe.executionsToday) || !Array.isArray(probe.scoresToday)) {
+        failures.push(`无法读取 ${key} 的今日执行日志或评分账`);
+        continue;
+      }
+      const scores = probe.scoresToday.filter(matches);
+      const done = scores.filter(e => e.kind === 'done');
+      const pomo = scores.filter(e => e.kind === 'pomo');
+      const actual = {
+        ...nodes[0],
+        executionCount: probe.executionsToday.filter(matches).length,
+        doneCount: done.length,
+        donePoints: done.reduce((sum, e) => sum + e.score, 0),
+        pomoCount: pomo.length,
+        pomoPoints: pomo.reduce((sum, e) => sum + e.score, 0),
+        pomoMinutes: pomo.reduce((sum, e) => sum + e.minutes, 0),
+      };
+      for (const [field, expected] of Object.entries(spec)) {
+        if (!Object.hasOwn(actual, field) || expected == null) failures.push(`${key} 无效记账断言 ${field}`);
+        else exact(`${key}.${field}`, actual[field], expected);
+      }
+    }
   }
   if (expectProbe.pomoTaskContains != null) {
     const t = probe.pomoTaskText || '';
@@ -235,9 +303,8 @@ function checkProbeExpect(probe, expectProbe) {
   if (expectProbe.ritualModalOpen === true && !probe.ritualModalOpen) {
     failures.push('仪式弹窗应打开');
   }
-  if (expectProbe.morningMitPreLabel === true && !probe.morningMitPreLabel) {
-    failures.push('晨计划应显示「昨晚预选」标记');
-  }
+  exact('昨晚预选标记', probe.morningMitPreLabel, expectProbe.morningMitPreLabel);
+  exact('预选记录已清空', probe.tomorrowMitCleared, expectProbe.tomorrowMitCleared);
   if (expectProbe.profileDisplayName != null && probe.profileDisplayName !== expectProbe.profileDisplayName) {
     failures.push(`称呼 displayName 期望「${expectProbe.profileDisplayName}」，实际「${probe.profileDisplayName}」`);
   }
@@ -291,14 +358,21 @@ async function checkNodeTime(page, wfId, nodeId, prefix) {
 
 /** @param {{ wfId, nodeId, field, contains?, equals? }} spec */
 async function checkNodeField(page, spec) {
-  return page.evaluate(({ wfId, nodeId, field, contains, equals }) => {
+  return page.evaluate(({ wfId, nodeId, field, contains, equals, relativeDate }) => {
     try {
       const j = JSON.parse(localStorage.getItem('goalfocus.workflows.v2') || '{}');
       const wf = (j.workflows || []).find((w) => w.id === wfId);
       const n = (wf && wf.nodes || []).find((x) => x.id === nodeId);
       if (!n) return { ok: false, reason: 'node_missing', value: '' };
       const value = String(n[field] ?? '');
-      if (equals != null && value !== equals) return { ok: false, reason: 'equals', value };
+      if (relativeDate === 'nextSunday') {
+        const d = new Date();
+        d.setDate(d.getDate() + 7 + (7 - d.getDay()) % 7);
+        d.setHours(0, 0, 0, 0);
+        if (n[field] !== d.getTime()) return { ok: false, reason: `期望下周日 ${d.toLocaleDateString()}`, value };
+        return { ok: true, value: d.toLocaleDateString() };
+      }
+      if (equals != null && (typeof equals === 'string' ? value : n[field]) !== equals) return { ok: false, reason: 'equals', value };
       if (contains != null && !value.includes(contains)) return { ok: false, reason: 'contains', value };
       return { ok: true, value };
     } catch (e) { return { ok: false, reason: 'error', value: '' }; }
@@ -308,6 +382,7 @@ async function checkNodeField(page, spec) {
 const PROBE_DIFF_KEYS = [
   'execTimes', 'streamTimes', 'todayWfFilter', 'workflowCount', 'activeWorkflowId',
   'pomoBarVisible', 'pomoTaskText', 'pomo',
+  'taskStates', 'executionsToday', 'scoresToday', 'mit',
   'goodThingsToday', 'dayNoteToday', 'tomorrowMit', 'eveningMitPickChecked',
   'profileDisplayName', 'inboxPendingCount', 'inboxPendingTexts', 'inboxSnoozedCount', 'energyBucketScore',
 ];

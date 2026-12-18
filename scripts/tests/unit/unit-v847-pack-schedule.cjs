@@ -45,7 +45,7 @@ state.meta.tomorrowMit = { forDate: '2026-11-26', wfId: 'wf1', nodeId: 'n1', tex
 const tmr = app.packTomorrowPlanDates({ dayDk: '2026-11-26', persist: false });
 L.truthy('明日至少排 1 项', tmr.packed >= 1);
 L.eq('明日 MIT 优先占窗起点', state.nodes[1].planDate, '2026-11-26T09:00');
-L.eq('明日第二件顺接', state.nodes[2].planDate, '2026-11-26T09:40');
+L.eq('明日已有显式午夜时间不重排', state.nodes[2].planDate, '2026-11-26T00:00');
 
 // dayDk 占用探测
 {

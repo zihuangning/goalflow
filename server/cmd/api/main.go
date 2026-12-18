@@ -10,6 +10,11 @@ import (
 	"time"
 
 	gfapp "github.com/zihuangning/goalflow/server/internal/goalflow"
+	idapp "github.com/zihuangning/goalflow/server/internal/identity/app"
+	"github.com/zihuangning/goalflow/server/internal/identity/auth"
+	idhttp "github.com/zihuangning/goalflow/server/internal/identity/httpapi"
+	idredis "github.com/zihuangning/goalflow/server/internal/identity/infra/redis"
+	"github.com/zihuangning/goalflow/server/internal/identity/login"
 	"github.com/zihuangning/goalflow/server/internal/infra/opsalert"
 	redisdb "github.com/zihuangning/goalflow/server/internal/infra/redis"
 	"github.com/zihuangning/goalflow/server/internal/platform/config"
@@ -62,6 +67,25 @@ func main() {
 		r.Use(opsalert.SpikeMiddleware(opsalert.Default(), opsalert.HTTP5xxWindow(cfg), opsalert.HTTP5xxThreshold(cfg)))
 	}
 	api.Routes(r)
+	accounts := idredis.NewAdapter(st)
+	accessTTL := time.Duration(cfg.JWTAccessTTLMin) * time.Minute
+	refreshTTL := time.Duration(cfg.JWTRefreshTTLMin) * time.Minute
+	authSvc := auth.New(auth.Options{
+		Secret: cfg.JWTSecret, Issuer: cfg.JWTIssuer, Audience: cfg.JWTAudience,
+		AccessTTL: accessTTL, RefreshTTL: refreshTTL, Store: accounts,
+	})
+	(&idhttp.API{
+		Auth: authSvc,
+		Login: &login.Service{
+			Store: accounts,
+			Config: login.Config{
+				AppEnv: cfg.AppEnv, WeChatAppID: cfg.WeChatAppID, WeChatAppSecret: cfg.WeChatAppSecret,
+				AppOAuthSecret: cfg.AppOAuthSecret, OTPTestPhones: cfg.OTPTestPhones(),
+			},
+		},
+		Members: &idapp.Service{Members: accounts},
+		DevAuth: cfg.IsLocal() && cfg.DevAuthEnabled,
+	}).Routes(r)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,

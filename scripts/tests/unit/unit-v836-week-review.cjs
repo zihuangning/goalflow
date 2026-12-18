@@ -113,7 +113,17 @@ function mkRoot() {
   st.nodes = st.workflows[0].nodes;
   app.computeTree(st.nodes);
   const cands = app.weekPlanCandidates();
-  L.eq('候选只含一次性叶', cands.map(c => c.node.id), ['ok']);
+  L.eq('重要度只参与排序，不隐藏普通一次性叶', cands.map(c => c.node.id), ['ok', 'low']);
+  st.nodes.push(...Array.from({ length: 15 }, (_, i) => mkLeaf('more' + i, '重点' + i)));
+  st.workflows.push({ id: 'w2', name: '第二项目', nodes: [mkRoot(), mkLeaf('ok', '同 ID', { im: 1 }),
+    mkLeaf('later', '未来', { planDate: '2099-01-01' }), mkLeaf('wait', '等待', { status: 'waiting' }),
+    mkLeaf('block', '阻塞', { status: 'blocked' })] });
+  st.workflows.push({ id: 'w3', archived: true, nodes: [mkRoot(), mkLeaf('old', '已归档')] });
+  const all = app.weekPlanCandidates();
+  L.eq('不截断前12，排除未来、归档、等待和阻塞', all.length, 18);
+  L.eq('同 ID 不混项目', all.filter(c => c.node.id === 'ok').map(c => c.wfId), ['w1', 'w2']);
+  const split = app.splitStaleOverdue(all.filter(c => c.node.id === 'ok'), all.filter(c => c.wfId === 'w1'));
+  L.eq('甲项目逾期不隐藏乙项目同 ID 停滞项', split.stale.map(c => c.wfId), ['w2']);
 }
 
 // ---- purgeNodeRefs 双键 ----

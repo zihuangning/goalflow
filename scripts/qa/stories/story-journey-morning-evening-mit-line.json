@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-morning-evening-mit-line",
-  "title": "晚预选 MIT → 晨计划确认标记",
+  "title": "晚间预选并在次日晨计划确认首要任务",
   "domain": "journey",
   "matrixIds": ["T-12"],
   "viewports": ["desktop", "mobile"],
@@ -25,6 +25,7 @@
     {
       "id": "3",
       "intent": "保存",
+      "outcome": "十一点任务已预选到明天",
       "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
       "waitFor": { "ms": 600 },
       "expect": {
@@ -42,6 +43,7 @@
     {
       "id": "5",
       "intent": "打开晨计划",
+      "outcome": "次日晨计划出现昨晚预选标记",
       "action": { "type": "script", "name": "openMorningRitual" },
       "waitFor": { "selector": "#ritualModal.show .rt-mit", "timeout": 15000 },
       "expect": {
@@ -50,9 +52,16 @@
     },
     {
       "id": "6",
-      "intent": "关闭晨计划",
-      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtClose" } },
-      "waitFor": { "ms": 400 }
+      "intent": "点击就是它",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtMitKeep" } },
+      "expect": { "probe": { "mit": { "wfId": "wfA", "nodeId": "t11" }, "tomorrowMitCleared": true, "morningMitPreLabel": false } },
+      "outcome": "十一点任务成为全局首要任务，预选记录已消费"
+    },
+    {
+      "id": "reload", "intent": "刷新后核对固定结果",
+      "action": { "type": "reload" },
+      "expect": { "probe": { "mit": { "wfId": "wfA", "nodeId": "t11" }, "tomorrowMitCleared": true } },
+      "outcome": "刷新后仍固定在原项目的十一点任务"
     }
   ]
 }

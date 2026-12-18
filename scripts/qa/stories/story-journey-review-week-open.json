@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-review-week-open",
-  "title": "侧栏打开周回顾页",
+  "title": "周回顾提出下一步，改派到另一个项目",
   "matrixIds": [],
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
@@ -23,6 +23,51 @@
       "action": { "type": "click", "locator": { "css": "#sideWeekReview" } },
       "waitFor": { "selector": "#view-review.on #wrSave", "timeout": 15000 },
       "expect": { "activeView": "view-review" }
+    },
+    {
+      "id": "tab", "intent": "打开总结与下一步",
+      "action": { "type": "click", "locator": { "css": "#reviewWorkspace [data-tab=ritual]" } }
+    },
+    {
+      "id": "pick", "intent": "选择乙项目承担下一步",
+      "action": { "type": "select", "locator": { "css": "#wrNextWf" }, "value": "wfB" }
+    },
+    {
+      "id": "next", "intent": "填写下周行动",
+      "action": { "type": "fill", "locator": { "css": "#reviewWorkspace textarea[data-k=next]" }, "value": "整理读书会反馈" },
+      "keyframe": true, "focus": "#reviewWorkspace .wr-pane.on"
+    },
+    {
+      "id": "save", "intent": "保存周回顾",
+      "action": { "type": "click", "locator": { "css": "#wrSave" } },
+      "expect": { "pendingAction": { "text": "整理读书会反馈", "wfId": "wfB" } },
+      "outcome": "待确认行动只写入乙项目一次"
+    },
+    {
+      "id": "reopen", "intent": "重新查看本周回顾",
+      "action": { "type": "script", "name": "openWeekReviewPage" }
+    },
+    {
+      "id": "check", "intent": "查看保存的归属和行动",
+      "action": { "type": "click", "locator": { "css": "#reviewWorkspace [data-tab=ritual]" } },
+      "expect": { "inputValue": { "selector": "#wrNextWf", "equals": "wfB" } }
+    },
+    {
+      "id": "change", "intent": "改派给甲项目",
+      "action": { "type": "select", "locator": { "css": "#wrNextWf" }, "value": "wfA" },
+      "expect": { "inputValue": { "selector": "#reviewWorkspace textarea[data-k=next]", "equals": "整理读书会反馈" } }
+    },
+    {
+      "id": "update", "intent": "保存改派结果",
+      "action": { "type": "click", "locator": { "css": "#wrSave" } },
+      "expect": { "pendingAction": { "text": "整理读书会反馈", "wfId": "wfA" } },
+      "outcome": "行动归属改为甲项目，乙项目没有重复项"
+    },
+    {
+      "id": "reload", "intent": "刷新后核对归属",
+      "action": { "type": "reload" },
+      "expect": { "pendingAction": { "text": "整理读书会反馈", "wfId": "wfA" } },
+      "outcome": "刷新后仍只有一条待确认行动，归属甲项目"
     }
   ]
 }

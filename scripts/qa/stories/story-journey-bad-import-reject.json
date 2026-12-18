@@ -1,23 +1,60 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-bad-import-reject",
-  "title": "导入契约函数在页内",
+  "title": "拒绝活动项目不存在的备份并保留原排期",
   "domain": "journey",
   "viewports": [
     "desktop",
     "mobile"
   ],
   "boot": [
-    "e2e-quiet"
+    "e2e-quiet",
+    "schedule-fixture"
   ],
   "steps": [
     {
-      "id": "1",
-      "intent": "干跑检查",
+      "id": "start",
+      "intent": "确认原有两个项目和当前项目的十一点任务",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "rejectBadImportDryRun"
+      "expect": {
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA" },
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" }
+      }
+    },
+    {
+      "id": "drawer",
+      "intent": "打开手机侧栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "settings",
+      "intent": "在基础设置中找到恢复备份",
+      "action": { "type": "click", "locator": { "css": "#sideSettings" } },
+      "waitFor": { "selector": "#settingsModal.show #setImportJson" }
+    },
+    {
+      "id": "reject",
+      "intent": "点击恢复备份，选择活动项目不存在的 JSON 文件",
+      "action": { "type": "backup", "mode": "invalid" },
+      "focus": "#setBackupSection",
+      "outcome": "应用提示无法恢复备份，未进入覆盖确认，原始项目和记录保持不变",
+      "expect": {
+        "selectorHidden": ["smartModal"],
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA" },
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" }
+      }
+    },
+    {
+      "id": "reload",
+      "intent": "刷新后核对两个项目的原有安排",
+      "action": { "type": "reload" },
+      "outcome": "刷新后仍可查看原项目的十一点任务，另一项目的九点半任务也未丢失",
+      "expect": {
+        "activeView": "view-today",
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA", "workflowNameContains": "当前项目" },
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" }
       }
     }
   ]

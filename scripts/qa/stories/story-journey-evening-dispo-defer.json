@@ -5,7 +5,7 @@
   "domain": "journey",
   "matrixIds": ["T-12"],
   "viewports": ["desktop", "mobile"],
-  "boot": ["e2e-quiet", "schedule-fixture"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
     {
       "id": "1",
@@ -34,6 +34,7 @@
     {
       "id": "3",
       "intent": "输入新期限「下周」",
+      "keyframe": true,
       "action": {
         "type": "fill",
         "locator": {
@@ -46,6 +47,7 @@
     {
       "id": "4",
       "intent": "确认改期",
+      "outcome": "未完成任务的期限已改为下周",
       "action": {
         "type": "click",
         "locator": {
@@ -57,10 +59,19 @@
         "nodeField": {
           "wfId": "wfA",
           "nodeId": "t09",
-          "field": "deadline",
-          "contains": "周"
+          "field": "deadlineDate",
+          "relativeDate": "nextSunday"
         }
       }
+    },
+    {
+      "id": "reload", "intent": "重新打开并复查任务期限",
+      "action": { "type": "reload" },
+      "expect": {
+        "nodeField": { "wfId": "wfA", "nodeId": "t09", "field": "deadlineDate", "relativeDate": "nextSunday" },
+        "nodeTime": { "wfId": "wfB", "nodeId": "b0930", "prefix": "09:30" }
+      },
+      "outcome": "刷新后期限仍为下周日，其他项目的时刻不变"
     }
   ]
 }

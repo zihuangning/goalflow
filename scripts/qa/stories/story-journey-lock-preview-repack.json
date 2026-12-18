@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-lock-preview-repack",
+  "title": "锁定固定日程，预览并重排其他项目",
+  "matrixIds": ["T-06"],
+  "viewports": ["desktop", "mobile"],
+  "boot": ["e2e-quiet", "rank-repack-fixture", "fixed-morning"],
+  "steps": [
+    {
+      "id": "start", "intent": "查看原排期", "goto": "#/today",
+      "expect": { "probe": { "streamOrder": ["09:00", "11:00"] } }
+    },
+    {
+      "id": "drawer", "only": "mobile", "intent": "打开侧栏",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "hub", "intent": "进入今日汇总",
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
+      "waitFor": { "selector": "#todayHubPanel #thubPack" }
+    },
+    {
+      "id": "edit", "intent": "编辑甲项目的九点任务",
+      "action": { "type": "click", "locator": { "css": "#todayHubPanel [data-wf=wfA][data-hub-time=a1]" } },
+      "expect": { "inputValue": { "selector": "#sttTime", "equals": "09:00" } }
+    },
+    {
+      "id": "lock", "intent": "锁定今天的开始时间",
+      "action": { "type": "click", "locator": { "css": "#sttLock" } }
+    },
+    {
+      "id": "save", "intent": "保存时间锁",
+      "action": { "type": "click", "locator": { "css": "#sttSave" } },
+      "expect": { "visibleText": { "selector": "#todayHubPanel [data-wf=wfA][data-hub-time=a1]", "contains": "已锁定" } },
+      "outcome": "甲项目显示已锁定"
+    },
+    {
+      "id": "preview", "intent": "预览自动排程",
+      "action": { "type": "click", "locator": { "css": "#thubPack" } },
+      "expect": {
+        "visibleText": { "selector": "#smartModal .gf-confirm-details", "contains": "11:00 → 10:10" },
+        "nodeTime": { "wfId": "wfB", "nodeId": "b1", "prefix": "11:00" }
+      },
+      "focus": "#smartModal .gf-confirm-details",
+      "outcome": "预览建议乙项目提前到 10:10，尚未写入"
+    },
+    {
+      "id": "cancel", "intent": "取消预览",
+      "action": { "type": "click", "locator": { "css": "#cfmCancel" } },
+      "expect": { "selectorHidden": ["smartModal"], "nodeTime": { "wfId": "wfB", "nodeId": "b1", "prefix": "11:00" } },
+      "outcome": "取消后乙项目仍是 11:00"
+    },
+    {
+      "id": "retry", "intent": "再次预览",
+      "action": { "type": "click", "locator": { "css": "#thubPack" } },
+      "expect": { "visibleText": { "selector": "#smartModal .gf-confirm-details", "contains": "已锁定" } }
+    },
+    {
+      "id": "commit", "intent": "确认应用排程",
+      "action": { "type": "click", "locator": { "css": "#cfmOk" } },
+      "expect": {
+        "nodeField": { "wfId": "wfA", "nodeId": "a1", "field": "time", "equals": "09:00" },
+        "nodeTime": { "wfId": "wfB", "nodeId": "b1", "prefix": "10:10" }
+      },
+      "outcome": "提交只移动乙项目，甲项目仍是 09:00"
+    },
+    {
+      "id": "reload", "intent": "刷新后检查时间流",
+      "action": { "type": "reload" },
+      "expect": { "probe": { "streamOrder": ["09:00", "10:10"] } },
+      "focus": "#todayAsideTimeline:visible, #todayMobileStream:visible",
+      "outcome": "重新打开后，时间流与确认的排程一致"
+    }
+  ]
+}

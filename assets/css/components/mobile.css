@@ -658,7 +658,7 @@
 /* ============================================================
    15. 执行清单模块视觉区分（v6.9）
    ============================================================ */
-#todaySlots {
+:root:not([data-theme='peach']) #todaySlots {
   background: linear-gradient(135deg, rgba(91, 159, 212, 0.06), rgba(91, 159, 212, 0.02)) !important;
   border-color: rgba(91, 159, 212, 0.4) !important;
 }
@@ -2811,7 +2811,7 @@
   [data-theme='peach'] #todayPanel #todayMit,
   [data-theme='peach'] #todayPanel #todayMicro,
   [data-theme='peach'] #todayPanel .today-checklist,
-  [data-theme='peach'] #todayPanel #todayRocks,
+  [data-theme='peach'] #todayPanel #todayRocks:not(:has(.today-rocks)),
   [data-theme='peach'] #todayPanel #todayAttnPill,
   [data-theme='peach'] #view-today > .today-pulse--head,
   [data-theme='peach'] #view-today > .today-pulse--foot,
@@ -2988,8 +2988,19 @@
   }
   [data-theme='peach'] .peach-mit-inline .peach-t-item--mit-row {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(8rem, 1fr);
     gap: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+  [data-theme='peach'] :is(#todayMobileStream, #todayHubPanel, .peach-mit-inline) .peach-t-body,
+  [data-theme='peach'] :is(#todayMobileStream, #todayHubPanel, .peach-mit-inline) .peach-t-title {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
   [data-theme='peach'] .peach-mit-inline .peach-t-check {
     width: 44px;

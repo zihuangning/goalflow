@@ -18,6 +18,7 @@ const {
 const { installScheduleOrderFixtureScript } = require('./schedule-order-fixture.cjs');
 const { installRankRepackFixtureScript } = require('./rank-repack-fixture.cjs');
 const { runStoryScript } = require('./story-scripts.cjs');
+const { runStoryBackup } = require('./story-backup.cjs');
 const {
   installStoragePresetScript,
   loadStoragePreset,
@@ -29,10 +30,10 @@ const { filterRunnableBySuite } = require('../../qa/lib/story-suites.cjs');
 async function applyStoryBoot(page, boot = []) {
   await applyFullstackBoot(page);
   const list = Array.isArray(boot) ? boot : [boot].filter(Boolean);
-  if (list.includes('fixed-noon')) {
-    const noon = new Date();
-    noon.setHours(12, 0, 0, 0);
-    await page.clock.setFixedTime(noon);
+  if (list.includes('fixed-noon') || list.includes('fixed-morning')) {
+    const clock = new Date();
+    clock.setHours(list.includes('fixed-morning') ? 8 : 12, 0, 0, 0);
+    await page.clock.setFixedTime(clock);
   }
   for (const token of list) {
     const presetId = parseStoragePresetBootToken(token);
@@ -99,22 +100,10 @@ async function ensureExecListVisible(page, projectName) {
 async function applySetTime(page, action, projectName) {
   const { nodeId, wfId, value } = action;
   await ensureExecListVisible(page, projectName);
-  await page.evaluate((id) => {
-    const row = document.querySelector(`.today-row[data-id="${id}"]`);
-    const b = row && row.querySelector('[data-rowmore]');
-    if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
-  }, nodeId);
-  await page.waitForFunction(
-    ({ id, wf }) => !!document.querySelector(`input[data-time="${id}"][data-wf="${wf}"]`),
-    { id: nodeId, wf: wfId },
-    { timeout: 20000 },
-  );
-  await page.evaluate(({ id, wf, val }) => {
-    const el = document.querySelector(`input[data-time="${id}"][data-wf="${wf}"]`);
-    if (!el) throw new Error('time input missing ' + id);
-    el.value = val;
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  }, { id: nodeId, wf: wfId, val: value });
+  const row = page.locator(`#todaySlots .today-row[data-id="${nodeId}"][data-wf="${wfId}"]`);
+  const input = row.locator(`input[data-time="${nodeId}"][data-wf="${wfId}"]`);
+  if (!await input.isVisible()) await row.locator('[data-rowmore]').click({ timeout: 5000 });
+  await input.fill(value, { timeout: 5000 });
   await page.waitForFunction(
     ({ wf, id, prefix }) => {
       try {
@@ -149,17 +138,22 @@ function storyCapture(page, ctx, story) {
   let previous;
   return async (rec, phase) => {
     if (!ctx.captureShots || !ctx.shotDir) return;
+    if (mode === 'key' && (phase === 'before' || (rec.ok && !rec.outcome && !rec.keyframe))) return;
     if (mode === 'failures' && (phase === 'before' || rec.ok)) return;
     const suffix = phase === 'before' ? 'Before' : 'After';
     try {
-      const png = await takeStepScreenshot(page);
+      const target = mode === 'key' && rec.ok && rec.focus
+        ? page.locator(rec.focus).filter({ visible: true }).first() : null;
+      const png = target
+        ? await target.screenshot({ timeout: 5000, animations: 'disabled' })
+        : await takeStepScreenshot(page);
       // 仅复用同一旅程的上一帧；探针相同不代表输入框、弹窗或滚动位置相同。
-      if (mode !== 'compact' || !previous?.png.equals(png)) {
+      if (mode === 'full' || (mode === 'key' && !rec.ok) || !previous?.png.equals(png)) {
         ctx.shotOrdinal ||= { n: 0 };
         const ordinal = ++ctx.shotOrdinal.n;
         const name = buildShotFileName({
           viewport: ctx.projectName, storySeq: ctx.storySeq, storyTitle: story.title,
-          stepSeq: rec.stepSeq, intent: rec.intent, phase, shotOrdinal: ordinal,
+          stepSeq: rec.stepSeq, intent: mode === 'key' && rec.ok ? rec.outcome || rec.intent : rec.intent, phase, shotOrdinal: ordinal,
           failed: phase === 'after' && !rec.ok,
         });
         const abs = path.join(ctx.shotDir, name);
@@ -188,6 +182,8 @@ function writePackMetrics(ctx, rec, step) {
     stepId: rec.stepId,
     stepSeq: rec.stepSeq,
     intent: rec.intent,
+    outcome: rec.outcome,
+    visibleTextActual: rec.visibleTextActual,
     ok: rec.ok,
     skipped: !!rec.skipped,
     expectProbe: step && step.expect && step.expect.probe,
@@ -230,6 +226,10 @@ async function runStory(page, story, ctx) {
       stepId: step.id,
       stepSeq: index + 1,
       expected: step.expect || null,
+      outcome: step.outcome,
+      keyframe: step.keyframe,
+      focus: step.focus,
+      actionType: step.action?.type,
       waitSelector: step.waitFor?.selector,
       intent: step.intent,
       ok: false,
@@ -245,7 +245,6 @@ async function runStory(page, story, ctx) {
     const stepBudgetMs = step.timeoutMs ?? Math.max(STEP_MS, waitCap + 8000);
 
     try {
-      const projectName = ctx.projectName;
       await withTimeout(async () => {
         const route = step.goto || step.route;
         if (route) {
@@ -266,6 +265,10 @@ async function runStory(page, story, ctx) {
         if (action) {
           if (action.type === 'wait') {
             await page.waitForTimeout(action.ms || 300);
+          } else if (action.type === 'advanceClock') {
+            await page.clock.fastForward(action.ms);
+          } else if (action.type === 'backup') {
+            await runStoryBackup(page, action);
           } else if (action.type === 'press') {
             await page.keyboard.press(action.key || 'Escape');
           } else if (action.type === 'setTime') {
@@ -280,7 +283,9 @@ async function runStory(page, story, ctx) {
             const loc = resolveStoryLocator(page, action.locator);
             if (!loc) throw new Error(`无效 Story 定位器：${JSON.stringify(action.locator)}`);
             await loc.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
-            if (action.type === 'fill') {
+            if (action.type === 'select') {
+              await loc.selectOption(action.value, { timeout: 5000 });
+            } else if (action.type === 'fill') {
               await loc.click({ timeout: 5000 });
               await loc.fill(action.value ?? ctx.sampleText ?? '探索测试', { timeout: 5000 });
             } else {
@@ -321,6 +326,33 @@ async function runStory(page, story, ctx) {
         if (step.expect && step.expect.probe) {
           rec.expectFailures.push(...checkProbeExpect(probes, step.expect.probe));
         }
+        if (step.expect?.visibleText) {
+          const { selector, contains } = step.expect.visibleText;
+          const target = page.locator(selector).filter({ visible: true }).first();
+          rec.visibleTextActual = (await target.innerText({ timeout: 5000 })).trim();
+          if (!rec.visibleTextActual.includes(contains)) {
+            rec.expectFailures.push(`${selector} 应显示「${contains}」，实际「${rec.visibleTextActual.slice(0, 120)}」`);
+          }
+        }
+        if (step.expect?.inputValue) {
+          const { selector, equals } = step.expect.inputValue;
+          const value = await page.locator(selector).filter({ visible: true }).first().inputValue({ timeout: 5000 });
+          if (value !== equals) rec.expectFailures.push(`${selector} 应为「${equals}」，实际「${value}」`);
+        }
+        if (step.expect?.workflowOrder) {
+          const actual = JSON.parse(storage['goalfocus.meta.v1'] || '{}').prefs?.todayWfOrder;
+          if (JSON.stringify(actual) !== JSON.stringify(step.expect.workflowOrder)) {
+            rec.expectFailures.push(`项目顺序期望 ${step.expect.workflowOrder}，实际 ${actual}`);
+          }
+        }
+        if (step.expect?.pendingAction) {
+          const { text, wfId } = step.expect.pendingAction;
+          const pending = JSON.parse(storage['goalfocus.meta.v1'] || '{}').pendingActions || [];
+          rec.pendingOwners = pending.filter(a => a.text === text).map(a => a.wfId);
+          if (rec.pendingOwners.length !== 1 || rec.pendingOwners[0] !== wfId) {
+            rec.expectFailures.push(`待确认行动「${text}」应该仅归属 ${wfId}，实际 ${JSON.stringify(rec.pendingOwners)}`);
+          }
+        }
         if (step.expect && step.expect.nodeTime) {
           const nt = step.expect.nodeTime;
           const ok = await checkNodeTime(page, nt.wfId, nt.nodeId, nt.prefix);
@@ -352,6 +384,10 @@ async function runStory(page, story, ctx) {
       } catch (e2) { /* ignore */ }
     }
 
+    if (probe.pageErrors?.length) {
+      rec.ok = false;
+      rec.actionError ||= '页面异常：' + probe.pageErrors.join('；');
+    }
     await capture(rec, 'after');
     if (step && step.expect && step.expect.probe) rec.expectProbe = step.expect.probe;
     writePackMetrics(ctx, rec, step);

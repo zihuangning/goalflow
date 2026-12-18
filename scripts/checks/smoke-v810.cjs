@@ -91,11 +91,11 @@ log = s.meta.executionLog[dk];
 const stubs3 = {
   TODAY: YEST,                  // 模块级 TODAY 形参：假装页面是昨天打开的
   state: {
-    meta: {},
+    meta: {lastTodayDk: dkOf(YEST)},
     workflows: [
       { id: 'wf1', nodes: [
         { id: 'r', text: '根' },
-        { id: 'p1', parentId: 'r', text: '昨晚排期', planDate: dkOf(YEST) + 'T19:00', time: '' },
+        { id: 'p1', parentId: 'r', text: '今天排期', planDate: dkOf(NOW) + 'T19:00', time: '' },
         { id: 'p2', parentId: 'r', text: '明天排期', planDate: dkOf(TMR) + 'T09:00', time: '' },
         { id: 'p3', parentId: 'r', text: '已完成不动', planDate: dkOf(YEST) + 'T10:00', time: '', done: true },
       ] },
@@ -105,29 +105,28 @@ const stubs3 = {
       ] },
     ],
   },
-  dateKey: d => dkOf(d || stubs3.TODAY),   // dateKey() 无参读模块 TODAY（=昨天）
+  dateKey: d => dkOf(d || NOW),
   ensureScoreMeta: () => { if (!stubs3.state.meta) stubs3.state.meta = {}; },
   saveMeta: () => {},
   isRecurringTask: () => false,
-  save: () => { stubs3.__save++; },
+  save: () => { stubs3.__save++; return true; },
   afterChange: () => { stubs3.__afterChange++; },
   __save: 0, __afterChange: 0,
 };
 // v8.23: refresh 委托 rolloverTodayState（含 convert + scrub）
-const ctx3 = L.buildCtx(['refreshTodayIfNeeded', 'convertDuePlanDate', 'rolloverTodayState', 'scrubStaleTodayTimes'], stubs3);
+const ctx3 = L.buildCtx(['refreshTodayIfNeeded', 'convertDuePlanDate', 'rolloverTodayState', 'scrubStaleTodayTimes', 'captureFields', 'isHabitLike'], stubs3);
 const w1 = stubs3.state.workflows[0].nodes;
 const w2 = stubs3.state.workflows[1].nodes;
 
 const changed = ctx3.refreshTodayIfNeeded();
-// 注：TODAY=now 写的是 buildCtx 闭包内形参，不会回写 stubs3.TODAY（参数快照）——
-// 「TODAY 已刷新」由 p1 转换生效间接证明，TODAY=now 的源码断言在 verify-v810。
+// 此处验证日期标记落后时补跑；真实时钟跨午夜见 flow-day-rollover。
 [
   ['换天 · 返回 true', changed === true],
   ['换天 · save+afterChange 各一次', stubs3.__save === 1 && stubs3.__afterChange === 1],
   ['换天 · 到期 planDate 转 time（p1）', w1[1].planDate === '' && w1[1].time === '19:00'],
   ['换天 · 未来 planDate 不动（p2）', w1[2].planDate === dkOf(TMR) + 'T09:00' && w1[2].time === ''],
   ['换天 · 已完成节点不动（p3）', w1[3].planDate === dkOf(YEST) + 'T10:00'],
-  ['换天 · 别的目标流也一起转（q1）', w2[1].planDate === '' && w2[1].time === '21:30'],
+  ['换天 · 别的目标流过期时刻不搬到今天（q1）', w2[1].planDate === '' && w2[1].time === ''],
 ].forEach(([name, ok]) => ok ? L.ok(name) : L.bad(name, JSON.stringify({ p1: w1[1], p2: w1[2], q1: w2[1] }).slice(0, 160)));
 
 // 同一天：不再触发（v8.23：同日且 lastTodayDk 已是今天）

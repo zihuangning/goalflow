@@ -370,6 +370,7 @@ function nodeInWorkflow(wfId, nodeId) {
   return w.nodes.find(n => n.id === nodeId) || null;
 }
 function setNodeDoneInWorkflow(wfId, nodeId, checked) {
+  if (!ensureCurrentDay()) return false;
   const n = nodeInWorkflow(wfId, nodeId);
   if (!n) { showToast('任务或所属项目已不存在'); return false; }
   if (workflowById(wfId).archived) { showToast('请先恢复归档项目'); return false; }
@@ -419,6 +420,7 @@ function commitNodeFields(wfId, id, fields, expected) {
 }
 
 function setTodayTaskTime(wfId, nodeId, value, withUndo = false, locked) {
+  if (!ensureCurrentDay()) return false;
   const n = nodeInWorkflow(wfId, nodeId);
   if (!n) { showToast('任务或所属项目已不存在'); return false; }
   if (workflowById(wfId).archived) { showToast('请先恢复归档项目'); return false; }
@@ -435,7 +437,7 @@ function setTodayTaskTime(wfId, nodeId, value, withUndo = false, locked) {
     const dk = dateKey();
     const changed = Object.fromEntries(Object.keys(previous).map(key => [key, n[key]]));
     showUndoToast(n.time ? `已改排 ${n.time}` : '已清除开始时间', () => {
-      if (dk !== dateKey() || nodeInWorkflow(wfId, nodeId) !== n || Object.keys(changed).some(k => n[k] !== changed[k])) {
+      if (dk !== dateKey(new Date()) || nodeInWorkflow(wfId, nodeId) !== n || Object.keys(changed).some(k => n[k] !== changed[k])) {
         showToast('任务时间已变化，未撤销本次修改');
         return;
       }

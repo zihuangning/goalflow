@@ -26,6 +26,7 @@
     {
       "id": "3",
       "intent": "点击捕获",
+      "outcome": "桌面捕捉条录入的文字已进入待澄清列表",
       "action": { "type": "click", "locator": { "css": "#ibAdd" } },
       "settleMs": 500,
       "expect": {

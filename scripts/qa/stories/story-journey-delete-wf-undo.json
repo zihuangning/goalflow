@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-delete-wf-undo",
-  "title": "打开项目设置（删除入口可见）",
+  "title": "删除当前项目后继续使用剩余项目",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -50,17 +50,33 @@
     },
     {
       "id": "3",
-      "intent": "取消关闭",
+      "intent": "请求删除当前项目",
       "action": {
         "type": "click",
         "locator": {
-          "css": "#workflowMetaModal #wfmCancel"
+          "css": "#workflowMetaModal #wfmDelete"
         }
       },
+      "keyframe": true,
+      "focus": "#smartModal .modal",
+      "expect": { "visibleText": { "selector": "#smartModal.show", "contains": "不可撤销" }, "probe": { "workflowCountExact": 2 } }
+    },
+    {
+      "id": "confirm", "intent": "确认删除当前项目",
+      "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmOk" } },
+      "outcome": "当前项目被删除，自动切换到乙项目",
       "expect": {
-        "bodyClassExcludes": [
-          "modal-open"
-        ]
+        "selectorHidden": ["smartModal", "workflowMetaModal"],
+        "probe": { "workflowCountExact": 1, "activeWorkflowId": "wfB", "workflowNameContains": "其它项目" }
+      }
+    },
+    {
+      "id": "reload", "intent": "刷新后查看剩余任务",
+      "action": { "type": "reload" },
+      "outcome": "刷新后乙项目的九点半任务仍在，已删除项目的排期不再出现",
+      "expect": {
+        "probe": { "workflowCountExact": 1, "activeWorkflowId": "wfB", "execTimes": ["09:30"] },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "text", "equals": "乙项目九点三" }
       }
     }
   ]

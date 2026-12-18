@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-complete-undo-node",
-  "title": "勾选完成再撤销",
+  "title": "在今日勾选任务，核对得分后从目标树撤销并刷新",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -9,24 +9,96 @@
   ],
   "boot": [
     "e2e-quiet",
+    "fixed-noon",
     "schedule-fixture"
   ],
   "steps": [
     {
       "id": "1",
-      "intent": "标记 t09 完成",
+      "intent": "核对早九点任务仍待办，今日尚未记账",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "toggleT09Done"
+      "expect": {
+        "visibleText": { "selector": "[data-stream-wf='wfA'][data-stream-id='t09']", "contains": "早九点任务" },
+        "probe": {
+          "activeWorkflowId": "wfA", "todayExecutionCount": 0, "todayScoreCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": false }
+        }
       }
     },
     {
+      "id": "expand",
+      "intent": "移动端展开全部任务",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } },
+      "waitFor": { "selector": "#peachExecAll[open] input[data-done='t09'][data-wf='wfA']" }
+    },
+    {
       "id": "2",
-      "intent": "再撤销完成",
-      "action": {
-        "type": "script",
-        "name": "toggleT09Done"
+      "intent": "勾选执行清单中的早九点任务",
+      "action": { "type": "click", "locator": { "css": "#todaySlots input[data-done='t09'][data-wf='wfA']" } },
+      "outcome": "早九点任务移出待办，按估时计入15分钟，新增一条执行记录和45分完成奖励",
+      "expect": {
+        "probe": {
+          "execTimes": ["11:00", "14:00"], "todayExecutionCount": 1, "todayScoreCount": 1,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": true, "actualMinutes": 15, "executionCount": 1, "doneCount": 1, "donePoints": 45, "pomoCount": 0 }
+        }
+      }
+    },
+    {
+      "id": "expand-score",
+      "intent": "移动端点开顶栏的今日概况",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": ".peach-top-details > summary" } },
+      "expect": { "visibleText": { "selector": ".peach-top-today-n", "contains": "1/4" } }
+    },
+    {
+      "id": "review",
+      "intent": "查看顶栏今日表现分",
+      "outcome": "全项目表现分为45分，和单笔完成奖励一致",
+      "expect": { "visibleText": { "selector": ".peach-top-grade", "contains": "表现 B 45" } }
+    },
+    {
+      "id": "3",
+      "intent": "进入规划，找到已勾选的早九点任务",
+      "action": { "type": "click", "locator": { "css": "[data-nav='plan']:visible" } },
+      "waitFor": { "selector": "#treeEditor .trow-done input[data-id='t09']:checked" },
+      "focus": "#treeEditor .trow[data-id='t09']",
+      "outcome": "目标树同步显示已完成，切换视图没有重复记账",
+      "expect": { "activeView": "view-plan", "probe": { "activeWorkflowId": "wfA", "todayExecutionCount": 1, "todayScoreCount": 1 } }
+    },
+    {
+      "id": "4",
+      "intent": "取消目标树中的完成勾选",
+      "action": { "type": "click", "locator": { "css": "#treeEditor .trow-done input[data-id='t09']:checked" } },
+      "waitFor": { "selector": "#treeEditor .trow-done input[data-id='t09']:not(:checked)" },
+      "focus": "#treeEditor .trow[data-id='t09']",
+      "outcome": "任务恢复未完成，执行记录和完成奖励同时撤回",
+      "expect": {
+        "probe": {
+          "todayExecutionCount": 0, "todayScoreCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": false, "executionCount": 0, "doneCount": 0, "donePoints": 0 }
+        }
+      }
+    },
+    {
+      "id": "5",
+      "intent": "返回今日行动核对原排期",
+      "action": { "type": "click", "locator": { "css": "[data-nav='today']:visible" } },
+      "outcome": "早九点任务恢复到原有时间，其他任务顺序不变",
+      "expect": { "activeView": "view-today", "probe": { "execTimes": ["09:00", "11:00", "14:00"] } }
+    },
+    {
+      "id": "6",
+      "intent": "刷新后再次核对待办、执行日志和评分账",
+      "action": { "type": "reload" },
+      "outcome": "刷新后早九点任务仍待办，撤销的执行记录与得分没有重现",
+      "expect": {
+        "visibleText": { "selector": "[data-stream-wf='wfA'][data-stream-id='t09']", "contains": "早九点任务" },
+        "nodeTime": { "wfId": "wfA", "nodeId": "t09", "prefix": "09:00" },
+        "probe": {
+          "todayExecutionCount": 0, "todayScoreCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t09", "done": false, "executionCount": 0, "doneCount": 0, "donePoints": 0 }
+        }
       }
     }
   ]

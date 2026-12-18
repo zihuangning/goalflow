@@ -253,9 +253,12 @@ test('晚总结逐项处置和整单拒写都可重试，明日预选与日记�
     })).toEqual(['11:00', false, '', '']);
   }
   await page.evaluate(() => window.resumeWrites());
+  const tomorrow = page.locator('#ritualModal input[name="rtMitPick"][data-wf="wfA"][value="t11"]');
+  await tomorrow.check();
   await rejectWrite(page, META);
   await page.locator('#rtSave').click();
   await expect(page.locator('#rtNote')).toHaveValue('今晚的总结');
+  await expect(tomorrow).toBeChecked();
   expect(await page.evaluate(() => [state.meta.dayNotes?.[dateKey()] || '', state.meta.tomorrowMit || null,
     state.workflows.some(w => w.nodes.some(n => n.planDate))])).toEqual(['', null, false]);
   await page.evaluate(() => window.resumeWrites());
@@ -263,8 +266,8 @@ test('晚总结逐项处置和整单拒写都可重试，明日预选与日记�
   await page.reload();
   expect(await page.evaluate(() => {
     const t = state.meta.tomorrowMit;
-    return [state.meta.dayNotes[dateKey()], t.forDate, nodeInWorkflow(t.wfId, t.nodeId).planDate.slice(0, 10)];
-  })).toEqual(['今晚的总结', '2026-12-11', '2026-12-11']);
+    return [state.meta.dayNotes[dateKey()], t.wfId, t.nodeId, t.forDate, nodeInWorkflow(t.wfId, t.nodeId).planDate.slice(0, 10)];
+  })).toEqual(['今晚的总结', 'wfA', 't11', '2026-12-11', '2026-12-11']);
 });
 
 test('切换项目拒写保持原树、筛选及输入草稿，失效历史定位不跳同 ID', async ({ page }) => {

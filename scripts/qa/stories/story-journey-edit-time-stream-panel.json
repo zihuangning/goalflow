@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-edit-time-stream-panel",
-  "title": "时间流点条目改时面板",
+  "title": "从时间流调整任务时间，取消后再保存",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -43,7 +43,52 @@
       "waitFor": {
         "selector": "label:has-text(\"计划开始时间\")",
         "timeout": 10000
-      }
+      },
+      "expect": { "inputValue": { "selector": "#sttTime", "equals": "14:00" } }
+    },
+    {
+      "id": "draft", "intent": "试填上午十点",
+      "action": { "type": "fill", "locator": { "css": "#sttTime" }, "value": "10:00" },
+      "expect": { "inputValue": { "selector": "#sttTime", "equals": "10:00" } },
+      "keyframe": true, "focus": "#smartModal.show .modal"
+    },
+    {
+      "id": "cancel", "intent": "放弃这次修改",
+      "action": { "type": "click", "locator": { "css": "#sttCancel" } },
+      "expect": { "selectorHidden": ["smartModal"], "nodeTime": { "wfId": "wfA", "nodeId": "t14", "prefix": "14:00" } },
+      "outcome": "取消后仍排在 14:00"
+    },
+    {
+      "id": "again", "intent": "从时间流重新选择原任务",
+      "action": { "type": "click", "locator": { "css": "[data-stream-id=t14]:visible" } }
+    },
+    {
+      "id": "edit", "intent": "重新打开，核对取消后未残留草稿",
+      "action": { "type": "click", "locator": { "css": "#psTime" } },
+      "expect": { "inputValue": { "selector": "#sttTime", "equals": "14:00" } }
+    },
+    {
+      "id": "fill", "intent": "调整为 10:30",
+      "action": { "type": "fill", "locator": { "css": "#sttTime" }, "value": "10:30" }
+    },
+    {
+      "id": "save", "intent": "保存并检查两个项目的时间流",
+      "action": { "type": "click", "locator": { "css": "#sttSave" } },
+      "expect": {
+        "nodeTime": { "wfId": "wfA", "nodeId": "t14", "prefix": "10:30" },
+        "probe": { "streamContains": ["09:00", "09:30", "10:30", "11:00"], "streamOrder": ["10:30", "11:00"] }
+      },
+      "focus": "#todayAsideTimeline:visible, #todayMobileStream:visible",
+      "outcome": "保存后移到 11 点任务之前，另一个项目的 09:30 仍可见"
+    },
+    {
+      "id": "reload", "intent": "刷新并核对任务归属",
+      "action": { "type": "reload" },
+      "expect": {
+        "nodeTime": { "wfId": "wfB", "nodeId": "b0930", "prefix": "09:30" },
+        "probe": { "execTimes": ["09:00", "10:30", "11:00"], "todayWfFilter": "wfA" }
+      },
+      "outcome": "刷新后执行清单只含当前项目，乙项目时间不变"
     }
   ]
 }

@@ -86,7 +86,10 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       shotsDir: SHOTS_DIR,
       shotMode: shotMode(),
       shotNaming: SHOT_NAMING,
-      stories: stories.map((s) => ({ id: s.id, title: s.title, matrixIds: s.matrixIds || [] })),
+      stories: stories.map((s) => ({
+        id: s.id, title: s.title, matrixIds: s.matrixIds || [], viewports: s.viewports,
+        stepCount: s.steps.length, outcomes: s.steps.filter(step => step.outcome).map(step => step.id),
+      })),
       steps: [],
     };
 
@@ -124,6 +127,11 @@ test.describe('Story 探索（DOM 快照驱动）', () => {
       if (fullstackEnabled()) attachCloudApiTrafficLog(page, trafficBucket, fsConfig);
       const probe = attachProbe(page);
 
+      if (story.steps.some(s => s.action?.type === 'advanceClock')) {
+        const noon = new Date();
+        noon.setHours(12, 0, 0, 0);
+        await page.clock.install({ time: noon });
+      }
       await applyStoryBoot(page, story.boot || ['e2e-quiet']);
       await page.goto(`${BASE}/index.html`, { waitUntil: 'domcontentloaded', timeout: 60000 });
 

@@ -250,14 +250,20 @@ if (typeof document !== 'undefined') {
     window.addEventListener('hashchange', applyHashRoute);
     window.goalflowStorageReport = storageReport;
     // 编辑入口负责提交；退出时全量保存会用旧标签页的内存覆盖新存档。
-    setInterval(() => { refreshTodayIfNeeded(); tickReminders(); tickRitualAlarms(); }, 30000);
-    // v6.2 移动端兜底：锁屏/切后台会挂起定时器，页面重新可见时立即补跑提醒与仪式闹钟（弹窗式闹钟）
-    // v8.10: wakeCheck 先跑 refreshTodayIfNeeded —— 隔夜唤醒先换「今天」再补提醒，否则提醒与面板各认各的日期
-    const wakeCheck = () => { try { refreshTodayIfNeeded(); tickReminders(); tickRitualAlarms(); if (state.pomo && state.pomo.active) renderPomoBar(); } catch (e) { } };
+    // 换日拒写时不消费新一天的提醒，等下一次轮询或唤醒重试。
+    const wakeCheck = () => {
+      try {
+        if (refreshTodayIfNeeded() === null) return;
+        tickReminders();
+        tickRitualAlarms();
+        if (state.pomo && state.pomo.active) renderPomoBar();
+      } catch (e) { console.warn('[GoalFlow] 唤醒刷新失败', e); }
+    };
+    setInterval(wakeCheck, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeCheck(); });
     window.addEventListener('pageshow', wakeCheck);
     window.addEventListener('focus', wakeCheck);
-    tickReminders(); tickRitualAlarms();
+    wakeCheck();
     // Esc 关闭弹窗 + v6.4 全局快捷键
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -346,7 +352,7 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     textMatchesHabitAnchor, habitAnchorFiredToday, markHabitAnchorFired, fireHabitAnchorsFromText, todayProgressCounts,
     resolveTimeConflicts, ensureTodayTimeResolved, todayExecutionPoolFor, backfillAISchedule,
     insertAITasks, validAITaskBatch,
-    nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, ensureMitLeadsSchedule,
+    nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, ensureMitLeadsSchedule, ensureTodayMitHasStartTime,
     syncTop, todaySchedulePoolAll, todayMergedScheduleEntries, resolveTodayStreamMit, todayTimelineStreamEntries,
     renderTodayTimelineStreamHtml, todayGreetingText,
     remindAtFromTime, ensureRemindDefaults, workflowColor, WF_COLORS,

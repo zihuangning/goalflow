@@ -1,16 +1,30 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-project-edit-save-close",
-  "title": "项目设置保存后关闭弹窗",
+  "title": "为当前项目改名，刷新后核对名称和原有任务",
   "matrixIds": ["T-14"],
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
       "id": "1",
-      "intent": "打开项目设置",
+      "intent": "在今日确认正在使用的项目及其任务",
       "goto": "#/today",
-      "action": { "type": "script", "name": "openProjectEditWfA" },
+      "expect": {
+        "probe": { "activeWorkflowId": "wfA", "workflowNameContains": "当前项目", "workflowCountExact": 2 },
+        "nodeField": { "wfId": "wfA", "nodeId": "t09", "field": "text", "equals": "早九点任务" }
+      }
+    },
+    {
+      "id": "1a",
+      "intent": "打开项目抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "1b",
+      "intent": "点击当前项目卡片的编辑按钮",
+      "action": { "type": "click", "locator": { "css": "#wfBar [data-peach-edit='wfA']" } },
       "waitFor": { "selector": "#workflowMetaModal.show #wfmSave", "timeout": 15000 }
     },
     {
@@ -19,18 +33,45 @@
       "action": {
         "type": "fill",
         "locator": { "css": "#workflowMetaModal.show #wfmName" },
-        "value": "甲项目 Story 改名"
+        "value": "春季读书会筹备"
       }
     },
     {
       "id": "3",
-      "intent": "保存",
+      "intent": "保存项目新名称",
       "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmSave" } },
       "settleMs": 500,
       "expect": {
         "selectorHidden": ["workflowMetaModal"],
-        "probe": { "workflowNameContains": "甲项目 Story" }
-      }
+        "probe": { "activeWorkflowId": "wfA", "workflowNameContains": "春季读书会筹备", "workflowCountExact": 2 }
+      },
+      "outcome": "项目设置关闭，原项目已改名，没有新增项目"
+    },
+    {
+      "id": "4",
+      "intent": "刷新今日，检查原有任务是否仍属于改名后的项目",
+      "action": { "type": "reload" },
+      "expect": {
+        "probe": { "activeWorkflowId": "wfA", "workflowNameContains": "春季读书会筹备", "workflowCountExact": 2 },
+        "nodeField": { "wfId": "wfA", "nodeId": "t09", "field": "text", "equals": "早九点任务" }
+      },
+      "outcome": "刷新后新项目名和原来的早九点任务都已保留"
+    },
+    {
+      "id": "5",
+      "intent": "重新打开项目抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "6",
+      "intent": "核对项目列表中当前项目的标题",
+      "focus": "#wfBar [data-peach-wf='wfA']",
+      "expect": {
+        "visibleText": { "selector": "#wfBar [data-peach-wf='wfA'].on h4", "contains": "春季读书会筹备" },
+        "probe": { "workflowId": "wfB", "workflowNameContains": "其它项目" }
+      },
+      "outcome": "当前项目卡片显示新名称，另一个项目仍保留原名"
     }
   ]
 }

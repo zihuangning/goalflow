@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-ai-error-visible",
-  "title": "AI 历史面板区",
+  "title": "未配置密钥时保留目标并改为手动规划",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -9,15 +9,49 @@
   ],
   "boot": [
     "e2e-quiet",
-    "llm-stub"
+    "schedule-fixture"
   ],
   "steps": [
     {
-      "id": "1",
-      "intent": "AI 页",
+      "id": "create",
+      "intent": "未配置 AI 时从指南新建项目",
       "goto": "#/ai",
+      "action": { "type": "click", "locator": { "css": "#aiOpenNewProject" } },
+      "expect": { "selectorVisible": ["workflowMetaModal"], "localStorage": { "gf_llm_key": null } }
+    },
+    {
+      "id": "name",
+      "intent": "填写项目名“读书笔记”",
+      "action": { "type": "fill", "locator": { "css": "#wfmName" }, "value": "读书笔记" }
+    },
+    {
+      "id": "goal",
+      "intent": "描述希望通过 AI 拆解的目标",
+      "action": { "type": "fill", "locator": { "css": "#wfmDesc" }, "value": "每周完成两篇读书笔记" }
+    },
+    {
+      "id": "missing-key",
+      "intent": "创建项目并查看无法直接分解的原因",
+      "action": { "type": "click", "locator": { "css": "#wfmSave" } },
+      "waitFor": { "selector": "#smartModal.show #apiKeySkip" },
+      "focus": "#smartModal .modal",
+      "outcome": "界面明确提示需要 API 地址与密钥，并提供跳过选项",
       "expect": {
-        "activeView": "view-ai"
+        "visibleText": { "selector": "#smartModal.show", "contains": "需要 API 地址与 Key 来自动分解目标" },
+        "probe": { "workflowNameContains": "读书笔记" }
+      }
+    },
+    {
+      "id": "manual",
+      "intent": "选择跳过 AI，手动输入计划",
+      "action": { "type": "click", "locator": { "css": "#apiKeySkip" } },
+      "focus": "#view-plan",
+      "outcome": "未写入密钥，已创建的读书笔记项目仍是当前项目，可继续手动规划",
+      "expect": {
+        "activeView": "view-plan",
+        "selectorHidden": ["smartModal"],
+        "localStorage": { "gf_llm_key": null },
+        "probe": { "workflowNameContains": "读书笔记", "workflowCountExact": 3 }
       }
     }
   ]

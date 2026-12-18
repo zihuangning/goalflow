@@ -4,6 +4,7 @@
   "scenarioFiles": [
     "flow-ai-project-race.json",
     "flow-audit-completion-review.json",
+    "flow-day-rollover.json",
     "flow-goal-lifecycle.json",
     "flow-habit-strength.json",
     "flow-inbox.json",
@@ -22,6 +23,7 @@
     "T-07": "flow-v873-chain-highlight"
   },
   "riskAreaHooks": {
+    "晨晚跨日": ["flow-day-rollover", "weekly-rhythm.spec.cjs"],
     "改时后真实行序": ["flow-v881-schedule-persist", "today-schedule-order.spec.cjs"],
     "链高亮窄行": ["flow-v873-chain-highlight"],
     "存储与导入边界": ["flow-storage-boundaries", "flow-v888-import-sync-meta"],

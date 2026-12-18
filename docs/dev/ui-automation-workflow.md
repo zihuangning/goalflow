@@ -47,6 +47,9 @@ node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
 # 全量 catalog（desktop + mobile，耗时长）
 .\scripts\goalflow-story-pack-run.ps1
 
+# 只跑声明了用户结果的旅程，自动排除单纯入口检查
+.\scripts\goalflow-story-pack-run.ps1 -Suite journeys
+
 # 其它套件：ai / pomo / full（环境变量 GF_STORY_SUITE 或 --suite=）
 .\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite ai
 
@@ -55,9 +58,9 @@ node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
 .\scripts\goalflow-story-pack-run.ps1 -MobileOnly -Suite pomo -ShotMode full
 ```
 
-截图模式也可用 `--shot-mode=compact|failures|full` 或 `GF_STORY_SHOT_MODE`。默认 `compact` 仍实拍操作前后，只在同一视口、同一旅程内复用连续字节相同的 PNG。输入框、抽屉或滚动位置变了就保留新图。`failures` 跳过成功步骤的拍摄，适合减少运行开销。所有模式都执行相同的 DOM、探针和存储断言，截图不决定业务是否通过；截图异常单列并使本轮返回非零。
+截图模式也可用 `--shot-mode=key|compact|failures|full` 或 `GF_STORY_SHOT_MODE`。默认 `key` 只拍业务结果、明确标注的关键画面和失败现场；有 `focus` 时截取指定区域，失败时保留整个视口。`compact` 实拍操作前后，同一旅程内复用连续字节相同的 PNG。`failures` 仅留失败图。所有模式执行相同断言，截图异常单列并使本轮返回非零。
 
-例如「晚总结 · 未完成改期」：打开晚总结 → 点改期 → 输入新期限「下周」 → 确认改期。看最后一步 `wfA / t09` 的 `deadline` 实际值是否符合预期；通用探针没有变化不等于改期失败。报告中的「已执行（无结果断言）」表示只完成操作，建议给关键提交补 `expect`。
+例如「晚总结 · 未完成改期」：打开晚总结 → 点改期 → 输入「下周」 → 确认 → 刷新。两次核对 `wfA / t09` 的 `deadlineDate` 为下周日零点，不依赖界面显示的相对日期文案。报告中的「已执行（无结果断言）」表示只完成操作，关键提交须补 `expect` 和 `outcome`。
 
 ### 产物（看图用 `index.html`）
 
@@ -65,7 +68,8 @@ node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich
 
 | 路径 | 含义 |
 |------|------|
-| `index.html` | 优先列失败，按执行顺序看中文步骤、前后画面和验证详情；复用处可点开原图 |
+| `index.html` / `COVERAGE.json` | 跨端按场景去重，先列失败、未跑完和待补路径，再按用户目标看结果和关键画面。数字是本次所选场景数，不是全产品覆盖率 |
+| `steps.html` | 分端逐步查看操作、画面和断言详情 |
 | `REPORT.md` / `EXPECT-ACTUAL.json` | 失败原因、期望 vs 实际 |
 | `shots/*.png` | 如 `移动端_019_晚总结-未完成改期_第04步_确认改期_000123_操作后.png` |
 | `SHOTS-INDEX.json` | 按图片序号索引；`references` 保留该图对应的所有步骤、阶段和时间 |

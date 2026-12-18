@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-pomo-hub",
-  "title": "从汇总 hub 对 MIT 开始番茄",
+  "title": "从今日汇总专注最重要任务，返回执行清单继续计时",
   "domain": "journey",
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
       "id": "1",
-      "intent": "今日只看 wfA，全局 MIT 仍在",
+      "intent": "在今日行动查看当前项目的执行清单",
       "goto": "#/today",
       "expect": {
         "activeView": "view-today",
@@ -17,47 +17,56 @@
     },
     {
       "id": "2",
-      "intent": "移动：开抽屉",
+      "intent": "移动端从时间流进入汇总",
       "skipUnless": "mobile",
-      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
-      "expect": { "bodyClassIncludes": ["drawer-open"] }
-    },
-    {
-      "id": "3",
-      "intent": "进入今日汇总",
-      "action": { "type": "script", "name": "openTodayHub" },
-      "waitFor": { "selector": "#todayHubPanel .thub-mit", "timeout": 15000 },
+      "action": { "type": "click", "locator": { "css": "#peachOpenHub" } },
       "expect": { "bodyClassIncludes": ["today-sub-hub"] }
     },
     {
-      "id": "m-close-drawer",
-      "intent": "收起抽屉，查看今日汇总",
-      "skipUnless": "mobile",
-      "action": { "type": "click", "locator": { "css": "#btnDrawerClose" } },
-      "expect": { "bodyClassExcludes": ["drawer-open"], "bodyClassIncludes": ["today-sub-hub"] }
+      "id": "3",
+      "intent": "桌面端从侧栏进入今日汇总",
+      "skipUnless": "desktop",
+      "action": { "type": "click", "locator": { "css": "#sideTodayHub" } },
+      "expect": { "bodyClassIncludes": ["today-sub-hub"] }
+    },
+    {
+      "id": "mit",
+      "intent": "核对汇总推荐的最重要任务",
+      "outcome": "汇总推荐早九点任务，尚未开始计时",
+      "expect": {
+        "visibleText": { "selector": "#todayHubPanel .thub-mit", "contains": "早九点任务" },
+        "probe": { "pomoActive": false, "pomoBarVisible": false }
+      }
     },
     {
       "id": "4",
       "intent": "点 MIT「专注」启动番茄",
-      "action": {
-        "type": "click",
-        "locator": {
-          "scopeCss": "#todayHubPanel .thub-mit",
-          "role": "button",
-          "name": "专注"
-        }
+      "action": { "type": "click", "locator": { "css": "#todayHubPanel .thub-mit [data-peach-pomo='t09'][data-wf='wfA']" } },
+      "focus": "#pomoBar",
+      "outcome": "汇总页直接显示早九点任务的专注计时",
+      "expect": {
+        "bodyClassIncludes": ["today-sub-hub", "focus-timer-on"],
+        "probe": { "pomoActive": true, "pomoBarVisible": true, "pomoWfId": "wfA", "pomoNodeId": "t09", "pomoTaskContains": "早九点任务" }
       }
     },
     {
       "id": "5",
-      "intent": "番茄条显示且绑定 wfA 任务",
-      "action": { "type": "wait", "ms": 400 },
+      "intent": "点击返回执行清单",
+      "action": { "type": "click", "locator": { "css": "#thubBackExec" } },
+      "outcome": "返回清单后同一任务继续专注，筛选范围未变",
       "expect": {
-        "probe": {
-          "pomoBarVisible": true,
-          "pomoWfId": "wfA",
-          "pomoTaskContains": "早九点"
-        }
+        "bodyClassExcludes": ["today-sub-hub"],
+        "probe": { "todayWfFilter": "wfA", "pomoActive": true, "pomoPaused": false, "pomoBarVisible": true, "pomoWfId": "wfA", "pomoNodeId": "t09", "pomoTaskContains": "早九点任务" }
+      }
+    },
+    {
+      "id": "6",
+      "intent": "从执行清单结束刚才在汇总页启动的专注",
+      "action": { "type": "click", "locator": { "css": "#pomoStop" } },
+      "outcome": "跨页面结束生效，未产生完成或专注评分",
+      "expect": {
+        "bodyClassExcludes": ["focus-timer-on", "today-sub-hub"],
+        "probe": { "pomoActive": false, "pomoBarVisible": false, "todayScoreCount": 0, "todayExecutionCount": 0 }
       }
     }
   ]

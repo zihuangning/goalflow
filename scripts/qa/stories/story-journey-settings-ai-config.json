@@ -51,6 +51,7 @@
     {
       "id": "4",
       "intent": "保存并写入 localStorage",
+      "outcome": "模型名称已保存到本机",
       "settleMs": 500,
       "action": {
         "type": "click",

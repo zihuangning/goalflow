@@ -27,6 +27,7 @@
     {
       "id": "3",
       "intent": "取消确认",
+      "outcome": "取消分解后返回项目编辑窗口",
       "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmCancel" } },
       "settleMs": 400,
       "expect": {

@@ -1,40 +1,80 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-inbox-clarify-today",
-  "title": "收件箱澄清为今日任务",
+  "title": "捕捉待办并澄清为当前项目的今日任务",
   "domain": "journey",
   "matrixIds": ["T-08"],
   "viewports": ["desktop", "mobile"],
-  "boot": ["e2e-quiet", "schedule-fixture"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
     {
       "id": "1",
-      "intent": "种子 inbox 并露出澄清区",
+      "intent": "查看今日，确认收件箱没有待澄清条目",
       "goto": "#/today",
-      "action": { "type": "script", "name": "seedInboxItem" },
-      "settleMs": 400
+      "expect": { "probe": { "activeWorkflowId": "wfA", "inboxPendingCount": 0 } }
     },
     {
       "id": "2",
-      "intent": "滚到收件箱面板",
-      "action": { "type": "script", "name": "revealInboxClarify" },
-      "settleMs": 600,
-      "waitFor": { "selector": "#inboxPanel [data-ibtask=\"story-inbox-1\"]", "timeout": 25000 }
+      "intent": "从手机底栏打开快速捕捉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#mtabCapture" } },
+      "waitFor": { "selector": "#smartModal.show #qcInput" }
     },
     {
       "id": "3",
-      "intent": "→任务",
+      "intent": "记下需要寄出的样书",
       "action": {
-        "type": "click",
-        "locator": { "css": "[data-ibtask=\"story-inbox-1\"]" }
-      },
-      "settleMs": 800,
-      "expect": {
-        "probe": {
-          "inboxPendingCount": 0,
-          "hasNodeTextContains": "Story 收件箱条目"
-        }
+        "type": "fill",
+        "locator": { "css": "#ibQuick:visible, #smartModal.show #qcInput" },
+        "value": "给读书会主持人寄样书"
       }
+    },
+    {
+      "id": "4",
+      "intent": "捕获并核对待澄清条目",
+      "action": { "type": "click", "locator": { "css": "#ibAdd:visible, #smartModal.show #qcAdd" } },
+      "waitFor": { "selector": "#inboxPanel [data-ibtask]" },
+      "focus": "#inboxPanel",
+      "expect": {
+        "probe": { "inboxPendingCount": 1, "inboxPendingContains": "给读书会主持人寄样书" },
+        "visibleText": { "selector": "#inboxPanel .ib-row", "contains": "给读书会主持人寄样书" }
+      },
+      "outcome": "收件箱出现一条待澄清的寄样书事项"
+    },
+    {
+      "id": "5",
+      "intent": "点击「→任务」，把寄样书安排到当前项目",
+      "action": { "type": "click", "locator": { "css": "#inboxPanel .ib-row [data-ibtask]" } },
+      "expect": {
+        "probe": { "activeWorkflowId": "wfA", "inboxPendingCount": 0, "hasNodeTextContains": "给读书会主持人寄样书" }
+      },
+      "outcome": "寄样书已转为任务，收件箱没有待澄清事项"
+    },
+    {
+      "id": "6",
+      "intent": "刷新今日，检查任务和收件箱是否同步保存",
+      "action": { "type": "reload" },
+      "expect": {
+        "probe": { "inboxPendingCount": 0, "hasNodeTextContains": "给读书会主持人寄样书" }
+      },
+      "outcome": "刷新后任务仍在，原条目没有重新回到待澄清队列"
+    },
+    {
+      "id": "7",
+      "intent": "展开手机上的全部今日任务",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } }
+    },
+    {
+      "id": "8",
+      "intent": "在当前项目的今日执行清单找到寄样书任务",
+      "waitFor": { "selector": "#todaySlots .today-row[data-wf='wfA'] input.today-txt-in[value='给读书会主持人寄样书']" },
+      "focus": "#todaySlots .today-row[data-wf='wfA']:has(input[value='给读书会主持人寄样书'])",
+      "expect": {
+        "activeView": "view-today",
+        "probe": { "todayWfFilter": "wfA", "inboxPendingCount": 0, "hasNodeTextContains": "给读书会主持人寄样书" }
+      },
+      "outcome": "寄样书出现在当前项目的今日执行清单，可以直接执行"
     }
   ]
 }

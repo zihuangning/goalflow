@@ -123,7 +123,7 @@ test('长名称不挤出时间流、项目抽屉和汇总，主操作触控区�
       el.offsetWidth < 44 || el.offsetHeight < 44).map(el => el.className));
     expect(small).toEqual([]);
   };
-  await checkTargets('.peach-proj-rank-btn,.peach-proj-edit,[data-peach-po]');
+  await checkTargets('.peach-proj-rank-btn,.peach-proj-edit,.peach-proj');
   await page.tap('#btnDrawerClose');
   await page.tap('#peachOpenHub');
   await fits(page.locator('#todayHubPanel .thub-page'));

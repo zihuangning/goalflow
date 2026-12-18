@@ -19,7 +19,8 @@ L.assertFnContains('快速捕捉弹层走揭示', 'openQuickCaptureModal', 'reve
 L.assertContains('peach 关注卡含收件箱', 'data-peach-inbox', uiJs);
 L.assertFnContains('总览含未完成叶子', 'openProjectOverview', 'poLeafOpen');
 L.assertFnContains('总览含已完成叶子', 'openProjectOverview', 'poLeafDone');
-L.assertContains('peach 进度条可点总览', 'data-peach-po', uiJs);
+L.assertFnNotContains('进度条不再打开总览', 'renderPeachWorkflowBar', 'data-peach-po', uiJs);
+L.assertFnContains('仅叶子清单打开总览', 'renderPeachWorkflowBar', 'data-peach-plan', uiJs);
 L.assertContains('经典进度条可点总览', 'data-po="${w.id}"', uiJs);
 L.assertContains('叶子列表样式', '.po-leaf-list', featCss);
 

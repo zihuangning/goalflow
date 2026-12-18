@@ -8,7 +8,7 @@ Story 是**真实用户旅程**，例如：
 2. **开始一个番茄**（执行行或 hub MIT）  
 3. **改叶子节点开始时间** → 清单序、时间流、刷新后 localStorage 仍对  
 
-全量 **77 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。  
+全量 **78 条**（清单 [`docs/qa/STORY-CATALOG.md`](../../../docs/qa/STORY-CATALOG.md)），均已 JSON 化并在 `_catalog.json` → `runnableStoryFiles`。
 直接维护本目录的 Story JSON 和 `_catalog.json`，运行 `node scripts/qa/validate-stories.cjs`。旧 `sync-backlog-stories.cjs` 会用早期定义覆盖现有步骤和目录，不用于当前全量包。
 
 与 `scripts/qa/scenarios/*.json` 区分：**scenarios** 描述 Node `flow-*.cjs` 逻辑旅程；**stories** 描述浏览器 UI 点击/填入。
@@ -52,7 +52,10 @@ Story 是**真实用户旅程**，例如：
 |------|------|
 | `domain` | `journey`（默认）或 `shell-matrix` |
 | `boot` | `e2e-quiet` / `schedule-fixture` / `story-single-wf` … |
-| `steps[].action.type` | `click` `fill` `setTime` `reload` `wait` `press` `script` |
+| `steps[].action.type` | `click` `fill` `select` `setTime` `reload` `wait` `press` `script` `advanceClock` `backup` |
+| `steps[].outcome` | 用用户语言描述业务结果，必须有 `expect`；仅等待、打开入口、准备数据不计。`-Suite journeys` 自动选取含该字段的场景 |
+| `steps[].keyframe` / `focus` | `true` 单独保留表单草稿或预览等关键帧；`focus` 指定结果区域的可见 CSS 选择器。默认 `key` 拍结果、关键帧和失败现场 |
+| `steps[].expect` | `visibleText: {selector, contains}`、`inputValue: {selector, equals}`、`workflowOrder`、`pendingAction: {text, wfId}`；跨项目任务一律按 `wfId` + `nodeId` 验证 |
 | `steps[].expect.probe` | 指标探针（见 `story-probes.cjs`）；晚总结可断言 `goodThingsToday` / `dayNoteContains` / `tomorrowMit*` |
 
 ## 套件回归（smoke / fill-enrich / ai / pomo）
@@ -85,8 +88,8 @@ Story `boot` 可含 `llm-stub`（注入占位 Key/模型，不请求真实 API�
 
 产物：`artifacts/story-pack/<runId>/`
 
-- `index.html` — 左栏按 **001-story-…** 序号导航，每步 **前/后截图并排** + 探针指标表  
-- `REPORT.md` — 文本摘要（指标前后变化、失败原因）  
+- `index.html` / `REPORT.md` — 按用户目标汇总，区分业务验证、辅助检查、失败和未跑完；`COVERAGE.json` 为对应数据
+- `steps.html` — 按场景序号定位每端的步骤、截图和探针详情
 - `shots/` — **全部 PNG 同一文件夹**（如 `移动端_007_进入汇总_第02步_点击汇总_000019_操作后.png`；compact 模式复用同一旅程相邻的相同画面）
 - `desktop|mobile/001-story-xxx/` — 仅 `story.meta.json` · `step-*-metrics.json`（**不再**放 `step-01-before.png`）
 - 根目录 `SHOTS-INDEX.json` — 截图路径清单（按 ordinal 排序）

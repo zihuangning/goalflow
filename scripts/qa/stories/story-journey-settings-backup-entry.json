@@ -1,31 +1,38 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-settings-backup-entry",
-  "title": "设置高亮备份区",
+  "title": "首次从基础设置找到导出与恢复入口",
   "domain": "journey",
   "viewports": [
     "desktop",
     "mobile"
   ],
   "boot": [
-    "e2e-quiet"
+    "e2e-quiet",
+    "schedule-fixture"
   ],
   "steps": [
     {
-      "id": "1",
-      "intent": "打开设置备份区",
+      "id": "start",
+      "intent": "从今日页准备为两个项目备份",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "openSettingsBackup"
-      }
+      "expect": { "probe": { "workflowCountExact": 2 } }
     },
     {
-      "id": "2",
-      "intent": "备份 section",
-      "waitFor": {
-        "selector": "#settingsModal.show #setBackupSection",
-        "timeout": 15000
+      "id": "drawer",
+      "intent": "打开手机侧栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } },
+      "expect": { "bodyClassIncludes": ["drawer-open"] }
+    },
+    {
+      "id": "settings",
+      "intent": "点击基础设置，查看备份与恢复区",
+      "action": { "type": "click", "locator": { "css": "#sideSettings" } },
+      "waitFor": { "selector": "#settingsModal.show #setBackupSection #setExportJson", "timeout": 6000 },
+      "expect": {
+        "selectorVisible": ["settingsModal"],
+        "visibleText": { "selector": "#setBackupSection #setImportJson", "contains": "恢复备份" }
       }
     }
   ]

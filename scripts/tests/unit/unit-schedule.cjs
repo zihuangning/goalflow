@@ -70,7 +70,7 @@ const m09 = L.dkOf(L.daysAgo(-1)) + 'T09:00';
 
 n = { planDate: y19, time: '' };
 L.truthy('排期 昨天到期 → 转换', app.convertDuePlanDate(n) === true);
-L.eq('排期 昨天到期 → time 19:00', [n.time, n.planDate], ['19:00', '']);
+L.eq('排期 错过的 19:00 不挪到今天', [n.time, n.timeDk, n.planDate], ['', '', '']);
 
 n = { planDate: t08, time: '' };
 app.convertDuePlanDate(n);

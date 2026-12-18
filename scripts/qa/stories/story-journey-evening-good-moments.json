@@ -35,12 +35,14 @@
     {
       "id": "5",
       "intent": "一句话总结",
+      "keyframe": true,
       "action": { "type": "fill", "locator": { "css": "#ritualModal.show #rtNote" }, "value": "Story晚总结落盘校验" },
       "settleMs": 200
     },
     {
       "id": "6",
       "intent": "保存并休息",
+      "outcome": "三件好事与一句话总结已保存，晚总结关闭",
       "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtSave" } },
       "waitFor": { "ms": 600 },
       "expect": {

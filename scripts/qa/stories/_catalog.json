@@ -1,8 +1,9 @@
 {
   "schemaVersion": 2,
   "description": "UI Story 全量目录 docs/qa/STORY-CATALOG.md",
-  "targetStoryCount": 77,
+  "targetStoryCount": 78,
   "runnableStoryFiles": [
+    "story-journey-lock-preview-repack.json",
     "story-journey-attention-full.json",
     "story-journey-attention-inbox-seeded.json",
     "story-journey-adopt-review-action.json",
@@ -82,6 +83,7 @@
     "story-journey-mobile-no-hscroll.json"
   ],
   "storyFiles": [
+    "story-journey-lock-preview-repack.json",
     "story-journey-attention-full.json",
     "story-journey-attention-inbox-seeded.json",
     "story-journey-adopt-review-action.json",
@@ -191,6 +193,7 @@
       "story-journey-edit-leaf-time"
     ],
     "T-06": [
+      "story-journey-lock-preview-repack",
       "story-journey-wf-rank-repack"
     ],
     "T-08": [

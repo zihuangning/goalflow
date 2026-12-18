@@ -1,16 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-capture-quick",
-  "title": "移动快速捕捉 · 填入并捕获",
+  "title": "手机快速捕捉，刷新后找回待澄清事项",
   "domain": "journey",
   "matrixIds": ["T-08"],
   "viewports": ["mobile"],
-  "boot": ["e2e-quiet"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
       "id": "1",
-      "intent": "今日",
-      "goto": "#/today"
+      "intent": "在今日确认收件箱尚无待澄清事项",
+      "goto": "#/today",
+      "expect": { "probe": { "inboxPendingCount": 0 } }
     },
     {
       "id": "2",
@@ -28,7 +29,7 @@
       "action": {
         "type": "fill",
         "locator": { "css": "#smartModal.show #qcInput" },
-        "value": "Story捕捉 移动弹层落盘"
+        "value": "询问图书馆周末场地是否可用"
       },
       "settleMs": 200
     },
@@ -40,10 +41,23 @@
       "expect": {
         "selectorHidden": ["smartModal"],
         "probe": {
-          "inboxPendingMin": 1,
-          "inboxPendingContains": "Story捕捉"
+          "inboxPendingCount": 1,
+          "inboxPendingContains": "询问图书馆周末场地是否可用"
         }
-      }
+      },
+      "outcome": "捕捉弹层关闭，收件箱新增一条询问场地的事项"
+    },
+    {
+      "id": "5",
+      "intent": "刷新后在收件箱找到这条事项",
+      "action": { "type": "reload" },
+      "waitFor": { "selector": "#inboxPanel .ib-row [data-ibtask]" },
+      "focus": "#inboxPanel",
+      "expect": {
+        "visibleText": { "selector": "#inboxPanel .ib-row", "contains": "询问图书馆周末场地是否可用" },
+        "probe": { "inboxPendingCount": 1, "inboxPendingContains": "询问图书馆周末场地是否可用" }
+      },
+      "outcome": "刷新后原文仍在待澄清队列中，且没有重复捕获"
     }
   ]
 }

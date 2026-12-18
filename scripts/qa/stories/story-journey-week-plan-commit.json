@@ -35,6 +35,13 @@
       "waitFor": { "selector": "#weekPlanPanel #ccCommit", "timeout": 15000 }
     },
     {
+      "id": "intent",
+      "intent": "写下本周意图",
+      "action": { "type": "fill", "locator": { "css": "#ccIntent" }, "value": "本周先完成首件重点" },
+      "keyframe": true,
+      "focus": "#weekPlanPanel"
+    },
+    {
       "id": "6",
       "intent": "确认我承诺",
       "action": { "type": "click", "locator": { "css": "#ccCommit" } },
@@ -42,8 +49,28 @@
     },
     {
       "id": "7",
-      "intent": "本周重点已写入 meta",
+      "intent": "检查本周已承诺的重点",
       "action": { "type": "script", "name": "assertWeekPlanCommitted" }
+    },
+    {
+      "id": "refresh", "intent": "刷新后重新打开今日",
+      "action": { "type": "reload" }
+    },
+    {
+      "id": "drawer", "intent": "移动：打开抽屉", "only": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "reopen", "intent": "重新查看本周重点",
+      "action": { "type": "click", "locator": { "css": "#sideWeekPlan" } },
+      "waitFor": { "selector": "#weekPlanPanel input[data-rock]:checked" }
+    },
+    {
+      "id": "verify", "intent": "核对已承诺的意图",
+      "action": { "type": "click", "locator": { "css": "#weekPlanPanel #wpSave" } },
+      "expect": { "inputValue": { "selector": "#ccIntent", "equals": "本周先完成首件重点" } },
+      "outcome": "刷新后重点仍勾选，承诺卡保留本周意图",
+      "focus": "#weekPlanPanel"
     }
   ]
 }

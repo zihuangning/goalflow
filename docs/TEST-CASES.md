@@ -5,6 +5,20 @@
 
 **总量**：随套件增减；含 `unit-v831-features` 与 `verify-v831`。运行见 [TESTING.md](TESTING.md)。
 
+### v9.19 跨日执行与晨晚记录
+
+- `flow-day-rollover.cjs`：模拟本地时钟跨年、页面挂起与重开、零点轮询前完成、主树或 meta 拒写与重试。核对跨项目同 ID、习惯复位与连续打卡、过期时刻、固定期限、预选失效和确认来源、跨日弹窗拒写、晚总结保留明日已有排程。
+
+### v9.18 全项目周计划、周期回顾与晨晚提醒
+
+- `weekly-rhythm.spec.cjs`：桌面和手机验证从汇总经晨计划跳转、周一提醒顺序、晚总结保存关闭、承诺改选和拒写重试、跨项目同编号重点、失效确认、周预算、回顾改派和草稿隔离。360px 长清单实际点击最后一行、总结末项和保存按钮。
+- `unit-v836-week-review.cjs`：跨项目普通任务不被分数或前 12 名截掉；排除未来、归档、等待和阻塞；甲项目逾期不应消掉乙项目同编号停滞。`flow-audit-completion-review.cjs` 验证行内补行动不被整份回顾覆盖。
+
+### v9.17 全项目顶栏、分区和弹窗可达性
+
+- `section-layout.spec.cjs`：双项目含同 ID 叶子、另有归档项目，切换后今日、规划、洞察统计不变；手机展开顶栏核对全叶。明暗主题检查底色和侧边线，1024px 检查右栏收起后的时间流；长树展开末行后无内部滚动，能操作同步按钮。
+- `dialog-reachability.spec.cjs`：桌面、手机及横屏在任务操作、晚总结、晨计划、基础设置和项目设置中将正文滚到底，检查最后一项实际命中、横向溢出、总结框高度及脚栏按钮可操作性。
+
 ### v9.13 移动交互与布局
 
 - `mobile-execution.spec.cjs`：展开清单和新增习惯、只看项目与全局时间流、跨断点切换、捕捉后澄清到另一项目并刷新、汇总隔离、清空/收工/恢复待办互斥。360、390、900 宽及 360×420、844×390 短屏检查日期、晚总结及脚栏；长名称检查内部滚动宽度和操作热区。
@@ -120,7 +134,7 @@
 | 移动 UX（v8.32） | 进度落今日底、更多区提醒/开始字段、弹窗脚栏钉底可滚 | | | | ✅ v8.32 |
 | 洞察/导航（v8.33→8.64） | canvas 禁嵌套滚+fit；图例「?」；v8.55 **mtab 五键含规划**；v8.64 `navOn=name` 与视图一一对应 | | | ✅ smoke-v853 | ✅ v8.33+855 |
 | 入口收敛（v8.35） | 侧栏无四视图；顶栏无回顾/设置；规划无备份/去AI；AI无aiOpenPlan；闹钟菜单仅通知；无progressChipFoot | | | | ✅ v8.35 |
-| 周计划/回顾口径（v8.36） | 跨流 `computePeriodStats`、`timeAuditBetween` 同窗 Q2、履约 `rocksDoneSnapshot`、purge 双键、候选排除 habit/recur | ✅ unit-v836-week-review 20 | | | ✅ v8.36（v8.12 履约断言同步） |
+| 周计划/回顾口径（v8.36） | 跨流 `computePeriodStats`、`timeAuditBetween` 同窗 Q2、履约 `rocksDoneSnapshot`、purge 双键、候选排除 habit/recur | ✅ unit-v836-week-review 23 | | | ✅ v8.36（v8.12 履约断言同步） |
 | 时间预算/容量（v8.23） | `globalCapacityHours` 无/有 wins、旧小时回落、`weekPlanFeasibility.global` 守卫、`setNodeDeadline` 五字段 | ✅ unit-capacity 20 | | | ✅ v8.23 |
 | 确认门闩（v8.23） | 树删/换父/新建跳规划/Skill 重置 → `confirmModal`；设置弹窗 `buildModalHtml`+`openModalMask` | | | | ✅ v8.23 |
 | 期限解析 `parseDeadline` | 今天/明天/后天、YYYY-MM-DD、X月X日跨年回落、下周三=下自然周、N天后、两周内、第N周锚点、逾期、无期限 | ✅ 15 例 | | | |

@@ -1,17 +1,23 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-export-import-backup",
-  "title": "设置内备份区",
+  "title": "导出两个项目，改动排期后用原文件恢复",
   "domain": "journey",
   "viewports": [
     "desktop",
     "mobile"
   ],
   "boot": [
-    "e2e-quiet"
+    "e2e-quiet",
+    "schedule-fixture"
   ],
   "steps": [
-    { "id": "start", "intent": "进入今日", "goto": "#/today" },
+    {
+      "id": "start",
+      "intent": "确认当前项目的任务原定在十一点",
+      "goto": "#/today",
+      "expect": { "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" } }
+    },
     {
       "id": "m-drawer",
       "intent": "移动：打开抽屉",
@@ -25,8 +31,8 @@
       }
     },
     {
-      "id": "1",
-      "intent": "开设置",
+      "id": "settings",
+      "intent": "从基础设置进入备份区",
       "action": {
         "type": "click",
         "locator": { "css": "#sideSettings" }
@@ -37,11 +43,74 @@
       }
     },
     {
-      "id": "2",
-      "intent": "导出按钮存在",
-      "action": {
-        "type": "wait",
-        "ms": 200
+      "id": "download",
+      "intent": "点击导出备份，保存下载的 JSON 文件",
+      "action": { "type": "backup", "mode": "export" },
+      "focus": "#setBackupSection",
+      "outcome": "下载的备份包含项目、活动目标树与记录",
+      "expect": { "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA" } }
+    },
+    {
+      "id": "close",
+      "intent": "关闭设置，返回今日清单",
+      "action": { "type": "click", "locator": { "css": "#setClose" } }
+    },
+    {
+      "id": "reschedule",
+      "intent": "把十一点任务改到十二点十五分",
+      "action": { "type": "setTime", "wfId": "wfA", "nodeId": "t11", "value": "12:15" },
+      "outcome": "当前排期已经与导出时不同",
+      "expect": { "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "12:15" } }
+    },
+    {
+      "id": "reopen-drawer",
+      "intent": "重新打开手机侧栏",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "reopen",
+      "intent": "再次打开基础设置",
+      "action": { "type": "click", "locator": { "css": "#sideSettings" } }
+    },
+    {
+      "id": "expand",
+      "intent": "展开手机上的备份与恢复分组",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#settingsModal details:has(#setBackupSection) > summary" } }
+    },
+    {
+      "id": "upload",
+      "intent": "点击恢复备份，选择刚才下载的原文件",
+      "action": { "type": "backup", "mode": "import" },
+      "waitFor": { "selector": "#smartModal.show #cfmOk" },
+      "focus": "#smartModal .modal",
+      "outcome": "应用提示会覆盖全部目标流，确认前仍保留十二点十五分的排期",
+      "expect": {
+        "visibleText": { "selector": "#smartModal.show .cfm-text", "contains": "恢复将覆盖当前全部目标流" },
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "12:15" }
+      }
+    },
+    {
+      "id": "restore",
+      "intent": "确认用备份覆盖当前数据",
+      "action": { "type": "click", "locator": { "css": "#cfmOk" } },
+      "outcome": "确认后任务从十二点十五分恢复到十一点",
+      "expect": {
+        "selectorHidden": ["smartModal"],
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" }
+      }
+    },
+    {
+      "id": "reload",
+      "intent": "刷新页面，核对两个项目的排期",
+      "action": { "type": "reload" },
+      "outcome": "恢复结果已保存，当前项目任务仍在十一点，另一项目任务仍在九点半",
+      "expect": {
+        "activeView": "view-today",
+        "probe": { "workflowCountExact": 2, "activeWorkflowId": "wfA" },
+        "nodeTime": { "wfId": "wfA", "nodeId": "t11", "prefix": "11:00" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "time", "equals": "09:30" }
       }
     }
   ]

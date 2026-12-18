@@ -11,6 +11,19 @@ const storiesDir = path.join(ROOT, 'scripts/qa/stories');
 const { validateStorySuites } = require('./lib/story-suites.cjs');
 const { storyScriptMap } = require('../e2e/lib/story-scripts.cjs');
 
+const expectKeys = new Set([
+  'hash', 'activeView', 'bodyClassIncludes', 'bodyClassExcludes', 'htmlTheme', 'selectorVisible', 'selectorHidden',
+  'navShell', 'mtabNavOn', 'localStorage', 'probe', 'nodeTime', 'nodeField', 'visibleText', 'inputValue', 'workflowOrder', 'pendingAction',
+]);
+const probeKeys = new Set([
+  'execTimes', 'execTimesExcludes', 'execTimesMonotonic', 'streamContains', 'streamOrder', 'workflowCountMin', 'workflowCountExact',
+  'nodeCountMin', 'pomoBarVisible', 'pomoWfId', 'pomoNodeId', 'pomoActive', 'pomoPaused', 'pomoMinutes', 'pomoTaskContains',
+  'todayExecutionCount', 'todayScoreCount', 'taskLedger', 'mit', 'todayWfFilter', 'activeWorkflowId', 'goodThingsToday', 'dayNoteContains',
+  'tomorrowMitNodeId', 'tomorrowMitWfId', 'tomorrowMitForTomorrow', 'tomorrowMitCleared', 'eveningMitPickChecked', 'ritualModalOpen', 'morningMitPreLabel',
+  'profileDisplayName', 'inboxPendingCount', 'inboxPendingMin', 'inboxPendingContains', 'inboxSnoozedMin', 'energyBucketScore',
+  'workflowNameContains', 'workflowId', 'hasNodeTextContains',
+]);
+
 function validateStories() {
   const errors = [];
   const scripts = storyScriptMap();
@@ -62,23 +75,61 @@ function validateStories() {
     for (const k of ['id', 'title', 'steps']) {
       if (data[k] == null) errors.push(`${file}: 缺少 ${k}`);
     }
-    if (!Array.isArray(data.steps) || !data.steps.length) errors.push(`${file}: steps 为空`);
-    data.steps?.forEach((step, i) => {
+    if (!Array.isArray(data.steps) || !data.steps.length) {
+      errors.push(`${file}: steps 为空`);
+      continue;
+    }
+    const ids = new Set();
+    data.steps.forEach((step, i) => {
+      if (ids.has(String(step.id))) errors.push(`${file} steps[${i}]: 步骤 id 重复 ${step.id}`);
+      ids.add(String(step.id));
       if (!step.id || !step.intent) errors.push(`${file} steps[${i}]: 需 id + intent`);
       const hasNav = step.goto || step.route || step.action || step.waitFor;
       if (!hasNav && !step.expect) {
         errors.push(`${file} steps[${i}]: 需 goto/route/action/waitFor 或 expect`);
       }
-      if (step.action && !['click', 'fill', 'wait', 'press', 'setTime', 'reload', 'script'].includes(step.action.type)) {
+      if (step.action && !['click', 'fill', 'select', 'wait', 'press', 'setTime', 'reload', 'script', 'advanceClock', 'backup'].includes(step.action.type)) {
         errors.push(`${file} steps[${i}]: 未知 action.type`);
+      }
+      if (step.action?.type === 'backup' && !['export', 'import', 'invalid'].includes(step.action.mode)) {
+        errors.push(`${file} steps[${i}]: 未知备份操作`);
+      }
+      if (step.action?.type === 'advanceClock' && (!Number.isSafeInteger(step.action.ms) || step.action.ms <= 0)) {
+        errors.push(`${file} steps[${i}]: advanceClock 需正整数 ms`);
+      }
+      if (step.outcome !== undefined && (typeof step.outcome !== 'string' || !step.outcome.trim() || !Object.keys(step.expect || {}).length)) {
+        errors.push(`${file} steps[${i}]: 业务结果必须配有说明和实际断言`);
+      }
+      const e = step.expect || {};
+      for (const [obj, keys, label] of [[e, expectKeys, 'expect'], [e.probe || {}, probeKeys, 'probe']]) {
+        for (const [k, value] of Object.entries(obj)) {
+          if (!keys.has(k) || value == null || (typeof value === 'object' && !Object.keys(value).length && !Array.isArray(value))) {
+            errors.push(`${file} steps[${i}]: 未支持或为空的断言 ${label}.${k}`);
+          }
+        }
+      }
+      if (e.pendingAction && (!e.pendingAction.text || !e.pendingAction.wfId)) errors.push(`${file} steps[${i}]: pendingAction 需 text/wfId`);
+      if (e.nodeField) {
+        const { wfId, nodeId, field, equals, contains, relativeDate } = e.nodeField;
+        if (!wfId || !nodeId || !field || (equals == null && !contains && !relativeDate) ||
+          (relativeDate && (relativeDate !== 'nextSunday' || field !== 'deadlineDate' || equals != null || contains))) {
+          errors.push(`${file} steps[${i}]: 无效的节点字段期望`);
+        }
+      }
+      if (e.probe?.mit && (!e.probe.mit.wfId || !e.probe.mit.nodeId)) errors.push(`${file} steps[${i}]: mit 需 wfId/nodeId`);
+      if (e.visibleText && (!e.visibleText.selector || !e.visibleText.contains)) {
+        errors.push(`${file} steps[${i}]: visibleText 需 selector 和非空 contains`);
+      }
+      if (e.inputValue && (!e.inputValue.selector || typeof e.inputValue.equals !== 'string')) {
+        errors.push(`${file} steps[${i}]: inputValue 需 selector 和字符串 equals`);
       }
       if (step.action && step.action.type === 'setTime') {
         if (!step.action.nodeId || !step.action.wfId || !step.action.value) {
           errors.push(`${file} steps[${i}]: setTime 需 nodeId/wfId/value`);
         }
       }
-      if (step.action && ['click', 'fill'].includes(step.action.type) && !step.action.locator) {
-        errors.push(`${file} steps[${i}]: click/fill 需 locator`);
+      if (step.action && ['click', 'fill', 'select'].includes(step.action.type) && !step.action.locator) {
+        errors.push(`${file} steps[${i}]: click/fill/select 需 locator`);
       }
       if (step.action?.type === 'script') {
         const { name } = step.action;

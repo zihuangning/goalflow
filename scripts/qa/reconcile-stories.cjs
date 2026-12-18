@@ -53,6 +53,11 @@ function stepExpectSummary(step) {
 
 function actualSummary(rec) {
   return {
+    visibleText: rec.visibleTextActual,
+    pendingOwners: rec.pendingOwners,
+    nodeField: rec.nodeFieldActual,
+    screenshotErrors: rec.screenshotErrors || [],
+    pageErrors: rec.pageErrors || [],
     probeAfter: rec.probeAfter || null,
     probeDelta: rec.probeDelta || {},
     expectFailures: rec.expectFailures || [],
@@ -76,8 +81,9 @@ function buildFromManifest(packDir, project, manifest) {
       stepId: rec.stepId,
       intent: rec.intent,
       skipped: !!rec.skipped,
-      ok: !!rec.ok,
-      expected: stepExpectSummary(defStep),
+      ok: !!rec.ok && !rec.screenshotErrors?.length && !rec.pageErrors?.length,
+      outcome: rec.outcome,
+      expected: rec.expected === undefined ? stepExpectSummary(defStep) : rec.expected,
       actual: actualSummary(rec),
       screenshotBefore: rec.screenshotBefore || null,
       screenshotAfter: rec.screenshotAfter || null,

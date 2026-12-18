@@ -57,4 +57,4 @@ node scripts/tests/run.cjs --with-checks
 ## OpenMemory
 
 - `project_id`: `zihuangning/goalflow`
-- 改码三阶段：搜记忆/索引 → 实现中检查点再搜 → 结束更新 `openmemory.md`（MCP 不可用时跳过 MCP，只维护本地文件）
+- 改码三阶段：搜记忆/索引 → 实现中检查点再搜 → 结束更新 `openmemory.md`（MCP 不可用时跳过 MCP，只维护本地文件）。先搜记忆是流程约束，补文档没写死的决策和复盘；代码结构真源用 Codegraph（无索引则 Read/Grep）。见 `05-memory-and-codegraph.mdc`。

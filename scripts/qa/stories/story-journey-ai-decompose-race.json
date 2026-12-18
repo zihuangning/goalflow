@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-ai-decompose-race",
-  "title": "AI 视图无阻塞",
+  "title": "新建项目并查看 AI 分解生成的任务树（本地模拟）",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -9,15 +9,50 @@
   ],
   "boot": [
     "e2e-quiet",
+    "schedule-fixture",
     "llm-stub"
   ],
   "steps": [
     {
-      "id": "1",
-      "intent": "进入 AI",
+      "id": "create",
+      "intent": "从 AI 使用指南发起新项目分解",
       "goto": "#/ai",
+      "action": { "type": "click", "locator": { "css": "#aiOpenNewProject" } },
+      "expect": { "selectorVisible": ["workflowMetaModal"] }
+    },
+    {
+      "id": "name",
+      "intent": "为新项目命名",
+      "action": { "type": "fill", "locator": { "css": "#wfmName" }, "value": "季度作品集" }
+    },
+    {
+      "id": "goal",
+      "intent": "输入可拆解的作品集目标",
+      "action": { "type": "fill", "locator": { "css": "#wfmDesc" }, "value": "整理三个项目案例并完成季度作品集" }
+    },
+    {
+      "id": "decompose",
+      "intent": "创建项目，等待本地模拟的分解结果",
+      "action": { "type": "click", "locator": { "css": "#wfmSave" } },
+      "waitFor": { "selector": "#smartModal.show #airGoPlan", "timeout": 10000 },
+      "focus": "#smartModal .modal",
+      "outcome": "分解完成并生成一个叶子任务，原有两个项目仍在",
       "expect": {
-        "htmlTheme": "peach"
+        "visibleText": { "selector": "#smartModal.show", "contains": "1 个叶子任务" },
+        "probe": { "workflowCountExact": 3, "workflowNameContains": "季度作品集", "nodeCountMin": 2, "hasNodeTextContains": "Story 本地分解任务" }
+      }
+    },
+    {
+      "id": "tree",
+      "intent": "点击查看任务树，核对新项目里的任务",
+      "action": { "type": "click", "locator": { "css": "#airGoPlan" } },
+      "waitFor": { "selector": "#treeEditor .trow-txt[title='Story 本地分解任务']", "timeout": 6000 },
+      "focus": "#panelTree",
+      "outcome": "规划页展示刚生成的任务，当前项目仍为季度作品集",
+      "expect": {
+        "activeView": "view-plan",
+        "inputValue": { "selector": "#treeEditor .trow-txt[title='Story 本地分解任务']", "equals": "Story 本地分解任务" },
+        "probe": { "workflowNameContains": "季度作品集", "hasNodeTextContains": "Story 本地分解任务" }
       }
     }
   ]

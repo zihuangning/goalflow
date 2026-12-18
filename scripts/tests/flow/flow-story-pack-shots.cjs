@@ -7,6 +7,41 @@ const { execFileSync } = require('node:child_process');
 const vm = require('node:vm');
 const { runStory, applyStoryBoot, loadStoriesFromCatalog } = require('../../e2e/lib/story-runner.cjs');
 const { runStoryScript, storyScriptMap } = require('../../e2e/lib/story-scripts.cjs');
+const { summarize } = require('../../qa/lib/story-coverage.cjs');
+const { checkProbeExpect } = require('../../e2e/lib/story-probes.cjs');
+
+function checkCoverage() {
+  const story = { id: 'story-test', stepCount: 1, outcomes: ['check'] };
+  const record = { storyId: story.id, stepId: 'check', outcome: '改期已保存', expected: { activeView: 'today' }, ok: true };
+  const manifest = { stories: [story], steps: [record] };
+  const desktop = { project: 'desktop', manifest };
+  const mobile = { project: 'mobile', manifest };
+  const both = summarize([desktop, mobile]);
+  assert.equal(both.total, 1);
+  assert.equal(both.verified, 1);
+  assert.equal(both.assertions, 2);
+  assert.equal(summarize([desktop], ['desktop', 'mobile']).incomplete, 1);
+  assert.equal(summarize([{ project: 'desktop', manifest: { steps: [record] } }]).verified, 0);
+  const changed = overrides => summarize([desktop, { project: 'mobile', manifest: {
+    ...manifest, steps: [{ ...record, ...overrides }],
+  } }]);
+  assert.equal(changed({ screenshotErrors: ['缺少截图'] }).failed, 1);
+  assert.equal(changed({ expected: undefined }).incomplete, 1);
+  assert.equal(changed({ ok: false }).verified, 0);
+  assert.equal(changed({ skipped: true }).verified, 0);
+  const shell = { ...manifest, stories: [{ ...story, outcomes: [] }], steps: [{ ...record, outcome: undefined }] };
+  assert.equal(summarize([{ project: 'desktop', manifest: shell }]).auxiliary, 1);
+  const task = { nodeId: 'same', wfId: 'A' };
+  const probe = {
+    taskStates: [{ ...task, done: false }, { ...task, wfId: 'B', done: true }],
+    executionsToday: [{ ...task, wfId: 'B' }],
+    scoresToday: [{ ...task, wfId: 'B', kind: 'done', score: 45 }],
+  };
+  const ledger = { taskLedger: { ...task, done: false, donePoints: 0, executionCount: 0 } };
+  assert.deepEqual(checkProbeExpect(probe, ledger), []);
+  assert.ok(checkProbeExpect({ ...probe, scoresToday: null }, ledger).length);
+  assert.ok(checkProbeExpect({ ...probe, executionsToday: [task] }, ledger).length);
+}
 
 async function checkScripts() {
   let opened = 0;
@@ -55,11 +90,11 @@ async function check(mode) {
       steps: [
         { id: 'z', intent: '打开晚总结' },
         { id: 'skip', only: 'desktop' },
-        { id: 'a', intent: '确认改期', expect: { nodeField: { wfId: 'w', nodeId: 'n', field: 'deadline', contains: '周' } } },
+        { id: 'a', intent: '确认改期', outcome: '新期限已经保存', expect: { nodeField: { wfId: 'w', nodeId: 'n', field: 'deadline', contains: '周' } } },
         { id: 'b', intent: '检查页面', expect: { activeView: 'missing' } },
       ],
     };
-    const frames = mode === 'failures' ? ['C'] : ['A', 'B', 'B', 'B', 'C', 'C'];
+    const frames = mode === 'failures' ? ['C'] : mode === 'key' ? ['B', 'C'] : ['A', 'B', 'B', 'B', 'C', 'C'];
     let calls = 0;
     const page = {
       evaluate: async (_, arg) => arg?.field ? { ok: true, value: '下周' } : {},
@@ -72,21 +107,31 @@ async function check(mode) {
     assert.equal(steps[2].ok, true);
     assert.equal(steps[3].ok, false);
     assert.equal(calls, frames.length, '断言失败只抓一次现场');
-    const count = { compact: 3, full: 6, failures: 1 }[mode];
+    const count = { key: 2, compact: 3, full: 6, failures: 1 }[mode];
     assert.equal(fs.readdirSync(shotDir).length, count);
     if (mode === 'compact') {
       assert.equal(steps[0].screenshotAfter, steps[2].screenshotBefore);
       assert.equal(steps[2].screenshotAfter, steps[2].screenshotBefore);
       assert.notEqual(steps[3].screenshotBefore, steps[2].screenshotAfter);
     }
-    if (mode === 'failures') assert.match(steps[3].screenshotAfter, /失败现场/);
+    if (mode === 'key' || mode === 'failures') assert.match(steps[3].screenshotAfter, /失败现场/);
+    if (mode === 'key') {
+      assert.equal(steps[0].screenshotAfter, undefined);
+      assert.match(steps[2].screenshotAfter, /新期限已经保存/);
+    }
     for (const step of steps) Object.assign(step, { storyFolder: '001-story-test', storyTitle: story.title });
     fs.writeFileSync(path.join(metaDir, 'manifest.json'), JSON.stringify({ steps, shotMode: mode }));
-    execFileSync(process.execPath, [path.resolve(__dirname, '../../qa/generate-story-pack-report.cjs'), '--dir', dir]);
+    assert.throws(() => execFileSync(process.execPath, [
+      path.resolve(__dirname, '../../qa/generate-story-pack-report.cjs'), '--dir', dir,
+    ]), err => err.status === 2, '报告应保留失败详情并以非零码退出');
     const index = JSON.parse(fs.readFileSync(path.join(dir, 'SHOTS-INDEX.json')));
     assert.equal(index.count, count);
     assert.equal(index.entries.flatMap(e => e.references).length, frames.length);
-    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    const report = fs.readFileSync(path.join(dir, 'REPORT.md'), 'utf8');
+    assert.match(report, /新期限已经保存/);
+    assert.match(report, /检查页面/);
+    assert.doesNotMatch(report, /打开晚总结|操作前\.png/);
+    const html = fs.readFileSync(path.join(dir, 'steps.html'), 'utf8');
     assert.ok(html.indexOf('打开晚总结') < html.indexOf('确认改期'));
     assert.match(html, /下周/);
     assert.equal((html.match(/<img /g) || []).length, count);
@@ -97,8 +142,9 @@ async function check(mode) {
 }
 
 (async () => {
+  checkCoverage();
   await checkScripts();
   await checkBoot();
-  for (const mode of ['compact', 'full', 'failures']) await check(mode);
+  for (const mode of ['key', 'compact', 'full', 'failures']) await check(mode);
   console.log('OK flow-story-pack-shots');
 })().catch(e => { console.error(e); process.exitCode = 1; });

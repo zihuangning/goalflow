@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-pomo-cross-wf",
-  "title": "过滤 wfB 时番茄仍绑 wfA",
+  "title": "专注中切换项目，到期只给原任务记账",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -14,11 +14,22 @@
   "steps": [
     {
       "id": "1",
-      "intent": "开番茄",
+      "intent": "从时间流打开当前项目的早九点任务",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "startPomoWfAT09"
+      "action": { "type": "click", "locator": { "css": "[data-stream-wf='wfA'][data-stream-id='t09']:visible" } },
+      "expect": {
+        "visibleText": { "selector": "#smartModal .modal-body", "contains": "早九点任务" },
+        "probe": { "activeWorkflowId": "wfA", "todayWfFilter": "wfA", "todayScoreCount": 0 }
+      }
+    },
+    {
+      "id": "start",
+      "intent": "开始专注早九点任务",
+      "action": { "type": "click", "locator": { "css": "#psPomo" } },
+      "focus": "#pomoBar",
+      "outcome": "启动25分钟计时，绑定原项目的早九点任务",
+      "expect": {
+        "probe": { "pomoActive": true, "pomoBarVisible": true, "pomoWfId": "wfA", "pomoNodeId": "t09", "pomoMinutes": 25 }
       }
     },
     {
@@ -34,17 +45,50 @@
     },
     {
       "id": "2",
-      "intent": "过滤 wfB",
+      "intent": "点击侧栏的其它项目，切换当前项目与执行清单",
       "action": {
         "type": "click",
         "locator": {
           "css": "[data-peach-wf=\"wfB\"]"
         }
       },
+      "outcome": "执行清单只显示乙项目任务，番茄仍为原项目计时",
+      "expect": {
+        "bodyClassExcludes": ["drawer-open"],
+        "probe": {
+          "activeWorkflowId": "wfB", "todayWfFilter": "wfB", "execTimes": ["09:30"],
+          "pomoActive": true, "pomoPaused": false, "pomoBarVisible": true, "pomoWfId": "wfA", "pomoNodeId": "t09", "pomoTaskContains": "早九点任务"
+        }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "留在乙项目，推进浏览器时钟直到番茄自然到期",
+      "action": { "type": "advanceClock", "ms": 1501000 },
+      "outcome": "仅原项目增加25分钟和20分，乙项目的任务与完成记录不变",
       "expect": {
         "probe": {
-          "pomoWfId": "wfA",
-          "todayWfFilter": "wfB"
+          "activeWorkflowId": "wfB", "pomoActive": false, "pomoBarVisible": false, "todayExecutionCount": 0, "todayScoreCount": 1,
+          "taskLedger": [
+            { "wfId": "wfA", "nodeId": "t09", "done": false, "actualMinutes": 25, "pomoCount": 1, "pomoMinutes": 25, "pomoPoints": 20 },
+            { "wfId": "wfB", "nodeId": "b0930", "done": false, "actualMinutes": 0, "pomoCount": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4",
+      "intent": "刷新后复核两个项目的实计时长和评分归属",
+      "action": { "type": "reload" },
+      "outcome": "刷新后仍只看乙项目，原项目专注只入账一次",
+      "expect": {
+        "probe": {
+          "activeWorkflowId": "wfB", "todayWfFilter": "wfB", "pomoActive": false, "pomoBarVisible": false,
+          "todayExecutionCount": 0, "todayScoreCount": 1,
+          "taskLedger": [
+            { "wfId": "wfA", "nodeId": "t09", "actualMinutes": 25, "pomoCount": 1, "pomoPoints": 20 },
+            { "wfId": "wfB", "nodeId": "b0930", "actualMinutes": 0, "pomoCount": 0 }
+          ]
         }
       }
     }

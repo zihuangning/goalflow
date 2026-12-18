@@ -12,9 +12,9 @@ function storyFolderName(seq, storyId) {
   return `${pad3(seq)}-${storyId}`;
 }
 
-function shotMode(value = process.env.GF_STORY_SHOT_MODE || 'compact') {
+function shotMode(value = process.env.GF_STORY_SHOT_MODE || 'key') {
   const mode = value.toLowerCase();
-  if (!['compact', 'full', 'failures'].includes(mode)) throw new Error(`未知截图模式：${value}`);
+  if (!['key', 'compact', 'full', 'failures'].includes(mode)) throw new Error(`未知截图模式：${value}`);
   return mode;
 }
 

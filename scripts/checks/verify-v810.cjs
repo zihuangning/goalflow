@@ -40,16 +40,18 @@ L.assertFnContains('setNodeDone 取消按项目回滚', 'setNodeDone', 'removeEx
 
 // ③ 跨午夜自愈
 L.assertFnContains('convertDuePlanDate 抽出共用', 'convertDuePlanDate', 'if (dk > dateKey()) return false;');
-L.assertFnContains('normalizeNode 复用 convertDuePlanDate', 'normalizeNode', 'convertDuePlanDate(n);');
+L.assertFnNotContains('只读加载不提前消费排期', 'normalizeNode', 'convertDuePlanDate(n)');
 // v8.23: 换天逻辑抽到 rolloverTodayState（含 convertDuePlanDate + scrubStaleTodayTimes），refresh 只判日+委托
 L.assertFnContains('refreshTodayIfNeeded 同日且已滚过则跳过', 'refreshTodayIfNeeded', 'sameClock && state.meta.lastTodayDk === dateKey()');
 L.assertFnContains('refreshTodayIfNeeded 刷新 TODAY', 'refreshTodayIfNeeded', 'TODAY = now;');
 L.assertFnContains('refreshTodayIfNeeded 委托 rollover', 'refreshTodayIfNeeded', 'rolloverTodayState()');
 L.assertFnContains('refreshTodayIfNeeded 重渲染', 'refreshTodayIfNeeded', 'afterChange();');
 L.assertFnContains('rollover 全流转 planDate', 'rolloverTodayState', 'convertDuePlanDate(n)');
-L.assertFnContains('rollover 脏则 save', 'rolloverTodayState', 'if (dirty) save();');
-L.assertContains('30s 轮询挂跨午夜检查', 'setInterval(() => { refreshTodayIfNeeded(); tickReminders();');
-L.assertContains('唤醒补跑挂跨午夜检查', 'const wakeCheck = () => { try { refreshTodayIfNeeded();');
+L.assertFnContains('换日只选一次提交入口', 'rolloverTodayState', 'dirty ? save() : saveMeta()');
+L.assertFnContains('换日拒写回滚', 'rolloverTodayState', 'undo.forEach(revert => revert())');
+L.assertContains('30s 轮询与唤醒共用检查', 'setInterval(wakeCheck, 30000)');
+L.assertContains('换日失败不消费闹钟', 'if (refreshTodayIfNeeded() === null) return;');
+L.assertContains('唤醒补跑挂跨午夜检查', "window.addEventListener('pageshow', wakeCheck)");
 L.assertNotContains('退出时不回写旧标签页数据', "addEventListener('beforeunload'");
 L.assertFnContains('保存拒绝旧标签页覆盖', 'save', 'assertStorageCurrent()');
 
@@ -87,8 +89,8 @@ L.assertFnContains('增量解引用只检查此次新增异常', 'reconcileRefsA
 L.assertFnContains('完整备份替换 meta 时跳过旧树解引用', 'save', 'options?.replaceMeta ? () => {} : reconcileRefsAfterRestore(');
 
 // ⑨ 晚总结期限走唯一写入口
-L.assertContains('晚总结明天继续走 setNodeDeadline', "setNodeDeadline(n, '明天');");
-L.assertFnContains('晚总结改期与处置记录一起提交', 'openRitualModal', 'commitDisposition(() => setNodeDeadline(n, inp.value.trim()))');
+L.assertFnContains('晚总结继续锚定明日日期', 'openRitualModal', 'setNodeDeadline(n, tmrDk);');
+L.assertFnContains('晚总结改期与处置记录一起提交', 'openRitualModal', 'commitDisposition(() => setNodeDeadline(n, dl.date))');
 L.assertNotContains('晚总结不再手搓期限字段', 'n.deadlineDate = tmr; n.daysLeft = 1;');
 L.assertNotContains('晚总结不再手搓 dl 字段', 'n.deadline = dl.label; n.deadlineDate = dl.date;');
 

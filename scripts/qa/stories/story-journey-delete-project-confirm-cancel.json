@@ -1,23 +1,39 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-delete-project-confirm-cancel",
-  "title": "删除项目确认取消",
+  "title": "取消删除另一个项目，刷新后核对其任务",
   "matrixIds": ["T-14"],
   "viewports": ["desktop", "mobile"],
   "boot": ["e2e-quiet", "schedule-fixture"],
   "steps": [
     {
       "id": "1",
-      "intent": "打开项目设置",
+      "intent": "确认今日使用当前项目，待删除的是另一个项目",
       "goto": "#/today",
-      "action": { "type": "script", "name": "openProjectEditWfB" },
+      "expect": {
+        "probe": { "activeWorkflowId": "wfA", "workflowId": "wfB", "workflowNameContains": "其它项目", "workflowCountExact": 2 },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "text", "equals": "乙项目九点三" }
+      }
+    },
+    {
+      "id": "1a",
+      "intent": "打开项目抽屉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#btnDrawer" } }
+    },
+    {
+      "id": "1b",
+      "intent": "编辑「其它项目」",
+      "action": { "type": "click", "locator": { "css": "#wfBar [data-peach-edit='wfB']" } },
       "waitFor": { "selector": "#workflowMetaModal.show #wfmDelete", "timeout": 15000 }
     },
     {
       "id": "2",
       "intent": "点删除",
       "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmDelete" } },
-      "waitFor": { "selector": "#smartModal.show #cfmCancel", "timeout": 15000 }
+      "waitFor": { "selector": "#smartModal.show #cfmCancel", "timeout": 15000 },
+      "expect": { "visibleText": { "selector": "#smartModal.show", "contains": "确定删除项目「其它项目」" } },
+      "outcome": "确认框明确指出将删除的是其它项目"
     },
     {
       "id": "3",
@@ -25,10 +41,11 @@
       "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmCancel" } },
       "settleMs": 400,
       "expect": {
-        "probe": { "workflowCountMin": 2 },
+        "probe": { "workflowCountExact": 2, "workflowId": "wfB", "workflowNameContains": "其它项目" },
         "selectorHidden": ["smartModal"],
         "selectorVisible": ["workflowMetaModal"]
-      }
+      },
+      "outcome": "取消删除后返回项目设置，两个项目都还在"
     },
     {
       "id": "4",
@@ -44,7 +61,25 @@
         "probe": { "workflowCountExact": 2 },
         "selectorHidden": ["smartModal"],
         "selectorVisible": ["workflowMetaModal"]
-      }
+      },
+      "outcome": "按 Esc 也只关闭确认框，项目设置仍可操作"
+    },
+    {
+      "id": "6",
+      "intent": "退出项目设置",
+      "action": { "type": "click", "locator": { "css": "#workflowMetaModal.show #wfmCancel" } },
+      "expect": { "selectorHidden": ["smartModal", "workflowMetaModal"] },
+      "outcome": "退出设置后两个弹窗都已关闭"
+    },
+    {
+      "id": "7",
+      "intent": "刷新并核对两个项目及待删项目的原任务",
+      "action": { "type": "reload" },
+      "expect": {
+        "probe": { "activeWorkflowId": "wfA", "workflowCountExact": 2, "workflowId": "wfB", "workflowNameContains": "其它项目" },
+        "nodeField": { "wfId": "wfB", "nodeId": "b0930", "field": "text", "equals": "乙项目九点三" }
+      },
+      "outcome": "刷新后其它项目和九点半的任务仍在，当前项目未切换"
     }
   ]
 }

@@ -19,16 +19,21 @@ L.assertContains('API 文档', 'goalflow/state', s('docs/dev/goalflow-api.md'));
 L.assertContains('移植清单', 'goalflow-server-porting', s('docs/dev/goalflow-api.md'));
 
 const absent = (name, rel) => (fs.existsSync(path.join(root, rel)) ? L.bad(name, '不应存在: ' + rel) : L.ok(name));
-absent('首期无 identity 包', 'server/internal/identity');
-absent('首期无 apitest', 'server/cmd/apitest');
-absent('首期无 worker', 'server/cmd/worker');
+exists('identity auth', 'server/internal/identity/auth/auth.go');
+exists('identity login', 'server/internal/identity/login/phone.go');
+exists('identity redis adapter', 'server/internal/identity/infra/redis/adapter.go');
+absent('仍无 apitest', 'server/cmd/apitest');
+absent('仍无 worker', 'server/cmd/worker');
 
 const serverTree = [
   'server/cmd/api/main.go',
-  'server/internal/goalflow/handler.go',
+  'server/internal/identity/httpapi/routes.go',
   'server/go.mod',
 ].map((p) => s(p)).join('\n');
-L.assertNotContains('main 不引用 identity', 'internal/identity', serverTree);
+L.assertContains('main 挂身份层', 'internal/identity', serverTree);
+L.assertContains('手机验证码路由', '/phone/send-code', serverTree);
+L.assertContains('微信小程序登录路由', '/wechat', serverTree);
+L.assertContains('刷新路由', '/refresh', serverTree);
 
 console.log('\n== GoalFlow API 脚本与 Compose ==');
 const scripts = [

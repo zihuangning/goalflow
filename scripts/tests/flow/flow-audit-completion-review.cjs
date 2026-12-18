@@ -67,6 +67,7 @@ check('跨项目完成不切换编辑项目；目标失效时提示且不修改�
   setup([a], [b]);
   const warnings = [];
   const ctx = L.buildCtx(['nodeInWorkflow', 'commitWorkflowChanges', 'setNodeDoneInWorkflow'], {
+    ensureCurrentDay: () => true,
     state: s, workflowById: id => s.workflows.find(w => w.id === id),
     ensureScoreMeta: () => {}, dateKey: () => dk, nodeHabitKey: (n, wfId) => `${wfId}|${n.id}`,
     setNodeDone: app.setNodeDone, save: () => true,
@@ -89,6 +90,7 @@ check('完成写入失败不保留半笔日志或勾选，重试只记一次', (
   storage.clear();
   let canSave = false;
   const ctx = L.buildCtx(['nodeInWorkflow', 'commitWorkflowChanges', 'setNodeDoneInWorkflow'], {
+    ensureCurrentDay: () => true,
     state: s, workflowById: id => s.workflows.find(w => w.id === id),
     ensureScoreMeta: () => {}, dateKey: () => dk, nodeHabitKey: (n, wfId) => `${wfId}|${n.id}`,
     setNodeDone: app.setNodeDone, fireHabitAnchorsFromText: () => {},
@@ -199,7 +201,7 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
   const a = node('n1', 'r', '甲目标', { role: 'KR' }), b = node('n1', 'r', '乙目标', { role: 'KR' });
   setup([a], [b]);
   s.meta.pendingActions = [];
-  const ctrl = {}, input = { focus() {}, select() {}, value: '乙方后续' }, add = {};
+  const ctrl = { '#wrNextWf': { value: 'a' } }, input = { focus() {}, select() {}, value: '乙方后续' }, add = {};
   const row = { querySelector: () => null, appendChild() {} };
   const button = { dataset: { mvact: 'n1', wf: 'b' }, closest: () => row };
   const ws = {
@@ -220,6 +222,7 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
       createElement: () => ({ querySelector: () => input, querySelectorAll: () => [add, {}], remove() {} }),
     },
     periodRange: () => ({ key: 'month', label: '本月' }),
+    activeWorkflows: () => s.workflows.filter(w => !w.archived),
     computePeriodStats: () => app.computePeriodStats('month'),
     autoWeekDraft: () => ({}), ritualTemplate: () => [], reviewCycleLabel: () => '月回顾', metricProgress: () => null,
     esc: x => x, reviewChecklistHtml: () => '', bindReviewChecklist: () => {},

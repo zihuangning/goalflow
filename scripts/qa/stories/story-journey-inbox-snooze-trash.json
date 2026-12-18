@@ -1,34 +1,54 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-inbox-snooze-trash",
-  "title": "收件箱稍后 · 待澄清清空",
+  "title": "将收件箱事项推迟到明天，刷新后核对待澄清队列",
   "domain": "journey",
   "matrixIds": ["T-08"],
   "viewports": ["desktop", "mobile"],
-  "boot": ["e2e-quiet", "schedule-fixture"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-noon"],
   "steps": [
     {
       "id": "1",
-      "intent": "种子 inbox",
+      "intent": "查看今日的待澄清队列",
       "goto": "#/today",
-      "action": { "type": "script", "name": "seedInboxItem" },
-      "settleMs": 300
+      "expect": { "probe": { "inboxPendingCount": 0 } }
+    },
+    {
+      "id": "1a",
+      "intent": "从手机底栏打开快速捕捉",
+      "skipUnless": "mobile",
+      "action": { "type": "click", "locator": { "css": "#mtabCapture" } },
+      "waitFor": { "selector": "#smartModal.show #qcInput" }
     },
     {
       "id": "2",
-      "intent": "露出澄清区",
-      "action": { "type": "script", "name": "revealInboxClarify" },
-      "settleMs": 600,
-      "waitFor": { "selector": "#inboxPanel [data-ibmore=\"story-inbox-1\"]", "timeout": 25000 }
+      "intent": "记下需要等回复的事项",
+      "action": {
+        "type": "fill",
+        "locator": { "css": "#ibQuick:visible, #smartModal.show #qcInput" },
+        "value": "跟进场地预订回复"
+      }
+    },
+    {
+      "id": "2a",
+      "intent": "捕获后找到刚记下的事项",
+      "action": { "type": "click", "locator": { "css": "#ibAdd:visible, #smartModal.show #qcAdd" } },
+      "waitFor": { "selector": "#inboxPanel [data-ibmore]" },
+      "focus": "#inboxPanel",
+      "expect": {
+        "probe": { "inboxPendingCount": 1, "inboxPendingContains": "跟进场地预订回复" },
+        "visibleText": { "selector": "#inboxPanel .ib-row", "contains": "跟进场地预订回复" }
+      },
+      "outcome": "场地预订事项进入待澄清队列"
     },
     {
       "id": "2b",
       "intent": "展开收件箱⋯更多",
       "action": {
         "type": "click",
-        "locator": { "css": "#inboxPanel [data-ibmore=\"story-inbox-1\"]" }
+        "locator": { "css": "#inboxPanel [data-ibmore]" }
       },
-      "waitFor": { "selector": "#inboxPanel [data-ibsnooze=\"story-inbox-1\"]", "timeout": 10000 },
+      "waitFor": { "selector": "#inboxPanel [data-ibsnooze]", "timeout": 10000 },
       "settleMs": 200
     },
     {
@@ -36,7 +56,7 @@
       "intent": "点明天再说",
       "action": {
         "type": "click",
-        "locator": { "css": "#inboxPanel [data-ibsnooze=\"story-inbox-1\"]" }
+        "locator": { "css": "#inboxPanel [data-ibsnooze]" }
       },
       "settleMs": 500,
       "expect": {
@@ -44,7 +64,15 @@
           "inboxPendingCount": 0,
           "inboxSnoozedMin": 1
         }
-      }
+      },
+      "outcome": "场地事项移入稍后处理，今天不再提示澄清"
+    },
+    {
+      "id": "4",
+      "intent": "刷新后确认推迟的事项仍在稍后队列",
+      "action": { "type": "reload" },
+      "expect": { "probe": { "inboxPendingCount": 0, "inboxSnoozedMin": 1 } },
+      "outcome": "刷新后事项仍在稍后队列，没有被丢弃或提前返回"
     }
   ]
 }

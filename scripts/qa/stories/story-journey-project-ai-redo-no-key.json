@@ -36,6 +36,7 @@
     {
       "id": "5",
       "intent": "继续",
+      "outcome": "未配置密钥时离开项目设置，显示配置入口",
       "action": { "type": "click", "locator": { "css": "#smartModal.show #cfmOk" } },
       "waitFor": { "selector": "#smartModal.show #apiKeySave", "timeout": 15000 },
       "expect": {

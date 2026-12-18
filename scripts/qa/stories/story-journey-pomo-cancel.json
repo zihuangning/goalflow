@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "story-journey-pomo-cancel",
-  "title": "取消番茄",
+  "title": "从时间流专注十一点任务，暂停后提前结束不记分",
   "domain": "journey",
   "viewports": [
     "desktop",
@@ -14,19 +14,60 @@
   "steps": [
     {
       "id": "1",
-      "intent": "开番茄",
+      "intent": "点时间流中的十一点任务，查看可用操作",
       "goto": "#/today",
-      "action": {
-        "type": "script",
-        "name": "startPomoWfAT09"
+      "action": { "type": "click", "locator": { "css": "[data-stream-wf='wfA'][data-stream-id='t11']:visible" } },
+      "outcome": "任务操作层指向十一点任务，未启动计时",
+      "expect": {
+        "visibleText": { "selector": "#smartModal .modal-body", "contains": "十一点任务" },
+        "probe": { "pomoActive": false, "pomoBarVisible": false, "todayScoreCount": 0 }
       }
     },
     {
       "id": "2",
-      "intent": "取消",
-      "action": {
-        "type": "script",
-        "name": "cancelPomoIfAny"
+      "intent": "点击开始专注",
+      "action": { "type": "click", "locator": { "css": "#psPomo" } },
+      "focus": "#pomoBar",
+      "outcome": "番茄绑定所选的十一点任务，而非默认最重要任务",
+      "expect": {
+        "probe": { "pomoBarVisible": true, "pomoActive": true, "pomoPaused": false, "pomoWfId": "wfA", "pomoNodeId": "t11", "pomoTaskContains": "十一点任务" }
+      }
+    },
+    {
+      "id": "3",
+      "intent": "中途暂停这一轮",
+      "action": { "type": "click", "locator": { "css": "#pomoPause" } },
+      "focus": "#pomoBar",
+      "outcome": "计时已暂停，仍可继续或结束",
+      "expect": {
+        "visibleText": { "selector": "#pomoPause", "contains": "继续" },
+        "probe": { "pomoBarVisible": true, "pomoActive": true, "pomoPaused": true, "todayScoreCount": 0 }
+      }
+    },
+    {
+      "id": "4",
+      "intent": "在暂停状态直接结束",
+      "action": { "type": "click", "locator": { "css": "#pomoStop" } },
+      "outcome": "计时条收起，未完成的番茄不增加实计时长、完成记录或评分",
+      "expect": {
+        "bodyClassExcludes": ["focus-timer-on"],
+        "probe": {
+          "pomoActive": false, "pomoPaused": false, "pomoBarVisible": false, "todayExecutionCount": 0, "todayScoreCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t11", "done": false, "actualMinutes": 0, "pomoCount": 0 }
+        }
+      }
+    },
+    {
+      "id": "5",
+      "intent": "刷新今日页，重新查看十一点任务",
+      "action": { "type": "reload" },
+      "outcome": "任务仍在时间流，计时没有重启，存档仍未记分",
+      "expect": {
+        "visibleText": { "selector": "[data-stream-wf='wfA'][data-stream-id='t11']:visible", "contains": "十一点任务" },
+        "probe": {
+          "pomoBarVisible": false, "pomoActive": false, "todayScoreCount": 0, "todayExecutionCount": 0,
+          "taskLedger": { "wfId": "wfA", "nodeId": "t11", "done": false, "actualMinutes": 0 }
+        }
       }
     }
   ]
