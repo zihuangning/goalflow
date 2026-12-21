@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "description": "UI Story 全量目录 docs/qa/STORY-CATALOG.md",
-  "targetStoryCount": 82,
+  "targetStoryCount": 83,
   "runnableStoryFiles": [
     "story-journey-lock-preview-repack.json",
     "story-journey-attention-full.json",
@@ -84,7 +84,8 @@
     "story-journey-review-week-open.json",
     "story-journey-pull-forward-cancel.json",
     "story-journey-ritual-cross-day-reject.json",
-    "story-journey-mobile-no-hscroll.json"
+    "story-journey-mobile-no-hscroll.json",
+    "story-journey-mobile-ux-v928.json"
   ],
   "storyFiles": [
     "story-journey-lock-preview-repack.json",
@@ -168,7 +169,8 @@
     "story-journey-review-week-open.json",
     "story-journey-pull-forward-cancel.json",
     "story-journey-ritual-cross-day-reject.json",
-    "story-journey-mobile-no-hscroll.json"
+    "story-journey-mobile-no-hscroll.json",
+    "story-journey-mobile-ux-v928.json"
   ],
   "backlogIds": [],
   "matrixCoverage": {

@@ -39,6 +39,7 @@ node scripts/tests/run.cjs --with-checks
 
 ### 0.5 提交前可选
 
+- [`agent-test-guardrails.md`](./agent-test-guardrails.md)：**三件套** + 外置 qa-skills 边界 — `check-test-tampering.cjs`、`CODEOWNERS`、「return null 会红吗」；qa-skills 写用例须映射自动化（见 `project-skills-guide.md` §2.6）  
 - `.cursor/hooks/RULES_CHECKLIST.md`（关键词：`前端检查` / `测试检查`）  
 - `@goalflow-test-case-generator` 用例评审  
 - 本机 `/review` 或 `@chinese-code-review`（若已装）  

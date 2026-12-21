@@ -136,6 +136,14 @@
       "source": "sergekostenchuk/ui-ux-agent-skill-system",
       "sourceType": "github"
     },
+    "cook": {
+      "commit": "5e321f1b03a1154ea7a09576ee654ed05514bbe2",
+      "computedHash": "5389bc1836b3bc4a87be00c97f01fccab389bd38e03e5ac0b078570073dc6a99",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "Leonxlnx/cook",
+      "sourceType": "github"
+    },
     "craft": {
       "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
       "computedHash": "a7fa6c5a66b14ed7df89601e1e21ed1acfd544239b402b94ac7748cec4209717",

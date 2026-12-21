@@ -16,6 +16,7 @@
 | [`docs/dev/agent-scenario-workflows.md`](docs/dev/agent-scenario-workflows.md) | 新功能 / Bug / 测试 / UI 场景流程 |
 | [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md) | Skill 索引与闭环出口 |
 | [`docs/TESTING.md`](docs/TESTING.md) | 四层测试体系 |
+| [`docs/dev/agent-test-guardrails.md`](docs/dev/agent-test-guardrails.md) | **Agent 测试三件套**（删测/门禁/CODEOWNERS/评审一问） |
 | [`docs/dev/qa-pipeline.md`](docs/dev/qa-pipeline.md) | 发版 QA 一键 + 矩阵对账（自 wechat_fitness 迁移） |
 | [`docs/dev/goalflow-api.md`](docs/dev/goalflow-api.md) | 可选 Go API（Redis 同步，自 wechat_fitness 平台层拷贝） |
 | [`docs/dev/goalflow-server-porting.md`](docs/dev/goalflow-server-porting.md) | 登录/DevAuth/worker/apitest **未端口**；按需从 wechat 拷 identity + 裁剪路由 |
@@ -85,7 +86,8 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 |------|-----|
 | 改业务逻辑 / 今日池 / 存储 | `@goalflow-engineering` |
 | 移动排版 / 错位 / 孤行 / 溢出 | `@goalflow-mobile-layout` |
-| 生成可评审用例 | `@goalflow-test-case-generator` |
+| 生成可评审用例 | `@goalflow-test-case-generator`；PRD/Excel/XMind 稿见本机 [qa-skills](https://github.com/zihuangning/qa-skills)（`link-qa-skills.ps1`，`project-skills-guide.md` §2.7） |
+| Agent 测试防篡改 | `docs/dev/agent-test-guardrails.md` → `check-test-tampering.cjs`；qa-skills 写用例 ≠ 测试完成 |
 | PRD → 脑图大纲 | 本机 `@prd-to-xmind-testcases`（若已装） |
 | UI / demo 视觉 | `docs/DESIGN-SYSTEM.md`；对外物料 `@huashu-design`；开源 UI Skills **用法/范围**见 [`docs/dev/ui-open-skills.md`](docs/dev/ui-open-skills.md)（**勿**重写主 SPA `gf-`） |
 | 无障碍 / 表单 / 性能 / 平台 API | `@modern-web-guidance`：`search` 再 `retrieve`；旧写法用 `legacy-scan`。不替换 `confirmModal` 与 `gf-` 壳；通行密钥、端侧 AI、WebMCP 不进默认流程 |

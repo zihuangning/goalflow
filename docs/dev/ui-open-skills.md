@@ -66,8 +66,10 @@
 | 8 | jakubkrehel better-* | ✅ | `@better-interface` / `@better-ui`… |
 | 9 | Agent Skill System | ✅ 精选 10 | `@webapp-ui-skill` / `@ux-audit-skill`… |
 | 10 | Open Design | ⏸ 未装仓 | 需时本机 `npx skills add … -g` |
+| — | **Cook**（Leon Lin） | 本机可选 | `npx skills add Leonxlnx/cook` 或 `scripts/dev/install-cook-skill.ps1` |
 
-路径：`.agents/skills/`（`npx skills` 真源）· `.cursor/skills/`（Cursor 发现，含 junction）· `skills-lock.json`。
+路径：`.agents/skills/`（`npx skills` 真源）· `.cursor/skills/`（Cursor 发现，含 junction）· `skills-lock.json`。  
+**四条设计路径**（画廊 / 产品旅程 / 反 slop 对外 / Story 自动化）：[`ui-design-workflows.md`](./ui-design-workflows.md)。
 
 ---
 
@@ -209,6 +211,9 @@ npx ui-skills get <slug>
 | 空态/加载不全 | `@harden` / `@unhappy` | 主 App 实现走 engineering |
 | 无障碍 | `@better-accessibility`（主 App 兼 engineering） | 证据说话 |
 | 不确定选哪个 UI skill | `@ui-skills-root` | 最小集 |
+| 画廊级落地页（Cook） | `install-cook-skill.ps1` + `@design-taste-frontend` | 仅 `demos/promo/` |
+| 产品旅程 UX 评委 | `ux-audit-rubric.md` + Story `mobile-journey-ux` | 主壳走 engineering |
+| 旅程像不像、有没有坏 | Story Pack · [`ui-automation-workflow.md`](./ui-automation-workflow.md) | MCP 仅探索 |
 
 ---
 
@@ -251,5 +256,7 @@ powershell -File scripts/dev/link-cursor-ui-skills.ps1
 |------|------|
 | [`project-skills-guide.md`](./project-skills-guide.md) | 全仓 Skill 用法总指南 |
 | [`huashu-design-skill.md`](./huashu-design-skill.md) | 花叔 Design 专用 |
+| [`ui-design-workflows.md`](./ui-design-workflows.md) | 四条 UI 工作流（Cook / 旅程 / Taste / Story） |
+| [`ux-audit-rubric.md`](./ux-audit-rubric.md) | 产品内 UX 评委表 |
 | [`DESIGN-SYSTEM.md`](../DESIGN-SYSTEM.md) | 主 App 视觉真源 |
 | [`AGENTS.md`](../../AGENTS.md) | Agent 入口与桥接表 |

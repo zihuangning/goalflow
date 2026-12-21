@@ -1,9 +1,25 @@
 # GoalFlow 测试用例清单
 
 用例总览：模块 × 覆盖层。生成于 2026-11-25（测试基建落地），随套件增删手动同步。
-运行方式见 [TESTING.md](TESTING.md)。需求到用例的对照见 [spec/test-map.md](spec/test-map.md)；72 条 UI Story 见 [qa/STORY-CATALOG.md](qa/STORY-CATALOG.md)。
+运行方式见 [TESTING.md](TESTING.md)。需求到用例的对照见 [spec/test-map.md](spec/test-map.md)；82 条 UI Story 见 [qa/STORY-CATALOG.md](qa/STORY-CATALOG.md)。
 
-**总量**：随套件增减；含 `unit-v831-features` 与 `verify-v831`。运行见 [TESTING.md](TESTING.md)。
+**总量**：随套件增减；默认门禁 `node scripts/tests/run.cjs` 约 66 套件。运行见 [TESTING.md](TESTING.md)。
+
+### v9.25 时段文案与 a11y（晨计划 / inert / landmark）
+
+- `unit-v925-daypart.cjs`：`daypartCopy` 分档（含 &lt;11 早安、`#rtOk` 文案）、`proposedStartLabel`（🕐 / 尚未写入 / ⚠ 未排开始）。
+- `verify-v925.cjs`：`refreshDaypartChrome`、`syncModalBackgroundInert`、`main.main`、弹窗 ghost `--ink-2`、移动脚栏 44px、`agent-test-guardrails` + `check-test-tampering.cjs`。
+- 可评审增补表：[`qa/cases-enrich-20261221.md`](qa/cases-enrich-20261221.md)（矩阵 **T-15 / T-16**）。
+- Story：时段 UI 仍走 suite **day-boundary**；inert/焦点/心情名称为手测或后续 Story。
+
+### v9.29 覆盖补齐（桑基 / ICS / 提前完成 / T-05·T-08）
+
+- `unit-sankey-layout`：空视图、列坐标、叶高下限、父子包络。
+- `unit-export-ics`：无事件 toast、定时/期限/循环叶子、完成与父节点排除、跨项目 UID。
+- `unit-pull-forward-bounds`：提前不足 10′ 不询问；确认后后续时刻已变则 toast 且不重排。
+- `smoke-t05-mit-exec`：实跑 `peach-hero` / `peach-section--exec` / `#peachExecAll` 折叠。
+- `smoke-t08-quick-capture`：实跑 `openQuickCaptureModal` 空输入、捕获关层、打开失败。
+- Story 套件 `day-boundary`（去调整 / 保持计划 / 跨日拒交）2026-12-21 桌面+移动 0 失败。
 
 ### v9.19 跨日执行与晨晚记录
 
@@ -62,15 +78,17 @@
 | T-02 | 点项目卡片过滤 | 左栏 `data-peach-wf`：仅过滤今日行动，不进 hub；`activeWorkflowId` 不因过滤改变 | 同逻辑；不误触 ▲▼；过滤后列表刷新 | unit-v848 | | v850 | | H |
 | T-03 | 今日汇总（内联 hub） | `sideTodayHub` / 汇总入口 → `body.today-sub-hub`；`#todayHubPanel` 显示；`.today-exec-only` 隐藏；**再点汇总入口 toggle 回执行且 `todayWfFilter` 不变**（v9.01） | 先 ☰ 开抽屉再点汇总；hub 不溢出；`thub-page` 可滚；`#thubBackExec` 回执行；连点汇总不误触项目过滤 | unit-v901 | | v851,853,901 | `story-t03-hub-toggle` · `today-viewport` | H |
 | T-04 | 顶栏总览（`peach-top-today` / `#peachTodayHead`） | 顶栏槽全项目进度/心情；hub 时 `#pthBackExec` 在 `peachTopTodayStripHtml` | 移动 `peach-top-mood` ≥44px；中部 `#peachTodayHead` 藏（v8.64） | | | v851,853 | `today-hub-full-pool` | H |
-| T-05 | MIT / 执行清单 | 桌面 MIT 色条 `peach-hero`；分区 `peach-section--exec` | `peach-mit-off` 折叠规则；窄行文案不叠、无横滚 | | | v839,841,843 | | H |
+| T-05 | MIT / 执行清单 | 桌面 MIT 色条 `peach-hero`；分区 `peach-section--exec` | `peach-mit-off` 折叠规则；窄行文案不叠、无横滚 | | smoke-t05-mit-exec | v839,841,843 | | H |
 | T-06 | 项目 ▲▼ 顺位 | `applyWorkflowTodayOrderMove` → 确认「重新排程 / 仅改顺序」；顺位影响预算与逾期名额 | 同逻辑；`confirmModal` 脚栏钉底可点、不挡键盘区 | unit-v852 | smoke-v852 | v852 | `today-wf-rank-repack` | H |
 | T-07 | 链高亮（默认关） | `prefsChainHighlight` 默认关；开启后仅同项目 `chain-on` / `chain-dim` | 长文案行、chip 折行不错位 | flow-v873 | | v850 | | H |
-| T-08 | 快速捕捉 | 弹层 `openQuickCaptureModal` + 默认时间字段 | 移动全屏/脚栏；`cap-fields` 不溢出 | | | v844 | | H |
+| T-08 | 快速捕捉 | 弹层 `openQuickCaptureModal` + 默认时间字段 | 移动全屏/脚栏；`cap-fields` 不溢出 | | smoke-t08-quick-capture | v844 | `story-journey-capture-quick` | H |
 | T-09 | 侧栏时间流 / 收工 | 右栏 `renderTodayAside`、完成记录进流；**`#peachExpandAttn` → `#smartModal` 全量关注（空态也有反馈，v9.01）** | 能量卡 `peach-m-card--energy`；收工文案「今夜已收工」；移动关注卡同逻辑 | | | v843,844,901 | `story-journey-attention-full` | H |
 | T-10 | 底栏进规划 | 顶栏/壳/`data-nav="plan"` 直达规划 | 底栏点 **规划** 高亮 **规划**（`switchView` → `navOn=name`，v8.64+） | | smoke-v853 | v833 | 规划高亮 | H |
 | T-11 | 汇总全量池 vs 过滤 | hub / `openTodayScheduleHub` 用 `respectFilter:false`；合并排期含 `thub-wf-tag` | 与桌面同一数据口径；移动 hub 内「今日只看」跳过滤执行 | unit-v848、unit-v884 | | v850 | `today-hub-full-pool` | H |
 | T-12 | 顶栏总览 / 设置持久 | `.peach-top-today` / 桌面 `#peachTodayHead`；问候与称呼 | 移动藏冗余 `tb-more`/搜索；设置仅存基础设置内备份 | unit-v851 | | v851 | 顶栏总览 | H |
 | T-14 | 项目设置 / AI 重分解 | `#workflowMetaModal` 保存/取消关弹窗；`#wfmAiRedo` 确认后关项目弹窗；无 Key 走 `#smartModal #apiKeySave`；删除二次确认可取消 | 同左；`confirmModal` 脚栏可点 | | | v903 | `story-journey-project-*` · suite **ai** | H |
+| T-15 | 晨计划时段与 MIT 建议口径 | &lt;11 仍「早安」/`#rtOk`；≥18 晚上标题与保持文案；MIT 与预览共 `proposedStartLabel` | 同左；390 脚栏 btn min-height 44px | unit-v925 | | v925 | day-boundary | H |
+| T-16 | 仪式弹窗 a11y | 打开晨计划 `.app-shell`+`.mtab` 带 `inert`；关后移除；焦点 `#rtAdjust`；`main`+clip h1 | 心情 `aria-label` 含时段+分；晚总结焦点 `#rtNote` | | | v861,v925 | manual | H |
 
 \* **E2E**：`today-viewport.spec.cjs`（壳、**移动规划 Tab 高亮**、hub↔执行、**汇总连点 toggle**、`.peach-top-today` vs `#peachTodayHead`、心情）；`today-hub-full-pool.spec.cjs`（T-03/T-11）；`GF_E2E=1 node scripts/e2e/run.cjs` 发版前手跑。
 

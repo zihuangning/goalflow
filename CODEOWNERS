@@ -1,0 +1,28 @@
+# GoalFlow Agent 测试三件套 — 契约与门禁须维护者批准
+# 文档：docs/dev/agent-test-guardrails.md
+# 将 @zihuangning 替换为仓库实际 GitHub 用户名或团队。
+
+# --- 测试门禁与脚本加载 ---
+/scripts/checks/run.cjs @zihuangning
+/scripts/checks/lib.cjs @zihuangning
+/scripts/tests/run.cjs @zihuangning
+/scripts/tests/lib.cjs @zihuangning
+/scripts/app-scripts.cjs @zihuangning
+
+# --- QA / Story 编排 ---
+/scripts/qa/story-suites.json @zihuangning
+/scripts/qa/story-pack-run.cjs @zihuangning
+/scripts/qa/run-pipeline.cjs @zihuangning
+/scripts/goalflow-qa-run.ps1 @zihuangning
+
+# --- 行为契约 flow（换日、存储、排程、Story 探针）---
+/scripts/tests/flow/flow-day-rollover.cjs @zihuangning
+/scripts/tests/flow/flow-storage-boundaries.cjs @zihuangning
+/scripts/tests/flow/flow-story-pack-shots.cjs @zihuangning
+/scripts/tests/flow/flow-v881-schedule-persist.cjs @zihuangning
+
+# --- 晨晚 / 跨日 Story（用户旅程 + probe）---
+/scripts/qa/stories/story-journey-morning-go-adjust.json @zihuangning
+/scripts/qa/stories/story-journey-morning-keep-plan.json @zihuangning
+/scripts/qa/stories/story-journey-ritual-cross-day-reject.json @zihuangning
+/scripts/qa/stories/story-journey-evening-dispo-defer.json @zihuangning

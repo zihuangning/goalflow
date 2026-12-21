@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-mobile-ux-v928",
+  "title": "移动 UX v9.28 · 旅程条与晨计划文案",
+  "domain": "journey",
+  "matrixIds": ["T-03", "T-12"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture", "fixed-morning"],
+  "steps": [
+    {
+      "id": "open-today",
+      "intent": "打开今日",
+      "goto": "#/today",
+      "waitFor": { "selector": "#todayMobileStream", "timeout": 15000 },
+      "settleMs": 400
+    },
+    {
+      "id": "reset-hints",
+      "intent": "恢复 peach 移动旅程提示",
+      "action": { "type": "script", "name": "resetMobileJourneyUxHints" },
+      "settleMs": 400
+    },
+    {
+      "id": "reload-scope",
+      "intent": "刷新后看到 scope 与示例条",
+      "action": { "type": "reload" },
+      "waitFor": { "selector": "#todayMobileStream", "timeout": 15000 },
+      "outcome": "Peach 移动区展示示例与 scope 口诀",
+      "expect": {
+        "visibleText": { "selector": "#todayMobileStream", "contains": "清单" }
+      },
+      "keyframe": true,
+      "focus": "#todayMobileStream"
+    },
+    {
+      "id": "demo-plan",
+      "intent": "示例条指向规划",
+      "expect": {
+        "visibleText": { "selector": "#todayMobileStream", "contains": "去规划" }
+      }
+    },
+    {
+      "id": "morning-copy",
+      "intent": "晨计划保持/调整说明",
+      "action": { "type": "script", "name": "openMorningRitual" },
+      "waitFor": { "selector": "#ritualModal.show .rt-keep-vs-adjust", "timeout": 15000 },
+      "outcome": "晨计划区分保持计划与去调整",
+      "expect": {
+        "visibleText": { "selector": "#ritualModal.show .rt-keep-vs-adjust", "contains": "去调整" }
+      },
+      "keyframe": true,
+      "focus": "#ritualModal.show .rt-keep-vs-adjust"
+    },
+    {
+      "id": "close-morning",
+      "intent": "关闭晨计划露出移动时间流",
+      "action": { "type": "click", "locator": { "css": "#ritualModal.show #rtAdjust" } },
+      "waitFor": { "selector": "#todaySlots", "timeout": 15000 },
+      "expect": {
+        "selectorHidden": ["ritualModal"],
+        "probe": { "ritualModalOpen": false }
+      }
+    },
+    {
+      "id": "mit-skip-label",
+      "intent": "核对换一批按钮文案",
+      "waitFor": { "selector": "#todayMobileStream #btnSkipMit", "timeout": 10000 },
+      "expect": {
+        "visibleText": { "selector": "#todayMobileStream #btnSkipMit", "contains": "换一批" }
+      }
+    }
+  ]
+}

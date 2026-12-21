@@ -77,6 +77,17 @@
         "story-journey-ritual-cross-day-reject.json"
       ]
     },
+    "mobile-journey-ux": {
+      "description": "Peach 移动旅程教育、晨晚仪式文案、v9.28 UX 审计项；配合 ux-audit-rubric",
+      "stories": [
+        "story-journey-mobile-ux-v928.json",
+        "story-journey-morning-keep-plan.json",
+        "story-journey-morning-go-adjust.json",
+        "story-journey-evening-wrap-idle-mobile.json",
+        "story-journey-mobile-no-hscroll.json",
+        "story-journey-journey-hub-link.json"
+      ]
+    },
     "rhythm": {
       "description": "周计划 / 周回顾 / 提前完成保持原排期 / 今日页无横向溢出",
       "stories": [

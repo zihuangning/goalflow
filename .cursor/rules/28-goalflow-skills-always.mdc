@@ -36,8 +36,15 @@ npx --yes modern-web-guidance@latest legacy-scan assets index.html
 | **goalflow-engineering** | `.cursor/skills/goalflow-engineering/SKILL.md` | 改 `assets/js/**` 业务、localStorage、今日池、排期、删除级联 |
 | **goalflow-mobile-layout** | `.cursor/skills/goalflow-mobile-layout/SKILL.md` | ≤900px、错位、横向溢出、孤行、触控尺寸；清单 `references/checklist.md` |
 | **goalflow-test-case-generator** | `.cursor/skills/goalflow-test-case-generator/SKILL.md` | 生成或评审用例、补矩阵；人审前不改套件 |
+| **agent-test-guardrails** | `docs/dev/agent-test-guardrails.md` | Agent 改测试/门禁；PR 前 `check-test-tampering.cjs` |
 | **设计系统** | `docs/DESIGN-SYSTEM.md` | 改 UI、CSS、弹窗、主题、组件壳 |
 | **modern-web-guidance** | `.cursor/skills/modern-web-guidance/SKILL.md` | 上节范围内的平台指南；先读设计系统 |
+
+## Agent 测试（qa-skills 外置 + 三件套）
+
+- **需求 / Excel / XMind 用例稿**：本机 [qa-skills](https://github.com/zihuangning/qa-skills)（`link-qa-skills.ps1`）；**勿**整仓拷进 goalflow。路由见 `docs/dev/project-skills-guide.md` §2.7。
+- **本仓矩阵与自动化**：`@goalflow-test-case-generator` + `docs/TEST-CASES.md` + Story Pack + `node scripts/tests/run.cjs [--with-checks]`。
+- **硬约束**：用 qa-skills 写出用例 **≠** 完成测试；人审后须映射 unit/flow/smoke/verify/Story probe；Agent PR 跑 `node scripts/checks/check-test-tampering.cjs`（详见 `docs/dev/agent-test-guardrails.md`）。
 
 ## 未纳入
 

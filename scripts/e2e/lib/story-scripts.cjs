@@ -32,6 +32,19 @@ function storyScriptMap(hook) {
       saveMeta();
       try { renderTodayJourneyBar(); } catch (e) { }
     },
+    resetMobileJourneyUxHints() {
+      try {
+        document.documentElement.dataset.theme = 'peach';
+        localStorage.setItem('goalflow.theme', 'peach');
+      } catch (e) { }
+      ensureScoreMeta();
+      const j = state.meta.journey = state.meta.journey || {};
+      j.scopeHintDismissed = false;
+      j.ownGoalsDismissed = false;
+      j.startedWithDemo = true;
+      saveMeta();
+      afterChange();
+    },
     openProjectEditWfA() {
       openWorkflowMetaModal('edit', 'wfA');
     },

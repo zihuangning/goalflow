@@ -59,7 +59,7 @@ Story 是**真实用户旅程**，例如：
 | `steps[].expect` | `visibleText: {selector, contains}`、`inputValue: {selector, equals}`、`workflowOrder`、`pendingAction: {text, wfId}`；跨项目任务一律按 `wfId` + `nodeId` 验证 |
 | `steps[].expect.probe` | 指标探针（见 `story-probes.cjs`）；晚总结可断言 `goodThingsToday` / `dayNoteContains` / `dayNoteNotContains` / `tomorrowMit*` |
 
-## 套件回归（smoke / fill-enrich / ai / pomo）
+## 套件回归（smoke / fill-enrich / mobile-journey-ux / ai / pomo）
 
 定义见 [`../story-suites.json`](../story-suites.json)。环境变量 `GF_STORY_SUITE` 或 `--suite=`。
 

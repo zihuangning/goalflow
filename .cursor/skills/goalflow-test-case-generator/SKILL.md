@@ -57,3 +57,4 @@ disable-model-invocation: false
 - `references/test-case-template.md`  
 - `references/goalflow-domain-rules.md`  
 - `references/scoring-checklist.md`  
+- 已评审增补表范例：`docs/qa/cases-enrich-20261216.md`、`docs/qa/cases-enrich-20261221.md`（写入 `TEST-CASES.md` / `test-map.md` 前须人审）

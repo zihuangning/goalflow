@@ -20,6 +20,9 @@ artifacts/fullstack-test/
 # Kubai Icons Skill（本机 `git clone` 可选；勿作 submodule 入库，避免 ocr/快照工具报错）
 .cursor/skills/kubai-icons/
 
+# 100x engineer skill 运行态（报告 / STATE；技能本体在 .agents/skills/100x*）
+.100x/
+
 # CSS 重组临时备份
 assets/css/components/*.bak-before-*
 
@@ -32,3 +35,4 @@ desktop.ini
 .cursor\rules\openmemory.mdc
 .cursor\rules\openmemory.mdc
 .oil-ui
+.gstack\qa-repotrts

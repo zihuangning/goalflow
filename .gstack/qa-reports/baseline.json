@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-21",
+  "url": "http://127.0.0.1:4173",
+  "healthScore": 88,
+  "issues": [
+    { "id": "ISSUE-001", "title": "手机今日任务标题被裁切", "severity": "high", "category": "visual" },
+    { "id": "ISSUE-002", "title": "下午确认框说没有 MIT", "severity": "medium", "category": "content" },
+    { "id": "ISSUE-003", "title": "空捕捉没有提示", "severity": "medium", "category": "functional" },
+    { "id": "ISSUE-004", "title": "周一首屏被周计划占满", "severity": "medium", "category": "ux" },
+    { "id": "ISSUE-005", "title": "favicon 404", "severity": "low", "category": "console" },
+    { "id": "ISSUE-006", "title": "侧栏项目名在词中间换行", "severity": "low", "category": "visual" }
+  ],
+  "categoryScores": {
+    "console": 70,
+    "links": 100,
+    "visual": 79,
+    "functional": 84,
+    "ux": 92,
+    "performance": 100,
+    "content": 92,
+    "accessibility": 95
+  }
+}

@@ -17,7 +17,7 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 | 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md`，然后才是 `@modern-web-guidance` |
 | 无障碍 / 表单 / 性能 / 旧写法 | `@modern-web-guidance` 的 `search` / `retrieve` / `legacy-scan`；Baseline **Widely available** |
 | 移动排版 / 错位 / 孤行 | `@goalflow-mobile-layout` + `mobile.css` |
-| 测 / 补覆盖 | `docs/TESTING.md` + `@goalflow-test-case-generator`；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
+| 测 / 补覆盖 | **本仓矩阵与自动化**：`docs/TESTING.md` + `@goalflow-test-case-generator` + Story Pack；**需求/Excel/XMind 用例稿**：本机 [qa-skills](https://github.com/zihuangning/qa-skills)（§2.7，勿整仓拷入 goalflow）；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
 | 大功能流程 | `docs/preflight/six-stage-workflow.md` |
 | 勿误用 | Flutter / Go / Firebase / uni-app；第二套 QA 驾驶舱 |
 
@@ -139,6 +139,62 @@ npx skills add summerliu90/lemon_skills@lemon-checkpoints -y
 powershell -File scripts/dev/link-cursor-ui-skills.ps1
 ```
 
+### 2.6 100x engineer skill（已装入本仓）
+
+来源：[DeadInternetStudios/100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill)（v0.1.9）。计划→实现→自测→二模型评审的长跑流水线；CLI `100x` + 多模式 skill。
+
+| 调用 | 用途 |
+|------|------|
+| `/100x-setup` | 首次：选计划档位与评审模型 |
+| `/100x` · `@100x` | 正常构建（含 polish / review） |
+| `/100x-mockup` | ~15 分钟快看（无独立评审，标 UNREVIEWED） |
+| `/100x-overnight` · `/100x-continue` · `/100x-status` · `/100x-report` | 过夜 / 续跑 / 状态 / 报告 |
+
+路径：`.agents/skills/100x*`（+ `unslop-text`）· `.cursor/skills/` junction。运行态 `.100x/` 已 gitignore。
+
+```powershell
+.\scripts\dev\install-100x-skill.ps1          # CLI + 本仓副本 + Cursor junction（可装 Playwright）
+.\scripts\dev\install-100x-skill.ps1 -SkipBrowsers
+```
+
+**边界**：不替代 `@goalflow-engineering`；主 SPA 仍走 `gf-` / `confirmModal` / `?v=` / 四层测试；勿借 100x 引入 React/打包主路径。
+
+### 2.7 外部 qa-skills（本机克隆，不进驻 goalflow 仓）
+
+真源：[zihuangning/qa-skills](https://github.com/zihuangning/qa-skills)（Python + Playwright，**不进** `node scripts/tests/run.cjs` 门禁）。
+
+| 路由 | 用谁 | 产出 |
+|------|------|------|
+| PRD/Excel/PDF → 结构化需求 | `@doc-requirements-extractor` | 需求条目、依赖 |
+| ITEM/POINT 测试规划 | `@testcase-planner` | `parse_plan.py` 规划树 |
+| 业务流程用例 + 评审报告 + Excel/XMind | `@testcase-generator` | `test-case/**/*.md`、`validate.py` / `to_excel.py` |
+| **GoalFlow 可评审矩阵 + 四层映射** | `@goalflow-test-case-generator` | `GF-*-*` 表 → `TEST-CASES` / unit\|flow\|verify |
+| 外站或非 Story 的 Playwright 草稿 | `@webapp-testing` | `with_server.py` + 自写 `test.py` |
+| **本 SPA 发版 UI 旅程** | Story Pack | `goalflow-story-pack-run.ps1`（见 `ui-automation-workflow.md`） |
+
+**硬边界（与 [`agent-test-guardrails.md`](./agent-test-guardrails.md) 并列）：**
+
+- 用 qa-skills **写出用例 ≠ 完成测试**；人审后须映射到 **unit / flow / smoke / verify / Story probe**，且 Agent PR 跑 `node scripts/checks/check-test-tampering.cjs`。
+- `validate.py` 只验 **Markdown 格式与重复**，**不会**生成 `flow-*.cjs` 或 Story JSON。
+
+**安装（仅 symlink 四个目录到本机 `~/.cursor/skills`）：**
+
+```powershell
+powershell -File scripts/dev/link-qa-skills.ps1
+# 或指定已有克隆：-QaSkillsRoot D:\src\qa-skills
+```
+
+可选只读格式规范：克隆仓内 `testcase-generator/references/format-standard.md`（不必 symlink 整 skill 时仍可人工引用）。
+
+**衔接到本仓自动化（人工评审后）：**
+
+1. qa-skills 产出 `test-case/*.md` → 人审（引导错误/占位符/模糊预期）  
+2. 对照 `@goalflow-test-case-generator` 转成 `GF-*-*` 行，写入或对齐 `docs/TEST-CASES.md`  
+3. 落地：`node scripts/qa/scaffold-story.cjs`（旅程）、新建 `scripts/tests/unit/unit-v*.cjs` / `flow-*.cjs`、必要时 `verify-v*.cjs`  
+4. 验证：`node scripts/tests/run.cjs --with-checks`；UI 旅程加 Story Pack suite  
+
+Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` 等）；与 GoalFlow「零 npm 逻辑测试」**分开维护**。
+
 ---
 
 ## 3. 始终生效的规则（不是 Skill，但算「必用」）
@@ -245,7 +301,9 @@ node scripts/tests/run.cjs --with-checks
 | 新功能（跨视图 / 新 meta） | preflight → `@writing-plans` → `@goalflow-test-case-generator` → `@goalflow-engineering` → `--with-checks` |
 | 小功能 / 文案 CSS | `@goalflow-engineering`（或仅 frontend 规则）+ bump `?v=` + 相关 verify |
 | Bug | `@systematic-debugging` + 红测 + `@goalflow-engineering` |
-| 补测试矩阵 | `@goalflow-test-case-generator` → 人审 → 改 `TEST-CASES` / unit\|verify |
+| 补测试矩阵 | 外置 qa-skills 出稿（可选）→ `@goalflow-test-case-generator` 对齐矩阵 → 人审 → 改 `TEST-CASES` / unit\|flow\|verify / Story |
+| Agent PR 合入前 | `check-test-tampering.cjs` + 三件套（`agent-test-guardrails.md`） |
+| 长跑工程流水线（计划→实现→自测→二模型评审） | `/100x` 或 `@100x`（先 `/100x-setup`）；安装 `scripts/dev/install-100x-skill.ps1`；**主 SPA 仍须** `@goalflow-engineering` / `gf-` 边界 |
 | demos / 对外原型 / PPT / 信息图 | `@huashu-design`（优先）或 `@design-taste-frontend` / `@oil-ui` / `@ui-ux-pro-max`；**勿**直接改主 App 视觉语言 |
 | demo 丑、要质检打磨 | `@craft` `@critique` `@better-interface`；主 App 落地仍映射 `gf-` |
 | 移动错位 / 孤行 / 溢出 / 尺寸失调 | `@goalflow-mobile-layout`（可并用 engineering） |
@@ -299,7 +357,8 @@ node scripts/tests/run.cjs --with-checks
 ```text
 改代码 → @goalflow-engineering + 读 openmemory
 移动布局 → @goalflow-mobile-layout + checklist（360/900）
-出用例 → @goalflow-test-case-generator（人审后再写自动化）
+出用例 → PRD/Excel 可走本机 qa-skills；本仓矩阵用 @goalflow-test-case-generator（人审后再写自动化）
+Agent PR → check-test-tampering.cjs；qa-skills 写用例 ≠ 测试完成
 难 Bug → @systematic-debugging，先红测
 demos / 宣传物料 → @huashu-design 或 docs/dev/ui-open-skills.md；App 内用 gf-
 浏览器狗粮 → /qa（不替代 node tests）

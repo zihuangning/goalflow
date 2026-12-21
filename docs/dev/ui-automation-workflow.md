@@ -157,6 +157,25 @@ node tools/analyze-explore.cjs --dir artifacts/story-explore/desktop --ai-dom
 
 ---
 
+## 与 Leon Cook harness 对照（并排对比 + 打分）
+
+[Leon Lin Cook](https://github.com/Leonxlnx/cook) / Taste 工作流里的 **参考图目标、质量数字、异模型评委、每轮 still** 与 Story Pack **同构**，差异在「评什么」：
+
+| Cook / 视觉 harness | GoalFlow Story Pack |
+|---------------------|---------------------|
+| 与参考站的构图/材质相似度 | **用户旅程**是否仍成立（时刻序、MIT、localStorage、仪式开关） |
+| `cook/` 文件夹轮次截图 | `artifacts/story-pack/<runId>/shots/*.png` |
+| 独立 critic 上下文 | `expect.probe` + `REPORT.md`；人工 rubric 见 [`ux-audit-rubric.md`](./ux-audit-rubric.md) |
+| MCP 浏览器探索参考站 | [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)（摸底，非门禁） |
+
+**分工**：主 SPA / 今日旅程 → **本页 Story 为主**；`demos/promo` 画廊页 → Cook + Taste（见 [`ui-design-workflows.md`](./ui-design-workflows.md)）。移动 UX 回归套件：
+
+```powershell
+.\scripts\goalflow-story-pack-run.ps1 -MobileOnly -Suite mobile-journey-ux
+```
+
+---
+
 ## 明确不做（默认路径）
 
 - **Midscene** 视觉点击、无审阅的 LLM 直写 `.spec.cjs` 入主门禁  
