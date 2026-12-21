@@ -23,6 +23,14 @@ artifacts/fullstack-test/
 # 100x engineer skill 运行态（报告 / STATE；技能本体在 .agents/skills/100x*）
 .100x/
 
+# 各 IDE 的 skill 镜像目录：由 skillshare / 本机脚本按机器生成，不入库
+# 项目真源只保留 .agents/skills（技能本体）与 .cursor/skills（junction 视图）
+.qoder/skills/
+.claude/skills/
+.qwen/skills/
+.windsurf/skills/
+.zcode/skills/
+
 # CSS 重组临时备份
 assets/css/components/*.bak-before-*
 
