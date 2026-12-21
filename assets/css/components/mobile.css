@@ -1884,8 +1884,9 @@ body[data-view="today"] .ab-mini b {
 .ai-plan-subnav.m-only { display: flex; }
 /* v8.74：洞察 Tab 样式在 layout.css；移动端略加触控高度 */
 .ins-subnav-tab { min-height: 40px; padding: 6px 4px; }
-#view-review .ins-subnav-tab.wr-tab,
 #view-review .ins-subnav-tab.wr-ctab { min-height: 40px; padding: 6px 4px; font-size: 13px; }
+#view-review .ins-subnav-tab.wr-tab { min-height: 42px; padding: 6px 4px; font-size: 13px; white-space: nowrap; }
+#view-review .review-pane-title { font-size: 16px; margin: 0 0 10px; }
 /* v8.43：顶栏去掉 ⋯，工具并入 ☰ */
 .tb-more { display: none !important; }
 }
@@ -2648,6 +2649,17 @@ details.hero-stack .hero-alt:last-child { margin-bottom: 10px; }
 [data-theme='peach'] #peachTodayHead .pth-card--project {
     padding: 10px 12px;
     border-radius: 12px;
+  }
+[data-theme='peach'] .peach-m-journey {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 10px;
+    min-width: 0;
+  }
+[data-theme='peach'] .peach-m-journey .journey-strip {
+    font-size: 12px;
+    line-height: 1.45;
   }
 [data-theme='peach'] .peach-m-card--stream .peach-m-card-h { margin-bottom: 8px; }
 [data-theme='peach'] .peach-m-card--stream .peach-m-card-h h2 { font-size: 17px; }

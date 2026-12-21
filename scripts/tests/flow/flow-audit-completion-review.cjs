@@ -221,7 +221,12 @@ check('回顾从乙项目行补行动，保存同周期调整文本仍保留该�
       getElementById: id => (id === 'reviewWorkspace' ? ws : null),
       createElement: () => ({ querySelector: () => input, querySelectorAll: () => [add, {}], remove() {} }),
     },
-    periodRange: () => ({ key: 'month', label: '本月' }),
+    periodRange: () => ({ key: 'month', label: '本月', start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth() + 1, 1) }),
+    dateKey: d => {
+      const t = d || now;
+      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    },
+    addDays: (d, n) => { const t = new Date(d.getTime()); t.setDate(t.getDate() + n); return t; },
     activeWorkflows: () => s.workflows.filter(w => !w.archived),
     computePeriodStats: () => app.computePeriodStats('month'),
     autoWeekDraft: () => ({}), ritualTemplate: () => [], reviewCycleLabel: () => '月回顾', metricProgress: () => null,

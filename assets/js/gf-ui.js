@@ -485,20 +485,26 @@ function openSettingsModal(opts) {
   }
 }
 
-/* v8.60 UX 旅程：今日执行区常驻条（简洁模式也可见）——换自己的目标 / 多项目口诀 / 移动历史入口 */
-function renderTodayJourneyBar() {
-  const box = document.getElementById('todayJourneyBar');
-  if (!box) return;
-  if (_todaySubview === 'hub') { box.replaceChildren(); return; }
-  // v8.64：peach 移动走时间流卡，不在执行区堆旅程条
-  if (typeof isPeachMobile === 'function' && isPeachMobile()) { box.replaceChildren(); return; }
+/* v9.28：今日「换一批」与晨计划「换预选」文案区分 */
+const MIT_SKIP_BTN_TITLE = '换一批：跳过今日 MIT，算法选下一条（可撤销；不是晨计划里的「换预选」）';
+
+function refreshTodayJourneyUi() {
+  try { renderTodayJourneyBar(); } catch (e) { }
+  if (typeof isPeachMobile === 'function' && isPeachMobile() && currentView() === 'today' && _todaySubview !== 'hub') {
+    try { renderTodayPanel(); } catch (e) { }
+  }
+}
+
+/** @param {{ peachMobile?: boolean }} opts peach 移动：示例条 + scope，不含历史/备份条 */
+function buildTodayJourneyStripsHtml(opts = {}) {
+  const peachMobile = !!opts.peachMobile;
   ensureScoreMeta();
   const j = ensureJourneyMeta();
   const parts = [];
   const showOwnGoals = state.meta.onboarded && state.meta.journey && state.meta.journey.startedWithDemo && !j.ownGoalsDismissed;
   if (showOwnGoals) {
     parts.push(`<div class="journey-strip journey-strip--own">
-      <span>示例玩腻了？去规划里换成你的目标。</span>
+      <span>${peachMobile ? '当前是示例数据。' : '示例玩腻了？'}去规划换成你的目标。</span>
       <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="journeyGoPlan">去规划</button>
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyOwnDismiss" title="不再显示">✕</button>
     </div>`);
@@ -507,40 +513,57 @@ function renderTodayJourneyBar() {
     const fid = todayWfFilterId();
     const fw = fid ? workflowById(fid) : null;
     const scopeLbl = fw ? (fw.name || '当前项目') : '当前项目';
+    const scopeTxt = peachMobile
+      ? `<b>清单</b>可切「${esc(scopeLbl)}」等项目 · <b>本时间流</b>与汇总始终全项目 · <button type="button" class="journey-link" id="journeyOpenHub">📊 汇总</button>`
+      : `<b>执行区只看「${esc(scopeLbl)}」</b> · 点侧栏项目名可切换 · <button type="button" class="journey-link" id="journeyOpenHub">📊 今日汇总</button> = 全项目排期全貌`;
     parts.push(`<div class="journey-strip journey-strip--scope">
-      <span class="journey-scope-txt" title="多项目时如何理解今日池"><b>执行区只看「${esc(scopeLbl)}」</b> · 点侧栏项目名可切换 · <button type="button" class="journey-link" id="journeyOpenHub">📊 今日汇总</button> = 全项目排期全貌</span>
+      <span class="journey-scope-txt" title="多项目时如何理解今日池">${scopeTxt}</span>
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyScopeDismiss" title="不再显示口诀">✕</button>
     </div>`);
   }
-  if (typeof isMobileLayout === 'function' && isMobileLayout()) {
+  if (!peachMobile && typeof isMobileLayout === 'function' && isMobileLayout()) {
     parts.push(`<div class="journey-strip journey-strip--history m-only">
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="journeyHist">📜 晨晚记录</button>
       <span class="hint">晨/晚/周回顾记录 · 深链 #/history</span>
     </div>`);
   }
-  // 简洁模式藏「需要关注」时，首周备份提示改走此条
-  if (journeyNeedsFirstWeekBackup() && prefsSimpleMode()) {
+  if (!peachMobile && journeyNeedsFirstWeekBackup() && prefsSimpleMode()) {
     parts.push(`<div class="journey-strip journey-strip--backup">
       <span>首周提醒：数据只在本机，去 ⚙ 导出 JSON 备份。</span>
       <button type="button" class="gf-btn gf-btn--sm" id="journeyBkSet">去设置</button>
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyBkDismiss">知道了</button>
     </div>`);
   }
-  box.innerHTML = parts.join('');
-  const gp = box.querySelector('#journeyGoPlan');
+  return parts.join('');
+}
+
+function bindTodayJourneyStrips(root) {
+  if (!root) return;
+  const gp = root.querySelector('#journeyGoPlan');
   if (gp) gp.onclick = () => switchView('plan');
-  const od = box.querySelector('#journeyOwnDismiss');
-  if (od) od.onclick = () => { dismissJourneyHint('ownGoalsDismissed'); renderTodayJourneyBar(); };
-  const hub = box.querySelector('#journeyOpenHub');
+  const od = root.querySelector('#journeyOwnDismiss');
+  if (od) od.onclick = () => { dismissJourneyHint('ownGoalsDismissed'); refreshTodayJourneyUi(); };
+  const hub = root.querySelector('#journeyOpenHub');
   if (hub) hub.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openTodayScheduleHub(); };
-  const sd = box.querySelector('#journeyScopeDismiss');
-  if (sd) sd.onclick = () => { dismissJourneyHint('scopeHintDismissed'); renderTodayJourneyBar(); };
-  const hist = box.querySelector('#journeyHist');
+  const sd = root.querySelector('#journeyScopeDismiss');
+  if (sd) sd.onclick = () => { dismissJourneyHint('scopeHintDismissed'); refreshTodayJourneyUi(); };
+  const hist = root.querySelector('#journeyHist');
   if (hist) hist.onclick = () => openHistory();
-  const bk = box.querySelector('#journeyBkSet');
+  const bk = root.querySelector('#journeyBkSet');
   if (bk) bk.onclick = () => openSettingsModal({ highlightBackup: true });
-  const bkd = box.querySelector('#journeyBkDismiss');
-  if (bkd) bkd.onclick = () => { dismissJourneyHint('firstBackupTipDismissed'); renderTodayJourneyBar(); renderBackupTip(); };
+  const bkd = root.querySelector('#journeyBkDismiss');
+  if (bkd) bkd.onclick = () => { dismissJourneyHint('firstBackupTipDismissed'); refreshTodayJourneyUi(); renderBackupTip(); };
+}
+
+/* v8.60 UX 旅程：今日执行区常驻条（简洁模式也可见）——换自己的目标 / 多项目口诀 / 移动历史入口 */
+function renderTodayJourneyBar() {
+  const box = document.getElementById('todayJourneyBar');
+  if (!box) return;
+  if (_todaySubview === 'hub') { box.replaceChildren(); return; }
+  // v8.64：peach 移动走时间流上方条（见 fillTodayMobileStream），不在执行区堆旅程条
+  if (typeof isPeachMobile === 'function' && isPeachMobile()) { box.replaceChildren(); return; }
+  box.innerHTML = buildTodayJourneyStripsHtml({ peachMobile: false });
+  bindTodayJourneyStrips(box);
 }
 
 function renderPlanJourneyHint() {
@@ -858,7 +881,7 @@ function todayRowHtml(entry, opts) {
     titleHtml: `<span class="today-txt-line">${titleLine}</span>`,
     metaHtml: metaLine,
     extraHtml: `${peachAmt}<div class="today-row-quick${opts.mitRow && opts.peachSkin ? ' today-row-quick--mit' : ''}">
-      ${opts.mitRow && opts.peachSkin ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnSkipMit" title="跳过当前最重要的一件，今天有效，可撤销">换一批</button>` : ''}
+      ${opts.mitRow && opts.peachSkin ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnSkipMit" title="${esc(MIT_SKIP_BTN_TITLE)}">换一批</button>` : ''}
       ${isWfTop || opts.pomo ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--primary" data-pomo="${n.id}" data-wf="${wfId}" title="番茄钟专注（时长取 MIT 区下拉，默认 25′）">🍅 专注</button>` : ''}
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost today-rowmore-btn" data-rowmore="${n.id}" title="更多：移动端可改提醒/计划时间/删除；预案·周期·等待等请用桌面" aria-expanded="${expanded}">${expanded ? '▲ 收起' : '⋯ 更多'}</button>
     </div>`,
@@ -1569,7 +1592,7 @@ function todayLegacyMitPinHtml(mitEntry, rowChainOpts) {
   const skipN = (todaySkipsFor() || []).length;
   return `<div class="today-mit-pin"><div class="mit-pin-head"><span class="mit-pin-lbl">MIT · 当下最重要</span>` +
     `<select class="gf-input gf-select mit-pomo-len" id="pomoLen" title="专注时长：25′ 标准 / 50′ 长专注 / 90′ 深潜（BRAC 完整周期，评分加权）——配合行内「🍅 专注」启动"><option value="25"${pomoDef === 25 ? ' selected' : ''}>25′ 标准</option><option value="50"${pomoDef === 50 ? ' selected' : ''}>50′ 长专注</option><option value="90"${pomoDef === 90 ? ' selected' : ''}>90′ 深潜</option></select>` +
-    `<button type="button" class="mit-skip" id="btnSkipMit" title="换一批：跳过当前 MIT，算法选下一条（今日有效，可撤销）${skipN ? ' · 已跳过 ' + skipN + ' 条' : ''}">换一批</button>` +
+    `<button type="button" class="mit-skip" id="btnSkipMit" title="${esc(MIT_SKIP_BTN_TITLE)}${skipN ? ' · 已跳过 ' + skipN + ' 条' : ''}">换一批</button>` +
     ((workflowById(mitEntry.wfId) || {}).topPin === mitN.id ? `<button type="button" class="mit-unpin" id="btnUnpinTop" title="你在日历/洞察里手动固定了这件，算法暂不接管">已固定 · 取消</button>` : '') +
     `</div>${chainBreadcrumbHtml(mitEntry.wfId, mitN.id)}` +
     `${todayRowHtml(mitEntry, Object.assign({ micro: true, pomo: true }, rowChainOpts(mitEntry)))}` +
@@ -1841,7 +1864,7 @@ function renderTodayPanel() {
       if (old) { old.remove(); helpEl.classList.remove('on'); return; }
       helpEl.classList.add('on');
       (helpEl.closest('.today-block-h, .peach-sec-tools, .peach-exec-tools') || helpEl).insertAdjacentHTML('afterend',
-        `<div class="today-exec-help">排序规则：置顶（⋯里点「置顶」，仅今日有效）→ 设了计划时间的按时间升序 → 未设时间按重要度 → 补做（逾期）→ 溢出沉底。隔夜会清掉昨日的计划时间，避免「上一天」混进今日。MIT / ② 由算法钉选。「换一批」跳过当前 MIT。</div>`);
+        `<div class="today-exec-help">排序规则：置顶（⋯里点「置顶」，仅今日有效）→ 设了计划时间的按时间升序 → 未设时间按重要度 → 补做（逾期）→ 溢出沉底。隔夜会清掉昨日的计划时间，避免「上一天」混进今日。MIT / ② 由算法钉选。<b>换一批</b>＝今日页跳过当前 MIT（可撤销）。晨计划里的<b>换预选</b>＝另选昨晚定的明日 MIT，不是同一件事。</div>`);
     };
     // v8.13: MIT 区「📌 取消固定」（英雄卡移除后的承接入口）
     const unpinEl = slots.querySelector('#btnUnpinTop');
@@ -5251,8 +5274,9 @@ function openReview(cycle) {
       <button type="button" class="ins-subnav-tab wr-tab" role="tab" id="wrTab-ritual" aria-selected="false" aria-pressed="false" data-tab="ritual">总结与下一步</button>
     </nav>
     </div>
-    <p class="hint review-page-sub" id="reviewPageSub">${pr.label} · ${dateKey(pr.start)} 至 ${dateKey(addDays(pr.end, -1))} · 全部未归档项目 · 仅存本机</p>
+    <p class="hint review-page-sub" id="reviewPageSub">${pr.label}${pr.start && pr.end && typeof dateKey === 'function' && typeof addDays === 'function' ? ` · ${dateKey(pr.start)} 至 ${dateKey(addDays(pr.end, -1))}` : ''} · 全部未归档项目 · 仅存本机</p>
     <div class="wr-pane on" data-pane="stats" role="tabpanel" aria-labelledby="wrTab-stats">
+      <h2 class="review-pane-title">数据概览</h2>
       ${(() => {
       // v6.5 承诺卡对照：周回顾开篇先展示「你当时承诺了什么」
       if (cycle !== 'week') return '';
@@ -5298,8 +5322,9 @@ function openReview(cycle) {
       ${st.completedTexts.length ? `<div class="wr-done-list"><ul>${st.completedTexts.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       </details>
     </div>
-    <div class="wr-pane" data-pane="pending" role="tabpanel" aria-labelledby="wrTab-pending">${reviewChecklistHtml()}</div>
+    <div class="wr-pane" data-pane="pending" role="tabpanel" aria-labelledby="wrTab-pending"><h2 class="review-pane-title">待处理事项</h2>${reviewChecklistHtml()}</div>
     <div class="wr-pane" data-pane="ritual" role="tabpanel" aria-labelledby="wrTab-ritual">
+      <h2 class="review-pane-title">总结与下一步</h2>
       <div class="wr-ritual">${ritual.map(q => {
       if (q.type === 'check') return `<label class="wr-check"><input type="checkbox" data-k="${q.k}" ${q.checked ? 'checked' : ''}><span><b>${q.label}</b><br><span class="wr-hint">${q.hint || ''}</span></span></label>`;
       return `${q.k === 'next' ? projectSelect : ''}<label class="wr-field"><span class="wr-fl">${q.label}</span>${q.hint ? `<span class="wr-hint">${q.k === 'next' ? '每行一条，最多 5 条。保存后在晨计划中确认。' : q.hint}</span>` : ''}
@@ -5556,7 +5581,8 @@ function openRitualModal(kind) {
       closeId: 'rtClose',
       bodyClass: 'rt-body',
       body: `${hasPlan ? '' : '<div class="rt-weekplan-tip">本周还没定重点 <button type="button" class="gf-btn gf-btn--sm" id="rtWeekPlan">🗓 先选本周重点</button></div>'}
-        ${mitEntry ? `<div class="rt-mit${preMit ? ' pre' : ''}">${preMit ? '<span class="rt-pre-tag">🌙 昨晚预选</span>' : ''}今日 MIT：<b>${esc(mitEntry.node.text)}</b><span class="rt-m"> · ${esc(mitWhen)}</span>${mitEntry.wfName ? `<span class="rt-m"> · ${esc(mitEntry.wfName)}</span>` : ''}${preMit ? '<span class="rt-mit-acts"><button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="rtMitKeep">✓ 就是它</button><button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="rtMitSwap">换一个</button></span>' : ''}</div>` : '<div class="rt-mit">还没有 MIT——先解析目标或载入示例。</div>'}
+        ${mitEntry ? `<div class="rt-mit${preMit ? ' pre' : ''}">${preMit ? '<span class="rt-pre-tag">🌙 昨晚预选</span>' : ''}今日 MIT：<b>${esc(mitEntry.node.text)}</b><span class="rt-m"> · ${esc(mitWhen)}</span>${mitEntry.wfName ? `<span class="rt-m"> · ${esc(mitEntry.wfName)}</span>` : ''}${preMit ? `<span class="rt-mit-acts"><button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="rtMitKeep">✓ 就是它</button><button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="rtMitSwap" title="拒绝昨晚选的明日 MIT，另选一件（不是今日「换一批」）">换预选</button></span>` : ''}</div>` : '<div class="rt-mit">还没有 MIT——先解析目标或载入示例。</div>'}
+        <div class="hint rt-keep-vs-adjust"><b>保持计划</b>：按预览补未排时刻并进清单。<b>去调整</b>：不强制重排，直接改时间与勾选。</div>
         <div class="hint">确认后只补未排时间，保留已有时刻。默认提前 5 分钟提醒。</div>
         ${ifthenHtml}
         ${staleHtml}
@@ -6888,7 +6914,7 @@ function renderPeachMitHeroHtml(mitEntry) {
         <option value="90"${pomoDef === 90 ? ' selected' : ''}>90′</option>
       </select>
       <button type="button" class="peach-chip primary" data-peach-pomo="${mitN.id}" data-wf="${mitEntry.wfId}">专注</button>
-      <button type="button" class="peach-chip" id="peachMitSkip">换一批</button>
+      <button type="button" class="peach-chip" id="peachMitSkip" title="${esc(MIT_SKIP_BTN_TITLE)}">换一批</button>
       <button type="button" class="peach-chip" data-peach-done="${mitN.id}" data-wf="${mitEntry.wfId}">${mitN.done ? '撤销' : '勾完'}</button>
     </div>
   </div>`;
@@ -7184,13 +7210,16 @@ function fillTodayMobileStream(mobile, pool, model, mode) {
     const streamSub = [
       scopeLbl,
       streamCount ? `已排 ${timedN} · 池内 ${streamCount} 项` : '',
-      todayWfOnlyOn() ? '清单仍只看单项目' : '',
       tipTxt,
     ].filter(Boolean).join(' · ');
+    const journeyStrips = buildTodayJourneyStripsHtml({ peachMobile: true });
+    const journeySec = journeyStrips
+      ? `<div class="peach-m-journey" id="peachMobileJourney">${journeyStrips}</div>` : '';
     mobile.innerHTML =
+      journeySec +
       `<div class="peach-m-card peach-m-card--day peach-m-card--stream">` +
       `<div class="peach-m-card-h"><div class="peach-m-card-h--row"><h2>${streamTitle}</h2>` +
-      `<div class="peach-m-card-h-acts">${mitEnt ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnSkipMit" title="跳过当前最重要的一件，今天有效，可撤销">换一批</button>` : ''}` +
+      `<div class="peach-m-card-h-acts">${mitEnt ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnSkipMit" title="${esc(MIT_SKIP_BTN_TITLE)}">换一批</button>` : ''}` +
       `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="peachOpenHub" title="全项目排期与今日池">📊 汇总</button></div></div><p>${esc(streamSub)}</p></div>` +
       (untimedMit || statusHtml || (!timeline ? `<p class="hint">${idle ? '今天暂无安排，可从规划生成任务' : '尚未安排时间，可在执行清单中调整'}</p>` : '')) +
       tlSec +
@@ -7200,6 +7229,7 @@ function fillTodayMobileStream(mobile, pool, model, mode) {
     bindTodayTimelineStream(mobile);
     bindPeachMobileChrome(mobile);
     bindPeachAttention(mobile);
+    bindTodayJourneyStrips(mobile);
     return;
   }
   if (mode.narrowDesk) {

@@ -1923,10 +1923,11 @@
   }
 
   .wr-stat {
-    border: 1px solid var(--stroke-soft);
+    border: 1px solid var(--stroke);
     border-radius: 12px;
     padding: 12px 14px;
     background: var(--panel-strong);
+    box-shadow: var(--shadow-soft);
   }
 
   @media (min-width: 901px) {

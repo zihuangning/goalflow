@@ -84,9 +84,12 @@
 - **v9.05 周计划/周回顾页内化**：周计划 `#weekPlanPanel`（今日选重点→同页承诺卡）；周回顾 `#view-review` + `#reviewWorkspace`，深链 `#/review`；晨晚仍 `ritualModal`；`verify-v905`
 - **v9.25 时段文案**：`daypartCopy` 决定问候、晨计划标题和「保持」按钮；`proposedStartLabel` 把未写入的建议时刻写成「尚未写入，确认后排到」，已有时刻仍用 🕐。`wakeCheck` 在时段变化时刷新问候和已打开的晨计划。弹窗打开时 `.app-shell` / `.mtab` 加 `inert`。心情按钮 `aria-label` 含时段和分数。主区是 `<main class="main">`。
 - **v9.26 周期回顾顶栏：** `#view-review` 去掉面板大标题，周期（周/月/季）与内容（数据概览 / 待处理事项 / 总结与下一步）都走 `ins-subnav` 分段 Tab，对齐洞察。桌面数据概览四列。`verify-v926`
+- **v9.27 回顾二级分区：** 内容 Tab 用 `--seg-on-bg` 选中态，分区内加 `review-pane-title`。副标题日期在缺 `dateKey`/`addDays` 或无起止日时跳过。`verify-v927`
 - **Story 时钟**：有 `advanceClock` 的旅程在 `applyStoryBoot` 之前 `clock.install`（中午），页面里的 `setInterval` 才挂在假时钟上。`setFixedTime` 之后 `fastForward` 只触发计时器、不改 `Date`；推进前用 `setSystemTime` 解开这颗钉子，不要再 `install`（会丢掉进行中的番茄计时）。推进后再 `setFixedTime` 钉住。跨日拒交看 `dateKey(new Date())` 与打开弹窗时的日期。断言 `#toast` 必须在 `dismissLightUi` 点关闭之前读完。移动执行清单在 `#todaySlots` 里面的 `#peachExecAll`，探针名单含 `todaySlots`。`day-boundary` `20261218-153126`、`pomo` `20261218-153031`、全目录 `20261218-153257` 桌面+移动均为 0 失败。14:04 那次失败是探针未采集 `#todaySlots`、移动等待选择器把 `#todaySlots` 写进了 `#peachExecAll` 里面，以及固定时钟下 `fastForward` 不改日期。2026-12-18 复跑去调整、保持计划、跨日拒交，以及两条 `advanceClock` 番茄旅程，桌面和移动均为 0 失败。`flow-story-pack-shots` 锁住这段时钟顺序。
 - **v9.24 旅程三处**：示例条只留「去规划」；peach 桌面 MIT 行与移动时间流头露出「换一批」（`skipTodayMit`，晨计划「换一个」不变）；跨日晨/晚拒交 toast 用 `duration 0`，直到关掉。`verify-v924`。
 - **Story 真实路径四条**：粘贴多层目标核对父子与另一项目、搜索未排任务排进今天、收窄项目时段后再排新任务、改期后从设置快照恢复。探针 `projectWindow`；脚本 `seedUnscheduledLeaf` / `captureTreeSnapshot`。套件 `real-flows`。今日「换一批」在桌面 MIT 行和移动时间流标题旁。
+- **v9.28 旅程 UX 审计四项**：peach 移动 `#peachMobileJourney` 复用 `buildTodayJourneyStripsHtml`（示例→去规划、scope 口诀）；晨计划 `rt-keep-vs-adjust`；`rtMitSwap`→**换预选**；`MIT_SKIP_BTN_TITLE` 统一「换一批」tooltip；`verify-v928`。
+- **v9.28 旅程 UX 审计四项**：peach 移动 `#peachMobileJourney`（示例条 + scope 口诀）；晨计划 `rt-keep-vs-adjust`；晨计划 `换预选` vs 今日 `换一批`（`MIT_SKIP_BTN_TITLE`）；`verify-v928`。
 - **v9.22 Story 晨晚真实流**：+4 条 — `morning-keep-plan`（`#rtOk` 顺排）、`morning-go-adjust`（`#rtAdjust`）、`evening-wrap-idle-mobile`（`markScheduleFixtureAllDone` +「今夜已收工」）、`ritual-cross-day-reject`（`advanceClock` + toast/拒交）；探针 `dayNoteNotContains`；catalog **82**；`fill-enrich`/`rhythm` 扩编；`verify-v922`。
 - **UI Story Pack**：`goalflow-story-pack-run.ps1` → `story-pack-run.cjs`；Runner 步预算 `timeoutMs`/`waitFor+8s`、**每条 story 独立 BrowserContext**、`dismissLightUi`、`openTodayHub`→`openTodayScheduleHub`（**v8.92** 先 `switchView` 再 `setTodaySubview`，避免 v8.89 误关 hub）；详见 `docs/dev/qa-pipeline.md`
 - **节奏套件 rhythm（77）**：周计划提交/空态、周回顾打开、提前完成保持原排期、今日页无横向溢出。`wfTimeWindows` 把 `wins.mins` 钳在 15–720，fixture 的 08:00+720 到 20:00 为止；`armPullForwardPrompt` 改用 12:00+720，并把其它未完成任务拨到窗口外，否则晚上 `todayScheduleDraft` 找不到更早空档、确认框不出现。`story-scripts` 双 map 同步。桌面 `20261216-201728`、移动 `20261216-201853` 均为 0 失败。360px 仍是人工项（自动化视口 390）。
@@ -118,7 +121,7 @@
 - （留空）
 
 ## Components
-**多视图（`switchView`）**：`.main-scroll` 内 `section.view`（单显 `.on`）——`#view-today` / `#view-plan` / `#view-insights` / `#view-history`（v8.34）/ `#view-review`（v9.04，v9.26 顶栏 `ins-subnav`）/ `#view-ai`；视图切换权威=`rail`/`mtab` 的 `[data-nav]`（v8.35 侧栏四视图已删）；侧栏只管仪式/设置/项目；记忆 `goalflow.view`；深链 `#/today|plan|insights|history|review|ai`；双列 `.wrap` grid 已废弃
+**多视图（`switchView`）**：`.main-scroll` 内 `section.view`（单显 `.on`）——`#view-today` / `#view-plan` / `#view-insights` / `#view-history`（v8.34）/ `#view-review`（v9.04，v9.26 顶栏 `ins-subnav`，v9.27 二级分区标题）/ `#view-ai`；视图切换权威=`rail`/`mtab` 的 `[data-nav]`（v8.35 侧栏四视图已删）；侧栏只管仪式/设置/项目；记忆 `goalflow.view`；深链 `#/today|plan|insights|history|review|ai`；双列 `.wrap` grid 已废弃
 
 | 区域 | 作用 |
 |------|------|
