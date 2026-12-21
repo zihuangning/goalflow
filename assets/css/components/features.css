@@ -1925,8 +1925,14 @@
   .wr-stat {
     border: 1px solid var(--stroke-soft);
     border-radius: 12px;
-    padding: 10px 12px;
-    background: rgba(255, 255, 255, .03);
+    padding: 12px 14px;
+    background: var(--panel-strong);
+  }
+
+  @media (min-width: 901px) {
+    #reviewWorkspace .wr-stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .wr-k {
@@ -1936,7 +1942,7 @@
 
   .wr-v {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 26px;
     font-weight: 700;
     margin-top: 4px;
     color: var(--ink);

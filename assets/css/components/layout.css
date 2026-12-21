@@ -1016,7 +1016,7 @@ header.topbar {
   margin-bottom: 10px;
 }
 .review-page-panel .review-workspace {
-  margin-top: 8px;
+  margin-top: 0;
 }
 .review-page-foot {
   margin-top: 16px;
@@ -1071,7 +1071,7 @@ header.topbar {
 }
 
 .review-page-panel .review-workspace {
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .review-ws-foot {
@@ -1783,6 +1783,54 @@ header.topbar {
   background: var(--panel-strong);
   color: var(--ink);
   box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+}
+/* v9.26：周期回顾顶栏对齐洞察分段 Tab；二级「数据概览」等同构 */
+#view-review .review-nav-stack {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding-bottom: 2px;
+  background: var(--bg0, var(--panel));
+}
+#view-review .ins-subnav.wr-cycle,
+#view-review .ins-subnav.wr-tabs {
+  display: flex;
+  max-width: none;
+  margin: 0;
+  padding: 4px;
+  gap: 6px;
+  border: 1px solid var(--stroke-soft, var(--stroke));
+  border-bottom: 1px solid var(--stroke-soft, var(--stroke));
+  border-radius: 12px;
+  background: var(--panel);
+  position: static;
+}
+#view-review .ins-subnav-tab.wr-ctab,
+#view-review .ins-subnav-tab.wr-tab {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#view-review .ins-subnav-tab.wr-ctab.on,
+#view-review .ins-subnav-tab.wr-tab.on {
+  background: var(--panel-strong);
+  color: var(--ink);
+  border-color: transparent;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+}
+#view-review .review-page-sub {
+  margin: 0 0 12px;
 }
 #view-insights.ins-tab-flow #quadPanel,
 #view-insights.ins-tab-flow #historyPanel {

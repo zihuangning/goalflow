@@ -5241,15 +5241,18 @@ function openReview(cycle) {
       ${st.stalled.length ? `<div class="wr-moved-sec warn">⏸ 还在原地 ${st.stalled.length} 项<ul>${st.stalled.map(({ n, wfId, wfName }) => `<li>${wfName ? esc(wfName) + ' · ' : ''}${esc(n.text)} <button type="button" class="gf-btn gf-btn--sm" data-mvact="${esc(n.id).replace(/"/g, '&quot;')}" data-wf="${esc(wfId).replace(/"/g, '&quot;')}" title="给这个目标补一条下周期行动（进晨计划待确认）">→ 补行动</button></li>`).join('')}</ul></div>` : ''}
       ${!st.progressed.length && !st.stalled.length ? '<div class="wr-empty">该周期没有可判定的目标。</div>' : ''}
     </div></details>` : '';
-  const wrBody = `<div class="wr-cycle" role="group" aria-label="回顾周期">
-      ${['week', 'month', 'quarter'].map(c => `<button type="button" class="wr-ctab${cycle === c ? ' on' : ''}" aria-pressed="${cycle === c}" data-cycle="${c}">${reviewCycleLabel(c)}</button>`).join('')}
+  const wrBody = `<div class="review-nav-stack">
+      <nav class="ins-subnav wr-cycle" role="tablist" aria-label="回顾周期">
+      ${['week', 'month', 'quarter'].map(c => `<button type="button" class="ins-subnav-tab wr-ctab${cycle === c ? ' on' : ''}" role="tab" id="wrCycle-${c}" aria-selected="${cycle === c}" aria-pressed="${cycle === c}" data-cycle="${c}">${reviewCycleLabel(c)}</button>`).join('')}
+    </nav>
+    <nav class="ins-subnav wr-tabs" role="tablist" aria-label="回顾内容">
+      <button type="button" class="ins-subnav-tab wr-tab on" role="tab" id="wrTab-stats" aria-selected="true" aria-pressed="true" data-tab="stats">数据概览</button>
+      <button type="button" class="ins-subnav-tab wr-tab" role="tab" id="wrTab-pending" aria-selected="false" aria-pressed="false" data-tab="pending">待处理事项</button>
+      <button type="button" class="ins-subnav-tab wr-tab" role="tab" id="wrTab-ritual" aria-selected="false" aria-pressed="false" data-tab="ritual">总结与下一步</button>
+    </nav>
     </div>
-    <div class="wr-tabs" role="group" aria-label="回顾内容">
-      <button type="button" class="wr-tab on" aria-pressed="true" data-tab="stats">数据概览</button>
-      <button type="button" class="wr-tab" aria-pressed="false" data-tab="pending">待处理事项</button>
-      <button type="button" class="wr-tab" aria-pressed="false" data-tab="ritual">总结与下一步</button>
-    </div>
-    <div class="wr-pane on" data-pane="stats">
+    <p class="hint review-page-sub" id="reviewPageSub">${pr.label} · ${dateKey(pr.start)} 至 ${dateKey(addDays(pr.end, -1))} · 全部未归档项目 · 仅存本机</p>
+    <div class="wr-pane on" data-pane="stats" role="tabpanel" aria-labelledby="wrTab-stats">
       ${(() => {
       // v6.5 承诺卡对照：周回顾开篇先展示「你当时承诺了什么」
       if (cycle !== 'week') return '';
@@ -5295,8 +5298,8 @@ function openReview(cycle) {
       ${st.completedTexts.length ? `<div class="wr-done-list"><ul>${st.completedTexts.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       </details>
     </div>
-    <div class="wr-pane" data-pane="pending">${reviewChecklistHtml()}</div>
-    <div class="wr-pane" data-pane="ritual">
+    <div class="wr-pane" data-pane="pending" role="tabpanel" aria-labelledby="wrTab-pending">${reviewChecklistHtml()}</div>
+    <div class="wr-pane" data-pane="ritual" role="tabpanel" aria-labelledby="wrTab-ritual">
       <div class="wr-ritual">${ritual.map(q => {
       if (q.type === 'check') return `<label class="wr-check"><input type="checkbox" data-k="${q.k}" ${q.checked ? 'checked' : ''}><span><b>${q.label}</b><br><span class="wr-hint">${q.hint || ''}</span></span></label>`;
       return `${q.k === 'next' ? projectSelect : ''}<label class="wr-field"><span class="wr-fl">${q.label}</span>${q.hint ? `<span class="wr-hint">${q.k === 'next' ? '每行一条，最多 5 条。保存后在晨计划中确认。' : q.hint}</span>` : ''}
@@ -5307,8 +5310,6 @@ function openReview(cycle) {
       <button type="button" class="gf-btn gf-btn--ghost" id="wrCancel">取消</button>
       <button type="button" class="gf-btn gf-btn--primary" id="wrSave">保存${reviewCycleLabel(cycle)}</button>
     </div>`;
-  const sub = document.getElementById('reviewPageSub');
-  if (sub) sub.textContent = `${pr.label} · ${dateKey(pr.start)} 至 ${dateKey(addDays(pr.end, -1))} · 全部未归档项目 · 仅存本机`;
   if (typeof currentView === 'function' && currentView() !== 'review') {
     _reviewReturnView = currentView();
     switchView('review');
@@ -5317,8 +5318,10 @@ function openReview(cycle) {
   ws.querySelectorAll('.wr-tab').forEach(btn => {
     btn.onclick = () => {
       ws.querySelectorAll('.wr-tab').forEach(b => {
-        b.classList.toggle('on', b === btn);
-        b.setAttribute('aria-pressed', String(b === btn));
+        const on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-selected', String(on));
       });
       ws.querySelectorAll('.wr-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === btn.dataset.tab));
     };

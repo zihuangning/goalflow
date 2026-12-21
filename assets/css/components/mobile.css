@@ -1884,6 +1884,8 @@ body[data-view="today"] .ab-mini b {
 .ai-plan-subnav.m-only { display: flex; }
 /* v8.74：洞察 Tab 样式在 layout.css；移动端略加触控高度 */
 .ins-subnav-tab { min-height: 40px; padding: 6px 4px; }
+#view-review .ins-subnav-tab.wr-tab,
+#view-review .ins-subnav-tab.wr-ctab { min-height: 40px; padding: 6px 4px; font-size: 13px; }
 /* v8.43：顶栏去掉 ⋯，工具并入 ☰ */
 .tb-more { display: none !important; }
 }
