@@ -123,10 +123,13 @@ for (const key of [MAIN,META]) {
 {
   const f = fixture(), a = f.app;
   a.openRitualModal('morning');
-  f.at(NEXT+'T08:00:00');
-  a.refreshTodayIfNeeded();
+  const beforeTime = a.nodeInWorkflow('a', 't').time;
+  f.at(NEXT + 'T08:00:00');
+  // 只拨时钟、不 refresh：闭包 dk 仍是旧日，sameDay 应拒交（不依赖 page.clock）
   f.click('rtOk');
-  L.eq('昨天的晨计划不能提交今天的排期',a.nodeInWorkflow('a','t').time,'');
+  L.truthy('跨日晨保持提示日期变化', f.view.messages.some(m => String(m).includes('日期')));
+  L.eq('拒交不改写既有排期', a.nodeInWorkflow('a', 't').time, beforeTime);
+  L.truthy('拒交后弹窗控件仍在', !!f.view.controls['#rtOk']);
 }
 {
   const f = fixture(), a = f.app;

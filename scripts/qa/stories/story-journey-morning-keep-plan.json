@@ -35,7 +35,7 @@
       "intent": "移动端可展开执行清单核对",
       "skipUnless": "mobile",
       "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } },
-      "waitFor": { "selector": "#peachExecAll[open] #todaySlots .today-row", "timeout": 10000 },
+      "waitFor": { "selector": "#todaySlots #peachExecAll[open] .today-row", "timeout": 10000 },
       "expect": { "probe": { "execTimes": ["09:00", "11:00", "14:00"] } }
     }
   ]

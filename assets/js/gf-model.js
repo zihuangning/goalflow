@@ -2756,7 +2756,7 @@ function recurrenceLabel(n) {
   switch (r.type) {
     case 'weekdays': return '工作日';
     case 'weekends': return '周末';
-    case 'weekly': return '每周' + ((r.days || []).slice().sort((a, b) => a - b).map(d => WD_LABEL[d]).join('') || '…');
+    case 'weekly': return '每周' + ((r.days || []).toSorted((a, b) => a - b).map(d => WD_LABEL[d]).join('') || '…');
     case 'monthly': return '每月' + (r.dayOfMonth || 1) + '号';
     case 'interval': return '每' + (r.interval || 1) + '天';
     case 'timesPerWeek': return '每周' + (r.times || n.timesPerWeek || 7) + '次';
@@ -3047,6 +3047,16 @@ function attachModalA11y(overlay, opts) {
     }
   };
 }
+/* 遮罩打开时，壳和底栏退出 Tab / 无障碍树，避免点到弹窗底下的「知道了」。 */
+function syncModalBackgroundInert() {
+  const open = !!document.querySelector('.modal-mask.show');
+  ['.app-shell', '.mtab'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    if (open) el.setAttribute('inert', '');
+    else el.removeAttribute('inert');
+  });
+}
 /* 打开遮罩弹窗：写入 HTML、绑定关闭钮与点遮罩关闭。返回 {overlay, close}。 */
 function openModalMask(maskId, html, opts) {
   opts = opts || {};
@@ -3060,7 +3070,8 @@ function openModalMask(maskId, html, opts) {
     teardownA11y();
     overlay.classList.remove('show');
     if (opts.displayBlock) overlay.style.display = 'none';
-    overlay.innerHTML = '';
+    overlay.replaceChildren();
+    syncModalBackgroundInert();
     if (typeof opts.onClose === 'function') opts.onClose();
   };
   const closeId = opts.closeId || 'modalClose';
@@ -3072,6 +3083,7 @@ function openModalMask(maskId, html, opts) {
   if (opts.escape !== false) {
     teardownA11y = attachModalA11y(overlay, { onEscape: close, focusSelector: opts.focusSelector || null });
   }
+  syncModalBackgroundInert();
   return { overlay, close, teardownA11y };
 }
 /** 强制关掉指定遮罩（不依赖 openModalMask 闭包；确认后立刻关项目设置等复用弹窗） */
@@ -3080,8 +3092,9 @@ function dismissModalMask(maskId) {
   if (!el) return;
   el.classList.remove('show');
   el.style.display = '';
-  el.innerHTML = '';
+  el.replaceChildren();
   if (maskId === 'workflowMetaModal') delete el.dataset.tpl;
+  try { syncModalBackgroundInert(); } catch (e) { }
 }
 /* 折叠块：审计/停滞/已完成等共用 */
 function foldSectionHtml(opts) {
@@ -3959,6 +3972,9 @@ function isTodayListPinned(wfId, nodeId) {
 }
 function toggleTodayListPin(wfId, nodeId) {
   if (!ensureCurrentDay()) return;
+  ensureScoreMeta();
+  // 深拷贝整表：桶内 splice 与修剪删键都会改同一引用，浅 capture 无法回滚。
+  const prevPins = JSON.parse(JSON.stringify(state.meta.todayListPins || {}));
   const pins = todayListPinsFor();
   const k = todayListPinKey(wfId, nodeId);
   const i = pins.indexOf(k);
@@ -3972,8 +3988,12 @@ function toggleTodayListPin(wfId, nodeId) {
       delete state.meta.todayListPins[old];
     }
   } catch (e) { }
-  saveMeta();
+  if (!saveMeta()) {
+    state.meta.todayListPins = prevPins;
+    return false;
+  }
   afterChange();
+  return true;
 }
 /* 启动、唤醒和渲染共用一次换日提交。null 表示拒写，保留旧日期标记供下次重试。 */
 function rolloverTodayState() {
@@ -4299,7 +4319,7 @@ function renderCompletionHistory() {
     const log = (state.meta && state.meta.executionLog) || {};
     const days = Object.keys(log).sort().reverse().slice(0, 14);
     const html = days.map(dk => {
-      const entries = ((log[dk] || {}).entries || []).slice().sort((a, b) => b.t - a.t);
+      const entries = ((log[dk] || {}).entries || []).toSorted((a, b) => b.t - a.t);
       if (!entries.length) return '';
       const rows = entries.slice(0, 12).map(e => {
         const tm = new Date(e.t); const hh = pad2(tm.getHours()) + ':' + pad2(tm.getMinutes());
@@ -4677,7 +4697,7 @@ function renderMindMap(box) {
 function showCanvasEmpty(altMsg) {
   const svg = document.getElementById('diagram-svg');
   const alt = document.getElementById('vizAlt');
-  if (svg) { svg.innerHTML = ''; svg.style.display = 'none'; svg.setAttribute('viewBox', '0 0 100 100'); svg.removeAttribute('width'); svg.removeAttribute('height'); }
+  if (svg) { svg.replaceChildren(); svg.style.display = 'none'; svg.setAttribute('viewBox', '0 0 100 100'); svg.removeAttribute('width'); svg.removeAttribute('height'); }
   if (alt) {
     alt.style.display = 'block';
     alt.innerHTML = emptyStateHtml(altMsg || {
@@ -4692,7 +4712,7 @@ function render() {
   const nodes = state.nodes;
   if (!nodes.length) { showCanvasEmpty(); return; }
   if (svg) svg.style.display = '';
-  if (alt && !VIZ_HTML.has(state.viewMode)) { alt.style.display = 'none'; alt.innerHTML = ''; }
+  if (alt && !VIZ_HTML.has(state.viewMode)) { alt.style.display = 'none'; alt.replaceChildren(); }
   const vis = buildView(nodes, state.scale);
   const maxD = sankeyLayout(vis);
   const topId = state.topId;
@@ -4743,7 +4763,7 @@ function render() {
     const p = map[n.parentId]; if (!p) return;
     const id = 'g_' + n.id;
     const isGold = goldEdges.has(p.id + '>' + n.id);
-    const sibs = p._vc.slice().sort((a, b) => a._y - b._y);
+    const sibs = p._vc.toSorted((a, b) => a._y - b._y);
     const used = sibs.reduce((s, c) => s + c._h, 0) + (sibs.length - 1) * LGAP;
     let off = p._y + (p._h - used) / 2;
     let si = sibs.indexOf(n);
@@ -4997,7 +5017,7 @@ function renderQuadrant() {
   const buckets = { now: [], core: [], distract: [], noise: [] };
   nodes.forEach(n => { const k = category(n.im, n.ur).key; (buckets[k] || buckets.noise).push(n); });
   const keep = wrap.__scrollY || {};
-  wrap.innerHTML = '';
+  wrap.replaceChildren();
   QUAD_ORDER.forEach(q => {
     const cell = document.createElement('div'); cell.className = 'quad-cell'; cell.dataset.q = q;
     const head = document.createElement('div'); head.className = 'quad-head'; head.innerHTML = QUAD[q].icon + ' ' + QUAD[q].label; cell.appendChild(head);
@@ -5038,7 +5058,7 @@ function renderVeMatrix() {
       renderVeMatrix();
     });
   }
-  wrap.innerHTML = '';
+  wrap.replaceChildren();
   VE_ORDER.forEach(k => {
     const cell = document.createElement('div'); cell.className = 've-cell'; cell.dataset.ve = k;
     const head = document.createElement('div'); head.className = 've-head';
@@ -5165,7 +5185,7 @@ function renderPomoBar() {
   const el = document.getElementById('pomoBar'); if (!el) return;
   let tl = document.getElementById('pomoTopLine');
   if (!tl) { tl = document.createElement('div'); tl.id = 'pomoTopLine'; document.body.appendChild(tl); }
-  if (!state.pomo.active) { el.classList.remove('show'); el.innerHTML = ''; tl.style.width = '0%'; return; }
+  if (!state.pomo.active) { el.classList.remove('show'); el.replaceChildren(); tl.style.width = '0%'; return; }
   const ms = pomoRemainMs();
   const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
   const total = Math.max(1, (state.pomo.minutes || 25) * 60000);
@@ -5279,7 +5299,7 @@ function renderTimeAudit() {
   const box = document.getElementById('todayAudit'); if (!box) return;
   const a = timeAudit(7);
   if (!a.entries) {
-    box.innerHTML = '';
+    box.replaceChildren();
     return;
   }
   const maxWf = Math.max(1, ...Object.values(a.byWf));
@@ -5326,21 +5346,28 @@ function renderTimeAudit() {
   if (bb) bb.onclick = () => applyCalibratedBuffer(a.bias);
 }
 function applyCalibratedBuffer(bias) {
-  if (!bias || bias <= 1.05) return;
+  if (!bias || bias <= 1.05) return false;
   const f = Math.min(2, bias);
   let n = 0;
+  const undos = [];
   ensureWorkflows(); flushActiveWorkflow();
   state.workflows.forEach(wf => {
     (wf.nodes || []).forEach(node => {
       if (node.done || !node.parentId) return;
       const isToday = node.scale === 'day' || (node.deadlineDate && node.daysLeft != null && node.daysLeft <= 1);
       if (!isToday || !node.estimateMinutes) return;
+      undos.push(captureFields(node, ['estimateMinutes']));
       node.estimateMinutes = Math.max(node.estimateMinutes + 5, Math.round(node.estimateMinutes * f / 5) * 5);
       n++;
     });
   });
-  save(); afterChange();
+  if (!save()) {
+    undos.forEach(undo => undo());
+    return false;
+  }
+  afterChange();
   showToast(n ? `已按 ×${f.toFixed(1)} 缓冲 ${n} 项今日预估` : '今日没有需要缓冲的预估项', 4500);
+  return true;
 }
 /* ============ 停滞预警（重要目标 N 天无动静） ============ */
 const STALE_DAYS = 7;
@@ -5405,7 +5432,7 @@ function renderTodayStale() {
   const box = document.getElementById('todayStale'); if (!box) return;
   // v8.16: 逾期并入——同一节点只归一组（逾期优先），与角标计数同口径（attentionStaleOverdue）
   const { od, stale } = attentionStaleOverdue();
-  if (!od.length && !stale.length) { box.innerHTML = ''; return; }
+  if (!od.length && !stale.length) { box.replaceChildren(); return; }
   const odRows = od.slice(0, 2).map(a =>
     `<div class="stale-row od"><span class="stale-t" title="${esc(a.node.text)}">${esc(a.node.text.length > 18 ? a.node.text.slice(0, 18) + '…' : a.node.text)}</span>
      <span class="stale-m">已逾期 ${-a.node.daysLeft} 天 · ${esc(a.wfName)}</span>
@@ -5429,7 +5456,7 @@ function renderBackupTip() {
   const t = state.meta.lastBackupAt;
   const days = t ? Math.floor((Date.now() - t) / 86400000) : 999;
   // v8.60：首周轻提示（重提示仍在 journey 条 + 设置高亮）；满 7 天未备份走原强提醒
-  if (t && days < 7) { box.innerHTML = ''; return; }
+  if (t && days < 7) { box.replaceChildren(); return; }
   if (!t && journeyNeedsFirstWeekBackup()) {
     box.innerHTML = `<div class="soft-tip tip-backup tip-backup--lite">💾 <span>数据只在本浏览器。首周建议去 <b>⚙ 基础设置 → 导出备份</b> 留一份 JSON（换机/清缓存用）。</span>
       <button type="button" class="gf-btn gf-btn--sm" id="btnBkOpenSet">去设置</button>
@@ -5440,7 +5467,7 @@ function renderBackupTip() {
     if (dis) dis.onclick = () => { dismissJourneyHint('firstBackupTipDismissed'); renderBackupTip(); try { renderTodayJourneyBar(); } catch (e) { } };
     return;
   }
-  if (days < 7) { box.innerHTML = ''; return; }
+  if (days < 7) { box.replaceChildren(); return; }
   box.innerHTML = `<div class="soft-tip tip-backup">💾 <span>${t ? `已经 <b>${days} 天</b>没备份了` : '还<b>从未备份</b>过'}——你的目标数据只存在这个浏览器里，建议每周备份一次。</span>
     <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="btnBkNow">立即备份 JSON</button></div>`;
   const b = box.querySelector('#btnBkNow');
@@ -5473,7 +5500,7 @@ function renderBurnoutTip() {
 function renderOnboard() {
   const box = document.getElementById('onboardCard'); if (!box) return;
   ensureScoreMeta();
-  if (state.meta.onboarded) { box.innerHTML = ''; return; }
+  if (state.meta.onboarded) { box.replaceChildren(); return; }
   box.innerHTML = `<div class="ob-card">
     <div class="ob-tt">👋 欢迎使用目标流——已为你载入一套示例数据，可以随便点、随便改</div>
     <div class="ob-steps">
@@ -5496,7 +5523,7 @@ function renderOnboard() {
 function renderPremortemCard() {
   const box = document.getElementById('premortemCard'); if (!box) return;
   const root = state.nodes[0];
-  if (!root) { box.innerHTML = ''; return; }
+  if (!root) { box.replaceChildren(); return; }
   const has = !!(root.premortem && root.premortem.trim());
   box.innerHTML = `<div class="premortem-card${has ? ' has' : ''}">
     <div class="pm-h">🪦 事前验尸 <span class="pm-sub">假设「${esc(root.text.length > 16 ? root.text.slice(0, 16) + '…' : root.text)}」半年后失败了——最可能因为什么？</span></div>
@@ -5615,7 +5642,7 @@ function renderPlanShareStrip() {
   const box = document.getElementById('planShare'); if (!box) return;
   const { rows, total } = planVsActual();
   const withPlan = rows.filter(r => r.plan != null);
-  if (!rows.length || (!withPlan.length && !total)) { box.innerHTML = ''; return; }
+  if (!rows.length || (!withPlan.length && !total)) { box.replaceChildren(); return; }
   const chips = rows.map(r => {
     const has = r.plan != null;
     const gap = has ? (r.actPct - r.plan) : 0;
@@ -5640,7 +5667,7 @@ function projectKrNodes(nodes) {
 function renderMetricsStrip() {
   const el = document.getElementById('metricsStrip'); if (!el) return;
   const mom = weeklyMomentum();
-  if (!state.nodes.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  if (!state.nodes.length) { el.style.display = 'none'; el.replaceChildren(); return; }
   el.style.display = 'block';
   const spark = mom.byDay.map(d => {
     const h = Math.min(14, 2 + d.count * 3);

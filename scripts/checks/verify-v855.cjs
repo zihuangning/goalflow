@@ -15,7 +15,7 @@ L.assertContains('捕捉样式类', 'mtab-capture', html);
 
 console.log('\n== v8.55 移动今日信息架构 ==');
 L.assertContains('进度块工厂', 'function peachProgressBlockHtml', uiJs);
-L.assertContains('移动藏独立进度头', 'if (isPeachMobile()) { box.hidden = true; box.innerHTML = \'\'; return; }', uiJs);
+L.assertContains('移动藏独立进度头', 'if (isPeachMobile()) { box.hidden = true; box.replaceChildren(); return; }', uiJs);
 L.assertFnContains('顶栏概况条', 'renderAppTitle', 'peachTopTodayStripHtml()', uiJs);
 L.assertFnContains('时间流 MIT 仅标签', 'renderTodayTimelineStreamHtml', 'peach-t-mit-tag', uiJs);
 L.assertContains('MIT+安排同卡', 'peach-m-card--day', uiJs);

@@ -58,6 +58,29 @@ async function checkScripts() {
   }
 }
 
+function checkClockAndSlots() {
+  const root = path.resolve(__dirname, '../../..');
+  const runner = fs.readFileSync(path.join(root, 'scripts/e2e/lib/story-runner.cjs'), 'utf8');
+  const advance = runner.slice(runner.indexOf("action.type === 'advanceClock'"), runner.indexOf("action.type === 'backup'"));
+  const sys = advance.indexOf('clock.setSystemTime');
+  const fwd = advance.indexOf('clock.fastForward(action.ms)');
+  const pin = advance.indexOf('clock.setFixedTime');
+  assert.ok(sys >= 0 && fwd > sys && pin > fwd, 'advanceClock 须先解开固定时钟再快进，最后再钉住');
+  assert.doesNotMatch(advance, /clock\.install/);
+  const readAt = runner.indexOf('visibleTextChecked = true');
+  const dismissAt = runner.indexOf('await dismissLightUi(page)');
+  assert.ok(readAt > 0 && readAt < dismissAt, 'toast 文案须在关掉 toast 之前读完');
+  const snap = fs.readFileSync(path.join(root, 'scripts/e2e/lib/dom-snapshot.cjs'), 'utf8');
+  assert.match(snap, /'todaySlots'/);
+  for (const file of ['story-journey-morning-keep-plan.json', 'story-journey-morning-go-adjust.json']) {
+    const story = fs.readFileSync(path.join(root, 'scripts/qa/stories', file), 'utf8');
+    assert.match(story, /#todaySlots #peachExecAll\[open\]/);
+    assert.doesNotMatch(story, /#peachExecAll\[open\] #todaySlots/);
+  }
+  const explore = fs.readFileSync(path.join(root, 'scripts/e2e/story-explore-run.manual.cjs'), 'utf8');
+  assert.ok(explore.indexOf('clock.install') >= 0 && explore.indexOf('clock.install') < explore.indexOf('applyStoryBoot(page'));
+}
+
 async function checkBoot() {
   // Playwright 把函数序列化到页面，不能引用 Node 闭包里的 pairs。
   const storage = new Map();
@@ -143,6 +166,7 @@ async function check(mode) {
 
 (async () => {
   checkCoverage();
+  checkClockAndSlots();
   await checkScripts();
   await checkBoot();
   for (const mode of ['key', 'compact', 'full', 'failures']) await check(mode);

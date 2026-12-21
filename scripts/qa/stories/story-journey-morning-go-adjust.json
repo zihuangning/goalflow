@@ -31,7 +31,7 @@
       "intent": "移动端展开全部任务",
       "skipUnless": "mobile",
       "action": { "type": "click", "locator": { "css": "#peachExecAll > summary" } },
-      "waitFor": { "selector": "#peachExecAll[open] [data-node='t09']", "timeout": 10000 }
+      "waitFor": { "selector": "#todaySlots #peachExecAll[open] .today-row[data-id='t09'][data-wf='wfA']", "timeout": 10000 }
     }
   ]
 }

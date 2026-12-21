@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <script>try { var d = document.documentElement; d.dataset.theme = 'peach'; d.dataset.mode = localStorage.getItem('goalflow.mode') || 'dark'; try { localStorage.setItem('goalflow.theme', 'peach'); } catch (e2) { } } catch (e) { document.documentElement.dataset.theme = 'peach'; document.documentElement.dataset.mode = 'dark' }</script>
-  <link rel="stylesheet" href="assets/css/main.css?v=9.21">
+  <link rel="stylesheet" href="assets/css/main.css?v=9.25">
 </head>
 
 <body>
@@ -115,7 +115,7 @@
       </aside>
 
       <!-- 右：主内容 -->
-      <div class="main">
+      <main class="main">
         <header class="topbar" id="topbar">
           <button type="button" class="ab-menu m-only" id="btnDrawer" aria-label="项目与工具" aria-expanded="false"
             aria-controls="sideDrawer">☰</button>
@@ -497,7 +497,7 @@
             </div>
           </section>
         </div>
-      </div>
+      </main>
 
       <!-- v8.37：暖桃右栏（桌面能量 + 时间流 + 关注摘要） -->
       <aside class="peach-side-r d-only" id="todayAside" aria-label="今日侧边">
@@ -582,13 +582,13 @@
     <option value="gpt-6-sol"></option>
     <option value="qwen4-max"></option>
   </datalist>
-  <script src="assets/js/gf-tokens.js?v=9.21"></script>
-  <script src="assets/js/gf-demos.js?v=9.21"></script>
-  <script src="assets/js/gf-scheduler.js?v=9.21"></script>
-  <script src="assets/js/gf-workflow.js?v=9.21"></script>
-  <script src="assets/js/gf-model.js?v=9.21"></script>
-  <script src="assets/js/gf-ui.js?v=9.21"></script>
-  <script src="assets/js/app.js?v=9.21"></script>
+  <script src="assets/js/gf-tokens.js?v=9.25"></script>
+  <script src="assets/js/gf-demos.js?v=9.25"></script>
+  <script src="assets/js/gf-scheduler.js?v=9.25"></script>
+  <script src="assets/js/gf-workflow.js?v=9.25"></script>
+  <script src="assets/js/gf-model.js?v=9.25"></script>
+  <script src="assets/js/gf-ui.js?v=9.25"></script>
+  <script src="assets/js/app.js?v=9.25"></script>
   <!-- v6.6 兜底：若 app.js 异常未设置 is-ready，1.5 秒后强制显示页面，避免"按钮看不见也点不到" -->
   <script>setTimeout(function () { document.body.classList.add('is-ready') }, 1500)</script>
 </body>

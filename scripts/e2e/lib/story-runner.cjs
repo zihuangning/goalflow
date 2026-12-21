@@ -266,7 +266,13 @@ async function runStory(page, story, ctx) {
           if (action.type === 'wait') {
             await page.waitForTimeout(action.ms || 300);
           } else if (action.type === 'advanceClock') {
+            // setFixedTime 钉死后 fastForward 往往只推计时器、Date.now 不动。
+            // 先解开固定时钟，再快进，最后按目标时刻重新钉住（保留已装时钟，番茄 interval 仍在）。
+            const ms = Math.max(0, Number(action.ms) || 0);
+            const now = await page.evaluate(() => Date.now());
+            await page.clock.setSystemTime(now);
             await page.clock.fastForward(action.ms);
+            await page.clock.setFixedTime(now + ms);
           } else if (action.type === 'backup') {
             await runStoryBackup(page, action);
           } else if (action.type === 'press') {
@@ -293,6 +299,12 @@ async function runStory(page, story, ctx) {
             }
           }
           await page.waitForTimeout(step.settleMs ?? 350);
+          // 步间清理会点掉 toast。先读完再关，避免「日期已变化」在断言前被收掉。
+          if (String(step.expect?.visibleText?.selector || '').includes('#toast')) {
+            const target = page.locator(step.expect.visibleText.selector).filter({ visible: true }).first();
+            rec.visibleTextActual = (await target.innerText({ timeout: 5000 })).trim();
+            rec.visibleTextChecked = true;
+          }
           if (step.fullDismissUi) await dismissBlockingUi(page);
           else await dismissLightUi(page);
         }
@@ -328,10 +340,12 @@ async function runStory(page, story, ctx) {
         }
         if (step.expect?.visibleText) {
           const { selector, contains } = step.expect.visibleText;
-          const target = page.locator(selector).filter({ visible: true }).first();
-          rec.visibleTextActual = (await target.innerText({ timeout: 5000 })).trim();
-          if (!rec.visibleTextActual.includes(contains)) {
-            rec.expectFailures.push(`${selector} 应显示「${contains}」，实际「${rec.visibleTextActual.slice(0, 120)}」`);
+          if (!rec.visibleTextChecked) {
+            const target = page.locator(selector).filter({ visible: true }).first();
+            rec.visibleTextActual = (await target.innerText({ timeout: 5000 })).trim();
+          }
+          if (!String(rec.visibleTextActual || '').includes(contains)) {
+            rec.expectFailures.push(`${selector} 应显示「${contains}」，实际「${String(rec.visibleTextActual || '').slice(0, 120)}」`);
           }
         }
         if (step.expect?.inputValue) {

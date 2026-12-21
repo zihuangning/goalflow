@@ -79,7 +79,7 @@ function summarize(manifests, projects = manifests.map(m => m.project)) {
     if (!runs.length) continue;
     const status = ['失败', '未跑完', '辅助检查', '结果已验证'].find(v => runs.some(r => r.status === v));
     const gap = def.id === 'story-journey-today-skip-snooze'
-      ? '今日页「换一批」→ 撤销：当前双端布局中按钮不可见；晨计划「换一个」是另一条路径'
+      ? '这条故事只覆盖晨计划「换一个」。今日「换一批」在桌面 MIT 行和移动时间流标题旁，撤销仍走提示。'
       : status === '辅助检查' ? goals[def.id.replace(/^story-journey-/, '')] : undefined;
     rows.push({ id: def.id, group: groupOf(def.id), title: def.title || def.id, status, gap, runs });
   }

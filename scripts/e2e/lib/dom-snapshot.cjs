@@ -36,7 +36,7 @@ async function captureDomSnapshot(page, opts = {}) {
     };
     const ids = [
       'view-today', 'view-plan', 'view-insights', 'view-history', 'view-ai',
-      'todayPanel', 'todayHubPanel', 'ritualModal', 'modal', 'smartModal',
+      'todayPanel', 'todaySlots', 'todayHubPanel', 'ritualModal', 'modal', 'smartModal',
       'settingsModal', 'workflowMetaModal', 'wfAdd', 'inboxPanel',
       'setApiBaseSection', 'setApiModelSection', 'setApiKeySection',
     ];

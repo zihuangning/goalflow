@@ -69,6 +69,14 @@
         "story-journey-snapshot-restore.json"
       ]
     },
+    "day-boundary": {
+      "description": "晨计划进入清单、保持计划，以及跨日拒交晚总结和晨计划",
+      "stories": [
+        "story-journey-morning-go-adjust.json",
+        "story-journey-morning-keep-plan.json",
+        "story-journey-ritual-cross-day-reject.json"
+      ]
+    },
     "rhythm": {
       "description": "周计划 / 周回顾 / 提前完成保持原排期 / 今日页无横向溢出",
       "stories": [

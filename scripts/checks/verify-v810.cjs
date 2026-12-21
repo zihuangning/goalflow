@@ -50,7 +50,7 @@ L.assertFnContains('rollover 全流转 planDate', 'rolloverTodayState', 'convert
 L.assertFnContains('换日只选一次提交入口', 'rolloverTodayState', 'dirty ? save() : saveMeta()');
 L.assertFnContains('换日拒写回滚', 'rolloverTodayState', 'undo.forEach(revert => revert())');
 L.assertContains('30s 轮询与唤醒共用检查', 'setInterval(wakeCheck, 30000)');
-L.assertContains('换日失败不消费闹钟', 'if (refreshTodayIfNeeded() === null) return;');
+L.assertContains('换日失败不消费闹钟', 'if (rolled === null) return;');
 L.assertContains('唤醒补跑挂跨午夜检查', "window.addEventListener('pageshow', wakeCheck)");
 L.assertNotContains('退出时不回写旧标签页数据', "addEventListener('beforeunload'");
 L.assertFnContains('保存拒绝旧标签页覆盖', 'save', 'assertStorageCurrent()');

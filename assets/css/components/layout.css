@@ -1850,6 +1850,13 @@ header.topbar {
 /* ===== v6.2 移动端 H5 适配（≤900px：查看 + 勾选完成 + 弹窗式闹钟） ===== */
 .mtab{display:none;}
 .m-only{display:none;}
+/* 桌面不展示大标题，但 h1 留在无障碍树里。display:none 会把它摘掉。 */
+@media(min-width:901px){
+  .app-title.m-only{
+    display:block;position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;
+  }
+}
 /* v8.19: .d-only = 桌面专用标记（不改桌面 display）；≤900px 隐藏 */
 @media(max-width:900px){
   .m-only{display:inline;}
@@ -2349,6 +2356,9 @@ header.topbar {
 }
 [data-theme='peach'] #todaySlots.peach-slots .today-row--peach .today-row-quick{
   margin-left:auto;flex-shrink:0;align-items:center;gap:6px;
+}
+[data-theme='peach'] #todaySlots.peach-slots .today-row--peach .today-row-quick--mit{
+  flex-wrap:wrap;justify-content:flex-end;max-width:100%;flex-shrink:1;min-width:0;
 }
 [data-theme='peach'] #todaySlots.peach-slots .today-row--peach .peach-row-amt{
   font-size:12px;font-weight:700;color:var(--ink-2);margin-left:4px;flex-shrink:0;

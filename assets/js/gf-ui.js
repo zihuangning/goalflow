@@ -1,3 +1,10 @@
+/* 回车提交：组词确认（isComposing / keyCode 229）只结束输入法，不触发动作。 */
+function submitOnEnter(e, action) {
+  if (!e || e.key !== 'Enter') return;
+  e.preventDefault();
+  if (e.isComposing || e.keyCode === 229) return;
+  if (typeof action === 'function') action();
+}
 function prefsSimpleMode() {
   ensureScoreMeta();
   return state.meta.prefs.simpleMode !== false;
@@ -482,18 +489,17 @@ function openSettingsModal(opts) {
 function renderTodayJourneyBar() {
   const box = document.getElementById('todayJourneyBar');
   if (!box) return;
-  if (_todaySubview === 'hub') { box.innerHTML = ''; return; }
+  if (_todaySubview === 'hub') { box.replaceChildren(); return; }
   // v8.64：peach 移动走时间流卡，不在执行区堆旅程条
-  if (typeof isPeachMobile === 'function' && isPeachMobile()) { box.innerHTML = ''; return; }
+  if (typeof isPeachMobile === 'function' && isPeachMobile()) { box.replaceChildren(); return; }
   ensureScoreMeta();
   const j = ensureJourneyMeta();
   const parts = [];
   const showOwnGoals = state.meta.onboarded && state.meta.journey && state.meta.journey.startedWithDemo && !j.ownGoalsDismissed;
   if (showOwnGoals) {
     parts.push(`<div class="journey-strip journey-strip--own">
-      <span>示例玩腻了？换成你的目标：粘贴到「规划」或 ☰ 里新建项目。</span>
+      <span>示例玩腻了？去规划里换成你的目标。</span>
       <button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="journeyGoPlan">去规划</button>
-      <button type="button" class="gf-btn gf-btn--sm" id="journeyOpenDrawer" title="打开项目与工具">☰ 项目</button>
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost journey-x" id="journeyOwnDismiss" title="不再显示">✕</button>
     </div>`);
   }
@@ -523,11 +529,6 @@ function renderTodayJourneyBar() {
   box.innerHTML = parts.join('');
   const gp = box.querySelector('#journeyGoPlan');
   if (gp) gp.onclick = () => switchView('plan');
-  const dr = box.querySelector('#journeyOpenDrawer');
-  if (dr) dr.onclick = () => {
-    const btn = document.getElementById('btnDrawer');
-    if (btn) btn.click();
-  };
   const od = box.querySelector('#journeyOwnDismiss');
   if (od) od.onclick = () => { dismissJourneyHint('ownGoalsDismissed'); renderTodayJourneyBar(); };
   const hub = box.querySelector('#journeyOpenHub');
@@ -546,10 +547,10 @@ function renderPlanJourneyHint() {
   const box = document.getElementById('planJourneyHint');
   if (!box) return;
   const j = ensureJourneyMeta();
-  if (j.planBranchDismissed) { box.innerHTML = ''; return; }
+  if (j.planBranchDismissed) { box.replaceChildren(); return; }
   const demo = !!(state.meta.journey && state.meta.journey.startedWithDemo);
   const hasTree = (state.nodes || []).length > 1;
-  if (!demo && hasTree) { box.innerHTML = ''; return; }
+  if (!demo && hasTree) { box.replaceChildren(); return; }
   const body = demo
     ? '当前多半是示例数据：可以继续在「今日」练两天；要正式开工 → 在下方粘贴你的计划并点「解析」，或清空后重来。'
     : '还没有目标树：先把年度计划粘进文本框 →「解析并生成」→ 按向导补里程碑/习惯；执行仍回到「今日」。';
@@ -742,7 +743,7 @@ function renderTodayCtxBar(entries) {
   const counts = {};
   entries.forEach(e => (e.node.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
   const tags = Object.keys(counts).sort();
-  if (!tags.length) { box.innerHTML = ''; if (_ctxFilter) _ctxFilter = ''; return; }
+  if (!tags.length) { box.replaceChildren(); if (_ctxFilter) _ctxFilter = ''; return; }
   if (_ctxFilter && !counts[_ctxFilter]) _ctxFilter = '';
   const chip = (label, val, cnt, on) => `<button type="button" class="ctx-chip${on ? ' on' : ''}" data-ctx="${esc(val)}">${esc(label)}${cnt != null ? ` <span class="ctx-n">${cnt}</span>` : ''}</button>`;
   box.innerHTML = `<span class="ctx-bar-lbl">🏷 情境</span>` +
@@ -856,7 +857,8 @@ function todayRowHtml(entry, opts) {
     checkAttrs: ` data-done="${n.id}" data-wf="${wfId}" aria-label="完成"`,
     titleHtml: `<span class="today-txt-line">${titleLine}</span>`,
     metaHtml: metaLine,
-    extraHtml: `${peachAmt}<div class="today-row-quick">
+    extraHtml: `${peachAmt}<div class="today-row-quick${opts.mitRow && opts.peachSkin ? ' today-row-quick--mit' : ''}">
+      ${opts.mitRow && opts.peachSkin ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnSkipMit" title="跳过当前最重要的一件，今天有效，可撤销">换一批</button>` : ''}
       ${isWfTop || opts.pomo ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--primary" data-pomo="${n.id}" data-wf="${wfId}" title="番茄钟专注（时长取 MIT 区下拉，默认 25′）">🍅 专注</button>` : ''}
       <button type="button" class="gf-btn gf-btn--sm gf-btn--ghost today-rowmore-btn" data-rowmore="${n.id}" title="更多：移动端可改提醒/计划时间/删除；预案·周期·等待等请用桌面" aria-expanded="${expanded}">${expanded ? '▲ 收起' : '⋯ 更多'}</button>
     </div>`,
@@ -905,7 +907,7 @@ function bindTodayPanel(root) {
     toggleTodayListPin(b.dataset.wf, b.dataset.todaypin);
   });
   root.querySelectorAll('input[data-edit]').forEach(inp => {
-    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
+    inp.onkeydown = e => { submitOnEnter(e, () => { inp.blur(); }); };
     inp.onchange = () => editTodayNode(inp.dataset.wf, inp.dataset.edit, inp.value);
   });
   root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteTodayNode(b.dataset.wf, b.dataset.del));
@@ -985,7 +987,7 @@ function bindTodayPanel(root) {
     if (show) { const inp = boxEl.querySelector('input'); if (inp) inp.focus(); }
   });
   root.querySelectorAll('input[data-tagsin]').forEach(inp => {
-    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
+    inp.onkeydown = e => { submitOnEnter(e, () => { inp.blur(); }); };
     inp.onchange = () => {
       const tags = [...new Set(inp.value.split(/[,，]/).map(s => s.trim()).filter(Boolean))];
       commitNodeFields(inp.dataset.wf, inp.dataset.tagsin, { tags });
@@ -1055,7 +1057,7 @@ function openParkEditor(wfId, nodeId, status) {
 function renderParkedStrip() {
   const box = document.getElementById('todayParked'); if (!box) return;
   const list = parkedEntries();
-  if (!list.length) { box.innerHTML = ''; return; }
+  if (!list.length) { box.replaceChildren(); return; }
   list.sort((a, b) => (followUpDue(b.node) ? 1 : 0) - (followUpDue(a.node) ? 1 : 0));
   const dueN = list.filter(ent => followUpDue(ent.node)).length;
   const rows = list.map(ent => {
@@ -1254,7 +1256,7 @@ function renderInboxCapture() {
     showToast('📥 已捕获 · 下方「需要关注 → 收件箱」可澄清成任务');
   };
   box.querySelector('#ibAdd').onclick = doAdd;
-  if (inp) inp.onkeydown = e => { if (e.key === 'Enter') doAdd(); };
+  if (inp) inp.onkeydown = e => { submitOnEnter(e, doAdd); };
   const pendBtn = box.querySelector('#capPend');
   if (pendBtn) pendBtn.onclick = () => revealInboxClarify();
 }
@@ -1264,7 +1266,7 @@ function renderInboxPanel() {
   ensureScoreMeta();
   const pend = inboxPending();
   const somedayItems = inboxItems().filter(i => i.status === 'someday');
-  if (!pend.length && !somedayItems.length) { box.innerHTML = ''; return; }
+  if (!pend.length && !somedayItems.length) { box.replaceChildren(); return; }
   const wfOpts = activeWorkflows().map(w => `<option value="${esc(w.id)}"${w.id === state.activeWorkflowId ? ' selected' : ''}>${esc(w.name || '项目')}</option>`).join('');
   const ibRow = (it, mode) => {
     const dl = it.deadlineDate ? `<span class="ib-meta">⏱ ${esc(it.deadline || dateKey(new Date(it.deadlineDate)))}</span>` : '';
@@ -1409,7 +1411,7 @@ function renderTodayAlarmBar() {
    简洁模式下折叠区被藏时仍常驻，避免「今日空空」的错觉 */
 function renderTodayPulse() {
   const box = document.getElementById('todayPulse'); if (!box) return;
-  if (isPeachTheme()) { box.innerHTML = ''; return; }
+  if (isPeachTheme()) { box.replaceChildren(); return; }
   // v8.45：与执行清单同一口径 todayProgressCounts（完成 + 未溢出待办）
   const pc = todayProgressCounts();
   const doneN = pc.doneN, leftN = pc.openN, totalN = pc.totalN, left = pc.open;
@@ -1460,7 +1462,7 @@ function renderTodayAttnPill() {
   const box = document.getElementById('todayAttnPill'); if (!box) return;
   const due = parkedEntries().filter(e => followUpDue(e.node));
   const stale = stagnationAlerts(STALE_DAYS);
-  if (!due.length && !stale.length) { box.innerHTML = ''; return; }
+  if (!due.length && !stale.length) { box.replaceChildren(); return; }
   // v8.15: chip title 写明口径（与「需要关注」角标的全部事项区分），且超 3 条时补「等」
   box.innerHTML =
     (due.length ? `<button type="button" class="attn-chip due" data-attn="due" title="到期的跟进：暂停事项里设了跟进时间且到点了（全部暂停项在「需要关注」里）｜${esc(due.slice(0, 3).map(e => e.node.text).join(' / '))}${due.length > 3 ? ' 等' : ''}">📣 ${due.length} 需催办</button>` : '') +
@@ -1610,9 +1612,8 @@ function todayExecOrderedRowsHtml(opts) {
 function todayHabitsBlockHtml(mode, opts) {
   const { habitPool, rowChainOpts, rowSkin, addWf } = opts || {};
   if (!habitPool || !habitPool.length) return mode.peachDesk ? '</div></div>' : '';
-  const groups = {};
-  habitPool.forEach(ent => { const k = (ent.node.anchor || '').trim(); (groups[k] = groups[k] || []).push(ent); });
-  const sortHabitGroup = arr => arr.slice().sort((a, b) => {
+  const groups = Object.groupBy(habitPool, ent => (ent.node.anchor || '').trim());
+  const sortHabitGroup = arr => arr.toSorted((a, b) => {
     const aw = (a.node.anchor || '').trim() && !habitAnchorFiredToday(a.wfId, a.node.id) ? 1 : 0;
     const bw = (b.node.anchor || '').trim() && !habitAnchorFiredToday(b.wfId, b.node.id) ? 1 : 0;
     return aw - bw;
@@ -1719,9 +1720,9 @@ function renderTodayPanel() {
       btnLabel: '去规划', btnOnclick: "switchView('plan')"
     });
     if (slots) slots.innerHTML = wfEmpty; else mit.innerHTML = wfEmpty;
-    if (mit && slots) mit.innerHTML = '';
-    if (micro) micro.innerHTML = '';
-    list.innerHTML = ''; if (cap) cap.innerHTML = '';
+    if (mit && slots) mit.replaceChildren();
+    if (micro) micro.replaceChildren();
+    list.replaceChildren(); if (cap) cap.replaceChildren();
     renderTodayScore();
     renderTodayRocks();
     renderTodayStale();
@@ -1790,10 +1791,10 @@ function renderTodayPanel() {
   try { renderPeachTodayPulse(); renderPeachTodaySub(); } catch (e) { }
   // v7.7 执行区三块合一：MIT 置顶钉住 + 按时间任务 + 习惯子区段，共用一张执行清单
   if (mit) {
-    mit.innerHTML = '';
+    mit.replaceChildren();
     mit.classList.toggle('peach-mit-off', layoutMode().peachMobile);
   }
-  if (micro) micro.innerHTML = '';
+  if (micro) micro.replaceChildren();
   const isHabitEnt = ent => !!(ent.node.recur || ent.node.role === 'habit');
   const mitId = mitEntry ? mitEntry.node.id : null;
   const matchCtx = ent => !_ctxFilter || (ent.node.tags || []).includes(_ctxFilter);
@@ -2055,7 +2056,7 @@ function switchView(name, opts) {
   if (name !== 'review' && currentView() === 'review') {
     const ws = document.getElementById('reviewWorkspace');
     if (ws) {
-      ws.innerHTML = '';
+      ws.replaceChildren();
       delete ws.reviewDrafts;
       delete ws.reviewKey;
     }
@@ -2349,7 +2350,7 @@ function openQuickCaptureModal() {
   const cancel = overlay.querySelector('#qcCancel');
   if (cancel) cancel.onclick = close;
   if (inp) {
-    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } };
+    inp.onkeydown = e => { submitOnEnter(e, doAdd); };
     setTimeout(() => { try { inp.focus(); } catch (e) { } }, 60);
   }
 }
@@ -2459,7 +2460,7 @@ function openGlobalSearch() {
   const close = () => {
     teardownA11y();
     overlay.classList.remove('show');
-    overlay.innerHTML = '';
+    overlay.replaceChildren();
   };
   let teardownA11y = attachModalA11y(overlay, { onEscape: close, focusSelector: '#gsInput' });
   const inp = overlay.querySelector('#gsInput');
@@ -2506,7 +2507,7 @@ function openGlobalSearch() {
     active = current.length ? 0 : -1;
     if (!q) {
       results.innerHTML = `<div class="gs-empty">输入关键词搜索全部项目、任务与收件箱。<br><span>快捷键 ⌘/Ctrl+K 或 / · 回车无匹配时捕获到收件箱 · 选中任务可「→今天」</span></div>`;
-      foot.innerHTML = '';
+      foot.replaceChildren();
       return;
     }
     results.innerHTML = current.length
@@ -2548,9 +2549,10 @@ function openGlobalSearch() {
     if (e.key === 'ArrowDown') { e.preventDefault(); if (current.length) { active = (active + 1) % current.length; paint(); } return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); if (current.length) { active = (active - 1 + current.length) % current.length; paint(); } return; }
     if (e.key === 'Enter') {
-      e.preventDefault();
-      if (current.length && active >= 0) openHit(current[active]);
-      else if (inp.value.trim() && capture(inp.value.trim())) close();
+      submitOnEnter(e, () => {
+        if (current.length && active >= 0) openHit(current[active]);
+        else if (inp.value.trim() && capture(inp.value.trim())) close();
+      });
       return;
     }
   };
@@ -2960,7 +2962,7 @@ function renderTreeEditor() {
   }
   getCachedTree(state.nodes);
   ensureAllEstimates();
-  box.innerHTML = '';
+  box.replaceChildren();
 
   // 说明块：首见可关（与今日教学条同一模式）
   let hintSeen = false;
@@ -3158,7 +3160,7 @@ function renderSmart() {
     box.innerHTML = emptyStateHtml({ icon: '✅', title: '所有目标都够 SMART', hint: '具体 · 可衡量 · 有期限' });
     return;
   }
-  box.innerHTML = '';
+  box.replaceChildren();
   weak.forEach(n => {
     const ev = smartEval(n);
     // v7.7: 期限措辞统一走 deadlineBadge()，与英雄卡同一口径（含「今天到期」）
@@ -3282,7 +3284,7 @@ function renderAIView() {
       .map(n => ({ n, ev: smartEval(n) }))
       .sort((a, b) => b.ev.gaps.length - a.ev.gaps.length || b.n.im - a.n.im)
       .slice(0, 3);
-    if (!weak.length) { suggest.innerHTML = ''; suggest.style.display = 'none'; }
+    if (!weak.length) { suggest.replaceChildren(); suggest.style.display = 'none'; }
     else {
       suggest.style.display = '';
       suggest.innerHTML = `<div class="ai-suggest-h">🩺 体检发现 ${weakAll.length} 个目标不够 SMART，先拆这几个：</div>` +
@@ -3745,7 +3747,7 @@ function openSmart(id) {
       const cb = document.getElementById('chatBox'); if (cb) cb.scrollTop = cb.scrollHeight;
     };
     document.getElementById('chatSend').onclick = send;
-    document.getElementById('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+    document.getElementById('chatIn').addEventListener('keydown', e => { submitOnEnter(e, send); });
     const cb = document.getElementById('chatBox'); if (cb) cb.scrollTop = cb.scrollHeight;
   }
   render();
@@ -3756,7 +3758,7 @@ function buildAssembled(n, qs, answers) {
   answers.forEach((a, i) => { if (a.trim()) { const tag = qs[i].slice(0, 2); parts.push((i === 0 ? '指标:' : i === 1 ? '期限:' : i === 2 ? '步骤:' : '补充:') + a.trim()); } });
   return parts.join(' ｜ ');
 }
-function closeSmart() { document.getElementById('smartModal').classList.remove('show'); document.getElementById('smartModal').innerHTML = ''; }
+function closeSmart() { document.getElementById('smartModal').classList.remove('show'); document.getElementById('smartModal').replaceChildren(); }
 async function aiSmartChatDecompose(id, n) {
   const box = document.getElementById('chatBox'); if (!box) return;
   const typing = document.createElement('div'); typing.className = 'typing'; typing.textContent = 'AI 正在深度拆解…'; box.appendChild(typing); box.scrollTop = box.scrollHeight;
@@ -4594,12 +4596,35 @@ function renderProgress() {
 
 /* v7.8: 移动端大标题（随内容滚动，滚出后顶栏里的迷你标题接上） */
 const APP_TITLE = { today: '今日', plan: '规划', insights: '洞察', history: '历史', review: '周期回顾', ai: 'AI' };
+/* 问候、晨计划标题和「保持」按钮共用时段。页面挂着过夜时由 refreshDaypartChrome 刷新。 */
+function daypartCopy(hour) {
+  const h = Number.isFinite(hour) ? hour : new Date().getHours();
+  if (h < 11) return { hello: '早上好', ritualTitle: '早安 · 制订今日计划', keepLabel: '保持计划，开始一天' };
+  if (h < 14) return { hello: '中午好', ritualTitle: '中午 · 确认今日计划', keepLabel: '保持计划，继续今天' };
+  if (h < 18) return { hello: '下午好', ritualTitle: '下午好 · 确认今日计划', keepLabel: '保持计划，继续今天' };
+  return { hello: '晚上好', ritualTitle: '晚上好 · 确认今日计划', keepLabel: '保持计划，按这个做' };
+}
+/* 已保存时刻、待确认的建议时刻、以及真的没有时刻，三句不能混用。 */
+function proposedStartLabel(savedTime, proposedTo, fallback) {
+  if (savedTime) return '🕐 ' + savedTime;
+  if (proposedTo) return '尚未写入，确认后排到 ' + proposedTo;
+  return fallback || '⚠ 未排开始';
+}
+let _daypartHello = '';
 function todayGreetingText() {
-  const hour = new Date().getHours();
-  const hello = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+  const hello = daypartCopy().hello;
   try { ensureScoreMeta(); } catch (e) { }
   const dn = String(((state.meta || {}).profile || {}).displayName || '').trim();
   return dn ? `${hello}，${dn}` : hello;
+}
+function refreshDaypartChrome() {
+  const part = daypartCopy();
+  if (part.hello === _daypartHello) return;
+  const title = document.querySelector('#ritualModal.show .mh-tt');
+  const keep = document.getElementById('rtOk');
+  if (title) title.textContent = part.ritualTitle;
+  if (keep) keep.textContent = part.keepLabel;
+  renderAppTitle();
 }
 function renderAppTitle() {
   const h = document.getElementById('appTitleText');
@@ -4642,6 +4667,7 @@ function renderAppTitle() {
     mini = '拆解 · 体检 · 历史';
   }
   h.textContent = APP_TITLE[name] || '今日';
+  _daypartHello = daypartCopy().hello;
   const el = document.getElementById('appTitleSub'); if (el) el.textContent = sub;
   if (name !== 'today') {
     const mb = document.getElementById('abMini');
@@ -5333,7 +5359,7 @@ function openReview(cycle) {
       b.textContent = '✓ 已加入晨计划'; b.disabled = true;
     };
     okB.onclick = commit;
-    inp.onkeydown = e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') box.remove(); };
+    inp.onkeydown = e => { submitOnEnter(e, commit); if (e.key === 'Escape') box.remove(); };
   });
   const saveBtn = ws.querySelector('#wrSave');
   if (saveBtn) saveBtn.onclick = () => {
@@ -5443,14 +5469,15 @@ function openRitualModal(kind) {
   const sameDay = () => dateKey(new Date()) === dk && dateKey() === dk;
   const checkMorning = () => {
     if (sameDay()) return true;
-    showToast('日期已变化，请重新打开晨计划');
+    showToast('日期已变化，请重新打开晨计划', 0);
     return false;
   };
   closeRitualModal();
   let overlay;
+  let ritualFocus = '#rtAdjust';
   const mount = html => {
     _ritualApi = openModalMask('ritualModal', html, {
-      closeId: 'rtClose', focusSelector: '#rtClose', onClose: () => { _ritualApi = null; },
+      closeId: 'rtClose', focusSelector: ritualFocus, onClose: () => { _ritualApi = null; },
     });
     return _ritualApi?.overlay;
   };
@@ -5481,7 +5508,7 @@ function openRitualModal(kind) {
     const listHtml = pool.filter(ent => !ent.node._overflow).map(ent => {
       const n = ent.node;
       const row = proposals.get(n);
-      const t = n.time ? `🕐 ${esc(n.time)}` : row?.to ? `拟排 ${esc(row.to)}` : esc(row?.reason || '不指定时刻');
+      const t = esc(proposedStartLabel(n.time, row?.to, row?.reason || '不指定时刻'));
       return `<div class="rt-row"><span class="rt-t">${ent.isWfTop ? '★ ' : ''}${esc(n.text)}</span><span class="rt-m">${t}${n.estimateMinutes ? ` · ${n.estimateMinutes}′` : ''}${ent.wfName ? ` · ${esc(ent.wfName)}` : ''}</span></div>`;
     }).join('');
     const pendingHtml = pendings.length ? `<div class="rt-pend"><div class="rt-pend-h">📋 回顾调整行动 · 待确认（PDCA → Act）</div>${pendings.map(pa =>
@@ -5516,15 +5543,17 @@ function openRitualModal(kind) {
       _viewStale.history = true;
       if (currentView() === 'history') renderViewGroup('history');
     }
+    const part = daypartCopy();
+    const mitWhen = mitEntry ? proposedStartLabel(mitEntry.node.time, proposals.get(mitEntry.node)?.to) : '';
     const mornHtml = buildModalHtml({
       wide: true,
       icon: '🌅',
-      title: '早安 · 制订今日计划',
+      title: part.ritualTitle,
       sub: `昨日总评分 ${yTotal || '—'} · 今日已收敛 ${pool.length} 项 · 预估 ${d.est}′ / 每日可投入 ${d.cap}′${d.over ? `（超出 ${d.est - d.cap}′，建议删减或顺延）` : ''}${untimedN ? ` · ⚠ ${untimedN} 项窗口已满未排上` : ''}`,
       closeId: 'rtClose',
       bodyClass: 'rt-body',
       body: `${hasPlan ? '' : '<div class="rt-weekplan-tip">本周还没定重点 <button type="button" class="gf-btn gf-btn--sm" id="rtWeekPlan">🗓 先选本周重点</button></div>'}
-        ${mitEntry ? `<div class="rt-mit${preMit ? ' pre' : ''}">${preMit ? '<span class="rt-pre-tag">🌙 昨晚预选</span>' : ''}今日 MIT：<b>${esc(mitEntry.node.text)}</b>${mitEntry.node.time ? `<span class="rt-m"> · 🕐 ${esc(mitEntry.node.time)}</span>` : '<span class="rt-m"> · ⚠ 未排开始</span>'}${mitEntry.wfName ? `<span class="rt-m"> · ${esc(mitEntry.wfName)}</span>` : ''}${preMit ? '<span class="rt-mit-acts"><button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="rtMitKeep">✓ 就是它</button><button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="rtMitSwap">换一个</button></span>' : ''}</div>` : '<div class="rt-mit">还没有 MIT——先解析目标或载入示例。</div>'}
+        ${mitEntry ? `<div class="rt-mit${preMit ? ' pre' : ''}">${preMit ? '<span class="rt-pre-tag">🌙 昨晚预选</span>' : ''}今日 MIT：<b>${esc(mitEntry.node.text)}</b><span class="rt-m"> · ${esc(mitWhen)}</span>${mitEntry.wfName ? `<span class="rt-m"> · ${esc(mitEntry.wfName)}</span>` : ''}${preMit ? '<span class="rt-mit-acts"><button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="rtMitKeep">✓ 就是它</button><button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="rtMitSwap">换一个</button></span>' : ''}</div>` : '<div class="rt-mit">还没有 MIT——先解析目标或载入示例。</div>'}
         <div class="hint">确认后只补未排时间，保留已有时刻。默认提前 5 分钟提醒。</div>
         ${ifthenHtml}
         ${staleHtml}
@@ -5533,7 +5562,7 @@ function openRitualModal(kind) {
         ${pendingHtml}`,
       buttons: [
         { id: 'rtAdjust', label: '去调整今日行动', primary: true },
-        { id: 'rtOk', label: '保持计划，开始一天', ghost: true },
+        { id: 'rtOk', label: part.keepLabel, ghost: true },
       ],
     });
     overlay = mount(mornHtml);
@@ -5544,7 +5573,10 @@ function openRitualModal(kind) {
       if (mode === 'keep') {
         let result = packTodayExecSchedule({ quiet: true, expected: morningDraft, placeUnscheduled: true });
         if (result.stale) result = packTodayExecSchedule({ quiet: true, placeUnscheduled: true });
-        if (result.saveFailed) return;
+        if (result.saveFailed) {
+          showToast('⚠️ 保存失败，今日计划未确认，请重试');
+          return;
+        }
         if (result.stale) { openRitualModal('morning'); return; }
         try { ensureTodayMitHasStartTime({ persist: true }); } catch (eMit) { }
       }
@@ -5709,6 +5741,7 @@ function openRitualModal(kind) {
         { id: 'rtSave', label: '保存并休息', primary: true },
       ],
     });
+    ritualFocus = '#rtNote';
     overlay = mount(eveHtml);
     if (!overlay) return;
     // 处置动作：原地更新行并移入「已处置」折叠区，不重建弹窗
@@ -5801,7 +5834,7 @@ function openRitualModal(kind) {
           markDisposed(row, `→ 改期「${dl.label}」`);
         };
         okB.onclick = commit;
-        inp.onkeydown = e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') box.remove(); };
+        inp.onkeydown = e => { submitOnEnter(e, commit); if (e.key === 'Escape') box.remove(); };
       } else if (act === 'drop') {
         const droppedAt = Date.now();
         if (!commitDisposition(() => { n.done = true; n.doneAt = droppedAt; n.dropped = true; })) return;
@@ -5823,7 +5856,7 @@ function openRitualModal(kind) {
       }
     });
     overlay.querySelector('#rtSave').onclick = () => {
-      if (!sameDay()) { showToast('日期已变化，请保留草稿并重新打开晚总结'); return; }
+      if (!sameDay()) { showToast('日期已变化，请保留草稿并重新打开晚总结', 0); return; }
       const pick = overlay.querySelector('input[name="rtMitPick"]:checked');
       const ent = pick?.value && mitCands.find(x => x.wfId === pick.dataset.wf && x.node.id === pick.value
         && isSchedulableExecLeaf(x.node) && nodeInWorkflow(x.wfId, x.node.id) === x.node
@@ -5995,7 +6028,7 @@ function renderWeekPlanPanel(scroll = false) {
   if (!_weekPlanOpen) {
     panel.hidden = true;
     panel.setAttribute('aria-hidden', 'true');
-    panel.innerHTML = '';
+    panel.replaceChildren();
     syncWeekPlanSideHighlight();
     return;
   }
@@ -6408,7 +6441,7 @@ function closeWeekPlanPanel() {
   _weekPlanStep = 'pick';
   _weekPlanPicks = null;
   const panel = document.getElementById('weekPlanPanel');
-  if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+  if (panel) { panel.hidden = true; panel.replaceChildren(); }
   syncWeekPlanSideHighlight();
   if (currentView() === 'today') try { renderTodayRocks(); } catch (e) { /* renderWeekPlanPanel 已收起 */ }
 }
@@ -6694,8 +6727,10 @@ function peachTopTodayStripHtml() {
   const faces = ['😫', '🥱', '😐', '🙂', '🔥'];
   const eb = (typeof ENERGY_BUCKETS !== 'undefined' ? ENERGY_BUCKETS : []).find(b => b[0] === bucket);
   const bucketLbl = eb ? eb[1] : '此刻';
-  const moodBtns = faces.map((f, i) =>
-    `<button type="button" class="peach-top-mood${curE === i + 1 ? ' on' : ''}" data-energy="${i + 1}" title="${bucketLbl} · ${i + 1} 分">${f}</button>`).join('');
+  const moodBtns = faces.map((f, i) => {
+    const name = `${bucketLbl} ${i + 1} 分`;
+    return `<button type="button" class="peach-top-mood${curE === i + 1 ? ' on' : ''}" data-energy="${i + 1}" aria-label="${esc(name)}" title="${esc(name)}">${f}</button>`;
+  }).join('');
   const hubOn = _todaySubview === 'hub';
   const hubBackBtn = hubOn
     ? '<button type="button" class="gf-btn gf-btn--sm peach-top-back" id="pthBackExec" title="回到今日执行清单">↩ 返回执行</button>'
@@ -6815,12 +6850,12 @@ function bindPeachProgressMood(root) {
 function renderPeachTodayHead() {
   const box = document.getElementById('peachTodayHead');
   const pulseLegacy = document.getElementById('peachTodayPulse');
-  if (pulseLegacy) { pulseLegacy.hidden = true; pulseLegacy.innerHTML = ''; }
+  if (pulseLegacy) { pulseLegacy.hidden = true; pulseLegacy.replaceChildren(); }
   if (!box) return;
-  if (!isPeachTheme()) { box.hidden = true; box.innerHTML = ''; return; }
+  if (!isPeachTheme()) { box.hidden = true; box.replaceChildren(); return; }
   // v8.64：移动时间流已承载进度；中部项目条与顶栏重复
-  if (isPeachMobile()) { box.hidden = true; box.innerHTML = ''; return; }
-  if (document.body.classList.contains('today-sub-hub')) { box.hidden = true; box.innerHTML = ''; return; }
+  if (isPeachMobile()) { box.hidden = true; box.replaceChildren(); return; }
+  if (document.body.classList.contains('today-sub-hub')) { box.hidden = true; box.replaceChildren(); return; }
   box.hidden = false;
   box.innerHTML = peachProjectProgressHtml();
 }
@@ -6921,6 +6956,8 @@ function bindPeachMobileChrome(root) {
   bindPeachProgressMood(root);
   const hubBtn = root.querySelector('#peachOpenHub');
   if (hubBtn) hubBtn.onclick = (e) => { e.stopPropagation(); openTodayScheduleHub(); };
+  const skipBtn = root.querySelector('#btnSkipMit');
+  if (skipBtn) skipBtn.onclick = (e) => { e.stopPropagation(); skipTodayMit(); };
   root.querySelectorAll('[data-peach-stream-open]').forEach(b => b.onclick = () => openPeachStreamSheet(b.dataset.wf, b.dataset.peachStreamOpen));
 }
 /* v8.72：与「今日汇总 · 今日排期」同序同滤（全项目、有开始时间、未完成） */
@@ -7150,7 +7187,8 @@ function fillTodayMobileStream(mobile, pool, model, mode) {
     mobile.innerHTML =
       `<div class="peach-m-card peach-m-card--day peach-m-card--stream">` +
       `<div class="peach-m-card-h"><div class="peach-m-card-h--row"><h2>${streamTitle}</h2>` +
-      `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="peachOpenHub" title="全项目排期与今日池">📊 汇总</button></div><p>${esc(streamSub)}</p></div>` +
+      `<div class="peach-m-card-h-acts">${mitEnt ? `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="btnSkipMit" title="跳过当前最重要的一件，今天有效，可撤销">换一批</button>` : ''}` +
+      `<button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="peachOpenHub" title="全项目排期与今日池">📊 汇总</button></div></div><p>${esc(streamSub)}</p></div>` +
       (untimedMit || statusHtml || (!timeline ? `<p class="hint">${idle ? '今天暂无安排，可从规划生成任务' : '尚未安排时间，可在执行清单中调整'}</p>` : '')) +
       tlSec +
       `</div>` +
@@ -7171,7 +7209,7 @@ function fillTodayMobileStream(mobile, pool, model, mode) {
     bindPeachAttention(mobile);
     return;
   }
-  mobile.innerHTML = '';
+  mobile.replaceChildren();
   mobile.hidden = true;
 }
 function renderTodayAside(pool) {
@@ -7181,10 +7219,10 @@ function renderTodayAside(pool) {
   const mobile = document.getElementById('todayMobileStream');
   const mode = layoutMode();
   if (!mode.peach) {
-    if (asideE) asideE.innerHTML = '';
-    if (asideT) asideT.innerHTML = '';
-    if (asideA) asideA.innerHTML = '';
-    if (mobile) { mobile.innerHTML = ''; mobile.hidden = true; }
+    if (asideE) asideE.replaceChildren();
+    if (asideT) asideT.replaceChildren();
+    if (asideA) asideA.replaceChildren();
+    if (mobile) { mobile.replaceChildren(); mobile.hidden = true; }
     return;
   }
   const model = buildPeachAsideModel(pool);
@@ -7259,9 +7297,15 @@ function afterChange() {
   const safe = (label, fn) => { try { fn(); } catch (e) { console.error('[afterChange]', label, e); } };
   // v8.31: 收件箱保鲜（超 N 天 → someday）；脏了才 saveMeta，避免无意义写盘
   safe('expireStaleInbox', () => {
+    ensureScoreMeta();
+    const inbox = state.meta.inbox || [];
+    const undos = inbox.map(it => it && captureFields(it, ['status', 'expiredAt'])).filter(Boolean);
     const n = expireStaleInbox();
     if (n > 0) {
-      saveMeta();
+      if (!saveMeta()) {
+        undos.forEach(undo => undo());
+        return;
+      }
       showToast(`☁ ${n} 条收件箱已超过保鲜期，移入「以后再说」`);
     }
   });

@@ -368,7 +368,7 @@ function firstScheduleSlot(spans, busy, dur, nowM) {
 }
 // 输入只有值。候选顺序由调用方决定；每次只往本地占用表插入一个块，不改节点或入参。
 function planDaySlots(requests, occupied, nowM) {
-  const busy = occupied.slice().sort((a, b) => a[0] - b[0]);
+  const busy = occupied.toSorted((a, b) => a[0] - b[0]);
   return requests.map(({ wfId, nodeId, from, spans, duration, blocked }) => {
     const dur = Math.max(15, +duration || 30);
     const slot = blocked ? null : firstScheduleSlot(spans, busy, dur, nowM);

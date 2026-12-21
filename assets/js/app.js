@@ -253,7 +253,9 @@ if (typeof document !== 'undefined') {
     // 换日拒写时不消费新一天的提醒，等下一次轮询或唤醒重试。
     const wakeCheck = () => {
       try {
-        if (refreshTodayIfNeeded() === null) return;
+        const rolled = refreshTodayIfNeeded();
+        try { refreshDaypartChrome(); } catch (e) { }
+        if (rolled === null) return;
         tickReminders();
         tickRitualAlarms();
         if (state.pomo && state.pomo.active) renderPomoBar();
@@ -354,10 +356,10 @@ if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     insertAITasks, validAITaskBatch,
     nextFreeTimeToday, packTodayExecSchedule, packTomorrowPlanDates, isSchedulableExecLeaf, ensureMitLeadsSchedule, ensureTodayMitHasStartTime,
     syncTop, todaySchedulePoolAll, todayMergedScheduleEntries, resolveTodayStreamMit, todayTimelineStreamEntries,
-    renderTodayTimelineStreamHtml, todayGreetingText,
+    renderTodayTimelineStreamHtml, todayGreetingText, daypartCopy, proposedStartLabel,
     remindAtFromTime, ensureRemindDefaults, workflowColor, WF_COLORS,
-    scrubStaleTodayTimes, stampNodeTimeDk, compareHm, hmToMin, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, rolloverTodayState,
-    modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal,
+    scrubStaleTodayTimes, stampNodeTimeDk, compareHm, hmToMin, sortTodayExecEntries, toggleTodayListPin, todayListPinsFor, applyCalibratedBuffer, rolloverTodayState,
+    modalHeadHtml, modalFootHtml, buildModalHtml, openModalMask, foldSectionHtml, emptyStateHtml, rowChrome, gfIcon, isLightMode, svgDimStroke, svgDimFill, svgDimFillStrong, confirmModal, submitOnEnter,
     prefsSimpleMode, ensureScoreMeta, ensureDeviceId, ensureSyncMeta, bumpSyncRevision, syncSimpleModeClass,
     ensureCloudSyncPrefs, cloudSyncEnabled, normalizeApiBase, pickIfRevision, parseGoalflowEnvelope,
     shouldAutoPullServerNewer, scheduleCloudPush, pushCloudState, pullCloudState, initCloudSyncHooks,

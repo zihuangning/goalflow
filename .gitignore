@@ -31,3 +31,4 @@ desktop.ini
 # OpenMemory - IDE/Assistant specific rules
 .cursor\rules\openmemory.mdc
 .cursor\rules\openmemory.mdc
+.oil-ui

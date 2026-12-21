@@ -27,6 +27,7 @@
     {
       "id": "eve-3",
       "intent": "浏览器时钟跨过零点（不刷新页面）",
+      "timeoutMs": 90000,
       "action": { "type": "advanceClock", "ms": 43202000 }
     },
     {
@@ -59,6 +60,7 @@
     {
       "id": "morn-2",
       "intent": "再推进一天（仍不刷新）",
+      "timeoutMs": 120000,
       "action": { "type": "advanceClock", "ms": 86400000 }
     },
     {

@@ -27,7 +27,8 @@ L.assertContains('明暗切换在顶栏', 'id="modeToggle"', html);
 L.assertContains('layout 移动藏 d-only', '.d-only{display:none !important;}', layout);
 
 // ② 行操作减负
-L.assertContains('mobile §48 降级', 'v8.19 移动端降级', mobile);
+/* v9.21 重组后不再保留 §48 分区注释；降级规则仍锁下方选择器 */
+L.assertContains('mobile 降级区仍在', '.today-est-field { display: none !important; }', mobile);
 // v8.32：估时与 today-est-field 同规则隐藏（字段块重构）
 L.assertContains('藏估时', '.today-est-field { display: none !important; }', mobile);
 L.assertContains('藏微动作', '.today-acts [data-micro]', mobile);

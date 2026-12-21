@@ -1798,7 +1798,12 @@ body .drawer-scrim.on { opacity: 1; pointer-events: auto; }
 /* 项目总览 KR 行 */
 .po-kr { max-width: 100%; }
 .po-kr-m { font-size: 12px; }
-body[data-view="today"] .app-title { display: none !important; }
+body[data-view="today"] .app-title {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important; border: 0 !important; display: block !important;
+}
 body[data-view="today"] header.topbar .ab-mini {
     opacity: 1;
     transform: none;
@@ -2204,7 +2209,12 @@ details.hero-stack .hero-alt:last-child { margin-bottom: 10px; }
     margin: 0 12px 12px;
   }
 [data-theme='peach'] header.topbar { display: none !important; }
-[data-theme='peach'] .app-title { display: none !important; }
+[data-theme='peach'] .app-title {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important; border: 0 !important; display: block !important;
+}
 /* 底栏 mtab 已覆盖四视图，顶栏再挂 今日|规划|洞察|AI 重复 */
 [data-theme='peach'] .peach-nav { display: none !important; }
 /* v8.62：顶栏保留搜索 + 今日概况条；⋯/ICS 仍在抽屉 */
@@ -2337,6 +2347,25 @@ details.hero-stack .hero-alt:last-child { margin-bottom: 10px; }
     font-size: 13px;
     padding: 3px 6px;
   }
+[data-theme='peach'] .peach-m-card-h--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+[data-theme='peach'] .peach-m-card-h--row h2 {
+  min-width: 0;
+  margin: 0;
+  flex: 1 1 auto;
+}
+[data-theme='peach'] .peach-m-card-h-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
 @media (max-width: 480px) {
     [data-theme='peach'] .wfm-2col { grid-template-columns: minmax(0, 1fr); }
   }
@@ -2475,6 +2504,7 @@ details.hero-stack .hero-alt:last-child { margin-bottom: 10px; }
     gap: 8px;
     margin-bottom: 8px;
   }
+[data-theme='peach'] .peach-m-card-h--row h2 { margin: 0; }
 [data-theme='peach'] .peach-m-tip--slim {
     margin: 10px 0 0;
     padding: 8px 10px;
@@ -2726,6 +2756,9 @@ details.hero-stack .hero-alt:last-child { margin-bottom: 10px; }
     min-width: 44px;
     min-height: 44px;
   }
+.modal-foot .gf-btn {
+  min-height: 44px;
+}
 [data-theme='peach'] .modal-mask {
     z-index: 120;
     padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));

@@ -9,7 +9,7 @@ Story 是**真实用户旅程**，例如：
 3. **改叶子节点开始时间** → 清单序、时间流、刷新后 localStorage 仍对  
 
 全量条数以 [`docs/qa/STORY-CATALOG.md`](../../../docs/qa/STORY-CATALOG.md) 和 `_catalog.json` 的 `runnableStoryFiles` 为准。
-其中四条补的是真实路径，而不只是入口：粘贴多层目标（`story-journey-plan-paste-tree`）、搜索未排任务并排进今天（`story-journey-promote-backlog-today`）、收窄项目时段后再排新任务（`story-journey-project-settings-capacity`）、改期后从设置快照恢复两个项目（`story-journey-snapshot-restore`）。套件 `real-flows`。今日页「换一批」在当前双端布局里没有按钮，仍不计入这条路径。
+其中四条补的是真实路径，而不只是入口：粘贴多层目标（`story-journey-plan-paste-tree`）、搜索未排任务并排进今天（`story-journey-promote-backlog-today`）、收窄项目时段后再排新任务（`story-journey-project-settings-capacity`）、改期后从设置快照恢复两个项目（`story-journey-snapshot-restore`）。套件 `real-flows`。今日「换一批」在桌面执行清单的 MIT 行，以及移动时间流标题旁；晨计划「换一个」仍是另一条路径。
 直接维护本目录的 Story JSON 和 `_catalog.json`，运行 `node scripts/qa/validate-stories.cjs`。旧 `sync-backlog-stories.cjs` 会用早期定义覆盖现有步骤和目录，不用于当前全量包。
 
 与 `scripts/qa/scenarios/*.json` 区分：**scenarios** 描述 Node `flow-*.cjs` 逻辑旅程；**stories** 描述浏览器 UI 点击/填入。

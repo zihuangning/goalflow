@@ -31,7 +31,8 @@ L.assertFnContains('保存显示名', 'openSettingsModal', 'displayName');
 L.assertContains('绑定 sideSettings', "bindRit('sideSettings'");
 
 // ③ 移动顶栏（闹钟藏；仪式抽屉常显；摘要已迁 v8.21 ab-mini）
-L.assertContains('mobile §49', '移动端：顶栏去闹钟仪式', mobile);
+/* v9.21 重组后不再保留 §49 分区注释；藏闹钟条规则仍锁下方选择器 */
+L.assertContains('mobile 去闹钟仪式区仍在', '#todayAlarmBar', mobile);
 L.assertContains('藏闹钟条', '#todayAlarmBar', mobile);
 L.assertContains('仪式抽屉常显', 'class="si" id="sideMorning"', html);
 

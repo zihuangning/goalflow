@@ -26,8 +26,9 @@ L.assertFnContains('已完成 bindFoldPersist', 'renderTodayPanel', "bindFoldPer
 
 // ② 移动端顶部减负
 L.assertFnContains('switchView 写 body data-view', 'switchView', 'document.body.dataset.view = name');
-L.assertContains('mobile §47 顶部减负', 'v8.18 今日页顶部减负', mobile);
-L.assertContains('今日藏大标题', 'body[data-view="today"] .app-title { display: none !important; }', mobile);
+/* v9.21 重组后不再保留 §47 分区注释；规则本身仍锁下方选择器 */
+L.assertContains('mobile 顶部减负区仍在', 'body[data-view="today"] .app-title', mobile);
+L.assertContains('今日藏大标题', 'body[data-view="today"] .app-title {\n  position: absolute !important; width: 1px !important; height: 1px !important;', mobile);
 L.assertContains('今日常显迷你标题', 'body[data-view="today"] header.topbar .ab-mini', mobile);
 L.assertContains('空番茄收起 heroWrap', '#heroWrap:not(:has(.pomo-bar.show))', mobile);
 L.assertContains('藏闹钟状态句', '.today-alarm-bar .today-alarm-st { display: none !important; }', mobile);
