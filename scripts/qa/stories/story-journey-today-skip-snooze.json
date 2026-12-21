@@ -34,15 +34,25 @@
     {
       "id": "morning", "intent": "查看晨计划",
       "action": { "type": "script", "name": "openMorningRitual" },
-      "expect": { "visibleText": { "selector": "#ritualModal .rt-mit", "contains": "十一点任务" }, "probe": { "morningMitPreLabel": true } },
+      "expect": {
+        "visibleText": { "selector": "#ritualModal .rt-mit", "contains": "十一点任务" },
+        "probe": { "morningMitPreLabel": true }
+      },
       "focus": "#ritualModal .rt-mit",
       "outcome": "晨计划显示昨晚预选的十一点任务"
     },
     {
-      "id": "skip", "intent": "点击换一个",
+      "id": "skip", "intent": "点击换预选",
       "action": { "type": "click", "locator": { "css": "#rtMitSwap" } },
       "focus": "#ritualModal .rt-mit",
-      "expect": { "probe": { "ritualModalOpen": true, "morningMitPreLabel": false, "tomorrowMitCleared": true, "todayExecutionCount": 0 } },
+      "expect": {
+        "probe": {
+          "ritualModalOpen": true,
+          "morningMitPreLabel": false,
+          "tomorrowMitCleared": true,
+          "todayExecutionCount": 0
+        }
+      },
       "outcome": "晨计划保留，昨晚预选标记和记录消失，未误记完成"
     },
     {

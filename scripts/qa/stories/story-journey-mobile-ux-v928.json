@@ -27,7 +27,7 @@
       "waitFor": { "selector": "#todayMobileStream", "timeout": 15000 },
       "outcome": "Peach 移动区展示示例与 scope 口诀",
       "expect": {
-        "visibleText": { "selector": "#todayMobileStream", "contains": "清单" }
+        "visibleText": { "selector": "#peachMobileJourney", "contains": "清单" }
       },
       "keyframe": true,
       "focus": "#todayMobileStream"

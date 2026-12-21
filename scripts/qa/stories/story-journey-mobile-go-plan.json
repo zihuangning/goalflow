@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-mobile-go-plan",
+  "title": "移动 · 示例条去规划",
+  "domain": "journey",
+  "matrixIds": ["T-03"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "open-today",
+      "intent": "打开今日移动时间流",
+      "goto": "#/today",
+      "waitFor": { "selector": "#todayMobileStream", "timeout": 15000 },
+      "settleMs": 300
+    },
+    {
+      "id": "reset-hints",
+      "intent": "恢复示例与 scope 旅程条",
+      "action": { "type": "script", "name": "resetMobileJourneyUxHints" },
+      "settleMs": 300
+    },
+    {
+      "id": "reload-journey",
+      "intent": "刷新后露出去规划按钮",
+      "action": { "type": "reload" },
+      "waitFor": { "selector": "#peachMobileJourney #journeyGoPlan", "timeout": 15000 }
+    },
+    {
+      "id": "tap-plan",
+      "intent": "点去规划",
+      "outcome": "进入规划视图",
+      "action": { "type": "click", "locator": { "css": "#peachMobileJourney #journeyGoPlan" } },
+      "waitFor": { "selector": "#view-plan:not(.hidden)", "timeout": 15000 },
+      "expect": { "activeView": "view-plan" },
+      "keyframe": true,
+      "focus": "#view-plan"
+    }
+  ]
+}

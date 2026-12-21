@@ -829,7 +829,9 @@ function todayRowHtml(entry, opts) {
     expanded ? 'expanded' : '',
     opts.peachSkin ? 'today-row--peach' : ''
   ].filter(Boolean).join(' ');
-  const titleLine = `${opts.mitRow ? '<i class="today-pfx mit-badge" title="当下最重要（与时间流 / MIT 同源）">MIT</i>' : ''}${listPinned ? '<i class="today-pfx pin-badge" title="今日置顶 · 仅影响今日清单顺序">置顶</i>' : ''}${opts.nextTop ? '<i class="today-pfx next-top-badge" title="② 次重要 · 今日池算法排序仅次于 MIT，值得排进下一段专注">②</i>' : ''}${isWfTop ? '<i class="today-pfx" title="各流最重要">★</i>' : ''}${habit ? '<i class="today-pfx">循环</i>' : ''}${isMicro ? '<i class="today-pfx">微</i>' : ''}<input class="today-txt-in" data-edit="${n.id}" data-wf="${wfId}" value="${esc(n.text)}" title="编辑文案 · 回车或失焦保存" aria-label="任务文案">`;
+  const titleLine = `${opts.mitRow ? '<i class="today-pfx mit-badge" title="当下最重要（与时间流 / MIT 同源）">MIT</i>' : ''}${listPinned ? '<i class="today-pfx pin-badge" title="今日置顶 · 仅影响今日清单顺序">置顶</i>' : ''}${opts.nextTop ? '<i class="today-pfx next-top-badge" title="② 次重要 · 今日池算法排序仅次于 MIT，值得排进下一段专注">②</i>' : ''}${isWfTop ? '<i class="today-pfx" title="各流最重要">★</i>' : ''}${habit ? '<i class="today-pfx">循环</i>' : ''}${isMicro ? '<i class="today-pfx">微</i>' : ''}${isPeachMobile()
+    ? `<textarea class="today-txt-in" rows="1" data-edit="${n.id}" data-wf="${wfId}" title="编辑文案 · 回车或失焦保存" aria-label="任务文案">${esc(n.text)}</textarea>`
+    : `<input class="today-txt-in" data-edit="${n.id}" data-wf="${wfId}" value="${esc(n.text)}" title="编辑文案 · 回车或失焦保存" aria-label="任务文案">`}`;
   const metaLine = `${nextScoreMeta}${wfName ? `<span class="today-meta wf-tag">${esc(wfName)}</span>` : ''}${timeVal ? `<span class="today-meta">🕐 ${esc(timeVal)}</span>` : ''}${recurMeta}${habit ? habitMeta : (streak ? `<span class="today-meta streak" title="习惯连续天数（执行记录驱动）">🔥 ${streak.cur}天</span>` : '')}${anchorMeta}${tagMeta}${n.daysLeft != null ? `<span class="today-meta meta-dleft">${n.overdue ? '逾期' : '剩'}${Math.abs(n.daysLeft)}天</span>` : ''}${waitMeta}${blockMeta}${overflowMeta}`;
   const peachAmt = opts.peachSkin && est !== '' ? `<span class="peach-row-amt" title="计划时长">${est}′</span>` : '';
   // v8.32：提醒 / 开始 / 估时各成字段块，移动端两列+删除通栏，避免「只有提醒、开始时间无图标」
@@ -929,7 +931,14 @@ function bindTodayPanel(root) {
   root.querySelectorAll('[data-todaypin]').forEach(b => b.onclick = () => {
     toggleTodayListPin(b.dataset.wf, b.dataset.todaypin);
   });
-  root.querySelectorAll('input[data-edit]').forEach(inp => {
+  root.querySelectorAll('[data-edit]').forEach(inp => {
+    const fitTitle = () => {
+      if (inp.tagName !== 'TEXTAREA') return;
+      inp.style.height = 'auto';
+      inp.style.height = inp.scrollHeight + 'px';
+    };
+    fitTitle();
+    inp.oninput = fitTitle;
     inp.onkeydown = e => { submitOnEnter(e, () => { inp.blur(); }); };
     inp.onchange = () => editTodayNode(inp.dataset.wf, inp.dataset.edit, inp.value);
   });
@@ -1273,7 +1282,7 @@ function renderInboxCapture() {
   const doAdd = () => {
     const extra = peachMin ? Object.assign({}, captureQuickDefaults(), readCaptureExtras(box, 'ib')) : readCaptureExtras(box, 'ib');
     const item = captureInboxFromText(inp.value, extra);
-    if (!item) { if (inp) inp.focus(); return; }
+    if (!item) { showToast('先写一句话'); if (inp) inp.focus(); return; }
     inp.value = '';
     revealInboxClarify();
     showToast('📥 已捕获 · 下方「需要关注 → 收件箱」可澄清成任务');
@@ -2363,7 +2372,7 @@ function openQuickCaptureModal() {
   const inp = overlay.querySelector('#qcInput');
   const doAdd = () => {
     const item = captureInboxFromText(inp ? inp.value : '', readCaptureExtras(overlay, 'qc'));
-    if (!item) { if (inp) inp.focus(); return; }
+    if (!item) { showToast('先写一句话'); if (inp) inp.focus(); return; }
     close();
     revealInboxClarify();
     showToast('📥 已捕获 · 在收件箱中可转为任务');
@@ -5296,7 +5305,7 @@ function openReview(cycle) {
         </div>`;
     })()}
       <div class="wr-stats-grid">
-        <div class="wr-stat"><div class="wr-k">${pr.label}完成</div><div class="wr-v">${st.total}</div><div class="wr-h">含执行记录，同任务同日去重</div></div>
+        <div class="wr-stat"><div class="wr-k">${pr.label}完成</div><div class="wr-v">${st.total}</div><div class="wr-h">含执行记录<br>同任务同日去重</div></div>
         <div class="wr-stat"><div class="wr-k">核心象限占比</div><div class="wr-v gold">${st.corePct}%</div><div class="wr-h">完成项里重要不紧急</div></div>
         <div class="wr-stat"><div class="wr-k">当前待办</div><div class="wr-v">${st.pending}</div><div class="wr-h">⚡快速赢 ${st.quickWins}</div></div>
         <div class="wr-stat"><div class="wr-k">当前全树完成率</div><div class="wr-v">${lp ? lp.pct : 0}%</div><div class="wr-h">${lp ? lp.done + '/' + lp.total : '—'}</div></div>
@@ -5481,10 +5490,10 @@ function tickRitualAlarms() {
     if (!state.meta.alarmFired[key] && mark(key)) openRitualModal('evening');
     return;
   }
-  // 周一晨间：未排本周重点则滚到今日内联周计划区
+  // 周一晨间：未排本周重点只提醒，不展开占满首屏的周计划区
   const wk = weekKey();
   if (now.getDay() === 1 && !state.meta.weekPlans?.[wk] && !state.meta.alarmFired['weekplan|' + wk] && due(r.morning || '08:30')) {
-    if (mark('weekplan|' + wk)) openWeekPlan();
+    if (mark('weekplan|' + wk)) showToast('本周重点还没定，可在今日顶部选 1–5 件');
     return;
   }
   const key = 'ritual|' + dk + '|morning';
@@ -5581,7 +5590,7 @@ function openRitualModal(kind) {
       closeId: 'rtClose',
       bodyClass: 'rt-body',
       body: `${hasPlan ? '' : '<div class="rt-weekplan-tip">本周还没定重点 <button type="button" class="gf-btn gf-btn--sm" id="rtWeekPlan">🗓 先选本周重点</button></div>'}
-        ${mitEntry ? `<div class="rt-mit${preMit ? ' pre' : ''}">${preMit ? '<span class="rt-pre-tag">🌙 昨晚预选</span>' : ''}今日 MIT：<b>${esc(mitEntry.node.text)}</b><span class="rt-m"> · ${esc(mitWhen)}</span>${mitEntry.wfName ? `<span class="rt-m"> · ${esc(mitEntry.wfName)}</span>` : ''}${preMit ? `<span class="rt-mit-acts"><button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="rtMitKeep">✓ 就是它</button><button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="rtMitSwap" title="拒绝昨晚选的明日 MIT，另选一件（不是今日「换一批」）">换预选</button></span>` : ''}</div>` : '<div class="rt-mit">还没有 MIT——先解析目标或载入示例。</div>'}
+        ${mitEntry ? `<div class="rt-mit${preMit ? ' pre' : ''}">${preMit ? '<span class="rt-pre-tag">🌙 昨晚预选</span>' : ''}今日 MIT：<b>${esc(mitEntry.node.text)}</b><span class="rt-m"> · ${esc(mitWhen)}</span>${mitEntry.wfName ? `<span class="rt-m"> · ${esc(mitEntry.wfName)}</span>` : ''}${preMit ? `<span class="rt-mit-acts"><button type="button" class="gf-btn gf-btn--sm gf-btn--primary" id="rtMitKeep">✓ 就是它</button><button type="button" class="gf-btn gf-btn--sm gf-btn--ghost" id="rtMitSwap" title="拒绝昨晚选的明日 MIT，另选一件（不是今日「换一批」）">换预选</button></span>` : ''}</div>` : (pool.length ? `<div class="rt-mit">今日有 ${pool.length} 项，但没有可当全天 MIT 的任务。★ 是各流最重要；习惯和循环不计入 MIT。</div>` : '<div class="rt-mit">还没有 MIT——先解析目标或载入示例。</div>')}
         <div class="hint rt-keep-vs-adjust"><b>保持计划</b>：按预览补未排时刻并进清单。<b>去调整</b>：不强制重排，直接改时间与勾选。</div>
         <div class="hint">确认后只补未排时间，保留已有时刻。默认提前 5 分钟提醒。</div>
         ${ifthenHtml}
@@ -6346,7 +6355,7 @@ function historyTabBodyHtml(tab) {
         return `<li>${mark} ${esc(s.text || r.text)}${hint ? `<span class="his-dim">（${hint}）</span>` : ''}</li>`;
       }).join('')}</ul>
       </div>`;
-    }).join('') : '<div class="hint">还没有周计划记录——周一到点会展开今日周计划区，或侧栏「🗓 周计划」随时选本周重点。</div>';
+    }).join('') : '<div class="hint">还没有周计划记录——周一会提醒去今日顶部选本周重点，或侧栏「🗓 周计划」随时打开。</div>';
   }
   const rows = historyReviews(meta);
   return rows.length ? rows.map(r => {

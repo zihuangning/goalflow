@@ -1902,6 +1902,30 @@ body[data-view="today"] .ab-mini b {
 .thub-wf-hd > div { min-width:0; overflow-wrap:anywhere; }
 .today-txt                     { font-size: 16px; }
 .today-txt-in                  { font-size: 16px; }
+/* v9.31：手机执行清单标题折行显示全文；快捷按钮掉到下一行 */
+#todaySlots .today-row { flex-wrap: wrap; }
+#todaySlots .today-row .gf-row-title { flex: 1 1 auto; min-width: 0; }
+#todaySlots .today-row .today-row-quick,
+#todaySlots .today-row .today-row-more {
+  flex: 1 0 100%;
+  margin-left: 0;
+  justify-content: flex-end;
+}
+#todaySlots textarea.today-txt-in {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  line-height: 1.4;
+  font: inherit;
+  color: inherit;
+}
 .today-block-h                 { font-size: 14.5px; }
 .today-meta                    { font-size: 13px; }
 .today-slot                    { font-size: 14.5px; }
@@ -2377,14 +2401,11 @@ details.hero-stack .hero-alt:last-child { margin-bottom: 10px; }
 [data-theme='peach'] .rt-body .rt-note { flex: none; min-height: 56px; }
 [data-theme='peach'] .peach-proj-hd { flex-wrap: wrap; align-items: center; }
 [data-theme='peach'] .peach-proj h4 {
-    flex: 1 1 4em;
-    overflow-wrap: anywhere;
+    flex: 1 0 100%;
+    order: 1;
+    overflow-wrap: normal;
     font-size: 15px;
     line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 [data-theme='peach'] .peach-proj :is(.peach-proj-rank-btn,.peach-proj-edit,.peach-proj-plan,.peach-proj-arch) {
     min-width: 44px;

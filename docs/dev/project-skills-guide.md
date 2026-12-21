@@ -340,6 +340,7 @@ node scripts/tests/run.cjs --with-checks
 | 项 | 路径 |
 |----|------|
 | 本指南 | `docs/dev/project-skills-guide.md` |
+| 本机 skill 全量中文清单（含家族与嵌套） | [`skills-catalog.md`](./skills-catalog.md) |
 | Agent 入口 | `AGENTS.md` |
 | 场景流程 | `docs/dev/agent-scenario-workflows.md` |
 | 本仓 Skill | `.cursor/skills/goalflow-*` · 开源 UI 套件见 [`ui-open-skills.md`](./ui-open-skills.md)（`.agents/skills` + `skills-lock.json`） |
@@ -347,8 +348,32 @@ node scripts/tests/run.cjs --with-checks
 **更新原则**
 
 1. 新增本仓会用的 skill → 在 §2 或 §4 补一行，并视需要改 AGENTS「Skill 桥接」表。  
-2. 只写**用法与边界**，不复制整份 `SKILL.md`。  
-3. 栈外 skill 只出现在「勿用」表，不展开步骤。
+2. 新增后同步改 §8.1 白名单与 `scripts/dev/trim-skills.ps1` 的 `$KEEP_PROJECT`，否则下一次瘦身会把它移走。  
+3. 只写**用法与边界**，不复制整份 `SKILL.md`。  
+4. 栈外 skill 只出现在「勿用」表，不展开步骤。
+
+### 8.1 本仓 skill 白名单（唯一可执行口径）
+
+本仓的 skill 白名单**写在脚本里**，不靠各 IDE 目录里的副本：
+
+| 项 | 位置 |
+|----|------|
+| 白名单 + 瘦身脚本 | [`scripts/dev/trim-skills.ps1`](../../scripts/dev/trim-skills.ps1)：`$KEEP_PROJECT`（本仓用）/ `$KEEP_GLOBAL`（本机跨项目也留） |
+| 运行 | `powershell -NoProfile -File scripts/dev/trim-skills.ps1` 预演；加 `-Apply` 执行 |
+| 回滚 | 隔离区 `E:\selfwork\_skill-quarantine\<stamp>\`、`%USERPROFILE%\skills-quarantine\<stamp>\`，按 `manifest-*.txt` 移回 |
+
+**目录职责**（改之前先看清，别再往仓里塞副本）
+
+| 目录 | 定位 | 入库 |
+|------|------|------|
+| `.agents/skills` | **本仓真源**（技能本体 + 指向 `.cursor` 的 junction） | 是 |
+| `.cursor/skills` | 本仓 `goalflow-*` 真身 + 指向 `.agents/skills` 的 junction 视图 | 是 |
+| `.qoder` / `.claude` / `.qwen` / `.windsurf` / `.zcode` 下的 `skills/` | 各 IDE 的**按机器镜像**，一律不入库 | 否（`.gitignore`） |
+| `~/.qoder` · `~/.cursor` · `~/.agents` 的 `skills/` | 全局层，只留 `$KEEP_GLOBAL` | — |
+
+**与 Skillshare 的关系**：Skillshare 只管**全局**（源 `%APPDATA%\skillshare\skills` → 16 个 target）。本仓**不注册** `skillshare project`——它的 `--skills-include` 按源路径名过滤，与目录副本叠加后会互相“迁移”，实测会搬走仓内真目录。需要项目级裁剪时只改 `trim-skills.ps1`。
+
+**安全红线**：不要在 Windows 上对目录软链/junction 执行 `Remove-Item -Recurse`——递归会跟随进目标删真身。删链接只用 `Move-Item` 改名到隔离区。
 
 ---
 

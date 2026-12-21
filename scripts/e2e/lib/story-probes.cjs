@@ -101,6 +101,28 @@ function storyProbePageFn() {
   const eveningMitChecked = ritualOpen
     ? (ritual.querySelector('input[name="rtMitPick"]:checked') || {}).value || null
     : null;
+  const shell = document.querySelector('.app-shell');
+  const mtab = document.querySelector('.mtab');
+  const h1 = document.getElementById('appTitleText');
+  let h1Display = '';
+  let h1ClipPath = '';
+  try {
+    if (h1) {
+      const cs = getComputedStyle(h1);
+      h1Display = cs.display;
+      h1ClipPath = cs.clipPath || cs.webkitClipPath || '';
+    }
+  } catch (e) { /* ignore */ }
+  const moodAriaLabels = [...document.querySelectorAll('.peach-top-mood')].map(
+    (btn) => btn.getAttribute('aria-label') || ''
+  );
+  let modalFootBtnMinHeight = null;
+  try {
+    const footBtn = document.querySelector('#ritualModal.show .modal-foot .gf-btn');
+    if (footBtn) modalFootBtnMinHeight = parseFloat(getComputedStyle(footBtn).minHeight) || 0;
+  } catch (e) { /* ignore */ }
+  const greetingCrumb = (document.getElementById('crumbSection') || {}).textContent?.trim() || '';
+  const greetingSub = (document.getElementById('appTitleSub') || {}).textContent?.trim() || '';
 
   // 新存档尚无当日桶是正常空账；读不到存档或明细损坏不能视为成功撤销。
   const dayEntries = (key) => {
@@ -141,6 +163,19 @@ function storyProbePageFn() {
     ritualModalOpen: ritualOpen,
     eveningMitPickChecked: eveningMitChecked,
     morningMitPreLabel: ritualOpen && !!ritual.querySelector('.rt-pre-tag'),
+    ritualTitle: ritualOpen ? (ritual.querySelector('.mh-tt') || {}).textContent?.trim() || '' : '',
+    ritualKeepLabel: ritualOpen ? (document.getElementById('rtOk') || {}).textContent?.trim() || '' : '',
+    ritualMitLineText: ritualOpen ? (ritual.querySelector('.rt-mit') || {}).textContent?.trim() || '' : '',
+    activeElementId: document.activeElement && document.activeElement.id ? document.activeElement.id : '',
+    shellInert: !!(shell && shell.hasAttribute('inert')),
+    mtabInert: !!(mtab && mtab.hasAttribute('inert')),
+    hasMainLandmark: !!document.querySelector('main.main'),
+    h1Display,
+    h1ClipPath,
+    greetingCrumb,
+    greetingSub,
+    moodAriaLabels,
+    modalFootBtnMinHeight,
     profileDisplayName,
     inboxPendingCount,
     inboxPendingTexts,
@@ -149,6 +184,8 @@ function storyProbePageFn() {
     energyBucketKey,
     allNodeTexts,
     projectWins,
+    journeyScopeDismissed: !!(metaPayload && metaPayload.journey && metaPayload.journey.scopeHintDismissed),
+    mobileScopeStripVisible: !!document.querySelector('#peachMobileJourney .journey-strip--scope'),
   };
 }
 
@@ -318,6 +355,8 @@ function checkProbeExpect(probe, expectProbe) {
     failures.push('仪式弹窗应打开');
   }
   exact('昨晚预选标记', probe.morningMitPreLabel, expectProbe.morningMitPreLabel);
+  exact('旅程 scope 已关闭', probe.journeyScopeDismissed, expectProbe.journeyScopeDismissed);
+  exact('移动 scope 条可见', probe.mobileScopeStripVisible, expectProbe.mobileScopeStripVisible);
   exact('预选记录已清空', probe.tomorrowMitCleared, expectProbe.tomorrowMitCleared);
   if (expectProbe.profileDisplayName != null && probe.profileDisplayName !== expectProbe.profileDisplayName) {
     failures.push(`称呼 displayName 期望「${expectProbe.profileDisplayName}」，实际「${probe.profileDisplayName}」`);
@@ -359,6 +398,61 @@ function checkProbeExpect(probe, expectProbe) {
     const texts = probe.allNodeTexts || [];
     if (!texts.some((t) => t.includes(needle))) {
       failures.push(`树上应有节点文案含「${needle}」，实际节点文案 ${JSON.stringify(texts.slice(0, 12))}`);
+    }
+  }
+  if (expectProbe.ritualTitleContains != null) {
+    const t = probe.ritualTitle || '';
+    if (!t.includes(expectProbe.ritualTitleContains)) {
+      failures.push(`晨晚标题应含「${expectProbe.ritualTitleContains}」，实际「${t}」`);
+    }
+  }
+  if (expectProbe.ritualKeepContains != null) {
+    const t = probe.ritualKeepLabel || '';
+    if (!t.includes(expectProbe.ritualKeepContains)) {
+      failures.push(`保持按钮应含「${expectProbe.ritualKeepContains}」，实际「${t}」`);
+    }
+  }
+  if (expectProbe.ritualMitLineContains != null) {
+    const t = probe.ritualMitLineText || '';
+    if (!t.includes(expectProbe.ritualMitLineContains)) {
+      failures.push(`MIT 行应含「${expectProbe.ritualMitLineContains}」，实际「${t}」`);
+    }
+  }
+  if (expectProbe.greetingContains != null) {
+    const g = `${probe.greetingCrumb || ''} ${probe.greetingSub || ''}`;
+    if (!g.includes(expectProbe.greetingContains)) {
+      failures.push(`顶栏问候应含「${expectProbe.greetingContains}」，实际 crumb「${probe.greetingCrumb}」 sub「${probe.greetingSub}」`);
+    }
+  }
+  if (expectProbe.ritualFocusId != null && probe.activeElementId !== expectProbe.ritualFocusId) {
+    failures.push(`仪式焦点期望 #${expectProbe.ritualFocusId}，实际 #${probe.activeElementId || '(无 id)'}`);
+  }
+  if (expectProbe.shellInert != null && !!probe.shellInert !== expectProbe.shellInert) {
+    failures.push(`.app-shell inert 期望 ${expectProbe.shellInert}，实际 ${!!probe.shellInert}`);
+  }
+  if (expectProbe.mtabInert != null && !!probe.mtabInert !== expectProbe.mtabInert) {
+    failures.push(`.mtab inert 期望 ${expectProbe.mtabInert}，实际 ${!!probe.mtabInert}`);
+  }
+  if (expectProbe.hasMainLandmark === true && !probe.hasMainLandmark) {
+    failures.push('应存在 <main class="main"> landmark');
+  }
+  if (expectProbe.h1NotDisplayNone === true && probe.h1Display === 'none') {
+    failures.push(`#appTitleText 不应 display:none，实际 ${probe.h1Display}`);
+  }
+  if (expectProbe.h1ClipPath === true) {
+    const cp = String(probe.h1ClipPath || '');
+    if (!/inset/i.test(cp)) failures.push(`h1 应使用 clip 隐藏，实际 clip-path「${cp}」`);
+  }
+  if (expectProbe.moodAriaLabelContains != null) {
+    const labels = probe.moodAriaLabels || [];
+    if (!labels.some((l) => l.includes(expectProbe.moodAriaLabelContains))) {
+      failures.push(`心情钮 aria-label 应含「${expectProbe.moodAriaLabelContains}」，实际 ${JSON.stringify(labels)}`);
+    }
+  }
+  if (expectProbe.modalFootBtnMinHeightGte != null) {
+    const h = probe.modalFootBtnMinHeight;
+    if (h == null || h < expectProbe.modalFootBtnMinHeightGte) {
+      failures.push(`仪式脚栏按钮 min-height 应 ≥ ${expectProbe.modalFootBtnMinHeightGte}px，实际 ${h}`);
     }
   }
 

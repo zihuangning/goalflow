@@ -5,7 +5,7 @@
 
 **project_id:** zihuangning/goalflow
 
-**产品规格（当前）：** [`docs/spec/README.md`](docs/spec/README.md) — 需求 FR-00–FR-32、模块、用户流程、需求→测试对照。`PRODUCT-FLOW.md` 保留科学依据与早期版本史。UI Story 目录 **83** 条：`docs/qa/STORY-CATALOG.md`。增补用例表 `docs/qa/cases-enrich-20261216.md`。
+**产品规格（当前）：** [`docs/spec/README.md`](docs/spec/README.md) — 需求 FR-00–FR-32、模块、用户流程、需求→测试对照。`PRODUCT-FLOW.md` 保留科学依据与早期版本史。UI Story 目录 **87** 条：`docs/qa/STORY-CATALOG.md`。增补用例表 `docs/qa/cases-enrich-20261221.md`。
 
 ## Agent / 工程流程（从 wechat_fitness 适配）
 - **入口:** [`AGENTS.md`](AGENTS.md) · 规则 `.cursor/rules/00-project-core.mdc`（always）+ `28-goalflow-skills-always.mdc`（always：`gf-` 摘要 + 命中再 Read skill）+ `10-frontend.mdc`（UI globs）
@@ -15,7 +15,9 @@
 - **场景工作流:** `docs/dev/agent-scenario-workflows.md`（新功能/Bug/测试/UI）
 - **Skill 指南:** `docs/dev/project-skills-guide.md`（本仓必用 + 本机可选 + gstack + 场景速查 + 勿用清单；含示例话术）
 - **花叔 Design:** 本机 `@huashu-design`（`~\.cursor\skills\huashu-design`，496 文件齐全）；用法 `docs/dev/huashu-design-skill.md`；demos/宣传物料用，勿重写主 SPA `gf-`
-- **开源 UI Skills（2026-12）：** 已装 Pro Max / ui-craft / oil-ui / impeccable / taste / better-* / agent-system 精选等 → `.agents/skills` + `.cursor/skills` junction；锁 `skills-lock.json`；**用法与适用范围真源** `docs/dev/ui-open-skills.md`；**四条工作流** `docs/dev/ui-design-workflows.md`（Cook→`demos/promo`、旅程→`ux-audit-rubric`+`mobile-journey-ux`、Story 对照 Cook harness）；Cook 安装 `scripts/dev/install-cook-skill.ps1`；**Open Design 未装仓**；仅 demos/物料，禁换主壳
+- **开源 UI Skills（2026-12，已收敛）：** 原 Pro Max / oil-ui / impeccable / taste / agent-system 等精选 70+ 件已按白名单收敛，现仓内只留 `ui-craft`、`better-interface`、`critique`、`polish`、`unhappy`、`adapt`、`modern-web-guidance`、`lemon-checkpoints`、`qa-architect-requirement-specialist` 共 9 个（`.agents/skills` 真源 + 指向 `goalflow-*` 的 junction）；**白名单唯一口径** `scripts/dev/trim-skills.ps1`，被移走的在 `E:\selfwork\_skill-quarantine\<stamp>\` 可按 manifest 回滚；`docs/dev/ui-open-skills.md` 里的栈外条目视为「已退役参考」
+- **Skill 目录职责（2026-12）：** 真源 `.agents/skills` + `.cursor/skills` 入库；`.qoder` / `.claude` / `.qwen` / `.windsurf` / `.zcode` 的 `skills/` 是各 IDE 按机器镜像，已 `.gitignore`，不要再入库副本（曾合计 1.4 万+ 文件）
+- **Skillshare 边界：** Skillshare 只管全局（源 `%APPDATA%\skillshare\skills` → 16 个 target）；本仓**不注册** `skillshare project`（`--skills-include` 按源路径名过滤，叠加目录副本会互相迁移、搬走仓内真目录）；项目级裁剪只改 `trim-skills.ps1`；与链接目录打交道一律 `Move-Item`，禁用 `Remove-Item -Recurse`
 - **桥接 Skill:** `@goalflow-engineering` · `@goalflow-mobile-layout`（移动排版/错位/孤行门禁）· `@goalflow-test-case-generator`（需求依据/待确认，对齐四层测试）
 - **自检关键词:** `.cursor/hooks/RULES_CHECKLIST.md`（`前端检查` / `测试检查` / `工程检查`）
 - **勿迁入:** Flutter/Go/商店/Firebase 技能与第二套测试驾驶舱；思想对齐知行仓，执行真源仍是本仓 node scripts
@@ -84,14 +86,16 @@
 - **QA 流水线（wechat_fitness 迁移）**：`goalflow-qa-run.ps1`（`-StoryPack*` 软/硬门禁）→ `run-pipeline.cjs` → `artifacts/goalflow-qa/<runId>/`：`qa-report.md`（矩阵 **Story/D/M** + Flow 场景表）、`coverage-reconcile.json`、`story-reconcile.json`、`flow-scenario-reconcile.json`；嵌套 `story-pack/` 含 `EXPECT-ACTUAL.json` + 扁平 `shots/`；`reconcile-stories.cjs` + `lib.mjs` `loadStoriesCatalog`/`reconcileFlowScenarios`；清单 mirrors `stories[]`/`matrixCoverage`；Story JSON `verify-v891`；管线契约 `verify-v892`
 - **v9.06 AI 分解习惯误判**：`insertAITasks` 对 AI 叶子 `applySuggestions({skipRecur,skipHabitRole})`，仅以 `everyday` 设 `recur`+`role:habit`；prompt 限制 `everyday`≤1；`showAIResultModal` 习惯计 `role===habit`；向导「习惯」写 `time`+`recur`；`unit-v906`/`verify-v906`
 - **v9.05 周计划/周回顾页内化**：周计划 `#weekPlanPanel`（今日选重点→同页承诺卡）；周回顾 `#view-review` + `#reviewWorkspace`，深链 `#/review`；晨晚仍 `ritualModal`；`verify-v905`
-- **v9.25 时段文案**：`daypartCopy` 决定问候、晨计划标题和「保持」按钮；`proposedStartLabel` 把未写入的建议时刻写成「尚未写入，确认后排到」，已有时刻仍用 🕐。`wakeCheck` 在时段变化时刷新问候和已打开的晨计划。弹窗打开时 `.app-shell` / `.mtab` 加 `inert`。心情按钮 `aria-label` 含时段和分数。主区是 `<main class="main">`。测试：`unit-v925-daypart` · `verify-v925` · `docs/qa/cases-enrich-20261221.md`（T-15/T-16）。
+- **v9.25 时段文案**：`daypartCopy` 决定问候、晨计划标题和「保持」按钮；`proposedStartLabel` 把未写入的建议时刻写成「尚未写入，确认后排到」，已有时刻仍用 🕐。`wakeCheck` 在时段变化时刷新问候和已打开的晨计划。弹窗打开时 `.app-shell` / `.mtab` 加 `inert`。心情按钮 `aria-label` 含时段和分数。主区是 `<main class="main">`。测试：`unit-v925-daypart` · `verify-v925` · Story `a11y-v925-ritual` / `a11y-v925-evening`（suite `day-boundary`）· `docs/qa/cases-enrich-20261221.md`（T-15/T-16）。
 - **v9.26 周期回顾顶栏：** `#view-review` 去掉面板大标题，周期（周/月/季）与内容（数据概览 / 待处理事项 / 总结与下一步）都走 `ins-subnav` 分段 Tab，对齐洞察。桌面数据概览四列。`verify-v926`
 - **v9.27 回顾二级分区：** 内容 Tab 用 `--seg-on-bg` 选中态，分区内加 `review-pane-title`。副标题日期在缺 `dateKey`/`addDays` 或无起止日时跳过。`verify-v927`
 - **Story 时钟**：有 `advanceClock` 的旅程在 `applyStoryBoot` 之前 `clock.install`（中午），页面里的 `setInterval` 才挂在假时钟上。`setFixedTime` 之后 `fastForward` 只触发计时器、不改 `Date`；推进前用 `setSystemTime` 解开这颗钉子，不要再 `install`（会丢掉进行中的番茄计时）。推进后再 `setFixedTime` 钉住。跨日拒交看 `dateKey(new Date())` 与打开弹窗时的日期。断言 `#toast` 必须在 `dismissLightUi` 点关闭之前读完。移动执行清单在 `#todaySlots` 里面的 `#peachExecAll`，探针名单含 `todaySlots`。`day-boundary` `20261218-153126`、`pomo` `20261218-153031`、全目录 `20261218-153257` 桌面+移动均为 0 失败。14:04 那次失败是探针未采集 `#todaySlots`、移动等待选择器把 `#todaySlots` 写进了 `#peachExecAll` 里面，以及固定时钟下 `fastForward` 不改日期。2026-12-18 复跑去调整、保持计划、跨日拒交，以及两条 `advanceClock` 番茄旅程，桌面和移动均为 0 失败。`flow-story-pack-shots` 锁住这段时钟顺序。
 - **v9.24 旅程三处**：示例条只留「去规划」；peach 桌面 MIT 行与移动时间流头露出「换一批」（`skipTodayMit`，晨计划「换一个」不变）；跨日晨/晚拒交 toast 用 `duration 0`，直到关掉。`verify-v924`。
 - **Story 真实路径四条**：粘贴多层目标核对父子与另一项目、搜索未排任务排进今天、收窄项目时段后再排新任务、改期后从设置快照恢复。探针 `projectWindow`；脚本 `seedUnscheduledLeaf` / `captureTreeSnapshot`。套件 `real-flows`。今日「换一批」在桌面 MIT 行和移动时间流标题旁。
 - **v9.28 旅程 UX 审计四项**：peach 移动 `#peachMobileJourney` 复用 `buildTodayJourneyStripsHtml`（示例→去规划、scope 口诀）；晨计划 `rt-keep-vs-adjust`；`rtMitSwap`→**换预选**；`MIT_SKIP_BTN_TITLE` 统一「换一批」tooltip；`verify-v928`。
+- **v9.31 QA 六项**：≤900 今日执行清单标题改 `textarea.today-txt-in` 折行（单行 input 在 390px 仍裁切长句），快捷按钮下一行；晨/下午确认框在清单只有习惯时说明「不计入 MIT」，真空才写解析/示例；空捕捉 `showToast('先写一句话')`，弹层不关；周一闹钟只提醒、不 `openWeekPlan()` 占首屏；`index.html` 内联 SVG favicon；侧栏 `peach-proj h4` 单独占一行，回顾「同任务同日去重」拆行。`verify-v931`。
 - **v9.30 UI 四条工作流文档化**：`ui-design-workflows.md` · `ux-audit-rubric.md` · `demos/promo/` · Story 套件 `mobile-journey-ux` + `story-journey-mobile-ux-v928`；`verify-v930`。
+- **v9.31 mobile-journey-ux 增补**：+`mobile-go-plan` · `mobile-scope-dismiss`；套件扩 `mit-line` / `today-skip-snooze` / `cross-day-reject` / `capture-then-attention`；`verify-v931`。
 - **v9.29 覆盖补齐（测）**：`unit-sankey-layout` · `unit-export-ics` · `unit-pull-forward-bounds`（`early < 10` / 后续时刻变化 toast）· `smoke-t05-mit-exec` · `smoke-t08-quick-capture`；默认门禁 66 套件；Story `day-boundary` 复跑 `20261221-day-boundary` 桌面+移动 0 失败。`flow-audit-completion-review` 的 `openReview` 需要 stub `dateKey`/`addDays`。
 - **v9.22 Story 晨晚真实流**：+4 条 — `morning-keep-plan`（`#rtOk` 顺排）、`morning-go-adjust`（`#rtAdjust`）、`evening-wrap-idle-mobile`（`markScheduleFixtureAllDone` +「今夜已收工」）、`ritual-cross-day-reject`（`advanceClock` + toast/拒交）；探针 `dayNoteNotContains`；catalog **82**；`fill-enrich`/`rhythm`/`day-boundary` 扩编；`verify-v922`。
 - **UI Story Pack**：`goalflow-story-pack-run.ps1` → `story-pack-run.cjs`；Runner 步预算 `timeoutMs`/`waitFor+8s`、**每条 story 独立 BrowserContext**、`dismissLightUi`、`openTodayHub`→`openTodayScheduleHub`（**v8.92** 先 `switchView` 再 `setTodaySubview`，避免 v8.89 误关 hub）；详见 `docs/dev/qa-pipeline.md`

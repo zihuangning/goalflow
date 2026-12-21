@@ -30,9 +30,11 @@ const { filterRunnableBySuite } = require('../../qa/lib/story-suites.cjs');
 async function applyStoryBoot(page, boot = []) {
   await applyFullstackBoot(page);
   const list = Array.isArray(boot) ? boot : [boot].filter(Boolean);
-  if (list.includes('fixed-noon') || list.includes('fixed-morning')) {
+  if (list.includes('fixed-noon') || list.includes('fixed-morning') || list.includes('fixed-evening')) {
     const clock = new Date();
-    clock.setHours(list.includes('fixed-morning') ? 8 : 12, 0, 0, 0);
+    if (list.includes('fixed-morning')) clock.setHours(8, 0, 0, 0);
+    else if (list.includes('fixed-evening')) clock.setHours(20, 0, 0, 0);
+    else clock.setHours(12, 0, 0, 0);
     await page.clock.setFixedTime(clock);
   }
   for (const token of list) {

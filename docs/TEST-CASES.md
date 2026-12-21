@@ -87,8 +87,8 @@
 | T-11 | 汇总全量池 vs 过滤 | hub / `openTodayScheduleHub` 用 `respectFilter:false`；合并排期含 `thub-wf-tag` | 与桌面同一数据口径；移动 hub 内「今日只看」跳过滤执行 | unit-v848、unit-v884 | | v850 | `today-hub-full-pool` | H |
 | T-12 | 顶栏总览 / 设置持久 | `.peach-top-today` / 桌面 `#peachTodayHead`；问候与称呼 | 移动藏冗余 `tb-more`/搜索；设置仅存基础设置内备份 | unit-v851 | | v851 | 顶栏总览 | H |
 | T-14 | 项目设置 / AI 重分解 | `#workflowMetaModal` 保存/取消关弹窗；`#wfmAiRedo` 确认后关项目弹窗；无 Key 走 `#smartModal #apiKeySave`；删除二次确认可取消 | 同左；`confirmModal` 脚栏可点 | | | v903 | `story-journey-project-*` · suite **ai** | H |
-| T-15 | 晨计划时段与 MIT 建议口径 | &lt;11 仍「早安」/`#rtOk`；≥18 晚上标题与保持文案；MIT 与预览共 `proposedStartLabel` | 同左；390 脚栏 btn min-height 44px | unit-v925 | | v925 | day-boundary | H |
-| T-16 | 仪式弹窗 a11y | 打开晨计划 `.app-shell`+`.mtab` 带 `inert`；关后移除；焦点 `#rtAdjust`；`main`+clip h1 | 心情 `aria-label` 含时段+分；晚总结焦点 `#rtNote` | | | v861,v925 | manual | H |
+| T-15 | 晨计划时段与 MIT 建议口径 | &lt;11 仍「早安」/`#rtOk`；≥18 晚上标题与保持文案；MIT 与预览共 `proposedStartLabel` | 同左；390 脚栏 btn min-height 44px | unit-v925 | `a11y-v925-ritual` / `a11y-v925-evening` | v925 | day-boundary | H |
+| T-16 | 仪式弹窗 a11y | 打开晨计划 `.app-shell`+`.mtab` 带 `inert`；关后移除；焦点 `#rtAdjust`；`main`+clip h1 | 心情 `aria-label` 含时段+分；晚总结焦点 `#rtNote` | verify-v925 | `a11y-v925-ritual` / `a11y-v925-evening` | v861,v925 | day-boundary | H |
 
 \* **E2E**：`today-viewport.spec.cjs`（壳、**移动规划 Tab 高亮**、hub↔执行、**汇总连点 toggle**、`.peach-top-today` vs `#peachTodayHead`、心情）；`today-hub-full-pool.spec.cjs`（T-03/T-11）；`GF_E2E=1 node scripts/e2e/run.cjs` 发版前手跑。
 

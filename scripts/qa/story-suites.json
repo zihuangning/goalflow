@@ -81,11 +81,17 @@
       "description": "Peach 移动旅程教育、晨晚仪式文案、v9.28 UX 审计项；配合 ux-audit-rubric",
       "stories": [
         "story-journey-mobile-ux-v928.json",
+        "story-journey-mobile-go-plan.json",
+        "story-journey-mobile-scope-dismiss.json",
         "story-journey-morning-keep-plan.json",
         "story-journey-morning-go-adjust.json",
+        "story-journey-morning-evening-mit-line.json",
+        "story-journey-today-skip-snooze.json",
         "story-journey-evening-wrap-idle-mobile.json",
+        "story-journey-ritual-cross-day-reject.json",
         "story-journey-mobile-no-hscroll.json",
-        "story-journey-journey-hub-link.json"
+        "story-journey-journey-hub-link.json",
+        "story-journey-capture-then-attention.json"
       ]
     },
     "rhythm": {

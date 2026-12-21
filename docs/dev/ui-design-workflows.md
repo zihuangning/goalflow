@@ -99,7 +99,7 @@ node scripts/e2e/serve-once.cjs
 ```
 
 套件定义：`scripts/qa/story-suites.json` → `mobile-journey-ux`。  
-含 v9.28 专项 `story-journey-mobile-ux-v928.json`（移动旅程条、scope 口诀、晨计划说明、换一批文案）。
+含 v9.28 专项 `story-journey-mobile-ux-v928.json`，以及 `mobile-go-plan` / `mobile-scope-dismiss`；套件另含晨晚 MIT 线、换预选、跨日拒交、移动捕捉等。
 
 实现改动时：`@goalflow-engineering` + bump **八处** `?v=` + `verify-v928`（若触及旅程 copy/结构）。
 

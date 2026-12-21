@@ -49,4 +49,11 @@ const vCount = (html.match(new RegExp('\\?v=' + String(curV).replace(/\./g, '\\.
 (vCount >= 8 ? L.ok : L.bad)('index.html 版本一致 ×8（当前 ' + curV + '）', '实际 ' + vCount);
 (parseFloat(curV) >= 9.25 ? L.ok : L.bad)('版本 ≥ 9.25', '当前 ' + curV);
 
+console.log('\n== v9.25 Story（T-15/T-16）==');
+['story-journey-a11y-v925-ritual.json', 'story-journey-a11y-v925-evening.json'].forEach((f) => {
+  fs.existsSync(path.join(L.ROOT, 'scripts/qa/stories', f))
+    ? L.ok('Story ' + f)
+    : L.bad('Story ' + f);
+});
+
 process.exit(L.summary('verify-v925') ? 1 : 0);

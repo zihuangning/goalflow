@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-mobile-scope-dismiss",
+  "title": "移动 · 关闭 scope 口诀条",
+  "domain": "journey",
+  "matrixIds": ["T-03"],
+  "viewports": ["mobile"],
+  "boot": ["e2e-quiet", "schedule-fixture"],
+  "steps": [
+    {
+      "id": "open-today",
+      "intent": "打开今日",
+      "goto": "#/today",
+      "waitFor": { "selector": "#todayMobileStream", "timeout": 15000 }
+    },
+    {
+      "id": "reset-hints",
+      "intent": "恢复 scope 口诀条",
+      "action": { "type": "script", "name": "resetMobileJourneyUxHints" },
+      "settleMs": 300
+    },
+    {
+      "id": "reload-scope",
+      "intent": "刷新后看到口诀",
+      "action": { "type": "reload" },
+      "waitFor": { "selector": "#peachMobileJourney .journey-strip--scope", "timeout": 15000 },
+      "expect": {
+        "visibleText": { "selector": "#peachMobileJourney .journey-scope-txt", "contains": "本时间流" },
+        "probe": { "journeyScopeDismissed": false, "mobileScopeStripVisible": true }
+      }
+    },
+    {
+      "id": "dismiss",
+      "intent": "点不再显示口诀",
+      "outcome": "口诀关闭且 meta 已写入",
+      "action": { "type": "click", "locator": { "css": "#peachMobileJourney #journeyScopeDismiss" } },
+      "settleMs": 400,
+      "expect": {
+        "probe": { "journeyScopeDismissed": true, "mobileScopeStripVisible": false }
+      }
+    },
+    {
+      "id": "reload-persist",
+      "intent": "刷新后口诀仍关闭",
+      "outcome": "关闭状态持久化",
+      "action": { "type": "reload" },
+      "waitFor": { "selector": "#todayMobileStream", "timeout": 15000 },
+      "expect": {
+        "probe": { "journeyScopeDismissed": true, "mobileScopeStripVisible": false }
+      }
+    }
+  ]
+}

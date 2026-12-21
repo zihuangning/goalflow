@@ -32,7 +32,7 @@
 
 | ID | 检查项 | P | 达标标准 |
 |----|--------|---|----------|
-| B1 | 执行区 vs 汇总 | P0 | 用户能看懂「清单可切项目 / 时间流与汇总全项目」；移动有 scope 口诀（`mobile-ux-v928`） |
+| B1 | 执行区 vs 汇总 | P0 | 用户能看懂「清单可切项目 / 时间流与汇总全项目」；移动 scope 口诀与可关闭（`mobile-ux-v928` · `mobile-scope-dismiss`） |
 | B2 | MIT 唯一 | P0 | 全应用只有一个 MIT；换一批与晨计划换预选 **文案不混**（`MIT_SKIP_BTN_TITLE` / `rtMitSwap`） |
 | B3 | 时间流顺序 | P0 | 只按真实时刻排列，不为展示重写信时刻（探针 `execTimes` / `streamTimes`） |
 | B4 | 今日只看 | P1 | 过滤仅影响执行清单，不悄悄缩小全项目池 |
@@ -46,7 +46,7 @@
 | C1 | 无横向滚动 | P0 | `story-journey-mobile-no-hscroll` 或清单 §1 手测 360px |
 | C2 | 触控尺寸 | P1 | 主按钮约 ≥40px 高，间距 ≥8px |
 | C3 | 折叠与孤行 | P1 | `summary` / 旅程条不顶出右缘；末钮不无故独占一行 |
-| C4 | peach 移动旅程 | P1 | 示例「去规划」、scope 条在 `#peachMobileJourney`，非桌面条误挂移动 |
+| C4 | peach 移动旅程 | P1 | `#peachMobileJourney` 含示例「去规划」（`mobile-go-plan`）与 scope 条，非桌面条 |
 
 ---
 
@@ -54,7 +54,7 @@
 
 | ID | 检查项 | P | 达标标准 |
 |----|--------|---|----------|
-| D1 | 示例可达规划 | P1 | 示例数据时 **去规划** 一步可达 `#/plan` 或等价 |
+| D1 | 示例可达规划 | P1 | **去规划** 一步到 `view-plan`（`mobile-go-plan`） |
 | D2 | 关注 / 收件箱 | P2 | 捕捉后进关注路径有 Story（`capture-then-attention`） |
 | D3 | 备份教育 | P2 | 首周备份提示不挡主操作（旅程条可关） |
 

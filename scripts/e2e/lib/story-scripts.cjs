@@ -228,6 +228,28 @@ function storyScriptMap(hook) {
         throw new Error('横向溢出 ' + doc.scrollWidth + '>' + doc.clientWidth);
       }
     },
+    assertMobileScopeDismissed() {
+      ensureScoreMeta();
+      if (!state.meta.journey?.scopeHintDismissed) throw new Error('scopeHintDismissed 未写入');
+      const strip = document.querySelector('#peachMobileJourney .journey-strip--scope');
+      if (strip) throw new Error('移动 scope 口诀条仍在 DOM');
+    },
+    /** 模拟 wakeCheck 中的时段壳刷新（测试时钟已推进后调用） */
+    triggerDaypartRefresh() {
+      refreshDaypartChrome();
+    },
+    /** 去掉 MIT 已存时刻，便于断言 proposedStartLabel 文案 */
+    clearMitSavedTime() {
+      const wf = (state.workflows || []).find((w) => w.id === 'wfA');
+      const mit = wf && (wf.nodes || []).find((n) => n.id === (wf.topId || 't14'));
+      if (!mit) throw new Error('MIT 节点缺失');
+      mit.time = '';
+      mit.timeDk = '';
+      delete mit.timeLockDk;
+      if (state.activeWorkflowId === 'wfA') state.nodes = wf.nodes;
+      if (!save()) throw new Error('MIT 时刻未清除');
+      afterChange();
+    },
   };
   if (!arguments.length) return map;
   if (typeof hook !== 'string' || !Object.hasOwn(map, hook)) {

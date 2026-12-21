@@ -15,6 +15,7 @@
 | [`docs/preflight/six-stage-workflow.md`](docs/preflight/six-stage-workflow.md) | 从想法到发布的六阶段 |
 | [`docs/dev/agent-scenario-workflows.md`](docs/dev/agent-scenario-workflows.md) | 新功能 / Bug / 测试 / UI 场景流程 |
 | [`docs/dev/project-skills-guide.md`](docs/dev/project-skills-guide.md) | Skill 索引与闭环出口 |
+| [`docs/dev/skills-catalog.md`](docs/dev/skills-catalog.md) | 本机全部 skill 的中文用途 + 家族嵌套关系（查表用） |
 | [`docs/TESTING.md`](docs/TESTING.md) | 四层测试体系 |
 | [`docs/dev/agent-test-guardrails.md`](docs/dev/agent-test-guardrails.md) | **Agent 测试三件套**（删测/门禁/CODEOWNERS/评审一问） |
 | [`docs/dev/qa-pipeline.md`](docs/dev/qa-pipeline.md) | 发版 QA 一键 + 矩阵对账（自 wechat_fitness 迁移） |
@@ -63,6 +64,7 @@
 - **组件**：优先现成 `gf-` 壳；服从页面壳 → 视图 → 分区/行 → 控件；用修饰符和工厂参数扩展，不平行复制一套
 - **备份入口**：导出/恢复只放「基础设置」；顶栏/侧栏勿再挂第二份
 - **测试**：逻辑变更至少落一层（unit / flow / smoke / verify）；改 bug 先复现测试再修
+- **Skill 白名单**：本项目只用 `scripts/dev/trim-skills.ps1` 里 `$KEEP_PROJECT` 那些 skill；新增 skill 必须同步改脚本，否则下次瘦身会被移走。`.qoder/.claude/.qwen/.windsurf/.zcode` 下的 `skills/` 只是按机器镜像，不入库；禁用 `Remove-Item -Recurse` 删链接目录（会跟随进目标），删链接只用 `Move-Item`。详见 `docs/dev/project-skills-guide.md` §8.1
 - **OpenMemory**：`project_id: zihuangning/goalflow`；改码遵循三阶段（搜 → 做 → 存）；MCP 不可用时只维护 `openmemory.md`
 
 ## 默认验证命令

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-a11y-v925-evening",
+  "title": "v9.25 晚上档问候、心情可读名、晚总结焦点与移动脚栏",
+  "domain": "journey",
+  "matrixIds": [
+    "T-15",
+    "T-16"
+  ],
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture",
+    "fixed-evening"
+  ],
+  "steps": [
+    {
+      "id": "evening-greet",
+      "intent": "晚上顶栏问候与心情 aria-label",
+      "goto": "#/today",
+      "waitFor": {
+        "selector": ".peach-top-mood",
+        "timeout": 15000
+      },
+      "expect": {
+        "probe": {
+          "greetingContains": "晚上好",
+          "moodAriaLabelContains": "晚上"
+        }
+      }
+    },
+    {
+      "id": "evening-morning-copy",
+      "intent": "晚上档打开晨计划仍为晚上文案",
+      "action": {
+        "type": "script",
+        "name": "openMorningRitual"
+      },
+      "waitFor": {
+        "selector": "#ritualModal.show #rtOk",
+        "timeout": 15000
+      },
+      "expect": {
+        "probe": {
+          "ritualTitleContains": "晚上好",
+          "ritualKeepContains": "按这个做",
+          "ritualFocusId": "rtAdjust"
+        }
+      }
+    },
+    {
+      "id": "mobile-foot",
+      "intent": "390 宽仪式脚栏按钮不低于 44px",
+      "skipUnless": "mobile",
+      "expect": {
+        "probe": {
+          "modalFootBtnMinHeightGte": 44
+        }
+      }
+    },
+    {
+      "id": "close-morning",
+      "intent": "关闭晨计划",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#ritualModal.show #rtClose"
+        }
+      },
+      "waitFor": {
+        "ms": 400
+      }
+    },
+    {
+      "id": "evening-focus",
+      "intent": "晚总结初始焦点在备注",
+      "action": {
+        "type": "script",
+        "name": "openEveningRitual"
+      },
+      "waitFor": {
+        "selector": "#ritualModal.show #rtNote",
+        "timeout": 15000
+      },
+      "expect": {
+        "probe": {
+          "ritualModalOpen": true,
+          "ritualFocusId": "rtNote"
+        }
+      }
+    }
+  ]
+}

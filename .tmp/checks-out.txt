@@ -1,0 +1,2155 @@
+﻿
+=== node --check assets/js/gf-scheduler.js ===
+鉁?node --check assets/js/gf-scheduler.js
+
+=== node --check assets/js/gf-workflow.js ===
+鉁?node --check assets/js/gf-workflow.js
+
+=== node --check assets/js/gf-model.js ===
+鉁?node --check assets/js/gf-model.js
+
+=== node --check assets/js/gf-ui.js ===
+鉁?node --check assets/js/gf-ui.js
+
+=== node --check assets/js/app.js ===
+鉁?node --check assets/js/app.js
+
+=== index.html 璧勬簮鐗堟湰鍙蜂竴鑷?===
+  鐗堟湰 v9.31 脳 8 澶?鉁?index.html 璧勬簮鐗堟湰鍙蜂竴鑷?
+=== smoke-t05-mit-exec ===
+== T-05 鍐掔儫 路 MIT / 鎵ц娓呭崟 ==
+  鉁?妗岄潰鎵ц澹冲惈 peach-section--exec
+  鉁?绉诲姩鎵ц澹崇敤宸ュ叿鏉¤€屼笉鏄闈㈠垎鍖?  鉁?MIT 鑻遍泟鍗″惈鑹叉潯澹炽€佹爣棰樹笌椤圭洰鍙岄敭
+  鉁?绉诲姩鍏ㄩ儴浠诲姟榛樿鎶樺彔骞舵樉绀哄彧鐪嬮」鐩?  鉁?宸插睍寮€鏃朵繚鐣?open
+  鉁?妗岄潰浠婃棩妲藉啓鍏ユ墽琛屽垎鍖哄苟鎶?MIT 鐢昏繘鑻遍泟鍗?  鉁?绉诲姩浠婃棩妲芥妸鎵ц娓呭崟鍖呰繘鍏ㄩ儴浠诲姟鎶樺彔
+
+[smoke-t05-mit-exec] 7 閫氳繃, 0 澶辫触
+鉁?smoke-t05-mit-exec
+
+=== smoke-t08-quick-capture ===
+== T-08 鍐掔儫 路 蹇€熸崟鎹?==
+  鉁?鎵撳紑蹇€熸崟鎹夊脊灞傚苟甯﹁緭鍏ユ
+  鉁?绉诲姩鎹曟崏鐢ㄦ渶灏忓瓧娈碉紝涓嶅湪寮瑰眰閲岄€夐」鐩?  鉁?绌鸿緭鍏ヤ笉鎹曡幏銆佷笉鍏冲眰锛岀劍鐐瑰洖鍒拌緭鍏ユ
+  鉁?鎹曡幏鍚庡叧灞傚苟鎻ず鏀朵欢绠?  鉁?鎹曡幏鎴愬姛鏈夐〉鍐呮彁绀?  鉁?鍙栨秷鍙叧灞傦紝涓嶉噸澶嶆崟鑾?  鉁?寮瑰眰鎵撲笉寮€鏃舵彁绀哄け璐?
+[smoke-t08-quick-capture] 7 閫氳繃, 0 澶辫触
+鉁?smoke-t08-quick-capture
+
+=== smoke-v810 ===
+== v8.10 鍐掔儫 ==
+  鉁?鍕鹃€?路 entries +1
+  鉁?鍕鹃€?路 byWorkflow wf1=1
+  鉁?鍕鹃€?路 completedCount=1
+  鉁?鍕鹃€?路 dailyCompletions=1
+  鉁?鍕鹃€?路 entry 鏍?habit锛坮ole=habit锛?  鉁?鍕鹃€?路 涔犳儻鏇存柊浠?true 璋冪敤
+  鉁?鍕鹃€?路 鍑哄彛 saveMeta 琚皟锛坰tub 鎺夌殑 appendScore 涓嶅啀浠ｅ姵锛?  鉁?鍙栨秷 路 entries 鍥炴粴涓?0
+  鉁?鍙栨秷 路 byWorkflow 鍥為€€ 0
+  鉁?鍙栨秷 路 completedCount 鍥為€€ 0
+  鉁?鍙栨秷 路 dailyCompletions 鍥為€€
+  鉁?鍙栨秷 路 done/doneAt 澶嶄綅
+  鉁?鍙栨秷 路 涔犳儻鏇存柊浠?false 璋冪敤
+  鉁?鍙栨秷 路 鍑哄彛 saveMeta 琚皟锛團1锛歴treak 鍥炴粴涓嶈惤鐩樹慨澶嶏級
+  鉁?鍐嶅嬀鍐嶅彇娑?路 n1 鐨勮褰曡鍒?  鉁?鍐嶅嬀鍐嶅彇娑?路 鍒殑鑺傜偣璁板綍淇濈暀
+  鉁?鍐嶅嬀鍐嶅彇娑?路 completedCount=1锛堝彧鍥為€€涓€鏉★級
+  鉁?鎹㈠ぉ 路 杩斿洖 true
+  鉁?鎹㈠ぉ 路 save+afterChange 鍚勪竴娆?  鉁?鎹㈠ぉ 路 鍒版湡 planDate 杞?time锛坧1锛?  鉁?鎹㈠ぉ 路 鏈潵 planDate 涓嶅姩锛坧2锛?  鉁?鎹㈠ぉ 路 宸插畬鎴愯妭鐐逛笉鍔紙p3锛?  鉁?鎹㈠ぉ 路 鍒殑鐩爣娴佽繃鏈熸椂鍒讳笉鎼埌浠婂ぉ锛坬1锛?  鉁?鍚屼竴澶?路 杩斿洖 false
+  鉁?鍚屼竴澶?路 涓嶈惤鐩樹笉閲嶆覆鏌?  鉁?璺ㄦ祦鍒犻櫎 路 鍙垹闄ゆ寚瀹氶」鐩殑鑺傜偣
+  鉁?璺ㄦ祦鍒犻櫎 路 涓嶅垏鎹㈣鍒掑拰椤圭洰绛涢€?  鉁?璺ㄦ祦鍒犻櫎 路 褰撳墠椤圭洰淇濈暀
+  鉁?鍚屾祦鍒犻櫎 路 缁?deleteNode
+  鉁?鍚屾祦鍒犻櫎 路 涓嶈Е鍙戝垏鎹?  鉁?鏍逛繚鎶?路 鏍硅妭鐐逛笉鍙垹
+  鉁?鏃ф。鍔犺浇 路 鎶ュ憡寮傚父璁″垝涓庢偓绌哄紩鐢?  鉁?鏃ф。鍔犺浇 路 涓嶆敼鍐欎换浣曞瓨鍌ㄩ敭
+  鉁?鏃ф。鍐嶆淇濆瓨 路 鍘熷€间笌鍚堟硶缂栬緫鍏卞瓨
+  鉁?鏃ф。鍐嶆淇濆瓨 路 淇濈暀鍛ㄩ噸鐐广€侀閫夈€佷範鎯巻鍙插拰椤圭洰璁剧疆鍘熷€?  鉁?蹇収鎷掔粷瀹屾暣澶囦唤 路 鎻愮ず鍘熷洜锛屼笉纭銆佷笉搴旂敤銆佷笉钀界洏
+  鉁?蹇収鍙栨秷 路 璇㈤棶涓€娆★紝涓嶆敼鏍戙€佸紩鐢ㄦ垨瀛樺偍锛屼笉閲嶆覆鏌?  鉁?蹇収纭 路 鐩爣鏍戝簲鐢ㄥ埌鍐呭瓨涓庣鐩樺苟閲嶆覆鏌?  鉁?蹇収纭 路 浠呰В闄ゆ湰娆℃浛鎹㈤€犳垚鐨勬椿鍔ㄦ偓绌哄紩鐢?  鉁?蹇収纭 路 淇濈暀鍘嗗彶涓庡綋鍓嶈褰?  鉁?蹇収鍐欏嚭 路 鍙湁鐩爣鏍戯紝娌℃湁瀹屾暣澶囦唤瀛楁
+  鉁?澶囦唤鎷掔粷锛氶暅鍍忎笉涓€鑷?路 鎻愮ず鍘熷洜锛屼笉纭銆佷笉搴旂敤銆佷笉钀界洏
+  鉁?澶囦唤鎷掔粷锛歮eta 娲诲姩寮曠敤涓嶅瓨鍦?路 鎻愮ず鍘熷洜锛屼笉纭銆佷笉搴旂敤銆佷笉钀界洏
+  鉁?澶囦唤鍙栨秷 路 璇㈤棶涓€娆★紝鍐呭瓨涓庣鐩樹笉鍙橈紝涓嶉噸娓叉煋
+  鉁?澶囦唤钀界洏澶辫触 路 鍥炴粴鍐呭瓨涓庡叏閮ㄥ瓨鍌ㄩ敭锛屼笉閲嶆覆鏌?  鉁?澶囦唤钀界洏澶辫触 路 灞曠ず閿欒锛屼笉鎻愮ず宸叉仮澶?  鉁?澶囦唤閲嶈瘯纭 路 鏂板伐浣滄祦涓庢椿鍔ㄦ爲涓€璧风敓鏁堝苟閲嶆覆鏌?  鉁?澶囦唤閲嶈瘯纭 路 鏂?meta 鏁翠綋鏇挎崲鏃?meta 骞惰惤鐩?  鉁?澶囦唤閲嶈瘯纭 路 宸ヤ綔鏃ヤ笌鍛ㄦ湯鍏ㄥ眬鏃舵涓嶇畻瀛ゅ効椤圭洰
+
+[smoke-v810] 49 閫氳繃, 0 澶辫触
+鉁?smoke-v810
+
+=== smoke-v82 ===
+== v8.2 鍐掔儫 ==
+  鉁?parseAIStart('7') = '07:00'
+  鉁?parseAIStart('19鐐?) = '19:00'
+  鉁?parseAIStart('19鐐?0鍒?) = '19:30'
+  鉁?parseAIStart('7:30pm') = '19:30'
+  鉁?parseAIStart('19.30') = '19:30'
+  鉁?parseAIStart('19:30') = '19:30'
+  鉁?parseAIStart('') = ''
+  鉁?wfTimeWindows 璇?wins 鏁扮粍 鈫?19:00鈥?2:00
+  鉁?wfTimeWindows 鍏煎鏃?winStart/winEnd
+  鉁?wfTimeWindows 鏃犻厤缃?鈫?绌烘暟缁勶紙鍏ㄥぉ鍙帓锛?  鉁?鍦烘櫙A 椤烘帓鍚屼竴閬?bump 鈫?19:00/19:40/20:20
+  鉁?鍦烘櫙B 椤烘帴宸叉帓鍧?鈫?20:40/21:20
+  鉁?鍦烘櫙C 绐楀彛婊℃崲娆℃棩 鈫?a=浠婂ぉ19:00, b=2026-11-26T19:00
+  鉁?鍦烘櫙D recur 琛ョ獥鍙ｈ捣鐐?19:00
+  鉁?鍦烘櫙E anchor 瀛楃涓插蹇?鈫?19:00
+
+[smoke-v82] 15 閫氳繃, 0 澶辫触
+鉁?smoke-v82
+
+=== smoke-v852 ===
+== v8.52 鍐掔儫 路 椤轰綅 confirmModal 鍒嗘敮 ==
+  鉁?confirmModal=true 鈫?閲嶆帓 packTodayExecSchedule
+  鉁?confirmModal=false 鈫?浠呮敼椤哄簭涓嶉噸鎺?  鉁?榛樿璺緞璋?confirmModal
+
+[smoke-v852] 3 閫氳繃, 0 澶辫触
+鉁?smoke-v852
+
+=== smoke-v853 ===
+== v8.54 鍐掔儫 路 鍙岃鍙ｅ垎鏀?==
+  鉁?A 妗岄潰妗?路 isPeachMobile=false 路 isMobileLayout=false
+  鉁?B 绉诲姩妗?路 isPeachMobile=true 路 isMobileLayout=true
+  鉁?C 绉诲姩闈炴 路 浠?isMobileLayout=true
+  鉁?D 妗岄潰闈炴 路 鍏ㄩ潪绉诲姩妗?  鉁?E matchMedia 寮傚父 路 绉诲姩鎺㈡祴 false锛屼富棰樹粛鍙
+  鉁?F 搴曟爮楂樹寒=褰撳墠瑙嗗浘
+
+[smoke-v853] 6 閫氳繃, 0 澶辫触
+鉁?smoke-v853
+
+=== smoke-v87 ===
+== v8.7 鍐掔儫 ==
+  鉁?鍦烘櫙A 鎺掓湡=鏄庡ぉ锛坧lanDate锛夆啋 涓嶈繘浠婃棩姹?  鉁?鍦烘櫙B 鏄庡ぉ鍒版湡锛堟棤 planDate锛夆啋 浠嶈繘浠婃棩姹?  鉁?鍦烘櫙C 浠婃棩鏈?time 鈫?杩涗粖鏃ユ睜
+  鉁?鍦烘櫙D planDate=浠婂ぉ 鈫?涓嶆帓闄?  鉁?鍦烘櫙E planDate=鏄ㄥぉ+閫炬湡 鈫?浠嶈繘浠婃棩姹犺ˉ鏁?  鉁?鍦烘櫙F 鎺掓湡=鍚庡ぉ+蹇耽浼版椂 鈫?浠嶄笉杩涗粖鏃ユ睜
+  鉁?templateHasSchedule 鏃犳椂闂?鈫?false
+  鉁?templateHasSchedule 宓屽 children 鍚?date 鈫?true
+  鉁?templateHasSchedule 鍚?start 鈫?true
+  鉁?templateHasSchedule null 鈫?false
+
+[smoke-v87] 10 閫氳繃, 0 澶辫触
+鉁?smoke-v87
+
+=== smoke-v88 ===
+== v8.8 鍐掔儫 ==
+  鉁?绌洪棽A 鏃犲崰鐢?鈫?绐楀彛璧风偣 19:00
+  鉁?绌洪棽B 椤烘帴宸叉帓鍧?鈫?19:40
+  鉁?绌洪棽C 璺ㄩ」鐩崰鐢?鈫?20:10
+  鉁?绌洪棽D 绐楀彛婊?鈫?null
+  鉁?绌洪棽E 鐜板湪 20:00 鈫?20:00锛堜笉鎺掕繃鍘伙級
+  鉁?绌洪棽F 鎺掗櫎鏈」鐩悓 ID锛屼粛閬胯鍙︿竴椤圭洰 鈫?20:10
+  鉁?绌洪棽鏌ユ壘涓嶆敼鍐欏凡鏈夎鍒?  鉁?绌洪棽G 褰掓。鍜屾湭寮€濮嬮」鐩笉鍗犱粖鏃ョ獥鍙?  鉁?鎻愬埌浠婂ぉ 鈫?scale=day 路 鑷姩鎺?19:00 路 planDate 娓呯┖
+  鉁?鎾ゅ洖 鈫?scale/time/planDate 鍏ㄩ儴杩樺師
+  鉁?鍒犻櫎娓呯悊 路 workflows 鍓?wf2
+  鉁?鍒犻櫎娓呯悊 路 鏈懆閲嶇偣娓?wf1锛屼繚鐣?wf2 鍚?ID 鍜屾棤褰掑睘鏃ц褰?  鉁?鍒犻櫎娓呯悊 路 寰€鍛ㄩ噸鐐逛繚鐣?  鉁?鍒犻櫎娓呯悊 路 鍙竻 wf1 寰呯‘璁よ鍔紝淇濈暀鍘嗗彶鍙婂叾浠栭」鐩?  鉁?鍒犻櫎娓呯悊 路 tomorrowMit 宸叉竻
+  鉁?鍒犻櫎娓呯悊 路 planShare 娓?wf1 鐣?wf2
+  鉁?鍒犻櫎娓呯悊 路 capacity 娓?wf1
+  鉁?鍒犻櫎娓呯悊 路 habitStreaks 娓?wf1| 鍓嶇紑
+  鉁?鍒犻櫎娓呯悊 路 topWfId 宸叉竻
+  鉁?鍒犻櫎娓呯悊 路 wf2 鍚?ID 鐨勪笓娉ㄧ粦瀹氫繚鐣?  鉁?鍙栨秷鍒犻櫎 鈫?椤圭洰淇濈暀
+  鉁?鍒犲埌鏈€鍚庝竴涓」鐩悗鍒楄〃涓虹┖
+  鉁?鍒犻櫎涓撴敞鎵€灞為」鐩墠瑙ｉ櫎缁戝畾
+
+[smoke-v88] 23 閫氳繃, 0 澶辫触
+鉁?smoke-v88
+
+=== smoke-v89 ===
+== v8.9 鍐掔儫 ==
+  鉁?鍒犻櫎绾ц仈 路 n1 瀛愭爲宸插垹锛堢暀 root+n4锛?  鉁?鍒犻櫎绾ц仈 路 topId 鎸囧悜 n2 鈫?宸叉竻
+  鉁?鍒犻櫎绾ц仈 路 topPin 鎸囧悜 n3 鈫?宸叉竻
+  鉁?鍒犻櫎绾ц仈 路 鐣寗閽?nodeId n3 鈫?宸茶В缁?  鉁?鍒犻櫎绾ц仈 路 澶х煶澶?n2 宸叉竻锛堢暀 n4 + 鍒」鐩級
+  鉁?鍒犻櫎绾ц仈 路 鏄庢櫄棰勯€?n3 鈫?宸叉竻
+  鉁?鍒犻櫎绾ц仈 路 涔犳儻鎵撳崱 wf1|n2 宸叉竻锛堢暀 n4 + 鍒」鐩級
+  鉁?鎾ら攢杩樺師 路 n1 瀛愭爲杩樺師锛? 鑺傜偣锛?  鉁?鎾ら攢杩樺師 路 缃《杩樺師锛涚畻娉?MIT 鐢?afterChange 閲嶇畻
+  鉁?鎾ら攢杩樺師 路 澶х煶澶?n2 杩樺師锛? 鍧楋級
+  鉁?鎾ら攢杩樺師 路 鏄庢櫄棰勯€夎繕鍘?  鉁?鎾ら攢杩樺師 路 涔犳儻鎵撳崱 wf1|n2 杩樺師
+  鉁?鏁存爲鏇挎崲 路 鏂版爲灏变綅锛坢1 鏍癸級
+  鉁?鏁存爲鏇挎崲 路 澶х煶澶村叏娓咃紙鏃ф爲 n2/n4 澶辨晥锛涘埆椤圭洰 x9 鐨?rocks 涔熸寜 nodeId 娓呪€斺€攛9 涓嶅湪鏃ф爲鏁呬繚鐣欙級
+  鉁?鏁存爲鏇挎崲 路 鏄庢櫄棰勯€夊凡娓?  鉁?鏁存爲鏇挎崲 路 wf1 涔犳儻鎵撳崱鍏ㄦ竻锛堝埆椤圭洰淇濈暀锛?  鉁?鏁存爲鏇挎崲 路 缃《宸叉竻
+  鉁?鏁存爲鏇挎崲 路 鐣寗閽?nodeId 宸茶В缁?  鉁?閲囩撼琛屽姩 路 鐘舵€佺疆 adopted
+  鉁?閲囩撼琛屽姩 路 鍙跺瓙宸茶拷鍔?  鉁?閲囩撼琛屽姩 路 鍚屾祦瑙﹀彂 afterChange锛坴8.9 淇鐐癸級
+  鉁?閲囩撼琛屽姩 路 鍚屾祦涓嶈Е鍙?switchWorkflow
+  鉁?娓呯┖鍙栨秷 鈫?涓€鍒囦繚鐣?  鉁?娓呯┖鍏ㄩ儴 路 娓呯┖鍚庢棤榛樿椤圭洰锛坴8.96锛?  鉁?娓呯┖鍏ㄩ儴 路 澶х煶澶存竻绌?  鉁?娓呯┖鍏ㄩ儴 路 涔犳儻鎵撳崱娓呯┖
+  鉁?娓呯┖鍏ㄩ儴 路 鏄庢櫄棰勯€夋竻绌?  鉁?娓呯┖鍏ㄩ儴 路 寰呭姙琛屽姩娓呯┖
+  鉁?娓呯┖鍏ㄩ儴 路 planShare/capacity 娓呯┖
+  鉁?娓呯┖鍏ㄩ儴 路 topWfId 娓呯┖
+  鉁?娓呯┖鍏ㄩ儴 路 鐣寗閽熻В缁?  鉁?娓呯┖鎾ら攢 路 宸ヤ綔娴佽繕鍘?脳2
+  鉁?娓呯┖鎾ら攢 路 澶х煶澶磋繕鍘?  鉁?娓呯┖鎾ら攢 路 涔犳儻鎵撳崱杩樺師
+  鉁?娓呯┖鎾ら攢 路 鏄庢櫄棰勯€夎繕鍘?
+[smoke-v89] 35 閫氳繃, 0 澶辫触
+鉁?smoke-v89
+
+=== verify-goalflow-server ===
+== GoalFlow server 楠ㄦ灦 ==
+  鉁?cmd/api/main.go
+  鉁?goalflow store
+  鉁?go.mod
+  鉁?鍚屾璺敱
+  鉁?goalflow 瀛愯矾鐢?  鉁?骞冲彴灞傛嫹璐?  鉁?API 鏂囨。
+  鉁?绉绘娓呭崟
+  鉁?identity auth
+  鉁?identity login
+  鉁?identity redis adapter
+  鉁?浠嶆棤 apitest
+  鉁?浠嶆棤 worker
+  鉁?main 鎸傝韩浠藉眰
+  鉁?鎵嬫満楠岃瘉鐮佽矾鐢?  鉁?寰俊灏忕▼搴忕櫥褰曡矾鐢?  鉁?鍒锋柊璺敱
+
+== GoalFlow API 鑴氭湰涓?Compose ==
+  鉁?scripts/goalflow-api-common.ps1
+  鉁?scripts/goalflow-api-build.ps1
+  鉁?scripts/goalflow-api-run.ps1
+  鉁?scripts/goalflow-api-docker-up.ps1
+  鉁?scripts/goalflow-api-docker-down.ps1
+  鉁?scripts/goalflow-api-stop.ps1
+  鉁?scripts/goalflow-api-deploy.ps1
+  鉁?Dockerfile.goalflow
+  鉁?compose local
+  鉁?compose goalflow prod
+  鉁?docker 鏈湴閰嶇疆
+  鉁?legacy prod compose 鐢?GoalFlow Dockerfile
+  鉁?prod compose 鏃?worker
+
+[verify-goalflow-server] 30 閫氳繃, 0 澶辫触
+鉁?verify-goalflow-server
+
+=== verify-v810 ===
+== v8.10 鏍告煡 ==
+  鉁?setNodeDone 鍑哄彛缁熶竴 saveMeta
+  鉁?setNodeDone 鍕鹃€変粛鏇存柊涔犳儻
+  鉁?setNodeDone 鍙栨秷浠嶅洖婊氫範鎯?  鉁?updateHabitStreak 鍙栨秷鍥為€€ cur-1
+  鉁?updateHabitStreak 鍥為€€ lastDate 鍒版槰澶?  鉁?updateHabitStreak 涓嶅啀鐩存帴娓呴浂
+  鉁?removeExecutionLogEntry 浠庡熬閮ㄦ壘鏈€鏂颁竴鏉?  鉁?removeExecutionLogEntry 鍥為€€ byWorkflow
+  鉁?removeExecutionLogEntry 鍥為€€ completedCount
+  鉁?removeExecutionLogEntry 鍥為€€ dailyCompletions
+  鉁?removeExecutionLogEntry 鍙垹涓€鏉″苟杩斿洖璁拌处淇℃伅
+  鉁?setNodeDone 鍙栨秷鎸夐」鐩洖婊?  鉁?convertDuePlanDate 鎶藉嚭鍏辩敤
+  鉁?鍙鍔犺浇涓嶆彁鍓嶆秷璐规帓鏈?  鉁?refreshTodayIfNeeded 鍚屾棩涓斿凡婊氳繃鍒欒烦杩?  鉁?refreshTodayIfNeeded 鍒锋柊 TODAY
+  鉁?refreshTodayIfNeeded 濮旀墭 rollover
+  鉁?refreshTodayIfNeeded 閲嶆覆鏌?  鉁?rollover 鍏ㄦ祦杞?planDate
+  鉁?鎹㈡棩鍙€変竴娆℃彁浜ゅ叆鍙?  鉁?鎹㈡棩鎷掑啓鍥炴粴
+  鉁?30s 杞涓庡敜閱掑叡鐢ㄦ鏌?  鉁?鎹㈡棩澶辫触涓嶆秷璐归椆閽?  鉁?鍞ら啋琛ヨ窇鎸傝法鍗堝妫€鏌?  鉁?閫€鍑烘椂涓嶅洖鍐欐棫鏍囩椤垫暟鎹?  鉁?淇濆瓨鎷掔粷鏃ф爣绛鹃〉瑕嗙洊
+  鉁?importBackupText 涓?async
+  鉁?澶囦唤鎭㈠鐢ㄩ〉鍐呯‘璁?  鉁?澶囦唤鎭㈠涓嶅啀鍘熺敓 confirm
+  鉁?澶囦唤鎭㈠璧颁弗鏍艰В鏋?  鉁?澶囦唤鏍￠獙鐩爣鏍戝強娲诲姩椤圭洰闀滃儚
+  鉁?瀹屾暣澶囦唤鏍￠獙閰嶅 meta
+  鉁?澶囦唤纭鍚庡簲鐢ㄦ牎楠屽畬鎴愮殑鏁版嵁
+  鉁?鎭㈠鏁版嵁閫氳繃鍚屼竴淇濆瓨鍏ュ彛鎻愪氦
+  鉁?淇濆瓨浣跨敤鎵归噺鎻愪氦
+  鉁?绮惧姏鎵撳崱鍚?afterChange 鍏ㄩ摼
+  鉁?deleteTodayNode 璧伴」鐩笌鑺傜偣鍙岄敭
+  鉁?deleteTodayNode 涓嶄复鏃跺垏鎹㈤」鐩?  鉁?deleteTodayNode 涓嶅啀鐩存敼 w.nodes
+  鉁?restoreSnapshot 涓?async
+  鉁?蹇収鎭㈠鐢ㄩ〉鍐呯‘璁?  鉁?蹇収鎭㈠涓嶅啀鍘熺敓 confirm
+  鉁?鏃х洰鏍囨爲璇诲彇鎶ュ憡寮傚父
+  鉁?鏃?meta 璇诲彇鎶ュ憡寮傚父
+  鉁?蹇収浠ヤ粎鐩爣鏍戞ā寮忔牎楠?  鉁?蹇収纭鍚庤蛋鍚屼竴鎭㈠鍏ュ彛
+  鉁?蹇収搴忓垪鍖栬蛋鐩爣鏍?  鉁?澧為噺瑙ｅ紩鐢ㄥ彧妫€鏌ユ娆℃柊澧炲紓甯?  鉁?瀹屾暣澶囦唤鏇挎崲 meta 鏃惰烦杩囨棫鏍戣В寮曠敤
+  鉁?鏅氭€荤粨缁х画閿氬畾鏄庢棩鏃ユ湡
+  鉁?鏅氭€荤粨鏀规湡涓庡缃褰曚竴璧锋彁浜?  鉁?鏅氭€荤粨涓嶅啀鎵嬫悡鏈熼檺瀛楁
+  鉁?鏅氭€荤粨涓嶅啀鎵嬫悡 dl 瀛楁
+  鉁?index.html 鐗堟湰鍙蜂负褰撳墠婊氬姩鐗堬紙9.31锛?  鉁?index.html 鏃犳畫鐣?8.10
+  鉁?index.html 鏃犳畫鐣?8.9
+
+[verify-v810] 56 閫氳繃, 0 澶辫触
+鉁?verify-v810
+
+=== verify-v811 ===
+== v8.11 鏍告煡 ==
+  鉁?resolveTimeConflicts 鍗犵敤灏?闂撮殧妯″瀷
+  鉁?resolveTimeConflicts 閲嶅彔鍒ゅ畾
+  鉁?resolveTimeConflicts 鍑烘棩鐣屼繚鎸佸師鏍?  鉁?resolveTimeConflicts 杩斿洖 moves
+  鉁?ensureTodayTimeResolved dirty 鎵嶈惤鐩?  鉁?鏌ョ湅浠婃棩涓嶉『寤舵棦鏈夋帓鏈?  鉁?renderToday 鎻愰啋榛樿鍊间粛鍦?  鉁?backfill 閬胯椤圭洰宸插崰鐢?  鉁?backfill 鍙浠婃棩鏃跺埢
+  鉁?backfill 鎸夌洰鏍囨棩鏌ユ壘澶氭绌洪棽
+  鉁?backfill 鏃?planDate 璁″叆鍗犵敤
+  鉁?backfill 灏鹃儴鏈壒绾犲亸
+  鉁?todayExecutionPoolFor 棰勭畻鍙傛暟
+  鉁?todayAggregatedPool 鍏ㄥ眬棰勭畻閫掑噺
+  鉁?todayAggregatedPool 鎸夐『浣嶉」鐩?  鉁?todayAggregatedPool 姹犲唴鍗犵敤鎵ｅ噺
+  鉁?todayAggregatedPool 棰勭畻浼犲叆姹?  鉁?婧㈠嚭浠诲姟鐣欏湪姹犻噷
+  鉁?璺ㄩ」鐩笉閲嶅缁欓椤硅眮鍏?  鉁?syncTop 鐢ㄥ叡浜?MIT 鍊欓€?  鉁?鍏ㄥ眬 MIT 鍊欓€夋帓闄ゆ孩鍑?  鉁?renderToday 璧扮粺涓€鎺掑簭
+  鉁?婧㈠嚭娌夊簳鍦?sortTodayExecEntries
+  鉁?renderToday 婧㈠嚭鍒嗛殧琛?  鉁?todayRowHtml 婧㈠嚭琛?class
+  鉁?todayRowHtml 婧㈠嚭鏍囪
+  鉁?鏅ㄨ鍒掗瑙堝垪鍑哄叏閮ㄩ绠楀唴浠诲姟
+  鉁?CSS 婧㈠嚭闄嶆潈
+  鉁?CSS 椤烘帓鎻愮ず鏉℃牱寮?  鉁?renderToday 椤烘帓鎻愮ず鏉?  鉁?椤烘帓鎻愮ず鏉″彧瑕佸彾瀛?  鉁?todayCapacity 瓒呭嚭鍒嗛挓鏁?  鉁?鏅ㄨ鍒掑壇鏍囬甯﹁秴鍑烘暟
+  鉁?鐘舵€佹憳瑕佸甫瓒呭嚭鏁?  鉁?todayCapacity title 璇存竻鍙ｅ緞
+  鉁?瀵煎嚭 resolveTimeConflicts
+
+[verify-v811] 36 閫氳繃, 0 澶辫触
+鉁?verify-v811
+
+=== verify-v812 ===
+== v8.12 鏍告煡 ==
+  鉁?ensureScoreMeta 鍏滃簳 morningPlans
+  鉁?鏅ㄨ鍒掓墦寮€鍗冲揩鐓?  鉁?蹇収鍚?MIT 涓庨閫夋爣璁?  鉁?蹇収鍚竻鍗?瀹归噺/寰呯‘璁?  鉁?蹇収娉ㄩ噴璇存槑璇箟
+  鉁?summarizeScoreEntries 绾嚱鏁拌仛鍚?  鉁?scoreForDk 鎸?dk 璇?scoreLog
+  鉁?todayScore 濮旀墭 scoreForDk
+  鉁?todayScore 涓嶅啀鑷甫鑱氬悎
+  鉁?historyMorningDays 鍊掑簭
+  鉁?historyEveningDays 骞堕泦涓夋棩蹇?  鉁?historyEveningDays 鍥炴敹 eveningDispo 鏃ユ湡鍓嶇紑
+  鉁?historyEveningDays 澶勭疆璁℃暟涓夋€?  鉁?historyWeekPlans 璇?weekPlans
+  鉁?historyWeekPlans committedAt 鍥炶惤 savedAt
+  鉁?historyReviews 鍚堝苟涓夊懆鏈熷瓨鍌?  鉁?historyReviews 鎸?savedAt 鍊掑簭
+  鉁?dkWeekLabel 杈撳嚭鍛ㄥ嚑
+  鉁?鍘嗗彶鍐呭鎸?historyPageBody
+  鉁?openHistory 鍒囧埌 history 瑙嗗浘
+  鉁?openHistory/tab 鍐呭鍚?data-htab
+  鉁?鍘嗗彶澶х煶澶村饱绾﹀揩鐓т紭鍏堝惁鍒?live
+  鉁?鍘嗗彶宸茬Щ闄ょ煶澶存爣娉?  鉁?鏅ㄨ鍒掔┖鎬佸紩瀵?  鉁?鏅氬洖椤惧睍绀轰笁浠跺ソ浜?  鉁?鍥為【浠紡闂瓟鎶樺彔
+  鉁?closeHistory 绂诲紑鍘嗗彶椤?  鉁?渚ф爮鍘嗗彶鎸夐挳
+  鉁?鍘嗗彶鏁撮〉瀹瑰櫒
+  鉁?鍘嗗彶椤?body
+  鉁?bindRit 缁?sideHistory
+  鉁?闂归挓鏉′笉鍐嶉噸澶嶅巻鍙插叆鍙?  鉁?his-day 鍗＄墖鏍峰紡
+  鉁?his-live 杩涜涓爣璁版牱寮?  鉁?his-quote 寮曠敤鏍峰紡
+  鉁?瀵煎嚭 summarizeScoreEntries
+  鉁?瀵煎嚭 historyEveningDays
+  鉁?瀵煎嚭 openHistory
+
+[verify-v812] 38 閫氳繃, 0 澶辫触
+鉁?verify-v812
+
+=== verify-v813 ===
+== v8.13 鏍告煡 ==
+  鉁?renderHero 鍑芥暟宸茬Щ闄?  鉁?鑻遍泟鍗＄暘鑼勬寜閽凡绉婚櫎
+  鉁?鑻遍泟鍗＄紪杈戣〃鍗曞凡绉婚櫎
+  鉁?鑻遍泟鍗℃墽琛屾爤宸茬Щ闄?  鉁?index.html 鏃?#hero 鍏冪礌
+  鉁?heroWrap 淇濈暀锛坧omoBar/metricsStrip 瀹瑰櫒锛?  鉁?鐣寗杩涘害鏉′繚鐣?  鉁?搴﹂噺鏉′繚鐣?  鉁?startPomo 涓嶅啀鍥炴覆鑻遍泟鍗?  鉁?finishPomo 涓嶅啀鍥炴覆鑻遍泟鍗?  鉁?VIEW_GROUP today 浠?syncTop 寮€澶?  鉁?syncTop 浠嶇敤鍏ㄥ眬鍊欓€?  鉁?浠婃棩闈㈡澘鍏堢敤鍏ㄥ眬姹犺瀹?MIT
+  鉁?MIT 鍖烘椂闀夸笅鎷?  鉁?90鈥?娣辨綔閫夐」淇濈暀锛坴8.17 璧峰甫銆屾繁娼溿€嶄腑鏂囷級
+  鉁?MIT 鐣寗 option value=90
+  鉁?琛屽唴 馃崊 璇讳笅鎷夋椂闀垮苟浼犱换鍔″弻閿?  鉁?琛屽唴 馃崊 涓嶅啀鍐欐 25
+  鉁?馃崊 鎸夐挳鎻愮ず鏃堕暱鏉ユ簮
+  鉁?MIT 鍖哄彇娑堝浐瀹氭寜閽?  鉁?btnUnpinTop 缁戝畾鍦?renderTodayPanel
+  鉁?MIT 寰楀垎鎶樺彔
+  鉁?寰楀垎鍒嗚В澶嶇敤 focusScoreParts
+  鉁?鍐插埡 pill 杩佺Щ
+  鉁?鑺傚 pill 杩佺Щ
+  鉁?pickNextTopId 鎺掗櫎婧㈠嚭
+  鉁?pickNextTopId 鎺掗櫎 MIT 鑷韩
+  鉁?pickNextTopId 鎸夌畻娉曞垎鍙栨渶楂?  鉁?todayRowHtml 鏀寔 nextTop 閫夐」
+  鉁?todayRowHtml 鈶?寰界珷
+  鉁?璁＄畻娆￠噸瑕佹椂鍙帓闄ゆ睜鍐呯殑 MIT
+  鉁?娓呭崟 MIT 鍖归厤椤圭洰鍜岃妭鐐瑰弻閿?  鉁?renderTodayPanel 琛屼紶 nextTop
+  鉁?next-top 琛屾牱寮?  鉁?鈶?寰界珷鏍峰紡
+  鉁?MIT 澶磋鏍峰紡
+  鉁?寰楀垎鎶樺彔鏍峰紡
+  鉁?鏃堕暱涓嬫媺鏍峰紡
+  鉁?鍙栨秷鍥哄畾鏍峰紡
+  鉁?瀵煎嚭 pickNextTopId
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v813] 41 閫氳繃, 0 澶辫触
+鉁?verify-v813
+
+=== verify-v814 ===
+== v8.14 鏍告煡 ==
+  鉁?metricsStrip 宸茶縼鍏?zoneStatus锛坔eroWrap 涔嬪悗锛?  鉁?heroWrap 鍙墿鐣寗杩涘害鏉?  鉁?heroWrap 鍚?pomo-bar
+  鉁?hero-wrap 绌洪棽闆堕珮搴︼紙:has 娓愯繘澧炲己锛?  鉁?鈶?琛屾樉绀虹畻娉曞垎
+  鉁?鈶?鍒嗘暟鏉ヨ嚜 focusScoreParts
+  鉁?鈶?鍒嗘暟 title 甯﹀垎瑙ｏ紙v8.15 鏀瑰悕浼樺厛绾у垎锛?  鉁?宸插畬鎴愬尯鏌ュ崟椤瑰緱鍒?  鉁?宸插畬鎴愯瀹屾垚鏃跺埢
+  鉁?宸插畬鎴愯鍗曢」寰楀垎
+  鉁?scoreOfDoneEntry 鍙 done 璁板綍
+  鉁?scoreOfDoneEntry 鎸?nodeId 鍖归厤
+  鉁?scoreOfDoneEntry 鍊掑簭鍙栨渶鏂?  鉁?scoreOfDoneEntry 鑴忔暟鎹畨鍏?  鉁?鉂?鏀逛负鎸夐挳
+  鉁?鉂?缁戝畾鍦?renderTodayPanel
+  鉁?鉂?鐐瑰嚮鎻掑叆璇存槑琛?  鉁?鉂?璇存槑鍚帓搴忚鍒?  鉁?鉂?璇存槑鍚鍒掓椂闂?  鉁?鉂?鍐嶇偣鏀惰捣
+  鉁?鈶?鍒嗘暟鏍峰紡
+  鉁?瀹屾垚鏃跺埢鏍峰紡
+  鉁?鍗曢」寰楀垎鏍峰紡
+  鉁?甯姪鎸夐挳鏍峰紡
+  鉁?璇存槑琛屾牱寮?  鉁?瀵煎嚭 scoreOfDoneEntry
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v814] 27 閫氳繃, 0 澶辫触
+鉁?verify-v814
+
+=== verify-v815 ===
+== v8.15 鏍告煡 ==
+  鉁?瑙掓爣鏁板仠婊炴潯鐩紙v8.16 璧风粡鍘婚噸缁勫悎锛?  鉁?瑙掓爣鏁版殏鍋滄潯鐩?  鉁?瑙掓爣鏁板緟婢勬竻鏉＄洰
+  鉁?鎻愮ず绫诲彧鐣欏浠?鍊︽€狅紙鍛ㄥ洖椤惧崟鐙畻锛?  鉁?瑙掓爣涓嶅啀鎶?onboard 娆㈣繋鍗¤鍏?  鉁?瑙掓爣 title 鍐欐槑鏋勬垚锛坴8.16 璧峰惈馃毃閫炬湡锛?  鉁?鍏ㄦ竻绌烘彃鍏ョ┖鎬佽妭鐐?  鉁?绌烘€佹枃妗?  鉁?绌烘€佹牱寮?  鉁?瑙掓爣鎮仠鎻愮ず鎵嬪娍
+  鉁?MIT 鎶樺彔鏀广€屼紭鍏堢骇銆?  鉁?MIT 鎶樺彔涓嶅啀鍙€屽緱鍒嗐€?  鉁?MIT 鎶樺彔 summary 甯﹀彛寰?title
+  鉁?鈶?琛屾敼銆屼紭鍏?N銆?  鉁?鈶?琛?title 鍐欐槑闈炲畬鎴愯瘎浠?  鉁?ts-label 鏀广€屼粖鏃ヨ〃鐜板垎銆?  鉁?ts-label title 涓庝紭鍏堢骇鍒嗕簰鎸?  鉁?ts-label 涓嶅啀鍙€屼粖鏃ユ€昏瘎鍒嗐€?  鉁?鏅氬畨鎬荤粨鍚屾鏀广€屼粖鏃ヨ〃鐜板垎銆?  鉁?statusSum 鎽樿鏀广€岃〃鐜板垎銆?  鉁?statusSum title 璇村彛寰?  鉁?鍌姙 chip title 璇村彛寰?  鉁?鍋滄粸 chip title 璇村彛寰?  鉁?chip 瓒?3 鏉¤ˉ銆岀瓑銆?  鉁?闇€瑕佸叧娉?summary 甯?title
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v815] 26 閫氳繃, 0 澶辫触
+鉁?verify-v815
+
+=== verify-v816 ===
+== v8.16 鏍告煡 ==
+  鉁?鍛ㄩ绠?summary 鎸?global 鍒嗘敮
+  鉁?鏃犲叏灞€閰嶇疆鏄剧ず寮曞琛?  鉁?寮曞琛屾寚鍚戔殭璁剧疆
+  鉁?鏃犲叏灞€鏃舵敼鐢ㄦ湰椤圭洰鍙ｅ緞鍒ゅ畾
+  鉁?寮圭獥鍏ㄥ眬鍒嗘敮鍔?global 瀹堝崼
+  鉁?寮曞琛屾牱寮?  鉁?Top3 琛屼紶 showToday
+  鉁?绔嬪嵆鍋氳浼?showToday
+  鉁?鏍稿績鎶曞叆琛屼紶 showToday
+  鉁?宸插湪浠婃棩鏄剧ず鏍囪鑰岄潪鎸夐挳
+  鉁?鍦ㄤ粖鏃ュ垽瀹氬惈宸叉帓鏃堕棿
+  鉁?鍦ㄤ粖鏃ユ爣璁版牱寮?  鉁?鏉″唴涓嶅啀鏈夊彾瀛?pill锛堥〉澶村父椹伙級
+  鉁?鏈懆鍔ㄩ噺浠嶅湪浠婃棩鐘舵€?  鉁?鏈懆鍔ㄩ噺 title 鍐欐槑璺ㄩ」鐩彛寰?  鉁?v8.17 璧蜂粖鏃ヤ笉鍐嶅睍鎸囨爣鎶樺彔
+  鉁?overdueLeaves 鎺掗櫎 recur/habit
+  鉁?overdueLeaves 璺ㄦ椿璺冮」鐩?  鉁?splitStaleOverdue 閫炬湡浼樺厛鍘婚噸
+  鉁?splitStaleOverdue 鑴忔暟鎹槻寰?  鉁?缁勫悎鍑芥暟渚涗袱澶勫悓鍙ｅ緞
+  鉁?鍋滄粸鍖烘敼銆屽仠婊灺烽€炬湡銆?  鉁?閫炬湡琛屾樉绀洪€炬湡澶╂暟
+  鉁?鍋滄粸鍖轰袱缁勯兘绌烘墠娓呯┖
+  鉁?瑙掓爣璁″叆閫炬湡
+  鉁?瑙掓爣 title 鏋勬垚鍚€炬湡
+  鉁?绌烘€佹枃妗堣ˉ閫炬湡
+  鉁?閫炬湡琛屾牱寮?  鉁?瀵煎嚭 splitStaleOverdue
+  鉁?瀵煎嚭 overdueLeaves
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v816] 31 閫氳繃, 0 澶辫触
+鉁?verify-v816
+
+=== verify-v817 ===
+== v8.17 鏍告煡 ==
+  鉁?projectKrNodes 浠?role===KR
+  鉁?projectKrNodes 鎺掗櫎宸插畬鎴?  鉁?浠婃棩 metrics 鍙暀鏈懆瀹屾垚
+  鉁?浠婃棩涓嶅啀鏈夋寚鏍囨姌鍙?  鉁?浠婃棩涓嶅啀鎵?targetNum 褰撴寚鏍?  鉁?椤圭洰鎬昏鎵挎帴 KR
+  鉁?鎬昏 KR 鍖烘爣棰?  鉁?鎬昏璇存槑闈炰粖鏃?  鉁?鎬昏淇″績鎵撳崱浠嶅彲鐐?  鉁?meta 妫€鏌ヨ鐩栭」鐩甫瀹戒笌瀹归噺
+  鉁?meta 妫€鏌ョ敤瀛樻椿椤圭洰杈ㄨ鎮┖寮曠敤
+  鉁?鍚姩璧拌妗ｈ瘖鏂?  鉁?鍚姩涓嶇洿鎺ユ竻鏃ф。寮曠敤
+  鉁?琛屽唴鐣寗甯︺€屼笓娉ㄣ€?  鉁?鏇村鎸夐挳甯︿腑鏂?  鉁?寰姩浣滃甫涓枃
+  鉁?棰勬甯︿腑鏂?  鉁?绛夊緟甯︿腑鏂?  鉁?闃诲甯︿腑鏂?  鉁?鏍囩甯︿腑鏂?  鉁?鍒犻櫎甯︿腑鏂?  鉁?鐣寗鏉¤繘搴︿腑鏂?  鉁?鐣寗鏉＄粨鏉熷甫鈴?  鉁?鏃堕暱涓嬫媺鏍囧噯
+  鉁?鏃堕暱涓嬫媺闀夸笓娉?  鉁?鏃堕暱涓嬫媺娣辨綔
+  鉁?mobile 搂46 婧㈠嚭鏁撮】
+  鉁?main/zone 闃叉í鍚戞孩鍑?  鉁?鐣寗鏉′换鍔″悕 100% 鎶樿
+  鉁?浠婃棩琛?min-width:0
+  鉁?鍔ㄤ綔鎸夐挳鍙姌琛?  鉁?妗岄潰 pomo-task 鎴柇
+  鉁?椤圭洰鎬昏 KR 琛屾牱寮?  鉁?瀵煎嚭 projectKrNodes
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v817] 35 閫氳繃, 0 澶辫触
+鉁?verify-v817
+
+=== verify-v818 ===
+== v8.18 鏍告煡 ==
+  鉁?FOLD_DEFAULT.done=false
+  鉁?宸插畬鎴愬寘杩?fold details
+  鉁?宸插畬鎴?fold=done
+  鉁?foldSectionHtml 鍐?data-fold
+  鉁?宸插畬鎴?bindFoldPersist
+  鉁?switchView 鍐?body data-view
+  鉁?mobile 椤堕儴鍑忚礋鍖轰粛鍦?  鉁?浠婃棩钘忓ぇ鏍囬
+  鉁?浠婃棩甯告樉杩蜂綘鏍囬
+  鉁?绌虹暘鑼勬敹璧?heroWrap
+  鉁?钘忛椆閽熺姸鎬佸彞
+  鉁?WF_COLORS 璋冭壊鏉?  鉁?workflowColor 鍑芥暟
+  鉁?normalize 绌鸿壊鍐欏叆榛樿
+  鉁?渚ф爮鍐?--wf-color
+  鉁?wf-item 宸﹁壊鏉?  鉁?active 鐢ㄩ」鐩壊
+  鉁?active 鐣ユ彁浜簳鑹?  鉁?remindAtFromTime 绾嚱鏁?  鉁?缂?remindAt 琛?time-5
+  鉁?闈炴墜鍔ㄩ殢 time 鍚屾
+  鉁?鎵嬫敼鎻愰啋鎵撴爣
+  鉁?MIT 骞跺叆 remindNodes
+  鉁?搴忓垪鍖?_remindManual
+  鉁?瀵煎嚭 remindAtFromTime
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v818] 26 閫氳繃, 0 澶辫触
+鉁?verify-v818
+
+=== verify-v819 ===
+== v8.19 鏍告煡 ==
+  鉁?鎶藉眽涓嶅啀閲嶅瑙嗗浘缁?  鉁?rail 浠嶆湁浠婃棩鍏ュ彛
+  鉁?鎶藉眽姣忔棩鑺傚甯告樉
+  鉁?渚ф爮鏅ㄨ鍒掑父鏄?  鉁?椤舵爮涓嶅啀鏈?btnProjects
+  鉁?鏄庢殫杩?tb-drop
+  鉁?鏄庢殫鍒囨崲鍦ㄩ《鏍?  鉁?layout 绉诲姩钘?d-only
+  鉁?mobile 闄嶇骇鍖轰粛鍦?  鉁?钘忎及鏃?  鉁?钘忓井鍔ㄤ綔
+  鉁?钘忛妗?  鉁?钘忕瓑寰?  鉁?钘忓垹闄や互澶栨繁搴﹀姩浣滀粛鍙垹
+  鉁?钘?MIT 寰楀垎鎶樺彔
+  鉁?钘?鈫掍粖澶?  鉁?钘忛椆閽熸椂闂存帶浠?  鉁?璁剧疆鍚华寮忔椂闂村尯
+  鉁?璁剧疆淇濆瓨鏅ㄦ椂闂?  鉁?浠紡鑿滃崟鏀硅繘璁剧疆
+  鉁?鏀规椂闂存墦寮€璁剧疆
+  鉁?搴曟爮鏈夎鍒掗敭
+  鉁?搴曟爮娲炲療甯搁┗
+  鉁?搴曟爮 AI 甯搁┗
+  鉁?瑙勫垝/AI 瀛愬鑸?  鉁?涓嶅啀鏈夋洿澶?sheet
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v819] 27 閫氳繃, 0 澶辫触
+鉁?verify-v819
+
+=== verify-v82 ===
+== v8.2 鏍告煡 ==
+  鉁?backfillAISchedule 瀛樺湪涓旂敤澶氱獥鍙?  鉁?鍏滃簳锛氱己 date 浠?max(浠婂ぉ,anchor) 椤烘帓
+  鉁?鍏滃簳锛氬畾 date 涓庢斁 start 鍚屼竴閬?bump锛坴8.2 浜屾閬胯淇锛?  鉁?鍏滃簳锛氬綋鏃ヤ换鍔″啓 time锛屾湭鏉ュ啓 planDate
+  鉁?insertAITasks 鏈€澶栧眰璋冪敤鍏滃簳
+  鉁?ensureRemindDefaults 瀛樺湪
+  鉁?_remindOff 鎹㈠ぉ閲嶇疆
+  鉁?setNodeRemind 娓呯┖璁?_remindOff 褰撳ぉ涓嶅洖濉?  鉁?MIT 鍊欓€変笌浠婃棩鎵ц鍏变韩姹囨€绘睜
+  鉁?姹囨€绘睜浠嶄粠鍚勯」鐩粖鏃ユ墽琛屾睜鍙栦换鍔?  鉁?MIT 浠嶆帓闄ゆ孩鍑轰换鍔?  鉁?wfTimeWindows 璇?wins 鏁扮粍
+  鉁?wfTimeWindows 鍏煎鏃?winStart/winEnd
+  鉁?readWins 璇诲彇 wfmWinsList 琛岋紙灞€閮ㄧ澶村嚱鏁帮級
+  鉁?椤圭洰寮圭獥澶氱獥鍙ｅ鍣?  鉁?椤圭洰寮圭獥娣诲姞绐楀彛鎸夐挳
+  鉁?wfm-win-row 鏍峰紡
+  鉁?buildAIDecomposeInput 娉ㄥ叆澶氭绐楀彛鏂囨湰
+  鉁?showAIOverlay helper 瀛樺湪
+  鉁?autoDecomposeGoal 鐢?overlay 涓嶇敤 toast
+  鉁?parseAIStart 鍏煎 19鐐?7:30pm/19.30/瑁稿皬鏃?
+[verify-v82] 21 閫氳繃, 0 澶辫触
+鉁?verify-v82
+
+=== verify-v820 ===
+== v8.20 鏍告煡 ==
+  鉁?mh-x 鏈€灏忚Е鎺?  鉁?mh-x 杈规鎸夐挳鎰?  鉁?鎼滅储鍏抽棴閽?  鉁?褰掓。鍏抽棴 closeId
+  鉁?mh-x 澶氫负 button
+  鉁?渚ф爮鍩虹璁剧疆
+  鉁?璁剧疆鍒嗙粍鏍囬
+  鉁?profile 鍒濆鍖?  鉁?璁剧疆鍚樉绀哄悕
+  鉁?璁剧疆鍚釜浜鸿祫鏂?  鉁?淇濆瓨鏄剧ず鍚?  鉁?缁戝畾 sideSettings
+  鉁?mobile 鍘婚椆閽熶华寮忓尯浠嶅湪
+  鉁?钘忛椆閽熸潯
+  鉁?浠紡鎶藉眽甯告樉
+  鉁?搴曟爮浠婃棩
+  鉁?搴曟爮瑙勫垝
+  鉁?搴曟爮娲炲療
+  鉁?搴曟爮 AI
+  鉁?鎹曟崏閿?  鉁?瑙勫垝鎸?AI 瀛愬鑸?  鉁?鏃犳洿澶?sheet
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v820] 23 閫氳繃, 0 澶辫触
+鉁?verify-v820
+
+=== verify-v821 ===
+== v8.21 鏍告煡 ==
+  鉁?鏃?todayBrief 鑺傜偣
+  鉁?鏃?renderTodayBrief
+  鉁?椤舵爮闂€?  鉁?椤舵爮寰呭姙鏂囨
+  鉁?椤舵爮宸插畬鎴愭枃妗?  鉁?abMini 鍐欓棶鍊?  鉁?绉诲姩 ab-mini 闂€欐牱寮?  鉁?璁剧疆鏄庢殫
+  鉁?璁剧疆榛樿鐣寗
+  鉁?璁剧疆 AI Key
+  鉁?璁剧疆閫氱煡鏉冮檺
+  鉁?璁剧疆鍏充簬鐗堟湰
+  鉁?璁剧疆瀵煎嚭澶囦唤鍏ュ彛
+  鉁?prefs.pomoMinutes 钀界洏
+  鉁?ensureScoreMeta 鍏滃簳 prefs
+  鉁?璁剧疆瀹藉脊绐?  鉁?璁剧疆婊氬姩鍖?  鉁?鐣寗閫夐」鏍峰紡
+  鉁?globalTimeWindows 宸ヤ綔鏃ラ敭
+  鉁?globalTimeWindows 鍛ㄦ湯閿?  鉁?鏃у皬鏃惰縼绉?  鉁?winsTotalHours
+  鉁?璁剧疆宸ヤ綔鏃ユ椂娈靛垪琛?  鉁?璁剧疆鍛ㄦ湯鏃舵鍒楄〃
+  鉁?淇濆瓨鍐?wins
+  鉁?娲剧敓灏忔椂鍚屾
+  鉁?瀹归噺璇绘椂娈?  鉁?椤圭洰绐楀彛鍥炶惤鍏ㄥ眬
+  鉁?鍏ㄥ眬瀹归噺鐧藉悕鍗曞惈宸ヤ綔鏃ヤ笌鍛ㄦ湯 wins
+  鉁?瀹归噺璇婃柇鎺掗櫎鍏ㄥ眬閿紝涓嶅綋鎴愬鍎块」鐩?  鉁?MIT 鐣寗璇?prefs
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v821] 32 閫氳繃, 0 澶辫触
+鉁?verify-v821
+
+=== verify-v822 ===
+== v8.22 鏍告煡 ==
+  鉁?modalHeadHtml
+  鉁?modalFootHtml
+  鉁?buildModalHtml
+  鉁?openModalMask
+  鉁?foldSectionHtml
+  鉁?emptyStateHtml
+  鉁?v8.21/22 娉ㄩ噴
+  鉁?confirm 璧?buildModalHtml
+  鉁?confirm 璧?openModalMask
+  鉁?AI 缁撴灉璧?buildModalHtml
+  鉁?AI 缁撴灉璧?openModalMask
+  鉁?AI 澶辫触璧?buildModalHtml
+  鉁?AI 澶辫触璧?openModalMask
+  鉁?褰掓。搴嗙璧?buildModalHtml
+  鉁?褰掓。搴嗙璧?openModalMask
+  鉁?鎵胯鍗¤蛋鍐呰仈鍛ㄨ鍒?  鉁?鎵胯鍗℃楠?commit
+  鉁?绌烘€?helper 璋冪敤
+  鉁?鎶樺彔 helper 璋冪敤
+  鉁?浠婃棩鏃犳祦璧?emptyStateHtml
+  鉁?宸插畬鎴愯蛋 foldSectionHtml
+  鉁?瀵煎嚭 buildModalHtml
+  鉁?瀵煎嚭 emptyStateHtml
+  鉁?瀵煎嚭 confirmModal
+  鉁?modalHeadHtml 鍚爣棰樹笌鍏抽棴閽?  鉁?buildModalHtml 缁撴瀯瀹屾暣
+  鉁?foldSectionHtml 榛樿鏀惰捣
+  鉁?emptyStateHtml 鍚寜閽?onclick
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙9.31 脳8锛?
+[verify-v822] 29 閫氳繃, 0 澶辫触
+鉁?verify-v822
+
+=== verify-v823 ===
+== v8.23 鏍告煡 ==
+  鉁?scrubStaleTodayTimes
+  鉁?stampNodeTimeDk
+  鉁?sortTodayExecEntries
+  鉁?toggleTodayListPin
+  鉁?rolloverTodayState
+  鉁?timeDk 瀛楁
+  鉁?lastTodayDk meta
+  鉁?todayListPins meta
+  鉁?convertDue 鐩栫珷 timeDk
+  鉁?refresh 璧?rollover
+  鉁?renderToday 璧?rollover
+  鉁?renderToday 璧?sortTodayExecEntries
+  鉁?琛屽唴缃《鎸夐挳
+  鉁?缁戝畾缃《
+  鉁?琛屽唴鏀规椂杩涘叆缁熶竴鍐欏叆鍙?  鉁?缁熶竴鏀规椂鐩栧綋澶╂棩鏈?  鉁?鏃堕棿娴佹敼鏃惰繘鍏ュ悓涓€鍐欏叆鍙?  鉁?缃《琛屾牱寮?  鉁?瀵煎嚭 scrub
+  鉁?瀵煎嚭 sortTodayExecEntries
+  鉁?鏂板缓椤圭洰璺宠鍒掔敤 confirmModal
+  鉁?鏍戝垹鑺傜偣鐢?confirmModal
+  鉁?鎹㈢埗鐢?confirmModal
+  鉁?Skill 閲嶇疆鐢?confirmModal
+  鉁?reparentNode 涓?async
+  鉁?鏍戝垹涓嶅啀鍘熺敓 confirm
+  鉁?鏍戝垹璧?confirmModal
+  鉁?drop 璋冪敤 void reparentNode
+  鉁?promote 璧?setNodeDeadline
+  鉁?promote 涓嶅啀鎵嬫悡浠婂ぉ浜斿瓧娈?  鉁?appendActionLeaf 璧?setNodeDeadline
+  鉁?閲岀▼纰戝悜瀵艰蛋 setNodeDeadline
+  鉁?璁剧疆璧?buildModalHtml
+  鉁?璁剧疆璧?openModalMask settingsModal
+  鉁?瀹归噺涓€瑙?hasGlobal 鍒嗘敮
+  鉁?鏃犲叏灞€寮曞閰嶇疆绌洪棽鏃舵
+  鉁?warn 鍏ㄥ眬鏂囨绌洪棽鍚堣
+  鉁?瀵煎嚭 globalCapacityHours
+  鉁?瀵煎嚭 weekPlanFeasibility
+  鉁?瀵煎嚭 __testState
+  鉁?scrub 娓呴潪浠婃棩 timeDk
+  鉁?index.html 鐗堟湰鍙蜂竴鑷翠笖 鈮? 澶勶紙褰撳墠 9.31 脳8锛?
+[verify-v823] 42 閫氳繃, 0 澶辫触
+鉁?verify-v823
+
+=== verify-v824 ===
+== v8.24 鏍告煡 ==
+  鉁?瀛樺湪 assets/js/gf-scheduler.js
+  鉁?瀛樺湪 assets/js/gf-workflow.js
+  鉁?瀛樺湪 assets/js/gf-model.js
+  鉁?瀛樺湪 assets/js/gf-ui.js
+  鉁?瀛樺湪 assets/js/app.js
+  鉁?index.html 寮曠敤 gf-tokens.js
+  鉁?index.html 寮曠敤 gf-demos.js
+  鉁?index.html 寮曠敤 gf-scheduler.js
+  鉁?index.html 寮曠敤 gf-workflow.js
+  鉁?index.html 寮曠敤 gf-model.js
+  鉁?index.html 寮曠敤 gf-ui.js
+  鉁?index.html 寮曠敤 app.js
+  鉁?showApiKeyPrompt 鐢?buildModalHtml
+  鉁?showApiKeyPrompt 鐢?openModalMask
+  鉁?viewHistoryDetail 鐢?buildModalHtml
+  鉁?viewHistoryDetail 鐢?openModalMask
+  鉁?openParkEditor 鐢?buildModalHtml
+  鉁?openParkEditor 鐢?openModalMask
+  鉁?openPlanWizard 鐢?buildModalHtml
+  鉁?openPlanWizard 鐢?openModalMask
+  鉁?openProjectSwitcher 鐢?buildModalHtml
+  鉁?openProjectSwitcher 鐢?openModalMask
+  鉁?openProjectOverview 鐢?buildModalHtml
+  鉁?openProjectOverview 鐢?openModalMask
+  鉁?showDecomposeGuide 鐢?buildModalHtml
+  鉁?showDecomposeGuide 鐢?openModalMask
+  鉁?openHabitEditor 鐢?buildModalHtml
+  鉁?openHabitEditor 鐢?openModalMask
+  鉁?openWorkflowMetaModal 鐢?buildModalHtml
+  鉁?openWorkflowMetaModal 鐢?openModalMask
+  鉁?openRitualModal 鐢?buildModalHtml
+  鉁?openRitualModal 鐢?openModalMask
+  鉁?openHistory 鍒囨暣椤佃鍥?  鉁?renderHistoryView 椤靛唴娓叉煋
+  鉁?openReview 椤靛唴 #reviewWorkspace
+  鉁?openWeekPlan 鍐呰仈 weekPlanPanel
+  鉁?openSmart 浠嶆湁 modal-head锛堢壒渚嬶級
+  鉁?openGlobalSearch 鑷畾涔?gs
+  鉁?modal-head 浠?helper+openSmart 鍑芥暟浣?  鉁?DESIGN-SYSTEM 宸叉敼涓轰笁瑙嗗浘+MIT
+  鉁?DESIGN 鍚瓨鍌ㄩ敭瑙勮寖
+  鉁?DESIGN 鍚揩鎹烽敭琛?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?requireApp 瀵煎嚭澹?瑙ｆ瀽
+
+[verify-v824] 44 閫氳繃, 0 澶辫触
+鉁?verify-v824
+
+=== verify-v826 ===
+== v8.26 鏍告煡 ==
+  鉁?rowChrome 瀹氫箟
+  鉁?todayRowHtml 璧?rowChrome
+  鉁?鏀朵欢绠辫璧?rowChrome
+  鉁?鍥涜薄闄愮┖鎬?emptyStateHtml
+  鉁?妗戝熀绌烘€?showCanvasEmpty
+  鉁?娲炲療鐢诲竷绌烘€?  鉁?zoneStatus 榛樿鎶樺彔
+  鉁?zoneAttention 榛樿鎶樺彔
+  鉁?zone 璁板繂閿?  鉁?gf-row CSS
+  鉁?gf-row-check
+  鉁?index.html 鐗堟湰 鈮?.26锛堝綋鍓?9.31锛?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?瀵煎嚭 rowChrome
+  鉁?requireApp 瀵煎嚭 rowChrome
+  鉁?rowChrome 缁撴瀯
+
+[verify-v826] 16 閫氳繃, 0 澶辫触
+鉁?verify-v826
+
+=== verify-v828 ===
+== v8.28 鏍告煡 ==
+  鉁?ensureScoreMeta 鍏滃簳 simpleMode
+  鉁?syncSimpleModeClass
+  鉁?璁剧疆绠€娲佹ā寮忓紑鍏?  鉁?淇濆瓨 simpleMode
+  鉁?浠婃棩鍖哄己鍒舵敹鎶?  鉁?svgGold 鍔╂墜
+  鉁?妗戝熀閲戞笎鍙?  鉁?妗戝熀鍣煶鑹?  鉁?瀹¤鍣煶鑹?  鉁?瀵煎嚭 PNG 鐢?cssVar
+  鉁?fold summary aria-expanded
+  鉁?zone toggle aria
+  鉁?鍏ㄥ眬 focus-visible
+  鉁?绠€娲佹ā寮?CSS
+  鉁?寮圭獥鍔ㄦ晥
+  鉁?鍕鹃€夊姩鏁?  鉁?璁剧疆鍏充簬蹇嵎閿?  鉁?娲炲療鏃堕棿绾跨┖鎬?  鉁?openmemory Architecture 鍚媶鍒嗚剼鏈?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?requireApp 瀵煎嚭 prefsSimpleMode
+
+[verify-v828] 21 閫氳繃, 0 澶辫触
+鉁?verify-v828
+
+=== verify-v829 ===
+== v8.29 鏍告煡 ==
+  鉁?绠€娲佹ā寮忎笉钘?inboxCapture
+  鉁?绠€娲佹ā寮忎笉鏁磋棌 heroWrap
+  鉁?绠€娲佹ā寮忎笉鏁磋棌 heroWrap 鍗曡
+  鉁?绌?hero 鎵嶈棌锛堜繚鐣欒繘琛屼腑鐣寗锛?  鉁?浠嶈棌娆＄骇 zone
+  鉁?椤圭洰璁剧疆鏃犲伐浣滄棩灏忔椂杈撳叆
+  鉁?椤圭洰璁剧疆鏃犲懆鏈皬鏃惰緭鍏?  鉁?椤圭洰棰勭畻鐢?wins 娲剧敓
+  鉁?妯℃澘涓嶅啀濉皬鏃跺瓧娈?  鉁?AGENTS.md 鍏 ?v= + 鎷嗗垎鑴氭湰
+  鉁?00-project-core 鍏 ?v= + 鎷嗗垎鑴氭湰
+  鉁?浠婃棩鑴夋悘 DOM
+  鉁?renderTodayPulse 瀹氫箟
+  鉁?鑴夋悘鍚繘搴?涓嬩竴椤?  鉁?绠€娲佹ā寮忎粛鏄捐剦鎼?  鉁?renderTodayPanel 璋冭剦鎼?  鉁?鍥涜薄闄?details
+  鉁?鍘嗗彶 details
+  鉁?娲炲療鎶樺彔 summary 绫?  鉁?鍥涜薄闄愰粯璁ゆ姌鍙犵粦瀹?  鉁?鍘嗗彶榛樿鎶樺彔缁戝畾
+  鉁?AI 鏋㈢航闈㈡澘
+  鉁?AI 浣跨敤鏉?  鉁?AI 鏂板缓椤圭洰 CTA
+  鉁?AI SMART 寤鸿浣?  鉁?AI 涓婁笅鏂囦綅
+  鉁?renderAIView 濉?usage strip
+  鉁?AI CTA 鎵撳紑鏂板缓椤圭洰
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?
+[verify-v829] 29 閫氳繃, 0 澶辫触
+鉁?verify-v829
+
+=== verify-v83 ===
+== v8.3 鏍告煡 ==
+  鉁?灏鹃儴閫昏緫鍖?if (!_collected)
+  鉁?閫掑綊灞傝烦杩囷細v8.3 娉ㄩ噴
+  鉁?warnIfOverCapacity/showTodayAlarm 鍧囧湪 !collected 鍧楀唴
+  鉁?body 妗岄潰鍩虹瀛楀彿 15px
+  鉁?杩佺Щ绛惧悕锛氬師 12.5px 妗ｆ姮涓?13.5px
+  鉁?杩佺Щ绛惧悕锛歭ayout 鍘?8.5px 妗ｆ姮涓?9.5px
+  鉁?妗岄潰瑙勫垯鏃?鈮?px 瀛楀彿锛?1 妗ｈ縼绉诲畬鎴愶紝绉诲姩绔潡涓嶅姩锛?  鉁?tickReminders 璧?showTodayAlarm 涓夐€氶亾
+  鉁?tickReminders 涓嶅啀瑁?new Notification
+  鉁?showTodayAlarm 淇濈暀绯荤粺閫氱煡閫氶亾
+  鉁?showTodayAlarm 椤靛ご妯箙鍏滃簳
+  鉁?鈴?濉椂闂存椂鏉冮檺 default 寮曞鎺堟潈
+
+[verify-v83] 12 閫氳繃, 0 澶辫触
+鉁?verify-v83
+
+=== verify-v830 ===
+== v8.30 鏍告煡 ==
+  鉁?gfIcon 瀹氫箟
+  鉁?svgDimStroke 瀹氫箟
+  鉁?render 鐢?svgDimStroke
+  鉁?app exports gfIcon
+  鉁?澶х煶澶?rowChrome
+  鉁?鐭冲ご鍕鹃€夌敤 鉁?鈼?  鉁?鐭冲ご chip 涓嶇敤 emoji 鍕?  鉁?鏍?more aria-expanded 鍒濆
+  鉁?鏍?more 鍒囨崲 aria
+  鉁?瀵艰埅 gf-icon 闈欐€?SVG
+  鉁?渚ф爮浠紡浠嶇敤 emoji 鏅?  鉁?MIT 鏃?emoji 澶?  鉁?浼樺厛绾ф姌鍙犳棤 馃搳
+  鉁?绠€娲佹ā寮忎笉钘?inboxCapture
+  鉁?绠€娲佹ā寮忎笉鏁磋棌 heroWrap
+  鉁?绌?hero 鎵嶈棌
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?
+[verify-v830] 17 閫氳繃, 0 澶辫触
+鉁?verify-v830
+
+=== verify-v831 ===
+== v8.31 鏍告煡 ==
+  鉁?skipTodayCandidate
+  鉁?filterUnskippedCandidates
+  鉁?ancestorChainIds
+  鉁?expireStaleInbox
+  鉁?buildDayTimelineBlocks
+  鉁?restMinutesForPomo
+  鉁?todaySkips meta 榛樿
+  鉁?prefs.restRemind 榛樿
+  鉁?prefs.inboxFreshDays 榛樿
+  鉁?skipTodayMit UI
+  鉁?syncTop 杩囨护璺宠繃
+  鉁?鎹竴鎵规寜閽?  鉁?searchAll
+  鉁?鎼滅储 鈫掍粖澶?  鉁?chainFocusIdSet
+  鉁?chainBreadcrumbHtml
+  鉁?renderTodayTimelineHtml
+  鉁?offerPomoRest
+  鉁?finishPomo 璋冧紤鎭?  鉁?afterChange 淇濋矞
+  鉁?璁剧疆浼戞伅寮€鍏?  鉁?璁剧疆淇濋矞澶╂暟
+  鉁?CSS mit-skip
+  鉁?CSS chain-dim
+  鉁?CSS timeline
+  鉁?CSS tl-block
+  鉁?app exports skipTodayCandidate
+  鉁?app exports expireStaleInbox
+  鉁?app exports searchAll
+  鉁?app exports buildDayTimelineBlocks
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.31
+
+[verify-v831] 32 閫氳繃, 0 澶辫触
+鉁?verify-v831
+
+=== verify-v832 ===
+== v8.32 鏍告煡 ==
+  鉁?todayPulse 浠嶅湪浠婃棩瑙嗗浘
+  鉁?todayPulse 鍦?todayPanel 涔嬪墠锛堢疆椤讹級
+  鉁?涓嶅啀鍙屽啓 progressChipFoot
+  鉁?renderProgress 涓嶅啀鍐?foot
+  鉁?寮€濮嬫椂闂村瓧娈垫爣绛?  鉁?鎻愰啋瀛楁鍧?  鉁?today-time-field 鏍峰紡
+  鉁?绉诲姩鏇村涓ゅ垪 timing
+  鉁?绉诲姩鍒犻櫎閫氭爮
+  鉁?modal-foot flex-shrink
+  鉁?modal-head flex-shrink
+  鉁?wfm-body min-height 0
+  鉁?po-body flex 鍙粴
+  鉁?绉诲姩鍙栨秷 set-body max-height
+  鉁?鈮?00 寮圭獥鍙粴瑙勫垯
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.32
+
+[verify-v832] 17 閫氳繃, 0 澶辫触
+鉁?verify-v832
+
+=== verify-v833 ===
+== v8.33 鏍告煡 ==
+  鉁?绉诲姩 canvas 绂佺旱鍚戞粴鍔?  鉁?fit 妯″紡 touch-action
+  鉁?鍒囨礊瀵熼粯璁ら€傚簲瀹藉害
+  鉁?init 缁?ensureMobileCanvasFit
+  鉁?甯姪鎸夐挳
+  鉁?甯姪寮瑰眰
+  鉁?寮瑰眰鍐呭浘渚?  鉁?canvas-help-btn 鏍峰紡
+  鉁?canvas-help-pop 鏍峰紡
+  鉁?bindCanvasHelp
+  鉁?init 缁?canvas help
+  鉁?涓嶅啀甯搁┗ legend-details
+  鉁?瑙勫垝椤靛瓙瀵艰埅
+  鉁?AI 椤垫棤瀛愬鑸?  鉁?AI 椤典笉鍐嶉噸澶嶅紑瑙勫垝鎸夐挳
+  鉁?ai-plan-subnav 鏍峰紡
+  鉁?搴曟爮涓庤鍥句竴鑷?  鉁?瑙勫垝涓嶅啀鍋蜂寒 AI
+  鉁?syncAiPlanSubnav
+  鉁?init 缁戝瓙瀵艰埅
+  鉁?mtab 鏈夎鍒?  鉁?mtab 鏈?AI
+  鉁?mtab 鏈夋礊瀵?  鉁?mtab 鎹曟崏
+  鉁?rail 浠嶆湁瑙勫垝
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.33
+
+[verify-v833] 27 閫氳繃, 0 澶辫触
+鉁?verify-v833
+
+=== verify-v834 ===
+== v8.34 鏍告煡 ==
+  鉁?鍘嗗彶瑙嗗浘 section
+  鉁?鍘嗗彶瑙嗗浘 data-view
+  鉁?鍘嗗彶椤?tabs
+  鉁?鍘嗗彶椤?body
+  鉁?涓嶅啀淇濈暀 historyModal
+  鉁?VIEWS 鍚?history
+  鉁?VIEW_GROUP.history
+  鉁?_viewStale.history
+  鉁?renderHistoryView 瀹氫箟
+  鉁?openHistory 鍒囪鍥?  鉁?sideHistory 楂樹寒
+  鉁?鍘嗗彶椤?CSS
+  鉁?婊氬姩鐗?鈮?.34 脳鈮?
+
+[verify-v834] 13 閫氳繃, 0 澶辫触
+鉁?verify-v834
+
+=== verify-v835 ===
+== v8.35 鏍告煡 ==
+  鉁?渚ф爮鏃犺鍥剧粍鏍囬
+  鉁?渚ф爮鏃?data-nav today
+  鉁?rail 浠嶆湁浠婃棩
+  鉁?mtab 浠嶆湁浠婃棩
+  鉁?椤舵爮鏃?btnWeekReview
+  鉁?椤舵爮鏃?btnSettings
+  鉁?渚ф爮鍛ㄥ洖椤炬潈濞?  鉁?渚ф爮璁剧疆鏉冨▉
+  鉁?妯箙浠嶅彲寮€鍥為【
+  鉁?瑙勫垝鏃犲浠?JSON2
+  鉁?瑙勫垝鏃犲幓 AI 鎸夐挳
+  鉁?AI 鏃?aiOpenPlan
+  鉁?AI 瀛愬鑸粛鍦?  鉁?澶囦唤鍦ㄨ缃唴
+  鉁?闂归挓鑿滃崟鏃犳櫒璁″垝椤?  鉁?闂归挓鑿滃崟鏃犳櫒璁″垝鎸夐挳
+  鉁?闂归挓鑿滃崟鏃犳櫄鎬荤粨
+  鉁?闂归挓鑿滃崟鏃犲懆鍥為【鏉?  鉁?闂归挓鑿滃崟鏃犲巻鍙?  鉁?閫氱煡鑿滃崟鏂囨
+  鉁?鏃?progressChipFoot
+  鉁?renderProgress 涓嶅啀鍐?foot
+  鉁?鑴夋悘浠嶅湪
+  鉁?today-pulse head/foot 鏍峰紡
+  鉁?app 涓嶅啀缁?btnWeekReview
+  鉁?app 涓嶅啀缁?btnExportJson2
+  鉁?bindRit sideSettings
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.35
+
+[verify-v835] 29 閫氳繃, 0 澶辫触
+鉁?verify-v835
+
+=== verify-v836 ===
+== v8.36 鏍告煡 ==
+  鉁?璺ㄦ祦鑱氬悎 activeWorkflows
+  鉁?璺ㄦ祦鏍囪
+  鉁?鍛ㄦ湡鏍戝唴鍒ゅ畾
+  鉁?timeAuditBetween 瀛樺湪
+  鉁?timeAudit 濮旀墭 Between
+  鉁?autoWeekDraft 鍚岀獥瀹¤
+  鉁?openReview Q2 鍚岀獥
+  鉁?灞ョ害蹇収鍑芥暟
+  鉁?蹇収鎴?live
+  鉁?wrSave 鍐欏揩鐓?  鉁?wrSave 鍐欏洖 weekPlans
+  鉁?historyWeekPlans 鍚堝苟鍥為【蹇収
+  鉁?鍘嗗彶 tab 浼樺厛蹇収
+  鉁?purge 鍙岄敭
+  鉁?鍊欓€夋帓闄?habit
+  鉁?鍊欓€夋帓闄?recur
+  鉁?瀵煎嚭 timeAuditBetween
+  鉁?瀵煎嚭 rocksDoneSnapshot
+  鉁?瀵煎嚭 purgeNodeRefs
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.36
+
+[verify-v836] 21 閫氳繃, 0 澶辫触
+鉁?verify-v836
+
+=== verify-v837 ===
+== v8.37 鏍告煡 ==
+  鉁?index #todayAside
+  鉁?index #todayMobileStream
+  鉁?index peach-topbar
+  鉁?peach 榛樿涓婚
+  鉁?tokens.css peach theme
+  鉁?gf-tokens THEMES.peach
+  鉁?layout peach-body grid
+  鉁?layout hide rail peach
+  鉁?layout peach timeline
+  鉁?renderTodayAside
+  鉁?renderTodayTimelineStreamHtml
+  鉁?renderTodayPanel 璋?aside
+  鉁?mountPeachShellChrome
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.37
+
+[verify-v837] 15 閫氳繃, 0 澶辫触
+鉁?verify-v837
+
+=== verify-v838 ===
+== v8.38 鏍告煡 ==
+  鉁?peachTodayPulse
+  鉁?璁剧疆渚ф爮浠嶅湪
+  鉁?openPeachStreamSheet
+  鉁?bind stream sheet
+  鉁?renderPeachWorkflowBar
+  鉁?renderPeachMitHeroHtml
+  鉁?peachExecAll mobile fold
+  鉁?hide sideHistory peach
+  鉁?mobile mit off
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.38
+
+[verify-v838] 11 閫氳繃, 0 澶辫触
+鉁?verify-v838
+
+=== verify-v839 ===
+== v8.39 鏍告煡 ==
+  鉁?peachTodaySub
+  鉁?peach sections
+  鉁?habits section
+  鉁?peach-slots toggle
+  鉁?today-row--peach skin
+  鉁?peach row css
+  鉁?view-today max
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.39
+  鉁?no motion.div hack
+
+[verify-v839] 10 閫氳繃, 0 澶辫触
+鉁?verify-v839
+
+=== verify-v84 ===
+== v8.4 鏍告煡 ==
+  鉁?autoDecomposeGoal 鍐?AI 鍘嗗彶锛坴ia:create锛?  鉁?autoDecomposeGoal 澶辫触涔熻惤鍘嗗彶
+  鉁?autoDecomposeGoal 澶辫触鎸囧紩鐪嬪巻鍙诧紙v8.6 璧蜂负寮圭獥锛?  鉁?btnAIDecompose 缁熶竴璧?autoDecomposeGoal
+  鉁?LLM 澶辫触鐢?lastLLMError 鍏蜂綋鍘熷洜
+  鉁?绌?鏃犳晥 tasks 鎷掓敹
+  鉁?parse 澶辫触闄勫師濮嬭繑鍥炵墖娈?  鉁?鍘嗗彶澶辫触琛屽唴鑱旈敊璇憳瑕?  鉁?璇︽儏寮圭獥灞曠ず鍘熷鐗囨
+  鉁?showAIOverlay 鍒嗘婕斿嚭
+  鉁?婕斿嚭鍋滄渶鍚庝竴姝ョ瓑鐪熷疄杩斿洖
+  鉁?remove 娓呯悊瀹氭椂鍣?  鉁?ai-step 鏍峰紡锛坵orking/done/spin锛?  鉁?ai-step 瀹屾垚鍕?  鉁?deleteWorkflow 鏈€鍚庝竴涓彲鍒犲悗绌哄垪琛?  鉁?deleteWorkflow 鏈」鍒犻櫎鎻愮ず
+  鉁?涓嶅啀 alert 鑷冲皯淇濈暀
+  鉁?鍒犵┖鍚庢棤榛樿椤圭洰
+  鉁?active 妗?= 鐏版+宸︾珫鏉?  鉁?active 涓嶅啀鏁村湀 accent
+  鉁?.wfm-body flex:1+overflow:auto锛坢odal-foot 涓嶅啀琚锛?  鉁?WF_TEMPLATES 甯搁噺瀛樺湪
+  鉁?妯℃澘鍚涔犺€冭瘯
+  鉁?妯℃澘鍚仴搴峰仴韬?  鉁?妯℃澘鍚壇涓氫骇鍝?  鉁?妯℃澘鍚涔﹀啓浣?  鉁?鏂板缓寮圭獥妯℃澘鍖猴紙浠?isNew锛?  鉁?chips 鐐瑰嚮棰勫～琛ㄥ崟
+  鉁?chips 棰勫～绐楀彛娈?  鉁?淇濆瓨鍒嗘敮妯℃澘浼樺厛浜?AI
+  鉁?妯℃澘璧扮粺涓€鐨勭敓鎴愬拰淇濆瓨浜嬪姟
+  鉁?鏁存爲鐢熸垚浠嶈蛋 insertAITasks 鍏滃簳鎺掓湡
+  鉁?妯℃澘 chips 鏍峰紡
+
+[verify-v84] 33 閫氳繃, 0 澶辫触
+鉁?verify-v84
+
+=== verify-v840 ===
+== v8.40 鏍告煡 ==
+  鉁?stream sheet closeId
+  鉁?openModal mh-x fallback
+  鉁?peach mobile hide topbar
+  鉁?peach nav hidden or touch
+  鉁?peach modal z
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.40
+
+[verify-v840] 7 閫氳繃, 0 澶辫触
+鉁?verify-v840
+
+=== verify-v841 ===
+== v8.41 鏍告煡 ==
+  鉁?btnSearchMore in 鈰?  鉁?btnSearch 妗岄潰 d-only
+  鉁?wire btnSearchMore
+  鉁?pulse鈫抙ead
+  鉁?mobile hide head
+  鉁?mobile 浣欏姏鐦︽潯
+  鉁?slim pulse progress
+  鉁?hide peach-nav mobile
+  鉁?peach-m-card style
+  鉁?slim pulse grid
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.41
+
+[verify-v841] 12 閫氳繃, 0 澶辫触
+鉁?verify-v841
+
+=== verify-v842 ===
+== v8.42 鏍告煡 ==
+  鉁?peach 椤圭洰缂栬緫閽?  鉁?peach 缂栬緫鎵撳紑璁剧疆
+  鉁?peach-proj-edit 鏍峰紡
+  鉁?MIT 宸﹁壊鏉?  鉁?浠婃棩閾烘弧涓爮
+  鉁?閾捐矾 chain-on 鍘?inset 閲嶅奖
+  鉁?閾捐矾 dim 涓嶇敤鏁翠綋 opacity
+  鉁?鑴夋悘 head 绫?  鉁?鑴夋悘 head 鏍峰紡
+  鉁?鑴夋悘鍦ㄦ墽琛屽尯涔嬪墠
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.42
+
+[verify-v842] 12 閫氳繃, 0 澶辫触
+鉁?verify-v842
+
+=== verify-v843 ===
+== v8.43 鏍告煡 ==
+  鉁?鎶藉眽鎼滅储
+  鉁?鎶藉眽鏄庢殫
+  鉁?wire sideSearch
+  鉁?绉诲姩钘?tb-more
+  鉁?浣欏姏骞跺叆澶村崱
+  鉁?MIT+瀹夋帓鍚屽崱
+  鉁?MIT 鏄剧ず寮€濮嬫椂闂?  鉁?鏈帓鏃舵枃妗?  鉁?鍒犻櫎閽潪閫氭爮 width:auto
+  鉁?mh-main 鍙敹缂?  鉁?modalHead 鐢?mh-main
+  鉁?confirm 缁?mh-x
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.43
+
+[verify-v843] 14 閫氳繃, 0 澶辫触
+鉁?verify-v843
+
+=== verify-v844 ===
+== v8.44 鏍告煡 ==
+  鉁?蹇€熸崟鎹夊脊灞?  鉁?quickCapture 璧板脊灞?  鉁?鏅氭€荤粨鏀跺伐妫€娴?  鉁?瀹屾垚璁板綍杩涙椂闂存祦
+  鉁?鏅氭€荤粨缁х画鈫掔獥鍙ｆ弧浠呬繚瀛樻槑鏃ユ棩鏈?  鉁?peach 鏀跺伐鎬佹枃妗?  鉁?瀵煎嚭宸ュ叿鏉?  鉁?btnExport 瀛樺湪
+  鉁?btnExport 鍦?canvasWrap 涔嬪墠锛堜笉鍙犲湪鍥句笂锛?  鉁?ex-btn 闈?absolute 鍙犲眰
+  鉁?娲炲療钘忓壇鏂囨
+  鉁?娲炲療钘忚妭濂忔潯
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.44
+
+[verify-v844] 14 閫氳繃, 0 澶辫触
+鉁?verify-v844
+
+=== verify-v845 ===
+== v8.45 鏍告煡 ==
+  鉁?rt-body 鏃犳 56vh
+  鉁?杩涘害缁熶竴鍙ｅ緞
+  鉁?鑴夋悘鐢?todayProgressCounts
+  鉁?peach 杩涘害鍚屽彛寰?  鉁?鍏ㄥ眬杩涘害涓嶆寜椤圭洰绛涢€?  鉁?娓呭崟瑙掓爣缁熻鏈瀹為檯鍛堢幇鐨勪换鍔″拰涔犳儻
+  鉁?peach 娓呭崟鏍?MIT 琛?  鉁?鍕鹃€?appearance none
+  鉁?鍕鹃€夊渾褰㈠湪 input
+  鉁?绾跨储鍖归厤
+  鉁?瀹屾垚瑙﹀彂绾跨储
+  鉁?绾跨储鍒颁簡鎸夐挳
+  鉁?瀵煎嚭 fireHabitAnchorsFromText
+  鉁?newNode 鍚?anchor
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.45
+
+[verify-v845] 16 閫氳繃, 0 澶辫触
+鉁?verify-v845
+
+=== verify-v846 ===
+== v8.46 鏍告煡 ==
+  鉁?妯℃澘鍒囨崲寮哄埗鍐欏悕绉?  鉁?has-inbox-pend CSS 渚嬪
+  鉁?寰呮緞娓呭己鍒跺睍寮€鍏虫敞鍖?  鉁?鎹曟崏鍚庢彮绀烘敹浠剁
+  鉁?蹇€熸崟鎹夊脊灞傝蛋鎻ず
+  鉁?peach 鍏虫敞鍗″惈鏀朵欢绠?  鉁?鎬昏鍚湭瀹屾垚鍙跺瓙
+  鉁?鎬昏鍚凡瀹屾垚鍙跺瓙
+  鉁?杩涘害鏉′笉鍐嶆墦寮€鎬昏
+  鉁?浠呭彾瀛愭竻鍗曟墦寮€鎬昏
+  鉁?缁忓吀杩涘害鏉″彲鐐规€昏
+  鉁?鍙跺瓙鍒楄〃鏍峰紡
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.46
+
+[verify-v846] 14 閫氳繃, 0 澶辫触
+鉁?verify-v846
+
+=== verify-v847 ===
+== v8.47 鏍告煡 ==
+  鉁?绌洪棽鏌ユ壘鏀寔 dayDk
+  鉁?鍙帓鍙跺瓙鍒ゅ畾
+  鉁?浠婃棩绌洪棽椤烘帓
+  鉁?鏄庢棩 planDate 椤烘帓
+  鉁?鎻愬墠瀹屾垚璇㈤棶
+  鉁?娓叉煋鍓嶅叏椤圭洰椤烘帓
+  鉁?鏅ㄨ鍒掕ˉ鎺掓湡
+  鉁?鏅氭€荤粨閲嶆帓鏄庢棩
+  鉁?缁х画鐢ㄧ┖闂叉槑鏃?  鉁?瀵煎嚭 packTodayExecSchedule
+  鉁?鍕鹃€夊悗璇㈤棶鍓嶇Щ
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.47
+
+[verify-v847] 13 閫氳繃, 0 澶辫触
+鉁?verify-v847
+
+=== verify-v848 ===
+== v8.48 寮圭獥鑴氭爮 ==
+  鉁?modal-foot justify flex-end
+  鉁?modalFootHtml 鎺掑簭
+  鉁?鍓嶇瑙勫垯鍐欐槑闈犲彸
+  鉁?璁捐绯荤粺鍐欐槑闈犲彸
+  鉁?SMART 鎵嬪啓鑴氭爮瀛樺湪
+  鉁?SMART 鑴氭爮锛氬叧闂湪閲囩敤涔嬪墠
+
+== v8.48 浠婃棩鎺掓湡椤哄簭 ==
+  鉁?浠婃棩椤哄簭 prefs
+  鉁?姹囨€绘寜椤哄簭
+  鉁?閫炬湡琛ュ仛鍚嶉
+  鉁?姹囨€绘睜鐢ㄩ『搴?  鉁?椤烘帓鎸夐」鐩『浣?  鉁?棰勮鍜屾彁浜や娇鐢ㄥ悓涓€浠借鍒?  鉁?娴嬭瘯瀵煎嚭鎺掓湡 API
+  鉁?妗冧富棰樼偣椤硅繃婊?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.48
+
+[verify-v848] 16 閫氳繃, 0 澶辫触
+鉁?verify-v848
+
+=== verify-v849 ===
+== v8.49 浠婃棩姹囨€?==
+  鉁?姹囨€诲叆鍙?  鉁?姹囨€诲脊灞?  鉁?openTodayScheduleHub
+  鉁?姹囨€诲潡娓叉煋
+  鉁?鐐归」鐩繃婊や粖鏃?  鉁?渚ф爮缁戝畾
+
+== v8.49 浠呭皬婊?==
+  鉁?DEFAULT peach
+  鉁?tokens 鏃?linear THEMES
+  鉁?index 鏃?linear 閫夐」
+  鉁?鍐呰仈 peach
+
+== v8.49 toast 鍏抽棴 ==
+  鉁?toast close
+  鉁?toast-close 鏍峰紡
+  鉁?鍒扮偣鎻愰啋 duration
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.49
+
+[verify-v849] 15 閫氳繃, 0 澶辫触
+鉁?verify-v849
+
+=== verify-v85 ===
+== v8.5 鏍告煡 ==
+  鉁?鎵撳紑寮圭獥鍗虫竻 dataset.tpl锛坴8.5 淇锛?  鉁?鍐嶇偣宸查€?chip 鍙彇娑堟ā鏉?  鉁?鍙栨秷鍚庡洖鍒?AI 鍒嗚В璺緞鎻愮ず
+  鉁?showAIResultModal 瀛樺湪
+  鉁?鎺掓湡棰勮璇荤湡瀹炶妭鐐癸紙time/planDate 褰掍竴锛?  鉁?浠婃棩瀹夋帓璧颁粖鏃ユ墽琛屾睜
+  鉁?浠婃棩瀹夋帓鎸?time 鎺掑簭婊?_overflow
+  鉁?寮圭獥鎸夐挳璺充换鍔℃爲
+  鉁?寮圭獥鎸夐挳璺充粖鏃?  鉁?autoDecomposeGoal 鎴愬姛寮圭獥锛堟浛浠?toast+璺宠浆锛?  鉁?btnAIDecompose 鎴愬姛寮圭獥
+  鉁?applyWorkflowTemplate 鎴愬姛寮圭獥
+  鉁?air-row 寮圭獥鏍峰紡
+
+[verify-v85] 13 閫氳繃, 0 澶辫触
+鉁?verify-v85
+
+=== verify-v850 ===
+== v8.50 浠婃棩杩囨护 vs 姹囨€?==
+  鉁?姹囨€诲叆鍙?  鉁?姹囨€讳笉娓呰繃婊?  鉁?鍚堝苟鎺掓湡
+  鉁?鐐归」鐩繃婊?  鉁?娓呰繃婊や粛瀵煎嚭
+
+== v8.50 閾?/ 鎹曟崏 / 妗戝熀 ==
+  鉁?閾鹃粯璁ゅ叧
+  鉁?閾句粎鍚岄」鐩帇鏆?  鉁?鎹曟崏榛樿瀛楁
+  鉁?cap-fields 鏍峰紡
+  鉁?妗戝熀鍙充晶闃叉挒
+  鉁?鏄庢殫璁剧疆闅忎繚瀛樻彁浜?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.50
+
+[verify-v850] 13 閫氳繃, 0 澶辫触
+鉁?verify-v850
+
+=== verify-v851 ===
+== v8.51 浠婃棩姹囨€诲唴鑱?==
+  鉁?鍐呰仈闈㈡澘
+  鉁?setTodaySubview
+  鉁?openHub 鍐呰仈
+  鉁?hub 妯″紡 CSS
+
+== v8.51 椤堕儴涓€琛?==
+  鉁?peachTodayHead
+  鉁?杩涘害涓昏
+  鉁?head 璋冮」鐩繘搴?  鉁?妗冮殣钘忛《鏍忓彾%
+  鉁?鐗堟湰 鈮?8.51
+
+[verify-v851] 9 閫氳繃, 0 澶辫触
+鉁?verify-v851
+
+=== verify-v852 ===
+== v8.52 椤圭洰椤轰綅纭閲嶆帓 ==
+  鉁?applyWorkflowTodayOrderMove
+  鉁?鏆栨 rank 璧?apply
+  鉁?娴嬭瘯瀵煎嚭
+  鉁?鐗堟湰 鈮?8.52
+
+[verify-v852] 4 閫氳繃, 0 澶辫触
+鉁?verify-v852
+
+=== verify-v853 ===
+== v8.53 鏂偣鍙ｅ緞涓€鑷?==
+  鉁?isPeachMobile 900
+  鉁?isMobileLayout 900
+
+== 妗岄潰 路 浠婃棩姹囨€?鎵ц鍒囨崲 ==
+  鉁?hub 鏄剧ず瑙勫垯
+  鉁?hub 钘忔墽琛屽尯
+  鉁?hub 钘忔棫鑴夋悘
+  鉁?pth 鍙姌琛?
+== 绉诲姩 路 妗冧粖鏃?hub/椤舵爮 ==
+  鉁?绉诲姩 hub min-width
+  鉁?绉诲姩 pth 瑙︽帶
+  鉁?绉诲姩 thub 闃叉孩鍑?  鉁?绉诲姩钘忔棫鑴夋悘鍧?
+== 鍙岃鍙ｅ叡鐢?JS ==
+  鉁?hub 椤舵爮杩斿洖
+  鉁?setTodaySubview body
+  鉁?渚ф爮姹囨€?  鉁?鍐呰仈 hub 瀹瑰櫒
+  鉁?鍐呰仈鎬昏澶?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.53
+
+[verify-v853] 17 閫氳繃, 0 澶辫触
+鉁?verify-v853
+
+=== verify-v854 ===
+== v8.54 P2 smoke ==
+  鉁?smoke matchMedia
+  鉁?smoke 鍏満鏅?
+== v8.54 P3 e2e ==
+  鉁?GF_E2E 闂ㄧ
+  鉁?e2e package.json
+  鉁?鍙?project
+  鉁?hub 鏃呯▼
+  鉁?E2E base 鎴?  鉁?绉诲姩瑙︽帶璧扮幇鐢ㄩ《鏍忔寜閽?  鉁?绉诲姩瑙︽帶妫€鏌?40px 涓嬮檺
+  鉁?TESTING 鏂囨。
+
+[verify-v854] 10 閫氳繃, 0 澶辫触
+鉁?verify-v854
+
+=== verify-v855 ===
+== v8.55 搴曟爮浜旈敭 ==
+  鉁?鎹曟崏閿?  鉁?鎹曟崏鏍峰紡绫?  鉁?搴曟爮搴?瑙勫垝鈫掓崟鎹夆啋娲炲療
+
+== v8.55 绉诲姩浠婃棩淇℃伅鏋舵瀯 ==
+  鉁?杩涘害鍧楀伐鍘?  鉁?绉诲姩钘忕嫭绔嬭繘搴﹀ご
+  鉁?椤舵爮姒傚喌鏉?  鉁?鏃堕棿娴?MIT 浠呮爣绛?  鉁?MIT+瀹夋帓鍚屽崱
+  鉁?浣欏姏鐦︽潯
+  鉁?椤舵爮浠婃棩杩涘害
+
+== v8.55 CSS ==
+  鉁?娲炲療鐢诲竷鏀堕珮
+  鉁?绉诲姩钘?peachTodayHead
+  鉁?peachTodayHead display none
+  鉁?浣欏姏鐦︽潯鏍峰紡
+  鉁?浠婃棩瀹夋帓鍗?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.55
+
+[verify-v855] 17 閫氳繃, 0 澶辫触
+鉁?verify-v855
+
+=== verify-v856 ===
+== v8.56 鏈懆閲嶇偣鏂囨锛坴9.04 鍐呰仈 #weekPlanPanel锛?==
+  鉁?鍛ㄨ鍒掓爣棰?  鉁?鍛ㄨ鍒掍笅涓€姝?  鉁?浠婃棩鏉℃爣绛?  鉁?绌烘€佹爣棰?  鉁?鏅ㄩ棿鎻愮ず
+  鉁?鎵胯鍗￠噸鐐?  鉁?gf-ui 鐢ㄦ埛涓叉棤銆屽ぇ鐭冲ご銆?
+== v8.56 panel-tint ==
+  鉁?tint 鍙橀噺 focus
+  鉁?tint 鍙橀噺 rocks
+  鉁?tint 鍙橀噺 insight
+  鉁?MIT 鐢?focus
+  鉁?鎵ц鐢?exec
+  鉁?涔犳儻鐢?habit
+  鉁?瑙勫垝鐢?plan
+  鉁?娲炲療鐢?insight
+  鉁?AI 鐢?ai
+  鉁?鍘嗗彶鐢?history
+  鉁?鐭冲ご鏉＄敤 rocks
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.56
+
+[verify-v856] 20 閫氳繃, 0 澶辫触
+鉁?verify-v856
+
+=== verify-v857 ===
+== v8.57 绉诲姩浠婃棩淇℃伅鏋舵瀯 ==
+  鉁?杩涘害鍧楀伐鍘?  鉁?绉诲姩钘忕嫭绔嬭繘搴﹀ご
+  鉁?椤舵爮姒傚喌鏉?  鉁?鏃堕棿娴?MIT 浠呮爣绛?  鉁?MIT+瀹夋帓鍚屽崱
+  鉁?浣欏姏鐦︽潯
+  鉁?椤舵爮浠婃棩杩涘害
+
+== v8.57 CSS ==
+  鉁?娲炲療鐢诲竷鏀堕珮
+  鉁?绉诲姩钘?peachTodayHead
+  鉁?peachTodayHead display none
+  鉁?浣欏姏鐦︽潯鏍峰紡
+  鉁?浠婃棩瀹夋帓鍗?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.57
+
+[verify-v857] 14 閫氳繃, 0 澶辫触
+鉁?verify-v857
+
+=== verify-v858 ===
+== v8.58 peach 娣辫壊鏆楅粦 ==
+  鉁?dark color-scheme
+  鉁?dark 绂佹 color-scheme:light
+  鉁?dark 鐐簳 bg0
+  鉁?dark 闈㈡澘
+  鉁?dark 娴呭瓧
+  鉁?dark 妗冪偣缂€
+  鉁?dark peach-soft
+
+== v8.58 娴呰壊鏆栨鍑忕孩 ==
+  鉁?light 灏忔弧搴?  鉁?light 闈㈡澘
+  鉁?light 涓婚妗?  鉁?light 鍓壊灏戠爾绾?  鉁?light 鏃犳棫鐮栫孩 #c97b62
+  鉁?鍩鸿壊灏忔弧搴?
+== v8.58 JS 鑹叉澘鍚屾 ==
+  鉁?JS dark accent
+  鉁?JS dark smartGap
+  鉁?JS light accent2
+  鉁?JS 鏃犳棫鐮栫孩 #c97b62
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.58
+
+[verify-v858] 19 閫氳繃, 0 澶辫触
+鉁?verify-v858
+
+=== verify-v859 ===
+== v8.59 鏅ㄩ棿鎸夐挳鍒嗘祦 ==
+  鉁?淇濇寔妯″紡
+  鉁?璋冩暣妯″紡
+  鉁?淇濇寔浼氭帓绋?  鉁?淇濇寔 toast
+  鉁?璋冩暣 toast
+
+== v8.59 姹囨€荤偣椤圭洰 ==
+  鉁?杩囨护鍏堥€€ hub
+  鉁?瀵煎嚭 setTodaySubview
+  鉁?瀵煎嚭 toggleTodayWfFilter
+  鉁?鍗曞厓瑕嗙洊
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.59
+
+[verify-v859] 11 閫氳繃, 0 澶辫触
+鉁?verify-v859
+
+=== verify-v86 ===
+== v8.6 鏍告煡 ==
+  鉁?妯℃澘璧?AI 鍒嗚В锛堝甫 fallbackTpl锛?  鉁?妯℃澘鑷甫鍏蜂綋鏃堕棿鎵嶇洿鎺ュ鐢?  鉁?autoDecomposeGoal 绗笁鍙?opts
+  鉁?澶辫触鍥炶惤妯℃澘锛坰ilent 涓嶅弻寮圭獥锛?  鉁?applyWorkflowTemplate 鏀寔 silent
+  鉁?insertAITasks 瀛楃涓?anchor 褰掍竴鍖?  鉁?backfillAISchedule 闃插尽褰掍竴鍖?  鉁?showAIErrorModal 瀛樺湪
+  鉁?閿欒寮圭獥鍚師濮嬬墖娈?  鉁?閿欒寮圭獥鍘?AI 鍘嗗彶鎸夐挳
+  鉁?閿欒寮圭獥鍥炴粴璇存槑
+  鉁?閿欒寮圭獥妯℃澘鍏滃簳璇存槑
+  鉁?failAndRollback 鐢ㄥ脊绐楁浛浠?toast
+  鉁?failAndRollback 涓嶅啀 toast
+  鉁?aierr 鏍峰紡
+  鉁?panelAIDecompose 宸茬Щ闄?  鉁?aiGoalInput 宸茬Щ闄?  鉁?btnAIDecompose 宸茬Щ闄?  鉁?panelAIHistory 淇濈暀
+  鉁?panelAIConfigDetails 淇濈暀
+  鉁?panelSMART 淇濈暀
+  鉁?reuseHistoryEntry 鏃犺緭鍏ユ鏃跺鍒跺壀璐存澘
+
+[verify-v86] 22 閫氳繃, 0 澶辫触
+鉁?verify-v86
+
+=== verify-v860 ===
+== v8.60 缁撴瀯 ==
+  鉁?浠婃棩鏃呯▼鏉?  鉁?瑙勫垝鍒嗗矓
+
+== v8.60 鏂版墜寮曞鏂囨 ==
+  鉁?渚ф爮姣忔棩鑺傚
+  鉁?瀵煎嚭澶囦唤
+  鉁?鎹㈢洰鏍?CTA
+  鉁?绉诲姩鍘嗗彶
+  鉁?姹囨€诲彛璇€
+  鉁?瑙勫垝鍒嗗矓娓叉煋
+  鉁?棣栧懆 demo 鏍囪
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.60
+
+[verify-v860] 11 閫氳繃, 0 澶辫触
+鉁?verify-v860
+
+=== verify-v861 ===
+== v8.61 寮圭獥 a11y ==
+  鉁?attachModalA11y
+  鉁?buildModalHtml aria-modal
+  鉁?openModalMask teardown
+  鉁?鎼滅储寮圭獥 aria-modal
+
+== v8.61 瀵艰埅 ==
+  鉁?syncNavAria
+  鉁?aria-current
+  鉁?rail 浠婃棩 aria-label
+  鉁?ric 40px 瀹?  鉁?ric 40px 楂?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.61
+
+[verify-v861] 11 閫氳繃, 0 澶辫触
+鉁?verify-v861
+
+=== verify-v862 ===
+== v8.62 椤舵爮浠婃棩鏉?==
+  鉁?peachTopTodayStripHtml
+  鉁?peachProjectProgressHtml
+  鉁?涓儴椤圭洰杩涘害
+  鉁?绉诲姩鍗曞崱鏃堕棿娴?
+== v8.62 鏍峰紡 ==
+  鉁?椤舵爮浠婃棩 CSS
+  鉁?绉诲姩淇濈暀鎼滅储
+  鉁?绉诲姩钘忎腑閮ㄩ」鐩ご
+  鉁?绉诲姩钘忛」鐩ご display
+  鉁?鐗堟湰 鈮?8.62
+
+[verify-v862] 9 閫氳繃, 0 澶辫触
+鉁?verify-v862
+
+=== verify-v863 ===
+== v8.63 浠婃棩椤舵爮/鏃堕棿娴?==
+  鉁?peachProjectFocusWfId
+  鉁?workflowLeafProgress
+  鉁?渚ф爮鍏ㄩ」鐩睜
+  鉁?鏃堕棿娴佹爣绛?  鉁?瀹屾暣鏃ユ湡
+  鉁?绉诲姩鏃堕棿娴佸崟鍗?  鉁?鐗堟湰 鈮?8.63
+
+[verify-v863] 7 閫氳繃, 0 澶辫触
+鉁?verify-v863
+
+=== verify-v864 ===
+== v8.64 绉诲姩 UX ==
+  鉁?peach 绉诲姩钘忔梾绋嬫潯
+  鉁?蹇€熸崟鎹夋瀬绠€
+  鉁?鎹曟崏寮圭獥 minimal
+  鉁?鏃堕棿娴佹爣棰?  鉁?鍙屼粖鏃ュ畨鎺掑ご鍗?  鉁?娲炲療缂╅珮
+  鉁?nav 涓€鑷?  鉁?AI 鏃犲瓙瀵艰埅
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.64
+
+[verify-v864] 10 閫氳繃, 0 澶辫触
+鉁?verify-v864
+
+=== verify-v865 ===
+== v8.65 浠婃棩姹囨€?鏃堕棿娴?瑙勫垝 ==
+  鉁?椤舵爮鍏ㄥ彾姹囨€?  鉁?椤舵爮涓嶇敤鍗曢」鐩潯
+  鉁?椤舵爮鍗曢」鐩潡
+  鉁?娓呯┖鏃舵褰掗浂
+  鉁?鏃犲叏澶╄酱
+  鉁?鏃堕棿娴佸垪琛?  鉁?MIT 鏍囩
+  鉁?瑙勫垝瑙嗗浘鍒囬」鐩?  鉁?涓儴璺?activeWorkflow
+  鉁?MIT 鍒楄〃鏍峰紡
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?8.65
+
+[verify-v865] 12 閫氳繃, 0 澶辫触
+鉁?verify-v865
+
+=== verify-v866 ===
+== v8.66 绉诲姩椤舵爮 ==
+  鉁?绉诲姩鍙岃椤舵爮
+  鉁?绉诲姩鏃犳棩鏈?
+== v8.66 MIT 琛?==
+  鉁?MIT 宸﹀渾鍕?  鉁?涓撴敞鏈€鍙?  鉁?MIT 琛屾牱寮?
+== v8.66 娲炲療鍥?==
+  鉁?钘?spacer
+  鉁?sync 楂樺害
+  鉁?鐗堟湰 鈮?8.66
+
+[verify-v866] 8 閫氳繃, 0 澶辫触
+鉁?verify-v866
+
+=== verify-v867 ===
+== v8.67 绉诲姩 MIT 鏃跺埢 ==
+  鉁?鏈€鏃╂帓鏃跺€欓€?  鉁?syncTop 鐢ㄥ叏灞€姹?  鉁?MIT 澶磋
+
+== v8.67 椤舵爮缃戞牸 ==
+  鉁?椤舵爮 display:grid
+  鉁?slot contents
+  鉁?椤舵爮 meta 琛?  鉁?鐗堟湰 鈮?8.67
+
+[verify-v867] 7 閫氳繃, 0 澶辫触
+鉁?verify-v867
+
+=== verify-v868 ===
+== v8.68 娲炲療甯冨眬 ==
+  鉁?canvas-panel flex
+  鉁?title-row 涓嶆拺楂?  鉁?鍥惧尯 order 2
+  鉁?toolbar order 3
+  鉁?zoombarSelect 绉诲姩
+  鉁?鍥惧尯楂樺害涓嬮檺
+  鉁?鐗堟湰 鈮?8.68
+
+[verify-v868] 7 閫氳繃, 0 澶辫触
+鉁?verify-v868
+
+=== verify-v869 ===
+== v8.69 娲炲療瀛?Tab ==
+  鉁?瀛愬鑸?HTML
+  鉁?涓夐敭
+  鉁?鍥涜薄闄愰敭
+  鉁?鍘嗗彶閿?  鉁?setInsightsSubTab
+  鉁?缁戝畾
+  鉁?app 缁戝畾
+  鉁?娲炲療 Tab 浜掓枼鏄剧ず
+  鉁?鐗堟湰 鈮?8.69
+
+[verify-v869] 9 閫氳繃, 0 澶辫触
+鉁?verify-v869
+
+=== verify-v87 ===
+== v8.7 鏍告煡 ==
+  鉁?templateHasSchedule 瀛樺湪锛堥€掑綊鏌?children锛?  鉁?妯℃澘鑷甫鏃堕棿鐩存帴濂楃敤
+  鉁?妯℃澘鏃犳弿杩板悎鎴愮洰鏍囨枃鏈?  鉁?妯℃澘璧?AI 甯﹀厹搴?  鉁?寮圭獥妯℃澘鍖烘彁绀?AI 鍒嗚В
+  鉁?_wfOnly 鎸佷箙鍖栧啓鍏?  鉁?榛樿鍥炶惤 active 椤圭洰
+  鉁?toggleTodayWfOnly 鍐欒繃婊?  鉁?toggleTodayWfOnly 瑙﹀彂閲嶆覆鏌?  鉁?鍏ㄥ眬 MIT 鍊欓€変笉鍙楅」鐩繃婊?  鉁?鍏ㄩ」鐩帓鏈熸睜涓嶅彈椤圭洰杩囨护
+  鉁?椤圭洰绛涢€変粎搴旂敤浜庢墽琛屾竻鍗?  鉁?MIT 浠庢湭绛涢€夌殑瀹屾暣姹犺鍙?  鉁?鑱氬悎姹犳寜璋冪敤鏂瑰彛寰勮繃婊?  鉁?鍏ㄥ眬棰勭畻璁＄畻鍚庡啀杩囨护缁撴灉
+  鉁?鏃犲ご閮ㄨ繃婊ゅ紑鍏筹紙v8.72+ 榛樿鍗曢」鐩級
+  鉁?鐐归」鐩彧 set 涓嶆竻
+  鉁?寮€鍏虫牱寮忥紙鍘嗗彶锛?  鉁?浠婃棩姹犳帓闄ゆ湭鏉?planDate
+  鉁?鎺掗櫎鍒ゆ柇鍦ㄥ叾浠栫撼鍏ユ潯娆句箣鍓?  鉁?鎴愬姛鎻愰啋鍙暟鏈?time 鐨勫彾瀛?  鉁?椤舵爮鍜岃繘搴︽潯鍏辩敤璁℃暟
+  鉁?椤舵爮鐢ㄥ叏灞€姹囨€绘睜
+  鉁?瀹屾垚鏁颁笌鍘嗗彶鍚屾簮
+  鉁?椤舵爮涓嶅啀鍙畻褰撳墠椤圭洰
+  鉁?椤舵爮瀹屾垚鏁颁笉鍐嶆亽 0
+
+[verify-v87] 26 閫氳繃, 0 澶辫触
+鉁?verify-v87
+
+=== verify-v870 ===
+== v8.70 鏃堕棿娴佸垪琛?==
+  鉁?鏃?rail
+  鉁?鏃犳湭鎺掑垎鍖?  鉁?MIT 琛屽姞閲?  鉁?渚ф爮鍒楄〃
+  鉁?鐗堟湰 鈮?8.70
+
+[verify-v870] 5 閫氳繃, 0 澶辫触
+鉁?verify-v870
+
+=== verify-v871 ===
+== v8.71 浠婃棩涓変慨 ==
+  鉁?涓儴璺熺劍鐐?  鉁?peach 鎹曟崏鏋佺畝
+  鉁?MIT 鏃堕棿棰嗗厛
+  鉁?peach 娓呭崟涓嶉噸澶?MIT 琛?  鉁?鐗堟湰 鈮?8.71
+
+[verify-v871] 5 閫氳繃, 0 澶辫触
+鉁?verify-v871
+
+=== verify-v872 ===
+== v8.72 鏃堕棿娴?= 浠婃棩姹囨€绘帓鏈?==
+  鉁?鍚堝苟鎺掓湡鏉＄洰
+  鉁?姹囨€荤敤鍚堝苟鏉＄洰
+  鉁?鏃堕棿娴佺敤鍚堝苟鏉＄洰
+  鉁?渚ф爮鍒锋柊榛樿鐢ㄥ叏椤圭洰姹?  鉁?姹囨€诲埛鏂颁晶鏍忔祦
+  鉁?姹囨€诲叆鍙ｄ笉娓呰繃婊?  鉁?椤圭洰鍗″啀鐐逛笉娓?  鉁?鏃犮€岃繃婊や腑銆嶆寜閽?  鉁?娴嬭瘯瀵煎嚭 todayMergedScheduleEntries
+  鉁?娴嬭瘯瀵煎嚭 todaySchedulePoolAll
+  鉁?鐗堟湰 鈮?8.73
+
+[verify-v872] 11 閫氳繃, 0 澶辫触
+鉁?verify-v872
+
+=== verify-v874 ===
+== v8.74 娲炲療瀛?Tab锛堝洖椤鹃浣?路 妗岄潰鍚屾瀯锛?=
+  鉁?瀛愬鑸潪浠呯Щ鍔?  鉁?鍥為【鏍囩
+  鉁?鍥為【鏂囨
+  鉁?鍥為【鍦ㄧ簿鍔涘浘鍓?  鉁?绮惧姏鍥惧湪鍥涜薄闄愬墠
+  鉁?榛樿鍥為【
+  鉁?妗岄潰浜掓枼
+  鉁?妗岄潰瀛愬鑸?  鉁?鐗堟湰 鈮?8.74
+
+[verify-v874] 9 閫氳繃, 0 澶辫触
+鉁?verify-v874
+
+=== verify-v875 ===
+== v8.75 鏃堕棿娴?MIT ==
+  鉁?wfId 閰嶅
+  鉁?鏃堕棿娴佷笉閲嶆帓 MIT
+  鉁?todayTimelineStreamEntries 涓?unshift
+  鉁?瀵煎嚭 resolveTodayStreamMit
+  鉁?鐗堟湰 鈮?8.75
+
+[verify-v875] 5 閫氳繃, 0 澶辫触
+鉁?verify-v875
+
+=== verify-v876 ===
+== v8.76 浠婃棩姹囨€?MIT/璁剧疆/渚ф爮 ==
+  鉁?姹囨€?MIT
+  鉁?姹囨€?MIT 鍧?  鉁?鏃堕棿娴侀伒瀹堢湡瀹炴椂搴?  鉁?鏃堕棿娴佷笉闈犳竻鍗曠疆椤?  鉁?璁剧疆璇诲瓨 wins 鏁扮粍
+  鉁?绌洪棽淇濆瓨涓嶆嫤鍏ㄨ〃鍗?  鉁?鍙跺瓙娓呭崟
+  鉁?鍙跺瓙娓呭崟鍏ュ彛
+  鉁?姹囨€?MIT 鏍峰紡
+  鉁?鐗堟湰 鈮?8.77
+
+[verify-v876] 10 閫氳繃, 0 澶辫触
+鉁?verify-v876
+
+=== verify-v878 ===
+== v8.78 鏂囨 + 鍏虫敞鍖?==
+  鉁?渚ф爮姣忔棩鑺傚
+  鉁?渚ф爮鏃犱华寮?  鉁?澶嶇洏娓呭崟
+  鉁?鍏虫敞鍖烘瀯寤?  鉁?绉诲姩鍏虫敞甯搁┗
+  鉁?鏅ㄦ櫄璁板綍
+  鉁?onboard 姣忔棩鑺傚
+  鉁?鐗堟湰 鈮?8.78
+
+[verify-v878] 8 閫氳繃, 0 澶辫触
+鉁?verify-v878
+
+=== verify-v879 ===
+== v8.79 Kubai line icons ==
+  鉁?GF_KUBAI_LINE_INNER
+  鉁?gfIcon kubai 绫?  鉁?legacy 鍥為€€
+  鉁?闈欐€?sun.svg 瀛樺湪
+  鉁?rollout 鏂囨。
+  鉁?demo 瀹為獙瀹?  鉁?kubai hover css
+  鉁?鐗堟湰 鈮?8.79
+
+[verify-v879] 8 閫氳繃, 0 澶辫触
+鉁?verify-v879
+
+=== verify-v88 ===
+== v8.8 鏍告煡 ==
+  鉁?鍗曢」鎺掓湡璇诲彇鍏变韩鍗犵敤
+  鉁?绌洪棽鎺掔▼鍦ㄦ墍鏈夋椿璺冮」鐩腑鏌ュ崰鐢?  鉁?鏌ョ湅鎺掓湡榛樿涓嶈ˉ鎺?  鉁?鏃堕棿娴佽鍙栧疄闄呮帓鏈熼『搴?  鉁?鎸夌洰鏍囨棩閫夐」鐩獥鍙?  鉁?浠诲姟鍓嶇暀 10 鍒嗛挓缂撳啿
+  鉁?浠诲姟鍚庣暀 10 鍒嗛挓缂撳啿
+  鉁?涓嶆帓杩囧幓鏃堕棿
+  鉁?promoteNodeToToday 鑷姩鍒嗛厤鏃堕棿
+  鉁?promoteNodeToToday 瀛楁蹇収
+  鉁?promoteNodeToToday 鎾ゅ洖 toast
+  鉁?promoteNodeToToday 鎷掑啓鍥炴粴
+  鉁?promoteNodeToToday 鎾ゅ洖鍙仮澶嶅彉鏇村瓧娈?  鉁?promoteNodeToToday 绐楀彛婊℃彁绀?  鉁?clarifyInbox 澶囬€変篃鑷姩鎺掓椂闂?  鉁?clarifyInbox 鎾ゅ洖鎭㈠鍘熸潯鐩?  鉁?clarifyInbox 鏍戝拰鏉＄洰涓€璧锋彁浜?  鉁?deleteWorkflow 璋冨叡鐢ㄦ竻鐞?  鉁?鎸夐」鐩竻鐞嗘湰鍛ㄩ噸鐐?  鉁?鍙竻鐞嗚鍒犻」鐩緟纭鐨勮鍔?  鉁?娓呯悊 tomorrowMit
+  鉁?娓呯悊 planShare
+  鉁?娓呯悊 capacity
+  鉁?娓呯悊 habitStreaks
+  鉁?娓呯悊 topWfId
+  鉁?confirmModal 瀛樺湪锛圥romise 寮圭獥锛?  鉁?confirmModal 鐢?smartModal
+  鉁?deleteWorkflow 鐢?confirmModal
+  鉁?deleteWorkflow 涓嶅啀鍘熺敓 confirm
+  鉁?纭寮圭獥鏍峰紡
+  鉁?鍗遍櫓鎸夐挳鏍峰紡
+  鉁?鍒犻櫎缁撴灉绯荤粺閫氱煡
+  鉁?sysNotify 瀛樺湪锛坓ranted 鎵嶅彂锛?  鉁?sysNotify tag 鍥哄畾闃插爢鍙?  鉁?sysNotifyOptIn 瀛樺湪锛坉efault 鎵嶆樉绀猴級
+  鉁?AI 缁撴灉寮圭獥绯荤粺閫氱煡
+  鉁?AI 缁撴灉寮圭獥 opt-in
+  鉁?AI 澶辫触寮圭獥绯荤粺閫氱煡
+  鉁?AI 澶辫触寮圭獥 opt-in
+  鉁?VIEW_GROUP today 涓哄嚱鏁版暟缁?  鉁?renderViewGroup 閫愪釜 try
+  鉁?afterChange 鍏ㄩ摼瀹归敊
+  鉁?afterChange safe 鍖呰 syncTop
+
+[verify-v88] 43 閫氳繃, 0 澶辫触
+鉁?verify-v88
+
+=== verify-v880 ===
+== v8.80 浠婃棩鍥涗慨 ==
+  鉁?鍏ㄥ眬 MIT 瀵归綈鏈€鏃╂椂鍒?  鉁?鏃犳椂鍒?MIT 鐙珛灞曠ず
+  鉁?姹囨€讳晶鏍忓叡鐢ㄦ帓鏈熸睜
+  鉁?startPomo 鏄惧紡鑺傜偣
+  鉁?椤圭洰閫変腑妗?  鉁?浠婃棩鍙湅閲戞
+  鉁?鐗堟湰 鈮?8.80
+
+[verify-v880] 7 閫氳繃, 0 澶辫触
+鉁?verify-v880
+
+=== verify-v881 ===
+== v8.81 鎺掔▼鎺掑簭濂戠害 ==
+  鉁?compareHm 鐢ㄤ簬鎵ц鎺掑簭
+  鉁?merged 鐢?compareHm
+  鉁?todayTimelineStreamEntries 涓嶉噸鎺?MIT
+  鉁?syncTop 涓嶅啓浠诲姟鏃跺埢
+  鉁?鏌ョ湅姹犻粯璁?skipMitLead
+  鉁?瀵煎嚭 compareHm
+  鉁?鐗堟湰 鈮?8.81
+
+[verify-v881] 7 閫氳繃, 0 澶辫触
+鉁?verify-v881
+
+=== verify-v886 ===
+== v8.86 sync 棰勭暀 ==
+  鉁?deviceId 閿?  鉁?bumpSyncRevision
+  鉁?璇诲彇璁惧 ID 涓嶅啓瀛樺偍
+  鉁?鍚屾壒鎻愪氦璁惧 ID 鍜屾柊鍏冩暟鎹?  鉁?saveMeta 鍑嗗鍚屾鐗堟湰
+  鉁?save 鍑嗗鍚屾鐗堟湰
+  鉁?setStoredMeta 琛ラ綈 sync
+  鉁?鐗堟湰 鈮?8.88
+
+[verify-v886] 8 閫氳繃, 0 澶辫触
+鉁?verify-v886
+
+=== verify-v889 ===
+== v8.89 鏍告煡 ==
+  鉁?鎷兼帴涓氬姟 JS 鏃?alert(
+  鉁?鍐嶇偣浠婃棩閫€鍑烘眹鎬?  鉁?姹囨€昏繑鍥炴墽琛?  鉁?椤舵爮姹囨€昏繑鍥為挳
+  鉁?绉诲姩姹囨€诲叆鍙?  鉁?绉诲姩鎵撳紑姹囨€?  鉁?index.html 鐗堟湰 鈮?8.89
+
+[verify-v889] 7 閫氳繃, 0 澶辫触
+鉁?verify-v889
+
+=== verify-v89 ===
+== v8.9 鏍告煡 ==
+  鉁?purgeNodeRefs 鎸夊弻閿竻鏈懆閲嶇偣
+  鉁?purgeNodeRefs 澶囦唤澶х煶澶?  鉁?purgeNodeRefs 娓呮槑鏅氶閫?  鉁?purgeNodeRefs 澶囦唤鏄庢櫄棰勯€?  鉁?purgeNodeRefs 涔犳儻鎵撳崱鎸?wfId| 鍓嶇紑
+  鉁?purgeNodeRefs 娓呬範鎯墦鍗?  鉁?restoreNodeRefs 杩樺師涓斿幓閲嶆湰鍛ㄩ噸鐐?  鉁?restoreNodeRefs 杩樺師鏄庢櫄棰勯€?  鉁?restoreNodeRefs 杩樺師涔犳儻鎵撳崱
+  鉁?deleteNode 鎺ユ敹鑺傜偣鎵€灞為」鐩?  鉁?deleteNode 绾ц仈娓呯悊锛堝甫澶囦唤锛?  鉁?deleteNode undo 杩樺師寮曠敤
+  鉁?deleteNode 鐣寗閽熸寜鍙岄敭瑙ｇ粦
+  鉁?deleteNode 涓€娆℃彁浜ゆ爲涓庡紩鐢紝澶辫触鍥為€€
+  鉁?purgeCurrentTreeRefs 娓呮棫鏍戝紩鐢?  鉁?purgeCurrentTreeRefs 娓呭け鏁堢疆椤?  鉁?purgeCurrentTreeRefs 鐣寗閽熸寜鍙岄敭瑙ｇ粦
+  鉁?doParse 瑙ｆ瀽涓€娆?  鉁?绌洪」鐩垪琛ㄧ洿鎺ユ彁浜ゆ柊椤圭洰鍙婂叾鏍?  鉁?doParse 璋冩暣鏍戝拰寮曠敤鍚庝竴娆℃彁浜?  鉁?鏇挎崲鏁存爲鍙殏瀛樺紩鐢ㄦ竻鐞?  鉁?replaceTreeWithAITasks 璧?stage
+  鉁?AI 鍒嗚В鏇挎崲鍓嶆竻寮曠敤
+  鉁?妯℃澘搴旂敤鏇挎崲鍓嶆竻寮曠敤
+  鉁?doParse 淇濆瓨澶辫触鍥為€€鏍戝拰寮曠敤
+  鉁?purgeWorkflowRefs 鐣寗閽熻В缁?  鉁?purgeWorkflowRefs 娓呭ぇ鐭冲ご
+  鉁?purgeWorkflowRefs 鍙竻寰呯‘璁よ鍔?  鉁?purgeWorkflowRefs 娓呬範鎯墦鍗?  鉁?鍚戝閲嶇敓鎴愮骇鑱旀竻鐞?  鉁?clearAll 鐢?confirmModal
+  鉁?clearAll 涓嶅啀鍘熺敓 confirm
+  鉁?clearAll 蹇収鍚?meta
+  鉁?clearAll 娓呭叏閮ㄦ祦寮曠敤
+  鉁?clearAll undo 鎭㈠鍚?meta 鐨勫揩鐓?  鉁?clearAll 淇濆瓨澶辫触鎭㈠蹇収
+  鉁?clearAll 涓嶅湪鍘熷瓙淇濆瓨鍓嶅垹涓绘。
+  鉁?adoptPendingAction 鎴愬姛鍚?afterChange
+  鉁?adoptPendingAction 淇濆瓨澶辫触鍥為€€寰呴噰绾崇姸鎬?  鉁?adoptPendingAction 涓嶄复鏃跺垏鎹㈤」鐩?  鉁?finishPomo 鎸変笓娉ㄥ弻閿煡鎵句换鍔?  鉁?finishPomo 璇勫垎褰掑叆涓撴敞鎵€灞為」鐩?  鉁?renderPomoBar 璺ㄩ」鐩厹搴?
+[verify-v89] 43 閫氳繃, 0 澶辫触
+鉁?verify-v89
+
+=== verify-v890 ===
+== v8.90 flow 鍦烘櫙 JSON ==
+  鉁?鍦烘櫙 JSON 涓?flow 濂椾欢涓€涓€瀵瑰簲锛?6锛?
+[verify-v890] 1 閫氳繃, 0 澶辫触
+鉁?verify-v890
+
+=== verify-v891 ===
+== v8.91 Story 鎺㈢储 JSON ==
+  鉁?Story JSON 鏍￠獙锛?7锛?  鉁?Story README 瀛樺湪
+  鉁?STORY-CATALOG 鍏ㄩ噺鐩綍瀛樺湪
+  鉁?Story 鐩綍瑙勬ā 87 鈮?target 87
+  鉁?dom-snapshot 搴撳瓨鍦?  鉁?story-explore-run 瀛樺湪
+
+[verify-v891] 6 閫氳繃, 0 澶辫触
+鉁?verify-v891
+
+=== verify-v892 ===
+== v8.92 Story Pack 瀵硅处绠＄嚎 ==
+  鉁?reconcile-stories.cjs 瀛樺湪
+  鉁?generate-story-pack-report 鍐欏叆 EXPECT-ACTUAL.json
+  鉁?Story Pack 鎴浘鐩綍涓?pack 鏍?shots/
+  鉁?buildShotFileName 鍚?viewport 鍓嶇紑
+  鉁?story-runner 姝ラ绠椾笌 waitFor 瀵归綈
+  鉁?dom-snapshot 鍚?settingsModal / workflowMetaModal
+  鉁?openTodayScheduleHub 鍏?switchView 鍐?hub锛堥伩鍏?v8.89 璇叧锛?  鉁?openTodayScheduleHub 宸插湪 hub 鏃跺啀鐐归€€鍥炴墽琛岋紙v9.01锛?  鉁?run-pipeline 鏀寔 Story Pack + story-reconcile 杈撳嚭
+  鉁?generate-report 鍚?Story/D/M 涓?Flow 鍦烘櫙琛?  鉁?reconcile-stories 涓存椂 manifest smoke
+
+[verify-v892] 11 閫氳繃, 0 澶辫触
+鉁?verify-v892
+
+=== verify-v895 ===
+  鉁?STORAGE.llmBase
+  鉁?resolveLLMChatUrl 瀹氫箟
+  鉁?callLLM 鐢ㄥ姩鎬?URL
+  鉁?璁剧疆 API 鍦板潃鐙珛鏍?  鉁?璁剧疆 API Key 鐙珛鏍?  鉁?AI 椤?API 鍦板潃
+  鉁?鐗堟湰 鈮?8.95
+
+[verify-v895] 7 閫氳繃, 0 澶辫触
+鉁?verify-v895
+
+=== verify-v896 ===
+  鉁?ensureWorkflows 涓嶉€犻粯璁ら」鐩?  鉁?ensure 涓嶅啀鍐欓粯璁ょ洰鏍?  鉁?removeWorkflowIfNoLeaves
+  鉁?AI 澶辫触绉婚櫎绌洪」鐩?  鉁?autoDecompose 涓嶅啀瑕佹眰澶氶」鐩墠鍒?  鉁?clearAll 娓呯┖鍒?0 椤圭洰
+  鉁?鐗堟湰 鈮?8.96
+
+[verify-v896] 7 閫氳繃, 0 澶辫触
+鉁?verify-v896
+
+=== verify-v897 ===
+  鉁?STORAGE.llmModel
+  鉁?getLLMModel 瀹氫箟
+  鉁?callLLM 鐢ㄥ彲閰嶇疆妯″瀷
+  鉁?榛樿 deepseek-flash
+  鉁?纭紪鐮?deepseek-v4-flash 璇锋眰
+  鉁?璁剧疆妯″瀷鐙珛鏍?  鉁?AI 椤垫ā鍨嬭緭鍏?  鉁?妯″瀷鍊欓€夐」
+  鉁?鐗堟湰 鈮?8.97
+
+[verify-v897] 9 閫氳繃, 0 澶辫触
+鉁?verify-v897
+
+=== verify-v898 ===
+== v8.98 椤圭洰璁剧疆 AI 閲嶅垎瑙?==
+  鉁?缂栬緫鎬佽剼鏍?  鉁?纭鍚?autoDecompose
+  鉁?鍘嗗彶 via edit-redo
+  鉁?鐗堟湰 鈮?8.98
+
+[verify-v898] 4 閫氳繃, 0 澶辫触
+鉁?verify-v898
+
+=== verify-v899 ===
+== v8.99 閲嶆柊 AI 鍒嗚В鍏冲脊绐?==
+  鉁?纭鍚?dismiss
+  鉁?API Key 涓嶅崰鐢ㄩ」鐩脊绐?  鉁?淇濆瓨琛ㄥ崟鎴愬姛鍚庡叧绐楋紝鍐嶅惎鍔?AI 鍒嗚В
+  鉁?鐗堟湰 鈮?8.99
+
+[verify-v899] 4 閫氳繃, 0 澶辫触
+鉁?verify-v899
+
+=== verify-v900 ===
+== v9.00 Skyvern 澶栫珯灞?==
+  鉁?skyvern 鏂囨。
+  鉁?smoke-api.cjs
+  鉁?demo workflow JSON
+  鉁?setup ps1
+  鉁?TESTING 5e Skyvern
+  鉁?explore 瀵圭収 Skyvern
+  鉁?鏃?Key skip
+  鉁?POST tasks
+
+[verify-v900] 8 閫氳繃, 0 澶辫触
+鉁?verify-v900
+
+=== verify-v901 ===
+== v9.01 浠婃棩姹囨€?/ 鍏虫敞鍖?==
+  鉁?unit toggle
+  鉁?story hub toggle
+  鉁?story 鍏虫敞寮圭獥
+  鉁?姹囨€?toggle
+  鉁?鍏虫敞寮圭獥
+  鉁?绉诲姩鍏虫敞鍗℃帴鍏ュ叡鐢ㄤ氦浜?  鉁?peach 鍏虫敞鎸夐挳
+  鉁?鍏虫敞鍗＄洿鎺ュ畾浣嶆敹浠剁
+  鉁?婢勬竻涓嶅緱閲嶅紑鍏虫敞鎽樿
+  鉁?绉诲姩姹囨€荤珛鍗虫敹璧锋娊灞?  鉁?渚ф爮缁熶竴 toggle 骞跺厑璁稿啋娉?  鉁?渚ф爮涓嶅彟鍒ゆ眹鎬荤姸鎬?  鉁?鐗堟湰 鈮?9.01
+
+[verify-v901] 13 閫氳繃, 0 澶辫触
+鉁?verify-v901
+
+=== verify-v902 ===
+== v9.02 娲剧敓 Story 鐧昏 ==
+  鉁?catalog story-t03-hub-mobile-summary-toggle.json
+  鉁?catalog story-t03-nav-today-hub-exit.json
+  鉁?catalog story-t04-hub-top-back-exec.json
+  鉁?catalog story-t03-hub-drawer-stays-open.json
+  鉁?catalog story-t11-hub-thub-filter-exit.json
+  鉁?catalog story-journey-journey-hub-link.json
+  鉁?catalog story-journey-attention-inbox-seeded.json
+  鉁?catalog story-journey-simple-mode-attention.json
+  鉁?targetStoryCount 鈮?63
+  鉁?smoke story-t03-nav-today-hub-exit.json
+  鉁?smoke story-journey-attention-inbox-seeded.json
+  鉁?smoke story-t11-hub-thub-filter-exit.json
+  鉁?鏃呯▼鏉¤剼鏈?  鉁?鍏ㄩ噺鍏虫敞鑴氭湰
+
+[verify-v902] 14 閫氳繃, 0 澶辫触
+鉁?verify-v902
+
+=== verify-v903 ===
+== v9.03 娲剧敓 Story 鐧昏 ==
+  鉁?catalog story-journey-project-ai-redo-cancel.json
+  鉁?catalog story-journey-project-ai-redo-closes-modal.json
+  鉁?catalog story-journey-project-ai-redo-no-key.json
+  鉁?catalog story-journey-project-edit-save-close.json
+  鉁?catalog story-journey-project-edit-cancel-close.json
+  鉁?catalog story-journey-delete-project-confirm-cancel.json
+  鉁?catalog story-journey-capture-then-attention.json
+  鉁?catalog story-journey-peach-inbox-preview-click.json
+  鉁?catalog story-t03-side-hub-double-click.json
+  鉁?targetStoryCount 鈮?72
+  鉁?matrixCoverage.T-14
+  鉁?ai story-journey-project-ai-redo-closes-modal.json
+  鉁?ai story-journey-project-ai-redo-no-key.json
+  鉁?openProjectEditWfA
+  鉁?clearLLMKey
+
+[verify-v903] 15 閫氳繃, 0 澶辫触
+鉁?verify-v903
+
+=== verify-v904 ===
+== v9.04 鍛ㄨ鍒?鍥為【椤靛唴鍖?==
+  鉁?浠婃棩鍛ㄨ鍒掗潰鏉?  鉁?鍛ㄦ湡鍥為【瑙嗗浘
+  鉁?鍥為【宸ヤ綔鍖?  鉁?VIEWS review
+  鉁?openReview 宸ヤ綔鍖?  鉁?renderWeekPlanPanel
+  鉁?鍛ㄨ鍒掍笉璧?ritualModal
+  鉁?鍛ㄨ鍒掍粛鍏ㄥ睆寮圭獥
+
+[verify-v904] 8 閫氳繃, 0 澶辫触
+鉁?verify-v904
+
+=== verify-v905 ===
+== v9.05 鍛ㄨ鍒捖峰懆鍥為【鍐呰仈 ==
+  鉁?review 瑙嗗浘
+  鉁?reviewWorkspace
+  鉁?weekPlanPanel
+  鉁?review 瑙嗗浘 data-view
+  鉁?openReview 鍐欏叆 reviewWorkspace
+  鉁?renderWeekPlanPanel
+  鉁?openWeekPlan 鎵撳紑闈㈡澘
+  鉁?gf-ui VIEWS review
+  鉁?preflight 鎻愬強鍛ㄤ华寮忥紙鍙€夛級
+
+[verify-v905] 9 閫氳繃, 0 澶辫触
+鉁?verify-v905
+
+=== verify-v906 ===
+== v9.06 AI 涔犳儻/寰呭姙鍒嗚В ==
+  鉁?applySuggestions skipRecur
+  鉁?insertAITasks skipRecur
+  鉁?prompt 涔犳儻涓婇檺
+  鉁?缁撴灉寮圭獥涔犳儻璁℃暟
+  鉁?鍚戝涔犳儻 time
+  鉁?鍚戝涔犳儻 recur
+  鉁?index 鍏ㄩ儴 ?v鈮?.06
+  鉁?export insertAITasks
+
+[verify-v906] 8 閫氳繃, 0 澶辫触
+鉁?verify-v906
+
+=== verify-v907 ===
+== v9.07 cloud sync ==
+  鉁?serverRevision 瀛楁
+  鉁?schema v2
+  鉁?scheduleCloudPush
+  鉁?exportSyncSnapshot
+  鉁?save 璋冨害鍚屾
+  鉁?璁剧疆鍚庡彴鍚屾
+  鉁?鍚姩閽╁瓙
+  鉁?index 鍏ㄩ儴 ?v鈮?.09
+
+[verify-v907] 8 閫氳繃, 0 澶辫触
+鉁?verify-v907
+
+=== verify-v910 ===
+== v9.10 fullstack test ==
+  鉁?goalflow-fullstack-test.ps1
+  鉁?fullstack-test-run.cjs
+  鉁?fullstack-boot.cjs
+  鉁?SPA 浜戝悓姝ヨ姹傛棩蹇?  鉁?gf_cloud_sync_log
+  鉁?story-runner 鍏ㄦ爤 boot
+  鉁?index 璧勬簮娓呭崟銆侀『搴忓強鐗堟湰鍚屾涓斾笉浣庝簬 v9.10
+  鉁?docs/dev/fullstack-test.md
+  鉁?ui-automation 鍏ュ彛
+
+[verify-v910] 9 閫氳繃, 0 澶辫触
+鉁?verify-v910
+
+=== verify-v912 ===
+  鉁?gf-scheduler.js 宸叉帴鍏ヤ笟鍔℃竻鍗?  鉁?gf-scheduler.js 鍖呭惈 planDaySlots
+  鉁?gf-scheduler.js 鍖呭惈 convertDuePlanDate
+  鉁?gf-scheduler.js 鍖呭惈 todayScheduleDraft
+  鉁?gf-scheduler.js 鍖呭惈 workflowDayLoad
+  鉁?gf-workflow.js 宸叉帴鍏ヤ笟鍔℃竻鍗?  鉁?gf-workflow.js 鍖呭惈 commitWorkflowChanges
+  鉁?gf-workflow.js 鍖呭惈 deleteWorkflow
+  鉁?gf-workflow.js 鍖呭惈 setTodayTaskTime
+  鉁?planDaySlots 涓嶄緷璧?state.
+  鉁?planDaySlots 涓嶄緷璧?document.
+  鉁?planDaySlots 涓嶄緷璧?save(
+  鉁?planDaySlots 涓嶄緷璧?localStorage
+  鉁?firstScheduleSlot 涓嶄緷璧?state.
+  鉁?firstScheduleSlot 涓嶄緷璧?document.
+  鉁?firstScheduleSlot 涓嶄緷璧?save(
+  鉁?firstScheduleSlot 涓嶄緷璧?localStorage
+  鉁?workflowDayLoad 涓嶄緷璧?state.
+  鉁?workflowDayLoad 涓嶄緷璧?document.
+  鉁?workflowDayLoad 涓嶄緷璧?save(
+  鉁?workflowDayLoad 涓嶄緷璧?localStorage
+  鉁?鎻愰啋璁＄畻涓嶈惤鐩?  鉁?纭鍓嶆牎楠岄瑙?  鉁?鏃堕棿閿侀殢浠诲姟淇濆瓨
+  鉁?姹囨€诲睍绀洪」鐩礋鑽?  鉁?姹囨€昏嚜鍔ㄦ帓绋嬪厛棰勮
+== v9.12 鑺傚涓庣獎灞?Story ==
+  鉁?catalog story-journey-week-plan-commit.json
+  鉁?catalog story-journey-week-plan-empty.json
+  鉁?catalog story-journey-review-week-open.json
+  鉁?catalog story-journey-pull-forward-cancel.json
+  鉁?catalog story-journey-mobile-no-hscroll.json
+  鉁?targetStoryCount 鈮?77
+  鉁?rhythm story-journey-week-plan-commit.json
+  鉁?rhythm story-journey-week-plan-empty.json
+  鉁?rhythm story-journey-review-week-open.json
+  鉁?rhythm story-journey-pull-forward-cancel.json
+  鉁?rhythm story-journey-mobile-no-hscroll.json
+  鉁?Story 鑴氭湰宸叉敞鍐岋細openWeekPlanPanel
+  鉁?Story 鑴氭湰宸叉敞鍐岋細openWeekReviewPage
+  鉁?Story 鑴氭湰宸叉敞鍐岋細assertWeekPlanCommitted
+  鉁?Story 鑴氭湰宸叉敞鍐岋細armPullForwardPrompt
+  鉁?Story 鑴氭湰宸叉敞鍐岋細assertNoPageHScroll
+
+[verify-v912] 42 閫氳繃, 0 澶辫触
+鉁?verify-v912
+
+=== verify-v915 ===
+== v9.15 浠婃棩浜斾慨 ==
+  鉁?杩涘害鏉′笉鍐嶆墦寮€鎬昏
+  鉁?鎹㈤」鐩蛋 switchWorkflow
+  鉁?鏅ㄨ鍒掑悗琛?MIT 鏃跺埢
+  鉁?鏅ㄨ鍒掔粰鏈帓椤硅ˉ鏃跺埢
+  鉁?鍏虫敞椤瑰彲瀹氫綅
+  鉁?鏀朵欢绠遍」鍙偣
+  鉁?MIT 鏍囬姝ｅ父鎹㈣
+  鉁?鍏虫敞寮圭獥鍙粴鍔?  鉁?鍏虫敞琛屾槸鎸夐挳
+  鉁?棰勮杩囨湡浠嶆寜褰撳墠绌烘。钀芥椂鍒?  鉁?鐗堟湰 鈮?9.17
+
+[verify-v915] 11 閫氳繃, 0 澶辫触
+鉁?verify-v915
+
+=== verify-v920 ===
+== v9.20 layoutMode + 浠婃棩妯℃澘 ==
+  鉁?鏂偣甯搁噺
+  鉁?layoutMode 鏆撮湶 mobile
+  鉁?layoutMode peachDesk
+  鉁?layoutMode peachMobile
+  鉁?layoutMode legacyToday
+  鉁?isMobileLayout 浠嶅惈 900 瀛楅潰閲?  鉁?isPeachMobile 浠嶅惈 900 瀛楅潰閲?  鉁?澹虫ā鏉?peachDesk
+  鉁?澹虫ā鏉?peachMobile
+  鉁?澹虫ā鏉?LEGACY 鏍囨敞
+  鉁?legacy MIT pin
+  鉁?slots 缂栨帓鍏ュ彛
+  鉁?renderToday 璋冪紪鎺?  鉁?aside 妯″瀷涓€娆¤绠?  鉁?mobile stream 濉厖
+  鉁?aside 璋冩ā鍨?  鉁?aside 璋?mobile 濉厖
+  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?9.20
+
+[verify-v920] 19 閫氳繃, 0 澶辫触
+鉁?verify-v920
+
+=== verify-v921 ===
+== v9.21 mobile.css 鍥涘垎鍖?==
+  鉁?鏂囦欢澶?v9.21
+  鉁?鍒嗗尯鐪熸簮娉ㄩ噴
+  鉁?澹冲垎鍖?  鉁?浠婃棩娴佸垎鍖?  鉁?寮圭獥鍒嗗尯
+  鉁?鐢诲竷鍒嗗尯
+  鉁?椤跺眰 max-width:900 鎭板ソ 4 澶?  鉁?瑙﹀睆鍩虹嚎浠嶇嫭绔?  鉁?瓒呯獎 480 浠嶄繚鐣?  鉁?peach 浠婃棩鍗′粛鍦?  鉁?hub 闃叉孩鍑轰粛鍦?  鉁?index.html 鈮? 澶??v=锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?9.21
+
+[verify-v921] 13 閫氳繃, 0 澶辫触
+鉁?verify-v921
+
+=== verify-v922 ===
+== v9.22 骞冲彴鍐欐硶 ==
+  鉁?鐗堟湰 鈮?9.22
+  鉁?submitOnEnter
+  鉁?缁勮瘝 isComposing
+  鉁?鏍戠紪杈戝洖杞︾洿鎻?  鉁?鑱婂ぉ鍥炶溅鐩村彂
+  鉁?鍥涚粍 scrollbar-color
+  鉁?鍥涚粍婊氬姩鏉?WebKit 鍥為€€
+  鉁?model slice().sort
+  鉁?scheduler slice().sort
+  鉁?ui slice().sort
+  鉁?涔犳儻鍒嗙粍 Object.groupBy
+  鉁?model 绌?innerHTML
+  鉁?ui 绌?innerHTML
+  鉁?閬僵浠嶆槸鑷湁寮瑰眰
+  鉁?瀛樻。浠嶈蛋 JSON 鎷疯礉
+
+[verify-v922] 15 閫氳繃, 0 澶辫触
+鉁?verify-v922
+
+=== verify-v923 ===
+== v9.23 鏁版嵁鎷掑啓涓?Story 鎺㈤拡 ==
+  鉁?鐗堟湰 鈮?9.23
+  鉁?缃《娣辨嫹璐濆洖婊?  鉁?缃《鎷掑啓杩樺師
+  鉁?缂撳啿 captureFields
+  鉁?缂撳啿鎷掑啓鍥炴粴
+  鉁?淇濋矞鎷掑啓鍥炴粴
+  鉁?鏅?keep 鎷掑啓鎻愮ず
+  鉁?DOM 鎺㈤拡鍚?todaySlots
+  鉁?Story 鎷ㄦ棩鍏堣В閽?  鉁?Story 鎷ㄦ棩鍐嶅揩杩?  鉁?Story 鎷ㄦ棩鍚庨拤浣?  鉁?瀵煎嚭 applyCalibratedBuffer
+  鉁?wrapPeachExecAll id
+
+[verify-v923] 13 閫氳繃, 0 澶辫触
+鉁?verify-v923
+
+=== verify-v924 ===
+== v9.24 鏃呯▼涓夊 ==
+  鉁?鐗堟湰 鈮?9.24
+  鉁?绀轰緥鏉′富鎸夐挳
+  鉁?绀轰緥鏉′笉鍐嶅苟鍒楁墦寮€椤圭洰
+  鉁?妗岄潰 MIT 琛屾崲涓€鎵?  鉁?绉诲姩鏃堕棿娴佸ご鎹竴鎵?  鉁?绉诲姩澶寸粦瀹?skipTodayMit
+  鉁?鏅ㄨ鍒掕法鏃ヨ鏄庝笉鑷姩娑堝け
+  鉁?鏅氭€荤粨璺ㄦ棩璇存槑涓嶈嚜鍔ㄦ秷澶?  鉁?绉诲姩鏍囬涓庢寜閽悓涓€琛?
+[verify-v924] 9 閫氳繃, 0 澶辫触
+鉁?verify-v924
+
+=== verify-v925 ===
+== v9.25 鏃舵涓庡缓璁椂鍒?==
+  鉁?function daypartCopy
+  鉁?function proposedStartLabel
+  鉁?function refreshDaypartChrome
+  鉁?鏅ㄨ鍒?part.ritualTitle
+  鉁?11 鐐瑰墠浠嶆棭瀹?  鉁?export daypartCopy
+  鉁?export proposedStartLabel
+  鉁?wakeCheck 鍒锋柊鏃舵
+
+== v9.25 寮圭獥 inert ==
+  鉁?function syncModalBackgroundInert
+  鉁?inert app-shell
+  鉁?openModalMask 鍚屾 inert
+
+== v9.25 澹充笌 a11y CSS ==
+  鉁?main landmark
+  鉁?妗岄潰钘忔爣棰?clip
+  鉁?寮圭獥 ghost ink-2
+  鉁?ghost color token
+  鉁?绉诲姩寮圭獥鑴氭爮
+  鉁?绉诲姩鑴氭爮 44px
+  鉁?鏅ㄨ鍒掔劍鐐?rtAdjust
+  鉁?蹇冩儏 aria-label
+
+== v9.25 Agent 娴嬭瘯涓変欢濂楋紙鏂囨。+鑴氭湰锛?=
+  鉁?agent-test-guardrails 鏂囨。
+  鉁?check-test-tampering.cjs 瀛樺湪
+  鉁?index.html 鐗堟湰涓€鑷?脳8锛堝綋鍓?9.31锛?  鉁?鐗堟湰 鈮?9.25
+
+== v9.25 Story锛圱-15/T-16锛?=
+  鉁?Story story-journey-a11y-v925-ritual.json
+  鉁?Story story-journey-a11y-v925-evening.json
+
+[verify-v925] 25 閫氳繃, 0 澶辫触
+鉁?verify-v925
+
+=== verify-v926 ===
+== v9.26 鍛ㄦ湡鍥為【椤舵爮 ==
+  鉁?鐗堟湰 鈮?9.26
+  鉁?鍥為【瑙嗗浘
+  鉁?鍥為【宸ヤ綔鍖?  鉁?鍥為【椤典笉鍐嶅彔鍔犲ぇ鏍囬
+  鉁?鍛ㄦ湡鍒嗘 Tab
+  鉁?鍐呭鍒嗘 Tab
+  鉁?鏁版嵁姒傝 Tab
+  鉁?鍥為【椤舵爮瀵归綈娲炲療
+  鉁?妗岄潰姒傝鍥涘垪
+
+[verify-v926] 9 閫氳繃, 0 澶辫触
+鉁?verify-v926
+
+=== verify-v927 ===
+== v9.27 鍥為【浜岀骇鍒嗗尯 ==
+  鉁?鐗堟湰 鈮?9.27
+  鉁?鏁版嵁姒傝椤靛唴鏍囬
+  鉁?寰呭鐞嗕簨椤归〉鍐呮爣棰?  鉁?鎬荤粨椤靛唴鏍囬
+  鉁?鍓爣棰樻棩鏈熷畧鍗?  鉁?浜岀骇 Tab 閫変腑搴?  鉁?浜岀骇 Tab 鐢ㄥ垎娈甸€変腑鑹?  鉁?绉诲姩浜岀骇 Tab 鍗曡
+
+[verify-v927] 8 閫氳繃, 0 澶辫触
+鉁?verify-v927
+
+=== verify-v928 ===
+== v9.28 鏃呯▼ UX 鍥涘 ==
+  鉁?鐗堟湰 鈮?9.28
+  鉁?peach 绉诲姩鏃呯▼瀹瑰櫒
+  鉁?绉诲姩鏃呯▼鏋勫缓
+  鉁?绉诲姩鏃呯▼缁戝畾
+  鉁?鏅ㄨ鍒掍繚鎸?vs 璋冩暣
+  鉁?鏅ㄨ鍒掓崲棰勯€夋枃妗?  鉁?鎹㈤閫夐潪鎹竴涓?  鉁?鏅ㄨ鍒掍粛鍐欐崲涓€涓?  鉁?鎹竴鎵圭粺涓€ title 甯搁噺
+  鉁?鎵ц甯姪瀵圭収鎹㈤閫?  鉁?绉诲姩鏍峰紡鏃呯▼鏉?
+[verify-v928] 11 閫氳繃, 0 澶辫触
+鉁?verify-v928
+
+=== verify-v930 ===
+== v9.30 UI 鍥涙潯宸ヤ綔娴?==
+  鉁?docs/dev/ui-design-workflows.md
+  鉁?docs/dev/ux-audit-rubric.md
+  鉁?demos/promo/README.md
+  鉁?scripts/dev/install-cook-skill.ps1
+  鉁?scripts/qa/stories/story-journey-mobile-ux-v928.json
+  鉁?mobile-journey-ux 濂椾欢
+  鉁?story script resetMobileJourneyUxHints
+  鉁?catalog count 鈥?83
+  鉁?catalog 鐧昏
+  鉁?ui-design-workflows
+
+[undefined] 9 閫氳繃, 1 澶辫触
+澶辫触椤?
+  - catalog count 鈥?83
+鉁?verify-v930
+
+=== verify-v931 ===
+== v9.31 QA 鍏」 ==
+  鉁?鐗堟湰 鈮?9.31
+  鉁?favicon 閾炬帴
+  鉁?鎵嬫満浠婃棩琛屾姌琛?  鉁?鎵嬫満鏍囬鐢ㄥ彲鎶樿鏂囨湰妗?  鉁?鎵嬫満鏍囬鏂囨湰妗嗘姌琛?  鉁?寮瑰眰绌烘崟鎹夋彁绀?  鉁?鏀朵欢绠辩┖鎹曟崏鎻愮ず
+  鉁?鏈夋竻鍗曚絾鏃?MIT 鏃惰鏄庝範鎯?  鉁?鐪熺┖娓呭崟浠嶆彁绀鸿В鏋?  鉁?鍛ㄤ竴涓嶅啀鑷姩灞曞紑鍛ㄨ鍒?  鉁?鍛ㄤ竴鎻愰啋閫夋湰鍛ㄩ噸鐐?  鉁?渚ф爮鏍囬鍗犳弧鍗＄墖瀹?  鉁?鍥為【璇存槑鎷嗚
+
+[verify-v931] 13 閫氳繃, 0 澶辫触
+鉁?verify-v931
+
+=== verify-v932 ===
+== v9.32 mobile-journey-ux 澧炶ˉ ==
+  鉁?story-journey-mobile-go-plan.json
+  鉁?濂椾欢 story-journey-mobile-go-plan.json
+  鉁?story-journey-mobile-scope-dismiss.json
+  鉁?濂椾欢 story-journey-mobile-scope-dismiss.json
+  鉁?濂椾欢 story-journey-today-skip-snooze.json
+  鉁?濂椾欢 story-journey-morning-evening-mit-line.json
+  鉁?濂椾欢 story-journey-ritual-cross-day-reject.json
+  鉁?濂椾欢 story-journey-capture-then-attention.json
+  鉁?assertMobileScopeDismissed
+  鉁?catalog story-journey-mobile-go-plan.json
+  鉁?catalog story-journey-mobile-scope-dismiss.json
+
+[verify-v932] 11 閫氳繃, 0 澶辫触
+鉁?verify-v932
+
+========================================
+鉁?鍏ㄩ儴閫氳繃锛?21 涓幆鑺傦級

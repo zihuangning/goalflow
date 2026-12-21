@@ -2250,9 +2250,12 @@ header.topbar {
   box-shadow:inset 0 0 0 1px var(--gold,#b47b25);
 }
 [data-theme='peach'] .peach-proj-hd{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;
 }
-[data-theme='peach'] .peach-proj h4{font-size:13px;margin:0;font-weight:600;min-width:0;flex:1;}
+[data-theme='peach'] .peach-proj h4{
+  font-size:13px;margin:0;font-weight:600;line-height:1.4;
+  flex:1 0 100%;order:1;min-width:0;
+}
 [data-theme='peach'] .peach-proj-edit{
   border:1px solid var(--stroke);background:var(--panel);color:var(--ink-2);
   width:32px;height:32px;min-width:32px;border-radius:8px;cursor:pointer;

@@ -22,6 +22,10 @@ const probeKeys = new Set([
   'tomorrowMitNodeId', 'tomorrowMitWfId', 'tomorrowMitForTomorrow', 'tomorrowMitCleared', 'eveningMitPickChecked', 'ritualModalOpen', 'morningMitPreLabel',
   'profileDisplayName', 'inboxPendingCount', 'inboxPendingMin', 'inboxPendingContains', 'inboxSnoozedMin', 'energyBucketScore',
   'workflowNameContains', 'workflowId', 'hasNodeTextContains', 'projectWindow',
+  'journeyScopeDismissed', 'mobileScopeStripVisible',
+  'ritualTitleContains', 'ritualKeepContains', 'ritualMitLineContains', 'greetingContains', 'ritualFocusId',
+  'shellInert', 'mtabInert', 'hasMainLandmark', 'h1NotDisplayNone', 'h1ClipPath', 'moodAriaLabelContains',
+  'modalFootBtnMinHeightGte',
 ]);
 
 function validateStories() {

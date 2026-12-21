@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "id": "story-journey-a11y-v925-ritual",
+  "title": "v9.25 仪式 a11y · inert、焦点、时段刷新与 MIT 建议文案",
+  "domain": "journey",
+  "matrixIds": [
+    "T-15",
+    "T-16"
+  ],
+  "viewports": [
+    "desktop",
+    "mobile"
+  ],
+  "boot": [
+    "e2e-quiet",
+    "schedule-fixture",
+    "fixed-morning"
+  ],
+  "steps": [
+    {
+      "id": "landmark",
+      "intent": "今日壳 landmark 与 clip h1",
+      "goto": "#/today",
+      "waitFor": {
+        "selector": "#appTitleSub",
+        "timeout": 15000
+      },
+      "expect": {
+        "probe": {
+          "hasMainLandmark": true,
+          "h1NotDisplayNone": true,
+          "h1ClipPath": true,
+          "greetingContains": "早上好"
+        }
+      }
+    },
+    {
+      "id": "morning-open",
+      "intent": "晨计划 inert 与焦点、早安文案",
+      "action": {
+        "type": "script",
+        "name": "openMorningRitual"
+      },
+      "waitFor": {
+        "selector": "#ritualModal.show #rtAdjust",
+        "timeout": 15000
+      },
+      "expect": {
+        "probe": {
+          "ritualModalOpen": true,
+          "shellInert": true,
+          "mtabInert": true,
+          "ritualFocusId": "rtAdjust",
+          "ritualTitleContains": "早安",
+          "ritualKeepContains": "开始一天"
+        }
+      }
+    },
+    {
+      "id": "morning-close",
+      "intent": "关闭后移除 inert",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#ritualModal.show #rtClose"
+        }
+      },
+      "waitFor": {
+        "ms": 400
+      },
+      "expect": {
+        "probe": {
+          "ritualModalOpen": false,
+          "shellInert": false,
+          "mtabInert": false
+        }
+      }
+    },
+    {
+      "id": "mit-uncommitted",
+      "intent": "MIT 无已存时刻时展示尚未写入",
+      "action": {
+        "type": "script",
+        "name": "clearMitSavedTime"
+      },
+      "settleMs": 300
+    },
+    {
+      "id": "mit-open",
+      "intent": "晨计划 MIT 行含建议口径",
+      "action": {
+        "type": "script",
+        "name": "openMorningRitual"
+      },
+      "waitFor": {
+        "selector": "#ritualModal.show .rt-mit",
+        "timeout": 15000
+      },
+      "expect": {
+        "probe": {
+          "ritualMitLineContains": "尚未写入"
+        }
+      }
+    },
+    {
+      "id": "daypart-roll",
+      "intent": "弹窗仍开时推进到晚上",
+      "action": {
+        "type": "advanceClock",
+        "ms": 43200000
+      },
+      "settleMs": 200
+    },
+    {
+      "id": "daypart-refresh",
+      "intent": "触发 refreshDaypartChrome",
+      "action": {
+        "type": "script",
+        "name": "triggerDaypartRefresh"
+      },
+      "settleMs": 300,
+      "expect": {
+        "probe": {
+          "ritualModalOpen": true,
+          "ritualTitleContains": "晚上好",
+          "ritualKeepContains": "按这个做"
+        }
+      }
+    },
+    {
+      "id": "daypart-close",
+      "intent": "关闭晨计划",
+      "action": {
+        "type": "click",
+        "locator": {
+          "css": "#ritualModal.show #rtClose"
+        }
+      },
+      "waitFor": {
+        "ms": 400
+      },
+      "expect": {
+        "probe": {
+          "ritualModalOpen": false
+        }
+      }
+    }
+  ]
+}
