@@ -2884,7 +2884,7 @@
     opacity: 0;
     pointer-events: none;
     transition: transform .25s, opacity .25s;
-    z-index: 90;
+    z-index: 140;
     max-width: 90vw;
   }
 
