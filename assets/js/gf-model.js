@@ -2554,11 +2554,19 @@ function showApiKeyPrompt(goalText, projectMeta) {
 /* ============ 桑基布局 ============ */
 const NODEW = 15, COLGAP = 214, UH = 12.5, MINH = 22, LGAP = 15, SX = 46, SY = 58, LBL = 196, MAXLABEL = 13;
 function wrapLabel(t) {
-  const lines = []; let buf = '';
-  for (const ch of (t || '')) { buf += ch; if (buf.length >= MAXLABEL) { lines.push(buf); buf = ''; if (lines.length === 2) break; } }
-  if (buf && lines.length < 2) lines.push(buf);
-  if (lines.length > 2) return [lines[0], lines[1].slice(0, MAXLABEL - 1) + '…'];
-  return lines.length ? lines : [t];
+  const s = String(t || '');
+  const lines = [];
+  let i = 0;
+  while (i < s.length && lines.length < 2) {
+    lines.push(s.slice(i, i + MAXLABEL));
+    i += MAXLABEL;
+  }
+  if (!lines.length) return [s];
+  if (i < s.length) {
+    const last = lines[lines.length - 1];
+    lines[lines.length - 1] = last.slice(0, Math.max(1, MAXLABEL - 1)) + '…';
+  }
+  return lines;
 }
 /* 构建可见视图（应用聚焦/隐藏噪音/按尺度过滤），并计算每节点"价值"（= 子树重要性之和） */
 function buildView(nodes, scale) {
@@ -4806,27 +4814,31 @@ function render() {
     if (scaleTag) all.push(scaleTag);
     const LH = 16;
     let tx, ty;
-    if (isLeaf) { tx = n._x + NODEW + 10; ty = n._y + n._h / 2 - (all.length - 1) * LH / 2 + 4.5; }
-    else {
-      // 分支标签放条上方；若与同列上一个标签碰撞则退到右侧（右侧也顺次下移防「第0阶段/第一轮」叠字）
+    const d = n.depth;
+    const blockH = all.length * LH;
+    if (isLeaf) {
+      tx = n._x + NODEW + 10;
+      ty = n._y + n._h / 2 - (all.length - 1) * LH / 2 + 4.5;
+      if (colRightBottom[d] != null && ty < colRightBottom[d] + 4) ty = colRightBottom[d] + 6;
+      colRightBottom[d] = Math.max(colRightBottom[d] || 0, ty + blockH + 2);
+    } else {
+      // 分支标签留在本列条上方；碰撞时同列下移，避免退到右侧压住下一列叶子名
       const topNeed = n._y - 8 - (all.length - 1) * LH;
-      const d = n.depth;
-      const blockH = all.length * LH;
-      if (colBottom[d] != null && topNeed < colBottom[d] + 2) {
-        tx = n._x + NODEW + 10;
-        ty = n._y + n._h / 2 - (all.length - 1) * LH / 2 + 4.5;
-        if (colRightBottom[d] != null && ty < colRightBottom[d] + 4) ty = colRightBottom[d] + 6;
-        colRightBottom[d] = Math.max(colRightBottom[d] || 0, ty + blockH + 2);
-      } else {
-        tx = n._x;
-        ty = topNeed;
-        colBottom[d] = Math.max(colBottom[d] || 0, ty + blockH + 2);
-      }
+      tx = n._x;
+      ty = topNeed;
+      if (colBottom[d] != null && ty < colBottom[d] + 2) ty = colBottom[d] + 4;
+      if (ty < 12) ty = 12;
+      colBottom[d] = Math.max(colBottom[d] || 0, ty + blockH + 2);
     }
     let txt = '';
     all.forEach(L => { txt += `<tspan x="${tx}" y="${ty}" class="${L.cls}"${L.col ? ` fill="${L.col}"` : ''}>${esc(L.t)}</tspan>`; ty += LH; });
+    if (ty > maxY) maxY = ty;
     nodesSvg += `<text>${txt}</text></g>`;
   });
+
+  const H2 = maxY + SY + 10;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H2}`);
+  svg.setAttribute('height', H2);
 
   svg.innerHTML = defs + ribbons + nodesSvg;
   bindDiagramHover();
