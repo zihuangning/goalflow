@@ -1398,6 +1398,11 @@ body       { min-height: 100dvh; }
 .main-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
 /* 主内容区底部留出底部 tab 高度（含刘海屏安全区） */
 .main-scroll { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+/* 滚动视口停在固定底栏上方，避免规划标题画进 mtab */
+.main {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+}
 /* 键盘弹出时：输入框滚入视口 */
 /* （由 app.js 的 focusin 处理，这里只保证容器可滚动） */
 /* 移动端：隐藏原按钮，显示折叠菜单 */
