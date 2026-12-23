@@ -9,6 +9,7 @@
 
 ## Agent / 工程流程（从 wechat_fitness 适配）
 - **入口:** [`AGENTS.md`](AGENTS.md) · 规则 `.cursor/rules/00-project-core.mdc`（always）+ `28-goalflow-skills-always.mdc`（always：`gf-` 摘要 + 命中再 Read skill）+ `05-memory-and-codegraph.mdc`（改码查符号/调用链/影响面走 Codegraph）+ `10-frontend.mdc`（UI globs）
+- **记忆口径（2026-12-23）：** 不要尝试 OpenMemory / mem0 云端。改码只读、只写本地 `openmemory.md`
 - **Modern Web Guidance（2026-12）：** 技能真源在中央库，本仓 `.agents/skills/modern-web-guidance` 与 `.cursor/skills/modern-web-guidance` 为 junction；Baseline **widely** 写在 `.mwgrc`。设计系统与 `gf-` 壳优先；指南只补无障碍/表单/性能/安全/隐私/HTML/CSS。不换 `confirmModal`，不默认启用通行密钥、端侧 AI、WebMCP。
 - **v9.22 平台写法：** `submitOnEnter`（组词 Enter / keyCode 229 不提交，含全局搜索）；`.editor` / `.canvas-wrap` / `.smart-list` / `.chat` 用 `scrollbar-color` + `@supports not` 回退；`toSorted`、习惯 `Object.groupBy`、清空节点 `replaceChildren()`。遮罩点击与 JSON 存档拷贝未改。`verify-v922` · `unit-v922-enter-ime`
 - **Preflight / 六阶段:** `docs/preflight/goalflow.md` · `docs/preflight/six-stage-workflow.md`

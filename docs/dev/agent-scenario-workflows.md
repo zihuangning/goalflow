@@ -17,7 +17,7 @@
 
 | 规则 / 索引 | 作用 |
 |------|------|
-| `openmemory.mdc` | 改码前检索 + 读索引；结束后更新。搜记忆只补决策、偏好、复盘 |
+| `openmemory.mdc` | 改码前读本地 `openmemory.md`；结束后更新。不要尝试云端。本地索引只补决策、偏好、复盘 |
 | `05-memory-and-codegraph.mdc` | 查符号、调用链、影响面：有 `.codegraph/` 用 Codegraph，没有索引才 Read / Grep。不要自己建索引 |
 | `00-project-core.mdc` | 栈边界、验证命令、版本 bump、工厂/级联 |
 | `10-frontend.mdc` | 设计系统、弹窗、移动端（改 UI 时） |
@@ -26,8 +26,8 @@
 
 ### 0.3 改码三阶段
 
-1. **前**：读 `openmemory.md`；2+ 次记忆检索（MCP 可用时）；用 `codegraph_explore` 查将改符号、调用链和影响面（无索引再 Read / Grep）  
-2. **中**：新建/写函数/决策/报错前再检索模式；改动面扩大时再查一次 Codegraph  
+1. **前**：读本地 `openmemory.md`；用 `codegraph_explore` 查将改符号、调用链和影响面（无索引再 Read / Grep）。不要尝试 OpenMemory 云端  
+2. **中**：新建/写函数/决策/报错前再读本地 Patterns；改动面扩大时再查一次 Codegraph  
 3. **后**：跑验证；更新 `openmemory.md`；非 trivial 记 Patterns  
 
 ### 0.4 默认验证

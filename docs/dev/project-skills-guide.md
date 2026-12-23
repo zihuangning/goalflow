@@ -201,12 +201,12 @@ Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` �
 
 | 规则 | 路径 | 作用 |
 |------|------|------|
-| OpenMemory | `.cursor/rules/openmemory.mdc` | 改码三阶段：搜 → 做中再搜 → 存；`project_id: zihuangning/goalflow`。搜记忆补决策和复盘，不代替读代码 |
+| OpenMemory | `.cursor/rules/openmemory.mdc` | 改码三阶段：读本地 `openmemory.md` → 做中再读 → 写回。不要尝试云端。补决策和复盘，不代替读代码 |
 | Codegraph | `.cursor/rules/05-memory-and-codegraph.mdc` | 查符号、调用链、影响面。本仓已有 `.codegraph/` 时用 `codegraph_explore`；没有索引才 Read / Grep。不要自己建索引 |
 | 项目核心 | `.cursor/rules/00-project-core.mdc` | 栈边界、验证、工厂/级联、六处 `?v=` |
 | 前端 | `.cursor/rules/10-frontend.mdc` | 改 HTML/CSS/渲染时；`gf-`、弹窗、移动端 |
 
-编程对话默认顺序：规则判定域 → 命中则 Read skill → openmemory 检索 → Codegraph 查将改代码 → 最小 diff → 测试。
+编程对话默认顺序：规则判定域 → 命中则 Read skill → 读本地 `openmemory.md` → Codegraph 查将改代码 → 最小 diff → 测试。
 
 自检清单：`.cursor/hooks/RULES_CHECKLIST.md`（对话里说「前端检查」「测试检查」）。
 

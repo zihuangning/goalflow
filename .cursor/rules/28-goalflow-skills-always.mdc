@@ -54,7 +54,7 @@ npx --yes modern-web-guidance@latest legacy-scan assets index.html
 
 1. **判定域** → 上表选 1–2 项 **Read 全文**（动 UI 时设计系统优先于 Modern Web Guidance 和其他外部 UI skill）。
 2. 平台行为、无障碍、表单、性能或旧写法扫描 → 再 `search` / `retrieve` 或 `legacy-scan`。
-3. **再** openmemory Phase 1（任务属实现或修 bug 时）。
+3. **再** 读本地 `openmemory.md`（任务属实现或修 bug 时）。不要尝试 OpenMemory 云端。
 4. 改代码、查调用链或影响面时，有 `.codegraph/` 就先 `codegraph_explore`；没有索引再 Read / Grep。见 `05-memory-and-codegraph.mdc`。
 5. **再** 改文件。
 

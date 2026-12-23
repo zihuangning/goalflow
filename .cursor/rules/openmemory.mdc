@@ -16,6 +16,10 @@ Memory = accumulated understanding of codebase + user preferences. Like a collea
 
 **project_id:** zihuangning/goalflow
 
+## 本仓口径（2026-12-23）
+
+不要尝试 OpenMemory / mem0 云端：不 search、不 add、不 list、不 auth、失败后也不重试。改码记忆只读、只写本地 [`openmemory.md`](../../openmemory.md)。下文凡写 search-memory / add-memory / MCP，一律改走本地文件。
+
 ## NON-NEGOTIABLE: Memory-First Development
 
 Every **code implementation/modification task** = 3 phases. Other tasks (storage, recall, discussion) = skip phases.

@@ -65,7 +65,7 @@
 - **备份入口**：导出/恢复只放「基础设置」；顶栏/侧栏勿再挂第二份
 - **测试**：逻辑变更至少落一层（unit / flow / smoke / verify）；改 bug 先复现测试再修
 - **Skill 白名单**：本项目只用 `scripts/dev/trim-skills.ps1` 里 `$KEEP_PROJECT` 那些 skill；新增 skill 必须同步改脚本，否则下次瘦身会被移走。中央库在 `E:\selfwork\skills-library\skills`。本仓只保留 Cursor 与 Qoder：`.agents/skills`、`.cursor/skills`、`.qoder/skills` 指向该库的 junction，不入库；新克隆后跑 `scripts/dev/link-project-skills.ps1`。SkillManager 只部署到 `~/.cursor/skills` 与 `~/.qoder/skills`。`.claude/.qwen/.windsurf/.zcode/.grok/.codex` 下的 `skills/` 不再作为发现目录，不入库；禁用 `Remove-Item -Recurse` 删链接目录（会跟随进目标），删链接只用 `Move-Item`。详见 `docs/dev/project-skills-guide.md` §8.1
-- **OpenMemory**：`project_id: zihuangning/goalflow`；改码遵循三阶段（搜 → 做 → 存）；MCP 不可用时只维护 `openmemory.md`
+- **OpenMemory**：`project_id: zihuangning/goalflow`；改码遵循三阶段（读本地索引 → 做 → 写回 `openmemory.md`）。不要尝试 OpenMemory / mem0 云端
 - **Codegraph**：查符号、调用链、影响面时，有 `.codegraph/` 用 `codegraph_explore`，没有索引再 Read / Grep。搜记忆不代替这一步。见 `.cursor/rules/05-memory-and-codegraph.mdc`
 
 ## 默认验证命令
