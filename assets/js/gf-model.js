@@ -1886,6 +1886,11 @@ async function aiDecompose(nodeId) {
   if (!n) return;
   const wfId = state.activeWorkflowId;
   const startText = n.text;
+  // 没 Key 时 callLLM 会立刻失败；先出降级引导，避免 toast 谎称「正在拆解」
+  if (!getLLMKey()) {
+    showDecomposeGuide(n, '未配置 API Key');
+    return;
+  }
   const wp = weekPlanFeasibility();
   const user = buildAIDecomposeInput(n.text) + `
 本项目本周已安排：${fmtHours(wp.projEst)} 小时；本周剩余可用约 ${fmtHours(Math.max(0, wp.cap - wp.est))} 小时。`;
