@@ -879,7 +879,7 @@
   .nlabel {
     font-family: var(--font-ui);
     fill: var(--ink);
-    font-size: 13.5px;
+    font-size: 12.5px;
     paint-order: stroke;
     stroke: var(--bg1);
     stroke-width: 3px;
@@ -889,6 +889,11 @@
   .nlabel.sub {
     fill: var(--muted);
     font-size: 11.5px;
+  }
+
+  .nlabel-bg {
+    fill: var(--bg1);
+    opacity: .9;
   }
 
   .nbar {

@@ -2552,7 +2552,7 @@ function showApiKeyPrompt(goalText, projectMeta) {
 }
 
 /* ============ 桑基布局 ============ */
-const NODEW = 15, COLGAP = 214, UH = 12.5, MINH = 22, LGAP = 15, SX = 46, SY = 58, LBL = 196, MAXLABEL = 13;
+const NODEW = 15, COLGAP = 214, UH = 12.5, MINH = 22, LGAP = 15, SX = 46, SY = 58, LBL = 196, MAXLABEL = 10;
 function wrapLabel(t) {
   const s = String(t || '');
   const lines = [];
@@ -4822,17 +4822,28 @@ function render() {
       if (colRightBottom[d] != null && ty < colRightBottom[d] + 4) ty = colRightBottom[d] + 6;
       colRightBottom[d] = Math.max(colRightBottom[d] || 0, ty + blockH + 2);
     } else {
-      // 分支标签留在本列条上方；碰撞时同列下移，避免退到右侧压住下一列叶子名
+      // 分支标签优先放条上方；上方不够时放到条右侧并顺次下移，避免压在色带上
       const topNeed = n._y - 8 - (all.length - 1) * LH;
-      tx = n._x;
-      ty = topNeed;
-      if (colBottom[d] != null && ty < colBottom[d] + 2) ty = colBottom[d] + 4;
-      if (ty < 12) ty = 12;
-      colBottom[d] = Math.max(colBottom[d] || 0, ty + blockH + 2);
+      if (colBottom[d] != null && topNeed < colBottom[d] + 2) {
+        tx = n._x + NODEW + 10;
+        ty = topNeed;
+        if (ty < 12) ty = 12;
+        if (colRightBottom[d] != null && ty < colRightBottom[d] + 4) ty = colRightBottom[d] + 6;
+        colRightBottom[d] = Math.max(colRightBottom[d] || 0, ty + blockH + 2);
+      } else {
+        tx = n._x;
+        ty = topNeed;
+        if (ty < 12) ty = 12;
+        colBottom[d] = Math.max(colBottom[d] || 0, ty + blockH + 2);
+      }
     }
+    const ty0 = ty;
     let txt = '';
     all.forEach(L => { txt += `<tspan x="${tx}" y="${ty}" class="${L.cls}"${L.col ? ` fill="${L.col}"` : ''}>${esc(L.t)}</tspan>`; ty += LH; });
     if (ty > maxY) maxY = ty;
+    const maxChars = all.reduce((m, L) => Math.max(m, String(L.t || '').length), 1);
+    const bgW = Math.min(LBL, Math.ceil(maxChars * 12.5) + 10);
+    nodesSvg += `<rect class="nlabel-bg" x="${tx - 3}" y="${ty0 - 13}" width="${bgW}" height="${blockH + 4}" rx="3"></rect>`;
     nodesSvg += `<text>${txt}</text></g>`;
   });
 
