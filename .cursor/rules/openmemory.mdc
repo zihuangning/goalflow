@@ -18,7 +18,7 @@ Memory = accumulated understanding of codebase + user preferences. Like a collea
 
 ## 本仓口径（2026-12-23）
 
-不要尝试 OpenMemory / mem0 云端：不 search、不 add、不 list、不 auth、失败后也不重试。改码记忆只读、只写本地 [`openmemory.md`](../../openmemory.md)。下文凡写 search-memory / add-memory / MCP，一律改走本地文件。
+不要尝试 OpenMemory / mem0 云端：不 search、不 add、不 list、不 auth、失败后也不重试。改码记忆只读、只写本地 [`openmemory.md`](../../openmemory.md)。下文凡写 search-memory / add-memory / MCP / 2+ searches，一律改走本地文件（读 Overview 与 Patterns，写回本索引）。
 
 ## NON-NEGOTIABLE: Memory-First Development
 

@@ -24,4 +24,4 @@
 
 1. 读 `.cursor/rules/00-project-core.mdc`  
 2. 删除/整树路径是否级联；容量口径是否全局一致  
-3. 更新 `openmemory.md`（非 trivial）  
+3. 更新本地 `openmemory.md`（非 trivial）。不要尝试 OpenMemory 云端  

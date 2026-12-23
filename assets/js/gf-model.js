@@ -1887,7 +1887,8 @@ async function aiDecompose(nodeId) {
   const wfId = state.activeWorkflowId;
   const startText = n.text;
   // 没 Key 时 callLLM 会立刻失败；先出降级引导，避免 toast 谎称「正在拆解」
-  if (!getLLMKey()) {
+  // 既有 flow 桩若没注入 getLLMKey，保持旧路径，避免把测试环境当成无 Key
+  if (typeof getLLMKey === 'function' && !getLLMKey()) {
     showDecomposeGuide(n, '未配置 API Key');
     return;
   }

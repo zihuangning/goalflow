@@ -251,7 +251,8 @@
 - **教训:** 用户否掉 v1「风格实验」方向（太丑），要求参考成熟个人管理产品的真实布局；文件名语义化（`NN-产品名.html`）
 
 ## Patterns
-- **Codegraph 改码入口（2026-12-22）：** 本仓已有 `.codegraph/`。编程对话查符号、调用链、影响面时先 `codegraph_explore`（`projectPath` 指向本仓）；没有索引才 Read / Grep，不要自己建索引。搜记忆只补决策、偏好、复盘，不代替这一步。流程写在 `docs/dev/agent-scenario-workflows.md`、`docs/dev/project-skills-guide.md`、`28-goalflow-skills-always.mdc`。
+- **记忆只走本地（2026-12-23）：** 用户要求停止尝试 OpenMemory / mem0 云端。改码前读本地 `openmemory.md`（Overview、Patterns），结束后写回本文件。不要 search / add / list / auth 云端，失败后也不重试。
+- **Codegraph 改码入口（2026-12-22）：** 本仓已有 `.codegraph/`。编程对话查符号、调用链、影响面时先 `codegraph_explore`（`projectPath` 指向本仓）；没有索引才 Read / Grep，不要自己建索引。读本地 `openmemory.md` 只补决策、偏好、复盘，不代替这一步。流程写在 `docs/dev/agent-scenario-workflows.md`、`docs/dev/project-skills-guide.md`、`28-goalflow-skills-always.mdc`。
 - **SkillManager 路径（2026-12-22）：** 中央库 `E:\selfwork\skills-library\skills`。本机只给 Cursor / Qoder 部署：`~/.cursor/skills`、`~/.qoder/skills`，项目内对应 `.cursor/skills`、`.qoder/skills`。Claude / Grok / Codex 已 disable 并 undeploy。全局部署用 `skills-manager-cli presets deploy 公用组 --agent cursor --agent qoder`。`trim-skills.ps1` 不再裁家目录；保留视图跳过中央库 junction，停用镜像会把 junction 一并移出。旧副本隔离在 `%USERPROFILE%\skills-quarantine\20261222-skill-relink`、`E:\selfwork\_skill-quarantine\20261222-skill-relink` 与 `E:\selfwork\_skill-quarantine\20261222-keep-cursor-qoder`。
 - **v9.29 覆盖补齐顺序：** ① 默认门禁红项（`openReview` 缺 `dateKey`/`addDays` stub）→ ② Story `day-boundary` → ③ 矩阵 T-05/T-08 可跑 smoke → ④ 未提及导出函数 `sankeyLayout`/`exportICS`/`offerPullForwardAfterEarlyFinish` 边界 unit。`exportICS` unit 先 `requireApp` 再挂 DOM stub（先挂 `documentElement` 会触发 `init`）。`isRecurringTask` 排除 `recur`/`habit`。T-05/T-08 smoke 用 `buildCtx` 实跑模板与弹层，不只 verify 字符串。
 - **v9.23 拒写回滚与 Story 拨日：** `toggleTodayListPin` 深拷贝 `todayListPins` 后提交，`applyCalibratedBuffer` 对估时 `captureFields`，`afterChange` 保鲜迁出失败则回滚 inbox 字段；晨「保持」`saveFailed` toast「保存失败，今日计划未确认」。`story-runner` `advanceClock`：`setSystemTime(now)` 解钉 → `fastForward(ms)` → `setFixedTime(now+ms)` 再钉（勿再 `install`）。`flow-day-rollover` 跨日晨保持只拨时钟不 refresh；`dom-snapshot` 探针含 `#todaySlots`；`unit-v923-write-rollback` / `verify-v923`。移动 `#peachExecAll` 本身有渲染，旧 Story 选择器曾误伤。
@@ -307,7 +308,7 @@
 - meta 字段 v5.5：`pendingActions[{id,text,fromCycle,period,status}]`、`weekPlans{wk:{rocks[{wfId,nodeId,text}]}}`；executionLog entries 增 `im/ur`（审计象限分布用）；节点字段增 `ifThen`（WOOP）
 - meta 字段 v6.3：`goodThings{dk:[s,s,s]}`、`tomorrowMit{forDate,wfId,nodeId,text}`、`lastBackupAt`、`onboarded`；**inbox 已实现**（`addInbox/clarifyInbox/inboxPending` + 今日面板 `#inboxPanel`，v6.4 捕捉入口无需重做）
 - meta 字段 v6.4：`q2Target`（10-90）；节点增 `anchor`（习惯叠加触发线索）；番茄 `state.pomo.paused/remainMs`
-- meta 字段 v6.5：`weekPlans[wk]` 增 `intent/committedAt`（承诺卡）；工作流增 `archived/archivedAt`；**PowerShell Add-Content 写 features.css 常被另一进程锁 → 改用 StrReplace 走编辑器通道**；mem0 免费额度 30 天后需自带 LLM key（2026-12-14 重置，当前 ADD 被拒）
+- meta 字段 v6.5：`weekPlans[wk]` 增 `intent/committedAt`（承诺卡）；工作流增 `archived/archivedAt`；**PowerShell Add-Content 写 features.css 常被另一进程锁 → 改用 StrReplace 走编辑器通道**；历史记录：mem0 云端曾因免费额度拒绝写入；2026-12-23 起不再尝试 OpenMemory / mem0 云端
 - meta 字段 v7.9：`capacity[wfId]` 增 `winStart/winEnd`；节点增 `planDate`（未来排期日，到期自动转 `time`）；state 增 `topWfId`（全局 MIT 所属项目）、`pomo.wfId`；`callLLM` 有 `_llmLastError`（401/402/429 区分）
 - meta 字段 v8.12：`morningPlans{dk:{at,mit,poolN,est,cap,pendN}}`（晨计划打开快照，仪式历史数据源之一；晚回顾/周计划/周期回顾复用既有 scoreLog/dayNotes/goodThings/eveningDispo/weekPlans/*Reviews，无需新存储即可追溯既往）
 - v8.0：番茄时长来自 hero 的 `#pomoLen` 下拉（不再有 btnPomo50/90）；`renderPlanShareStrip` 挂载点仍在 `#planShare` 但元素已迁入 `#zoneStatus`；验证脚本模式沿用 `_verify-*.cjs` 全量字符串核查（注意断言别写太严——title 里的文案不算裸奔）

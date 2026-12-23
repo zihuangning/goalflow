@@ -1,23 +1,27 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-23",
   "url": "http://127.0.0.1:4173",
-  "healthScore": 88,
+  "healthScore": 92,
   "issues": [
-    { "id": "ISSUE-001", "title": "手机今日任务标题被裁切", "severity": "high", "category": "visual" },
-    { "id": "ISSUE-002", "title": "下午确认框说没有 MIT", "severity": "medium", "category": "content" },
-    { "id": "ISSUE-003", "title": "空捕捉没有提示", "severity": "medium", "category": "functional" },
-    { "id": "ISSUE-004", "title": "周一首屏被周计划占满", "severity": "medium", "category": "ux" },
-    { "id": "ISSUE-005", "title": "favicon 404", "severity": "low", "category": "console" },
-    { "id": "ISSUE-006", "title": "侧栏项目名在词中间换行", "severity": "low", "category": "visual" }
+    { "id": "ISSUE-001", "title": "手机空捕捉提示被弹层盖住", "severity": "medium", "category": "functional" },
+    { "id": "ISSUE-002", "title": "无 Key 拆解仍提示正在拆解", "severity": "medium", "category": "functional" },
+    { "id": "ISSUE-003", "title": "精力图标签互相压住", "severity": "medium", "category": "visual" },
+    { "id": "ISSUE-004", "title": "手机规划树标题被底栏裁切", "severity": "medium", "category": "visual" },
+    { "id": "ISSUE-005", "title": "未排开始时间却显示已排 30 分钟", "severity": "medium", "category": "ux" },
+    { "id": "ISSUE-006", "title": "侧栏项目名在「5 万」处换行", "severity": "low", "category": "visual" },
+    { "id": "ISSUE-007", "title": "捕捉副标题把「选项目」单独折行", "severity": "low", "category": "content" },
+    { "id": "ISSUE-008", "title": "桌面进度读屏把分数和百分比粘在一起", "severity": "low", "category": "accessibility" },
+    { "id": "ISSUE-009", "title": "四象限说明文字对比度偏低", "severity": "low", "category": "visual" },
+    { "id": "ISSUE-010", "title": "toast 淡出后仍留在无障碍树", "severity": "low", "category": "accessibility" }
   ],
   "categoryScores": {
-    "console": 70,
+    "console": 100,
     "links": 100,
-    "visual": 79,
+    "visual": 78,
     "functional": 84,
-    "ux": 92,
+    "ux": 89,
     "performance": 100,
-    "content": 92,
-    "accessibility": 95
+    "content": 97,
+    "accessibility": 97
   }
 }

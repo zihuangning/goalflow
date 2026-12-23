@@ -22,7 +22,7 @@
 | `00-project-core.mdc` | 栈边界、验证命令、版本 bump、工厂/级联 |
 | `10-frontend.mdc` | 设计系统、弹窗、移动端（改 UI 时） |
 
-改业务代码时，记忆检索和 Codegraph 都要走，两边不互相代替。纯文档、skill 盘点、概念问答可以不查图。
+改业务代码时，读本地 `openmemory.md` 和 Codegraph 都要走，两边不互相代替。不要尝试 OpenMemory 云端。纯文档、skill 盘点、概念问答可以不查图。
 
 ### 0.3 改码三阶段
 

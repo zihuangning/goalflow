@@ -43,7 +43,7 @@ flowchart LR
 
 1. 一次一个核心链路（例如「周预算超支警告」）  
 2. 每步可运行（浏览器打开 `index.html`）+ 测试命令  
-3. 密钥不进仓；OpenMemory 不存 secrets  
+3. 密钥不进仓；本地 `openmemory.md` 不存 secrets；不要尝试 OpenMemory 云端  
 
 ## 阶段 4：测试
 

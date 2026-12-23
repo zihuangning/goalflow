@@ -15,7 +15,7 @@ const curV = (html.match(/\?v=([\d.]+)/) || [])[1];
 const body = L.grabFn('aiDecompose', model);
 body ? L.ok('能提取 aiDecompose') : L.bad('aiDecompose 缺失');
 if (body) {
-  const keyAt = body.indexOf('if (!getLLMKey())');
+  const keyAt = body.indexOf("typeof getLLMKey === 'function' && !getLLMKey()");
   const toastAt = body.indexOf("showToast('🤖 AI 正在拆解目标...'");
   const guideAt = body.indexOf("showDecomposeGuide(n, '未配置 API Key')");
   (keyAt >= 0 ? L.ok : L.bad)('无 Key 早退');
