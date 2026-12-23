@@ -7154,12 +7154,12 @@ function buildPeachAsideModel(pool) {
       <div class="peach-energy-hd"><span>今日余力</span><span class="peach-energy-tag">${d.over ? '偏紧' : '余量充足'}</span></div>
       <div class="peach-big">${remainH}h</div>
       <div class="peach-segs" aria-hidden="true">${segs}</div>
-      <div class="peach-energy-meta"><span>已排 ${d.est}′</span><span>日容量 ${fmtHours(d.cap)}h</span></div>
+      <div class="peach-energy-meta"><span>预估 ${d.est}′</span><span>日容量 ${fmtHours(d.cap)}h</span></div>
     </div>`;
-  const energySlimHtml = `<div class="peach-energy-slim" title="今日可投入余量（容量−已排），不是精力流向图">
+  const energySlimHtml = `<div class="peach-energy-slim" title="今日可投入余量（容量−预估），不是精力流向图">
       <span class="peach-energy-slim-k">余力</span>
       <b class="peach-energy-slim-v">${remainH}h</b>
-      <span class="peach-energy-slim-meta">已排 ${d.est}′ · 容量 ${fmtHours(d.cap)}h · ${d.over ? '偏紧' : '够用'}</span>
+      <span class="peach-energy-slim-meta">预估 ${d.est}′ · 容量 ${fmtHours(d.cap)}h · ${d.over ? '偏紧' : '够用'}</span>
       <span class="peach-segs peach-segs--slim" aria-hidden="true">${segs}</span>
     </div>`;
   const energyHtml = `<p class="peach-aside-lbl">今日余力</p>${energyCardInner}`;
