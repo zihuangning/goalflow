@@ -1,4 +1,6 @@
-﻿# 从本机 qa-skills 克隆仓按需 junction 到 ~/.cursor/skills（勿整仓拷进 goalflow）。
+﻿# 从本机 qa-skills 克隆仓按需 junction 到 Cursor 发现目录 ~/.cursor/skills（勿整仓拷进 goalflow）。
+# 中央库真源是 E:\selfwork\skills-library\skills；Agent 仍从各自 skills 目录发现技能。
+# 已由 SkillManager 部署的同名 junction 会跳过。
 # 用法：
 #   powershell -File scripts/dev/link-qa-skills.ps1
 #   powershell -File scripts/dev/link-qa-skills.ps1 -QaSkillsRoot D:\src\qa-skills
@@ -12,9 +14,8 @@ $defaultClone = Join-Path $env:USERPROFILE '.cursor\skills-sources\qa-skills'
 if (-not $QaSkillsRoot) { $QaSkillsRoot = $defaultClone }
 if (-not $CursorSkills) { $CursorSkills = Join-Path $env:USERPROFILE '.cursor\skills' }
 
+# 2026-12-22 库瘦身：testcase-generator / testcase-planner 已从中央库删除，不再自动挂回。
 $names = @(
-  'testcase-generator',
-  'testcase-planner',
   'doc-requirements-extractor',
   'webapp-testing'
 )

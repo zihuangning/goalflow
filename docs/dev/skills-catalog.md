@@ -3,9 +3,10 @@
 > **定位**：本文件是「本机所有 skill 分别干什么」的查表手册，不写实现细节。
 > **本仓落地口径**（必用 / 可选 / 勿用 / 闭环出口）仍以 [`project-skills-guide.md`](./project-skills-guide.md) 为准；本文件只补「中文用途 + 嵌套关系」。
 >
-> **数据来源**：`skills-manager-cli --json skills list`（SkillManager 库，`~/.skills-manager/skills`）
-> **统计**：351 条 / 347 个唯一名（4 组重名：`caveman`、`open-gstack-browser`、`quartz-style-stock-pick`、`serenity-skill`）
-> **另有两处来源**（不在本节 351 条内）：Skillshare 源 8 个（见 §12.2）；本仓 `.cursor/skills` / `.agents/skills` 自带 70+ 个（见 §13）。
+> **数据来源**：`skills-manager-cli --json skills list`（SkillManager 库，`E:\selfwork\skills-library\skills`）
+> **当前库规模**：435 条 / 24 个 preset（Default + `00`–`23`），2026-12-22 库瘦身后。下面分组表仍是此前清单的查表底稿，增删后按 §15 重跑补行。
+> **2026-12-22 已从库删除（64 条，条目仍在下文作历史参考）**：`tdd-2` `diagnosing-bugs` `diagnose` `ux-audit` `lemon-checklists` `qa-requirement-specialist` `prd-to-xmind-testcases` `testcase-generator` `testcase-planner` `zhixing-test-case-generator` `browse` `careful` `continuous-learning` `find-skills-2` `ui-skills` `caveman-help` `ponytail-help` `visual-pr` `graphify-windows` `ubiquitous-language` `typeset` `colorize` `animate` `accessibility` `unhappy` `slides` `frontend-slides` `grill-me` `grill-with-docs` `loop-me` `writing-guide` `writing-beats` `writing-fragments` `writing-shape` `brand-voice` `technical-visual-companion` `continuous-agent-loop` `orchestration` `team-builder` `claude-devfleet` `skillshare` `skill-stocktake` `writing-skills` `dart-flutter-patterns` `flutter-use-column-row-first` `investor-panel` `stock-analysis` `investing-method-most-important-thing` `investing-method-poor-charlie` `short-term-buy-daily` `yang-yongxing-qingluan` `xunlongjue-doc` `product-strategy-review` `product-vision-review` `security-scan` `security-bounty-hunter`，以及未归组重名副本 `caveman`×2 `open-gstack-browser`×2 `quartz-style-stock-pick`×2 `serenity-skill`×2。需要回滚可从 `E:\selfwork\skills-library` 的 git 历史找。
+> **另有来源**：旧 Skillshare 源 `%APPDATA%\skillshare\skills` 已不在；其中多数名字已进入中央库（见 §13.1）。本仓 `.cursor/skills` / `.agents/skills` 仍保留项目自有 skill（见 §13.2）。
 >
 > **维护**：库有增删后重跑 `skills-manager-cli --json skills list`，按同样分组补行；不要在条目里写行号或版本号。
 
@@ -273,7 +274,7 @@
 - **search-first** — 写代码前先搜现成工具/库/模式（别重复造轮子）。
 - **ask-matt** — 路由：「我这情况该用哪个 skill」。
 
-> 跨组收录：`skillshare`、`skill-checkup` 来自 Skillshare 源，见 §13.1；`writing-for-agents`、`writing-great-skills` 属写作族，见 §7。
+> 跨组收录：`skillshare`、`skill-checkup` 现位于中央库，旧 Skillshare 源见 §13.1；`writing-for-agents`、`writing-great-skills` 属写作族，见 §7。
 
 ---
 
@@ -489,9 +490,9 @@
 
 ---
 
-## 13. 另两处来源（不属于上面 351 条）
+## 13. 另两处来源（不属于上面旧 351 条底稿）
 
-### 13.1 Skillshare 源（8 个，`%APPDATA%\skillshare\skills`）
+### 13.1 旧 Skillshare 源（8 个；真源已迁到 `E:\selfwork\skills-library\skills`）
 
 | 名字 | 中文用途 | 备注 |
 |------|----------|------|
@@ -499,14 +500,14 @@
 | `requesting-code-review` | 完成任务/合并前发起评审 | 同上 |
 | `chinese-code-review` | 中文代码评审规范 | 同上 |
 | `caveman-review` | 一行一条的极简评审意见 | 同上 |
-| `skillshare` | 多 Agent 源同步、extras/hooks/MCP 管理 | 仅 Skillshare 源；用法见 §5.8 导读 |
-| `skill-checkup` | 跨工具 skill 体检去冗（太多/超限/为何不在斜杠里） | 仅 Skillshare 源 |
-| `diagnose-backend-bug` | 后端 Bug 复现与定位样板（`better-harness/case-studies/agent-customize/bug-diagnosis-skills/`） | 案例集 |
-| `reproduce-frontend-bug` | 前端 Bug 复现步骤样板（同目录） | 案例集 |
+| `skillshare` | 多 Agent 源同步、extras/hooks/MCP 管理 | 已在中央库；用法见 §5.8 导读 |
+| `skill-checkup` | 跨工具 skill 体检去冗（太多/超限/为何不在斜杠里） | 已在中央库 |
+| `diagnose-backend-bug` | 后端 Bug 复现与定位样板 | 中央库路径 `better-harness/case-studies/agent-customize/bug-diagnosis-skills/diagnose-backend-bug` |
+| `reproduce-frontend-bug` | 前端 Bug 复现步骤样板 | 中央库路径 `better-harness/case-studies/agent-customize/bug-diagnosis-skills/reproduce-frontend-bug` |
 
-### 13.2 本仓自带（`.cursor/skills` 83 / `.agents/skills` 70，管理器库**没有**这些）
+### 13.2 本仓自带（项目 `goalflow-*` 等仍以仓内为真源）
 
-管理器库缺、只活在仓内的名字：`goalflow-engineering`、`goalflow-mobile-layout`、`goalflow-test-case-generator`、`lemon-checkpoints`(+`lemon-checklists`)、`qa-architect-requirement-specialist`(+`qa-requirement-specialist`)、`modern-web-guidance`、`oil-ui`、`ui-ux-pro-max`、`ui-skills-root`、`ui-styling`、`ui-craft*`、`better-*`、`adapt/animate/audit/typeset/tokens/polish/finalize/distill/extract/unhappy/colorize/quieter/bolder/delight/shape/brief/start/redesign/sddesign/critique/craft/clarify/remember/harden/heuristic`、`design`/`design-system`/`design-critic-skill`/`design-taste-frontend`/`existing-site-analyzer`/`editorial-quality-gate`、`premium-frontend-director`/`senior-ui-ux-orchestrator`/`webapp-ui-skill`/`ux-audit-skill`/`ux-journey-architect`/`ui-ux-llm-product-architect`、`slides`/`brand`/`banner-design`/`kubai-icons`、`friction-log`、`admin-ui-builder`、`ai-quality-governance`。
+下列名字以本仓 `.cursor/skills` / `.agents/skills` 为项目真源。部分 UI 套件后来也进入了中央库，查找时先看中央库，再看仓内：`goalflow-engineering`、`goalflow-mobile-layout`、`goalflow-test-case-generator`、`lemon-checkpoints`(+`lemon-checklists`)、`qa-architect-requirement-specialist`(+`qa-requirement-specialist`)、`modern-web-guidance`、`oil-ui`、`ui-ux-pro-max`、`ui-skills-root`、`ui-styling`、`ui-craft*`、`better-*`、`adapt/animate/audit/typeset/tokens/polish/finalize/distill/extract/unhappy/colorize/quieter/bolder/delight/shape/brief/start/redesign/sddesign/critique/craft/clarify/remember/harden/heuristic`、`design`/`design-system`/`design-critic-skill`/`design-taste-frontend`/`existing-site-analyzer`/`editorial-quality-gate`、`premium-frontend-director`/`senior-ui-ux-orchestrator`/`webapp-ui-skill`/`ux-audit-skill`/`ux-journey-architect`/`ui-ux-llm-product-architect`、`slides`/`brand`/`banner-design`/`kubai-icons`、`friction-log`、`admin-ui-builder`、`ai-quality-governance`。
 
 ---
 

@@ -1,10 +1,11 @@
 # 花叔 Design（huashu-design）Skill 用法
 
 > 开源仓库：[alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)（MIT，v3.5）  
-> 本机安装路径：`%USERPROFILE%\.cursor\skills\huashu-design\`（已 junction 到 `~\.claude\skills\huashu-design\`）  
+> 库真源：`E:\selfwork\skills-library\skills\huashu-design\`  
+> Agent 发现目录：`%USERPROFILE%\.cursor\skills\huashu-design\`、`%USERPROFILE%\.qoder\skills\huashu-design\`（SkillManager junction）  
 > 安装日期：2026-11-27 · 校验：`SKILL.md` + `references/` `assets/` `scripts/` `demos/` 齐全（约 496 文件）
 
-把整套设计流程装进 Cursor / Claude Code 等 agent：一句话需求 → 三方向初稿 → 选定后交付可点原型 / PPT / 信息图 / 动画 / 小红书图 / App Store 图 / 微信小程序稿。
+把整套设计流程装进 Cursor / Qoder：一句话需求 → 三方向初稿 → 选定后交付可点原型 / PPT / 信息图 / 动画 / 小红书图 / App Store 图 / 微信小程序稿。
 
 **本仓边界**：GoalFlow 主 App（`gf-` 设计系统）仍走 `docs/DESIGN-SYSTEM.md` + `@goalflow-engineering`。本 skill 适合 **demos/、营销页、对外原型、宣传物料**；不要拿它重写主 SPA 架构。
 
@@ -14,19 +15,13 @@
 
 ### 推荐命令
 
-```bash
-# skills CLI ≥ 1.5.19（本机实测可用 npx skills@1.9.x）
-npx skills add alchaincyf/huashu-design -g -a cursor -y --copy --full-depth
-```
-
-若 `skills add` 克隆长时间卡住（大仓 / 网络），用官方备选：
-
 ```powershell
-$dest = "$env:USERPROFILE\.cursor\skills\huashu-design"
-git clone --depth 1 https://github.com/alchaincyf/huashu-design.git $dest
-# 可选：给 Claude Code 建目录联接
-cmd /c mklink /J "$env:USERPROFILE\.claude\skills\huashu-design" $dest
+# 先确认中央库已有该 skill，再部署到 Agent 发现目录
+& "$env:USERPROFILE\.skills-manager\bin\skills-manager-cli.exe" skills deploy huashu-design --agent cursor
+& "$env:USERPROFILE\.skills-manager\bin\skills-manager-cli.exe" skills deploy huashu-design --agent qoder
 ```
+
+若库里还没有这份 skill，再装进中央库后部署，不要直接往 `~/.cursor/skills` 或 `~/.qoder/skills` 克隆一份平行副本。
 
 ### 装完必查
 
@@ -139,7 +134,7 @@ cmd /c mklink /J "$env:USERPROFILE\.claude\skills\huashu-design" $dest
 脚本入口（`$HD` = skill 根目录）：
 
 ```powershell
-$HD = "$env:USERPROFILE\.cursor\skills\huashu-design"
+$HD = "E:\selfwork\skills-library\skills\huashu-design"
 python "$HD\scripts\learn.py" <主题词>
 python "$HD\scripts\design_lint.py" ledger
 python "$HD\scripts\capabilities.py"
@@ -149,13 +144,9 @@ python "$HD\scripts\capabilities.py"
 
 ## 5. 更新
 
-```bash
-# CLI 路径
-npx skills update huashu-design -g -y
-
-# 或 git 路径
-cd $env:USERPROFILE\.cursor\skills\huashu-design
-git pull --ff-only
+```powershell
+# 更新中央库中的副本，再让 SkillManager 同步部署
+& "$env:USERPROFILE\.skills-manager\bin\skills-manager-cli.exe" skills update huashu-design
 ```
 
 ---

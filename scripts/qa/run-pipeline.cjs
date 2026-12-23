@@ -36,53 +36,75 @@ function log(name, out) {
   fs.writeFileSync(path.join(artDir, `${name}.log`), out, 'utf8');
 }
 
-function runNode(name, script, args = []) {
+/* Agent 命令执行限制：每一步默认上限 120 秒（GF_STEP_TIMEOUT_MS 可调；e2e/story-pack 用更长默认值，
+   GF_E2E_TIMEOUT_MS / GF_STORY_PACK_TIMEOUT_MS 可改）。跑前打 ▶ [QA] 进度、跑完打耗时，
+   超时写明「卡在哪一步 + 最后一行输出」，不留无限等待的静默步骤。 */
+const STEP_TIMEOUT_MS = +(process.env.GF_STEP_TIMEOUT_MS || 120000);
+const E2E_TIMEOUT_MS = +(process.env.GF_E2E_TIMEOUT_MS || 300000);
+const STORY_PACK_TIMEOUT_MS = +(process.env.GF_STORY_PACK_TIMEOUT_MS || 900000);
+const secsOf = (t0) => ((Date.now() - t0) / 1000).toFixed(1) + 's';
+const lastLine = (text) => {
+  const lines = String(text || '').trim().split(/\r?\n/).filter(Boolean);
+  return lines.length ? lines[lines.length - 1].slice(0, 200) : '';
+};
+const isTimeoutErr = (e) => !!(e && (e.code === 'ETIMEDOUT' || e.signal === 'SIGTERM' || (e.error && e.error.code === 'ETIMEDOUT')));
+function phaseEnd(name, ok, t0, extra) {
+  console.log(`${ok ? '✓' : '✗'} [QA] ${name}（${secsOf(t0)}）${extra ? ' — ' + extra : ''}`);
+}
+
+/* 同步跑一个 node 步骤：返回 { ok, out, reason }；inherit=true 时子进程输出直通控制台（长步骤看得见） */
+function execNodeStep(name, script, args = [], opts = {}) {
+  const timeoutMs = opts.timeoutMs || STEP_TIMEOUT_MS;
+  const t0 = Date.now();
+  console.log(`▶ [QA] ${name}（上限 ${Math.round(timeoutMs / 1000)}s）…`);
   try {
     const out = execFileSync(process.execPath, [script, ...args], {
       cwd: ROOT,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
-    });
-    log(name, out);
-    steps.push({ name, ok: true });
-    return out;
+      timeout: timeoutMs,
+      env: opts.env || process.env,
+      shell: opts.shell || false,
+      stdio: opts.inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
+    }) || '';
+    phaseEnd(name, true, t0);
+    return { ok: true, out, reason: '' };
   } catch (e) {
     const out = `${e.stdout || ''}\n${e.stderr || ''}`;
-    log(name, out);
-    steps.push({ name, ok: false, error: e.message });
-    return out;
+    const reason = isTimeoutErr(e)
+      ? `超时（上限 ${Math.round(timeoutMs / 1000)}s）未结束 · 最后输出：${lastLine(out) || '（无输出）'}`
+      : (e.message || '失败');
+    phaseEnd(name, false, t0, reason);
+    return { ok: false, out, reason };
   }
+}
+
+function runNode(name, script, args = []) {
+  const r = execNodeStep(name, script, args);
+  log(name, r.out || (r.ok ? 'ok' : r.reason));
+  steps.push({ name, ok: r.ok, ...(r.ok ? {} : { error: r.reason }) });
+  return r.out;
 }
 
 console.log(`=== GoalFlow QA runId=${id} ===`);
 
 const validateScenarios = path.join(__dirname, 'validate-scenarios.cjs');
-try {
-  execFileSync(process.execPath, [validateScenarios], { cwd: ROOT, stdio: 'pipe' });
-  steps.push({ name: 'flow-scenarios', ok: true });
-} catch (e) {
-  const out = `${e.stdout || ''}\n${e.stderr || ''}`;
-  log('flow-scenarios', out);
-  steps.push({ name: 'flow-scenarios', ok: false });
-}
+const scenStep = execNodeStep('flow-scenarios', validateScenarios);
+log('flow-scenarios', scenStep.out || (scenStep.ok ? 'ok' : scenStep.reason));
+steps.push({ name: 'flow-scenarios', ok: scenStep.ok, ...(scenStep.ok ? {} : { error: scenStep.reason }) });
 
 const validateStories = path.join(__dirname, 'validate-stories.cjs');
-try {
-  execFileSync(process.execPath, [validateStories], { cwd: ROOT, stdio: 'pipe' });
-  steps.push({ name: 'ui-stories', ok: true });
-} catch (e) {
-  const out = `${e.stdout || ''}\n${e.stderr || ''}`;
-  log('ui-stories', out);
-  steps.push({ name: 'ui-stories', ok: false });
-}
+const storyStep = execNodeStep('ui-stories', validateStories);
+log('ui-stories', storyStep.out || (storyStep.ok ? 'ok' : storyStep.reason));
+steps.push({ name: 'ui-stories', ok: storyStep.ok, ...(storyStep.ok ? {} : { error: storyStep.reason }) });
 
 require('../app-scripts.cjs').APP_LOGIC_PARTS.forEach((f) => {
   const name = `syntax-${path.basename(f)}`;
   try {
-    execFileSync(process.execPath, ['--check', path.join(ROOT, f)], { stdio: 'pipe' });
+    execFileSync(process.execPath, ['--check', path.join(ROOT, f)], { stdio: 'pipe', timeout: STEP_TIMEOUT_MS });
     steps.push({ name, ok: true });
   } catch (e) {
-    steps.push({ name, ok: false });
+    steps.push({ name, ok: false, error: isTimeoutErr(e) ? 'syntax 校验超时' : undefined });
   }
 });
 
@@ -102,24 +124,19 @@ let e2eRan = false;
 if (withE2e) {
   e2eRan = true;
   const env = { ...process.env, GF_E2E: '1' };
-  try {
-    const out = execFileSync(process.execPath, [path.join(ROOT, 'scripts/e2e/run.cjs')], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      env,
-      maxBuffer: 64 * 1024 * 1024,
-      shell: process.platform === 'win32',
-    });
-    log('e2e', out);
-    steps.push({ name: 'e2e', ok: /✓ E2E/.test(out) });
-    if (steps[steps.length - 1].ok) {
-      passedSuites.e2e = fs
-        .readdirSync(path.join(ROOT, 'scripts/e2e'))
-        .filter((f) => f.endsWith('.spec.cjs'));
-    }
-  } catch (e) {
-    log('e2e', `${e.stdout || ''}\n${e.stderr || ''}`);
-    steps.push({ name: 'e2e', ok: false });
+  // e2e 用 inherit：Playwright 逐条输出直接打屏，后台轮询能看到跑到哪
+  const r = execNodeStep('e2e', path.join(ROOT, 'scripts/e2e/run.cjs'), [], {
+    env,
+    shell: process.platform === 'win32',
+    timeoutMs: E2E_TIMEOUT_MS,
+    inherit: true,
+  });
+  log('e2e', r.out || (r.ok ? 'ok（输出直通控制台）' : r.reason));
+  steps.push({ name: 'e2e', ok: r.ok, ...(r.ok ? {} : { error: r.reason }) });
+  if (r.ok) {
+    passedSuites.e2e = fs
+      .readdirSync(path.join(ROOT, 'scripts/e2e'))
+      .filter((f) => f.endsWith('.spec.cjs'));
   }
 }
 
@@ -180,39 +197,31 @@ if (withStoryPack) {
   if (storyPackSuite) spArgs.push(`--suite=${storyPackSuite}`);
   const spEnv = { ...process.env, GF_STORY_PACK_ROOT: packDir };
   if (storyPackSuite) spEnv.GF_STORY_SUITE = storyPackSuite;
-  let spOk = false;
-  try {
-    const spOut = execFileSync(process.execPath, spArgs, {
-      cwd: ROOT,
-      encoding: 'utf8',
-      env: spEnv,
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      shell: process.platform === 'win32',
-    });
-    log('story-pack', spOut || 'ok');
-    spOk = true;
-  } catch (e) {
-    const out = `${e.stdout || ''}\n${e.stderr || ''}`;
-    log('story-pack', out);
-    spOk = false;
-  }
-  steps.push({ name: 'story-pack', ok: spOk });
+  // story-pack 用 inherit：Playwright 逐条输出直通，长包也能看到在跑哪条 story
+  const sp = execNodeStep('story-pack', path.join(__dirname, 'story-pack-run.cjs'), spArgs, {
+    env: spEnv,
+    shell: process.platform === 'win32',
+    timeoutMs: STORY_PACK_TIMEOUT_MS,
+    inherit: true,
+  });
+  log('story-pack', sp.out || (sp.ok ? 'ok（输出直通控制台）' : sp.reason));
+  steps.push({ name: 'story-pack', ok: sp.ok, ...(sp.ok ? {} : { error: sp.reason }) });
   report.storyPack = readStoryPackSummary(packDir);
   spawnSync(process.execPath, [
     path.join(__dirname, 'reconcile-stories.cjs'),
     '--dir', packDir,
     '--out', path.join(artDir, 'story-reconcile.json'),
-  ], { cwd: ROOT, stdio: 'inherit' });
+  ], { cwd: ROOT, stdio: 'inherit', timeout: STEP_TIMEOUT_MS });
 }
 
 finalizeReport();
 
 // 刷新清单并生成对账报告
-spawnSync(process.execPath, [path.join(__dirname, 'generate-checklist.mjs')], { cwd: ROOT, stdio: 'inherit' });
+spawnSync(process.execPath, [path.join(__dirname, 'generate-checklist.mjs')], { cwd: ROOT, stdio: 'inherit', timeout: STEP_TIMEOUT_MS });
 spawnSync(process.execPath, [path.join(__dirname, 'generate-report.mjs'), '--run-id', id], {
   cwd: ROOT,
   stdio: 'inherit',
+  timeout: STEP_TIMEOUT_MS,
 });
 
 console.log('\n产物目录:', artDir);

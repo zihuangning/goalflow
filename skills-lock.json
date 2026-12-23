@@ -16,14 +16,6 @@
       "source": "sergekostenchuk/ui-ux-agent-skill-system",
       "sourceType": "github"
     },
-    "animate": {
-      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
-      "computedHash": "6a76af195100e28f720d13fb55a454d95630753a79146c207042fd818d087f64",
-      "installMode": "copy",
-      "skillPath": ".agents/skills/animate/SKILL.md",
-      "source": "educlopez/ui-craft",
-      "sourceType": "github"
-    },
     "audit": {
       "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
       "computedHash": "d3094bd19f9f9236b181a1631fb38f5999646d9a20431d20d2c19b4e1c34ccc0",
@@ -117,14 +109,6 @@
       "computedHash": "47b646d4bedf392cf5117248998ece54cc53ac8701f39a6509bf9ea7d6b33695",
       "installMode": "copy",
       "skillPath": ".agents/skills/clarify/SKILL.md",
-      "source": "educlopez/ui-craft",
-      "sourceType": "github"
-    },
-    "colorize": {
-      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
-      "computedHash": "1d93af5179fa309829e44dd9159c4138e61fb9208d4b769f4d1a62a93ae83b45",
-      "installMode": "copy",
-      "skillPath": ".agents/skills/colorize/SKILL.md",
       "source": "educlopez/ui-craft",
       "sourceType": "github"
     },
@@ -366,14 +350,6 @@
       "source": "educlopez/ui-craft",
       "sourceType": "github"
     },
-    "typeset": {
-      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
-      "computedHash": "1c5e401e7f07abcefde806fa860fbf7c7b741b17817c6ce284f172b9ad92903a",
-      "installMode": "copy",
-      "skillPath": ".agents/skills/typeset/SKILL.md",
-      "source": "educlopez/ui-craft",
-      "sourceType": "github"
-    },
     "ui-craft": {
       "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
       "computedHash": "77d2028bd1944d77e539914a3f01871fe361f1fc04f6ce1f053b1123d1ceb58a",
@@ -412,14 +388,6 @@
       "installMode": "copy",
       "skillPath": "core/skills/ui-ux-llm-product-architect/SKILL.md",
       "source": "sergekostenchuk/ui-ux-agent-skill-system",
-      "sourceType": "github"
-    },
-    "unhappy": {
-      "commit": "70b19c6e3683834084fdbfa712a31638f9f5b7a0",
-      "computedHash": "a710e8c9ac698b2e103f0f37f3b678da92363b76dfbea33eef242f652ba864bd",
-      "installMode": "copy",
-      "skillPath": ".agents/skills/unhappy/SKILL.md",
-      "source": "educlopez/ui-craft",
       "sourceType": "github"
     },
     "ux-audit-skill": {

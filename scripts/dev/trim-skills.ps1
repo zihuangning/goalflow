@@ -1,9 +1,15 @@
-# Trim the skill directories this repo (and this machine) does not use. Dry-run by default; -Apply writes.
+# Trim the skill directories this repo does not use. Dry-run by default; -Apply writes.
 #
 # Why: seven skill folders under the repo used to hold 14k+ git-tracked files, while the project
 # only uses the handful in the whitelist below.
 #   KeepList = @()  -> the whole folder is a per-machine mirror, move every entry out.
 #   KeepList = ...  -> keep only those names, move the rest out.
+#
+# SkillManager owns the central library at E:\selfwork\skills-library\skills and deploys
+# junctions into agent discovery dirs (~/.cursor/skills, ~/.qoder/skills).
+# This script no longer trims those home directories. For kept project views, junctions that
+# already point at the library stay even when the name is outside $KEEP_PROJECT. Unused IDE
+# mirrors (KeepList empty) still move those junctions out with Move-Item.
 #
 # Safety rules (learned the hard way):
 #   1. Always Move-Item. Never Remove-Item -Recurse on a directory link: on Windows the recursion
@@ -26,33 +32,47 @@ $QRepo = "E:\selfwork\_skill-quarantine\$stamp"
 $QHome = Join-Path $env:USERPROFILE "skills-quarantine\$stamp"
 
 # Project whitelist: the skills goalflow actually uses.
+# 2026-12-22 库瘦身：prd-to-xmind-testcases / qa-requirement-specialist / lemon-checklists / unhappy
+# 已从中央库删除，白名单同步移除。
 $KEEP_PROJECT = @(
   'goalflow-engineering','goalflow-mobile-layout','goalflow-test-case-generator','modern-web-guidance',
   'systematic-debugging','test-driven-development','verification-before-completion','brainstorming','writing-plans',
   'chinese-code-review','chinese-documentation',
-  'prd-to-xmind-testcases','qa-architect-requirement-specialist','qa-requirement-specialist',
-  'lemon-checkpoints','lemon-checklists','webapp-testing',
-  'huashu-design','ui-craft','better-interface','critique','polish','make-interfaces-feel-better','unhappy','adapt'
+  'qa-architect-requirement-specialist',
+  'lemon-checkpoints','webapp-testing',
+  'huashu-design','ui-craft','better-interface','critique','polish','make-interfaces-feel-better','adapt'
 )
 
-# Global whitelist: project list + daily cross-project skills + skill-library management tools.
+# Kept for docs that still mention the old global whitelist. Home agent dirs are SkillManager
+# deployment targets and are not trimmed here.
 $KEEP_GLOBAL = $KEEP_PROJECT + @(
-  'skillshare','skill-checkup','find-skills','manage-skills','write-a-skill','writing-great-skills',
-  'diagnose','diagnosing-bugs','tdd','implement','research','handoff','prototype','codebase-design',
+  'skill-checkup','find-skills','manage-skills','write-a-skill','writing-great-skills',
+  'tdd','implement','research','handoff','prototype','codebase-design',
   'to-spec','to-tickets','requesting-code-review','caveman-review','unslop-text'
 )
+
+$LibrarySkills = 'E:\selfwork\skills-library\skills'
+
+function Test-LibraryJunction([string]$Path) {
+  $item = Get-Item -LiteralPath $Path -Force
+  if (-not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+  $target = $item.Target
+  if ($target -is [array]) { $target = $target[0] }
+  if (-not $target) { return $false }
+  $full = [IO.Path]::GetFullPath($target)
+  return $full.StartsWith($LibrarySkills, [StringComparison]::OrdinalIgnoreCase)
+}
 
 $targets = @(
   @{ Path = "$repo\.cursor\skills";   Tag = 'proj-cursor';   KeepList = $KEEP_PROJECT; Q = $QRepo }
   @{ Path = "$repo\.agents\skills";   Tag = 'proj-agents';   KeepList = $KEEP_PROJECT; Q = $QRepo }
-  @{ Path = "$repo\.qoder\skills";    Tag = 'proj-qoder';    KeepList = @();            Q = $QRepo }
+  @{ Path = "$repo\.qoder\skills";    Tag = 'proj-qoder';    KeepList = $KEEP_PROJECT; Q = $QRepo }
   @{ Path = "$repo\.claude\skills";   Tag = 'proj-claude';   KeepList = @();            Q = $QRepo }
   @{ Path = "$repo\.qwen\skills";     Tag = 'proj-qwen';     KeepList = @();            Q = $QRepo }
   @{ Path = "$repo\.windsurf\skills"; Tag = 'proj-windsurf'; KeepList = @();            Q = $QRepo }
   @{ Path = "$repo\.zcode\skills";    Tag = 'proj-zcode';    KeepList = @();            Q = $QRepo }
-  @{ Path = "$HOME\.qoder\skills";    Tag = 'glob-qoder';    KeepList = $KEEP_GLOBAL;   Q = $QHome }
-  @{ Path = "$HOME\.agents\skills";   Tag = 'glob-agents';   KeepList = $KEEP_GLOBAL;   Q = $QHome }
-  @{ Path = "$HOME\.cursor\skills";   Tag = 'glob-cursor';   KeepList = $KEEP_GLOBAL;   Q = $QHome }
+  @{ Path = "$repo\.grok\skills";     Tag = 'proj-grok';     KeepList = @();            Q = $QRepo }
+  @{ Path = "$repo\.codex\skills";    Tag = 'proj-codex';    KeepList = @();            Q = $QRepo }
 )
 
 $rows = @()
@@ -62,8 +82,9 @@ foreach ($t in $targets) {
     continue
   }
   $items   = @(Get-ChildItem $t.Path -Force -Directory)
-  $keepers = @($items | Where-Object { $t.KeepList -contains $_.Name })
-  $movers  = @($items | Where-Object { $t.KeepList -notcontains $_.Name })
+  $keepJunctions = $t.KeepList.Count -gt 0
+  $keepers = @($items | Where-Object { ($t.KeepList -contains $_.Name) -or ($keepJunctions -and (Test-LibraryJunction $_.FullName)) })
+  $movers  = @($items | Where-Object { ($t.KeepList -notcontains $_.Name) -and -not ($keepJunctions -and (Test-LibraryJunction $_.FullName)) })
 
   if ($Apply -and $movers.Count -gt 0) {
     $qdir = Join-Path $t.Q $t.Tag
@@ -81,5 +102,6 @@ foreach ($t in $targets) {
 
 $rows | Format-Table -AutoSize Tag, Info, Dir
 "KEEP_PROJECT=$($KEEP_PROJECT.Count)  KEEP_GLOBAL=$($KEEP_GLOBAL.Count)  Apply=$Apply"
+"Library: $LibrarySkills"
 "Quarantine: $QRepo / $QHome"
 if (-not $Apply) { 'dry-run: nothing written, re-run with -Apply' }

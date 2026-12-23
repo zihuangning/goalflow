@@ -17,19 +17,25 @@ artifacts/goalflow-qa/
 artifacts/story-pack/
 artifacts/fullstack-test/
 
-# Kubai Icons Skill（本机 `git clone` 可选；勿作 submodule 入库，避免 ocr/快照工具报错）
-.cursor/skills/kubai-icons/
+# 项目发现目录只保留本机 junction，真源在中央库 E:\selfwork\skills-library\skills
+# 新克隆后跑 scripts/dev/link-project-skills.ps1 重建，勿把技能正文再提交进仓
+.agents/skills/
+.cursor/skills/
 
-# 100x engineer skill 运行态（报告 / STATE；技能本体在 .agents/skills/100x*）
+# 100x engineer skill 运行态（报告 / STATE；技能本体在中央库）
 .100x/
 
-# 各 IDE 的 skill 镜像目录：由 skillshare / 本机脚本按机器生成，不入库
-# 项目真源只保留 .agents/skills（技能本体）与 .cursor/skills（junction 视图）
+# Qoder 项目发现目录只保留本机 junction；其余 IDE 镜像不再部署，均不入库
 .qoder/skills/
 .claude/skills/
 .qwen/skills/
 .windsurf/skills/
 .zcode/skills/
+.grok/skills/
+.codex/skills/
+
+# 观察式命令包装（scripts/dev/run-observed.cjs）的运行日志
+.tmp/run-observed/
 
 # CSS 重组临时备份
 assets/css/components/*.bak-before-*
@@ -44,3 +50,5 @@ desktop.ini
 .cursor\rules\openmemory.mdc
 .oil-ui
 .gstack\qa-repotrts
+.tmp
+scripts\tests

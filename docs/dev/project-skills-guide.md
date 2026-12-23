@@ -13,8 +13,8 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 
 | 任务 | 先读 / 先用 |
 |------|-------------|
-| 改业务 / 存储 / 今日池 | `@goalflow-engineering` + `openmemory.md` |
-| 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md`，然后才是 `@modern-web-guidance` |
+| 改业务 / 存储 / 今日池 | `@goalflow-engineering` + `openmemory.md` + Codegraph 查符号 / 调用链 / 影响面 |
+| 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md`，然后才是 `@modern-web-guidance`；改渲染函数同样先查 Codegraph |
 | 无障碍 / 表单 / 性能 / 旧写法 | `@modern-web-guidance` 的 `search` / `retrieve` / `legacy-scan`；Baseline **Widely available** |
 | 移动排版 / 错位 / 孤行 | `@goalflow-mobile-layout` + `mobile.css` |
 | 测 / 补覆盖 | **本仓矩阵与自动化**：`docs/TESTING.md` + `@goalflow-test-case-generator` + Story Pack；**需求/Excel/XMind 用例稿**：本机 [qa-skills](https://github.com/zihuangning/qa-skills)（§2.7，勿整仓拷入 goalflow）；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
@@ -89,11 +89,11 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 | **与四层关系** | 表内 `automation: unit\|flow\|smoke\|verify\|manual-only`；**人审通过前禁止**直接改套件 |
 | **参考** | `references/test-case-template.md` · `goalflow-domain-rules.md` · `scoring-checklist.md` |
 
-**与 `@prd-to-xmind-testcases` 分工**（本机可选）
+**与 qa-skills 分工**（本机可选；`prd-to-xmind-testcases` 已于 2026-12-22 从中央库删除）
 
 | Skill | 产出 |
 |-------|------|
-| `prd-to-xmind-testcases` | PRD → XMind Markdown **大纲** |
+| `doc-requirements-extractor` | PRD/Excel/PDF → 结构化需求条目 |
 | `goalflow-test-case-generator` | 可评审 **表格** → 再落 TEST-CASES / scripts |
 
 **示例话术**
@@ -126,9 +126,9 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 | @ 名 | 来源 | 何时用 | 与 GoalFlow 边界 |
 |------|------|--------|------------------|
 | `@qa-architect-requirement-specialist` | [autotest-skills](https://github.com/ruhedanghaoyigexuesheng/autotest-skills/tree/master/qa-architect-requirement-specialist) | PRD/截图需求解构、状态机、风险、**开发用测试点 Checklist** | 人审后再改 `scripts/`；不替代 Story Pack |
-| `@qa-requirement-specialist` | 上项**别名**（`.cursor/skills/qa-requirement-specialist/`） | 同左 | 同左 |
 | `@lemon-checkpoints` | [lemon_skills](https://github.com/summerliu90/lemon_skills/tree/main/lemon_checkpoints) | 需求/原型 → 风险排序测试点、Excel 五表 | 通用测试分析，非 `gf-` 业务专用矩阵 |
-| `@lemon-checklists` | 上项**别名**（口语「开发协同自测清单」） | 同左 | 同左 |
+
+> 2026-12-22 库瘦身：同名别名 `qa-requirement-specialist` / `lemon-checklists` 已删，只留上面两个主名。
 
 安装/恢复：
 
@@ -166,25 +166,25 @@ powershell -File scripts/dev/link-cursor-ui-skills.ps1
 | 路由 | 用谁 | 产出 |
 |------|------|------|
 | PRD/Excel/PDF → 结构化需求 | `@doc-requirements-extractor` | 需求条目、依赖 |
-| ITEM/POINT 测试规划 | `@testcase-planner` | `parse_plan.py` 规划树 |
-| 业务流程用例 + 评审报告 + Excel/XMind | `@testcase-generator` | `test-case/**/*.md`、`validate.py` / `to_excel.py` |
 | **GoalFlow 可评审矩阵 + 四层映射** | `@goalflow-test-case-generator` | `GF-*-*` 表 → `TEST-CASES` / unit\|flow\|verify |
 | 外站或非 Story 的 Playwright 草稿 | `@webapp-testing` | `with_server.py` + 自写 `test.py` |
 | **本 SPA 发版 UI 旅程** | Story Pack | `goalflow-story-pack-run.ps1`（见 `ui-automation-workflow.md`） |
+
+> 2026-12-22：`testcase-planner` / `testcase-generator` 已从中央库删除（`link-qa-skills.ps1` 名单同步），需求→用例改走 `doc-requirements-extractor` + `@goalflow-test-case-generator`。
 
 **硬边界（与 [`agent-test-guardrails.md`](./agent-test-guardrails.md) 并列）：**
 
 - 用 qa-skills **写出用例 ≠ 完成测试**；人审后须映射到 **unit / flow / smoke / verify / Story probe**，且 Agent PR 跑 `node scripts/checks/check-test-tampering.cjs`。
 - `validate.py` 只验 **Markdown 格式与重复**，**不会**生成 `flow-*.cjs` 或 Story JSON。
 
-**安装（仅 symlink 四个目录到本机 `~/.cursor/skills`）：**
+**安装（junction 两个目录到 Cursor 发现目录 `~/.cursor/skills`；库真源 `E:\selfwork\skills-library\skills`）：**
 
 ```powershell
 powershell -File scripts/dev/link-qa-skills.ps1
 # 或指定已有克隆：-QaSkillsRoot D:\src\qa-skills
 ```
 
-可选只读格式规范：克隆仓内 `testcase-generator/references/format-standard.md`（不必 symlink 整 skill 时仍可人工引用）。
+可选只读参考：qa-skills 克隆仓内 `testcase-generator/references/format-standard.md`（只引文档，不再安装该 skill）。
 
 **衔接到本仓自动化（人工评审后）：**
 
@@ -201,9 +201,12 @@ Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` �
 
 | 规则 | 路径 | 作用 |
 |------|------|------|
-| OpenMemory | `.cursor/rules/openmemory.mdc` | 改码三阶段：搜 → 做中再搜 → 存；`project_id: zihuangning/goalflow` |
+| OpenMemory | `.cursor/rules/openmemory.mdc` | 改码三阶段：搜 → 做中再搜 → 存；`project_id: zihuangning/goalflow`。搜记忆补决策和复盘，不代替读代码 |
+| Codegraph | `.cursor/rules/05-memory-and-codegraph.mdc` | 查符号、调用链、影响面。本仓已有 `.codegraph/` 时用 `codegraph_explore`；没有索引才 Read / Grep。不要自己建索引 |
 | 项目核心 | `.cursor/rules/00-project-core.mdc` | 栈边界、验证、工厂/级联、六处 `?v=` |
 | 前端 | `.cursor/rules/10-frontend.mdc` | 改 HTML/CSS/渲染时；`gf-`、弹窗、移动端 |
+
+编程对话默认顺序：规则判定域 → 命中则 Read skill → openmemory 检索 → Codegraph 查将改代码 → 最小 diff → 测试。
 
 自检清单：`.cursor/hooks/RULES_CHECKLIST.md`（对话里说「前端检查」「测试检查」）。
 
@@ -211,7 +214,7 @@ Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` �
 
 ## 4. 本机可选 · 强烈推荐（与栈兼容）
 
-下列装在 `~/.cursor/skills` 或 `~/.claude/skills`；**未装则跳过**，勿为此再装一套平行流程。
+技能本体在 SkillManager 库 `E:\selfwork\skills-library\skills`。本机只保留 Cursor 与 Qoder：Cursor 读 `~/.cursor/skills`，Qoder 读 `~/.qoder/skills`。这些目录里应是指向库的 junction，由 SkillManager 部署。**未部署则跳过**，勿为此再装一套平行流程。
 
 ### 4.1 工程节奏
 
@@ -264,15 +267,15 @@ Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` �
 
 | Skill | 何时用 | 本仓注意 |
 |-------|--------|----------|
-| `@prd-to-xmind-testcases` | PRD → 脑图大纲 | 与用例生成器串联：大纲 → 表格 → 自动化 |
 | gstack `/qa` `/qa-only` | 浏览器狗粮、截图取证 | 打开 `index.html` 或本地静态服；**不替代** unit/verify |
 | gstack `/browse` | 网页调研、竞品页 | 调研结论可进 `docs/research/`，实现仍走工程 skill |
+| `@lemon-checkpoints` | PRD → 风险排序测试点清单 | 产出 Excel/Markdown，人工审后落 TEST-CASES |
 
 ---
 
 ## 5. gstack（本机全局）
 
-安装于 `~/.cursor/skills/gstack` 或 `~/.claude/skills/gstack`。网页浏览优先 `/browse`。
+库路径 `E:\selfwork\skills-library\skills\gstack`；部署后出现在 `~/.cursor/skills/gstack`、`~/.qoder/skills/gstack`。网页浏览优先 `/browse`。
 
 | 阶段 | 命令 | 本仓怎么接 |
 |------|------|------------|
@@ -358,7 +361,7 @@ node scripts/tests/run.cjs --with-checks
 
 | 项 | 位置 |
 |----|------|
-| 白名单 + 瘦身脚本 | [`scripts/dev/trim-skills.ps1`](../../scripts/dev/trim-skills.ps1)：`$KEEP_PROJECT`（本仓用）/ `$KEEP_GLOBAL`（本机跨项目也留） |
+| 白名单 + 瘦身脚本 | [`scripts/dev/trim-skills.ps1`](../../scripts/dev/trim-skills.ps1)：`$KEEP_PROJECT`（本仓项目 skill）。全局 Agent 目录改由 SkillManager 部署，脚本不再裁 `~/.cursor` / `~/.qoder` 等家目录 |
 | 运行 | `powershell -NoProfile -File scripts/dev/trim-skills.ps1` 预演；加 `-Apply` 执行 |
 | 回滚 | 隔离区 `E:\selfwork\_skill-quarantine\<stamp>\`、`%USERPROFILE%\skills-quarantine\<stamp>\`，按 `manifest-*.txt` 移回 |
 
@@ -366,12 +369,14 @@ node scripts/tests/run.cjs --with-checks
 
 | 目录 | 定位 | 入库 |
 |------|------|------|
-| `.agents/skills` | **本仓真源**（技能本体 + 指向 `.cursor` 的 junction） | 是 |
-| `.cursor/skills` | 本仓 `goalflow-*` 真身 + 指向 `.agents/skills` 的 junction 视图 | 是 |
-| `.qoder` / `.claude` / `.qwen` / `.windsurf` / `.zcode` 下的 `skills/` | 各 IDE 的**按机器镜像**，一律不入库 | 否（`.gitignore`） |
-| `~/.qoder` · `~/.cursor` · `~/.agents` 的 `skills/` | 全局层，只留 `$KEEP_GLOBAL` | — |
+| `E:\selfwork\skills-library\skills` | **SkillManager 中央库**（技能本体） | 否（库在仓外） |
+| `.agents/skills` | **本仓真源视图**（指向中央库的 junction） | 否（`.gitignore`） |
+| `.cursor/skills` | Cursor 项目发现目录；白名单 junction + SkillManager 可再部署库 skill | 否（`.gitignore`） |
+| `.qoder/skills` | Qoder 项目发现目录，内容与 Cursor 项目白名单对齐 | 否（`.gitignore`） |
+| `.claude` / `.qwen` / `.windsurf` / `.zcode` / `.grok` / `.codex` 下的 `skills/` | 不再使用的 IDE 镜像，保持空目录即可 | 否（`.gitignore`） |
+| `~/.cursor` · `~/.qoder` 的 `skills/` | 本机仅保留的 Agent 发现目录，由 SkillManager 部署 junction 到中央库 | — |
 
-**与 Skillshare 的关系**：Skillshare 只管**全局**（源 `%APPDATA%\skillshare\skills` → 16 个 target）。本仓**不注册** `skillshare project`——它的 `--skills-include` 按源路径名过滤，与目录副本叠加后会互相“迁移”，实测会搬走仓内真目录。需要项目级裁剪时只改 `trim-skills.ps1`。
+**与 SkillManager / Skillshare 的关系**：中央库是 `E:\selfwork\skills-library`。旧路径 `~/.skills-manager/skills` 与 `%APPDATA%\skillshare\skills` 已不再作为真源。本仓**不注册** `skillshare project`。全局装卸走 `skills-manager-cli` 的 deploy / undeploy，目标只给 `cursor` 与 `qoder`。项目级裁剪只改 `trim-skills.ps1`；Cursor / Qoder 保留视图不要移动已指向中央库的 junction，停用 IDE 镜像里的 junction 用 `Move-Item` 移出。
 
 **安全红线**：不要在 Windows 上对目录软链/junction 执行 `Remove-Item -Recurse`——递归会跟随进目标删真身。删链接只用 `Move-Item` 改名到隔离区。
 
@@ -380,7 +385,7 @@ node scripts/tests/run.cjs --with-checks
 ## 9. 一页速记（可贴进对话）
 
 ```text
-改代码 → @goalflow-engineering + 读 openmemory
+改代码 → @goalflow-engineering + 读 openmemory + Codegraph 查符号/调用链/影响面
 移动布局 → @goalflow-mobile-layout + checklist（360/900）
 出用例 → PRD/Excel 可走本机 qa-skills；本仓矩阵用 @goalflow-test-case-generator（人审后再写自动化）
 Agent PR → check-test-tampering.cjs；qa-skills 写用例 ≠ 测试完成

@@ -1,57 +1,57 @@
-# 重建 .agents/skills 与 .cursor/skills 之间的 junction 视图。
+# 把 GoalFlow 项目技能以 junction 挂到中央库。
 #
-# 仓库真源（实体目录）：
-#   .agents/skills  —— 9 个第三方技能本体
-#   .cursor/skills  —— goalflow-* 三个项目技能本体 + lemon-checklists / qa-requirement-specialist
-# 两处互为 junction 的视图路径是为了让 Cursor / Qoder 各自都能看到全部技能；
-# 新克隆后若视图缺失，跑本脚本重建（已存在的实体目录不覆盖）。
+# 真源：E:\selfwork\skills-library\skills
+# 本仓 .agents/skills、.cursor/skills 与 .qoder/skills 只保留本机发现用的 junction，不入库。
+# 已指向中央库的 junction 保持不动；实体目录不覆盖、不删除。
 #
-# 用法：pwsh -File scripts/dev/link-project-skills.ps1
+# 用法：
+#   powershell -NoProfile -File scripts/dev/link-project-skills.ps1
 $ErrorActionPreference = 'Stop'
 
-$repo   = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$agents = Join-Path $repo '.agents\skills'
-$cursor = Join-Path $repo '.cursor\skills'
-
-# 本体在 .agents/skills，.cursor/skills 里建视图
-$agentsBodies = @(
-  'adapt', 'better-interface', 'critique', 'lemon-checkpoints',
-  'modern-web-guidance', 'polish', 'qa-architect-requirement-specialist',
-  'ui-craft', 'unhappy'
+$repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$lib  = 'E:\selfwork\skills-library\skills'
+$views = @(
+  (Join-Path $repo '.agents\skills'),
+  (Join-Path $repo '.cursor\skills'),
+  (Join-Path $repo '.qoder\skills')
 )
-# 本体在 .cursor/skills，.agents/skills 里建视图
-$cursorBodies = @(
-  'goalflow-engineering', 'goalflow-mobile-layout', 'goalflow-test-case-generator'
+$names = @(
+  'adapt', 'better-interface', 'critique',
+  'goalflow-engineering', 'goalflow-mobile-layout', 'goalflow-test-case-generator',
+  'lemon-checkpoints', 'modern-web-guidance', 'polish',
+  'qa-architect-requirement-specialist', 'ui-craft'
 )
 
-function Ensure-Dir([string]$path) {
-  if (-not (Test-Path $path)) { New-Item -ItemType Directory -Path $path | Out-Null }
+function Test-LibraryJunction([string]$Path, [string]$Expected) {
+  $item = Get-Item -LiteralPath $Path -Force
+  if (-not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+  $target = $item.Target
+  if ($target -is [array]) { $target = $target[0] }
+  if (-not $target) { return $false }
+  return ([IO.Path]::GetFullPath($target) -eq [IO.Path]::GetFullPath($Expected))
 }
 
-function New-View([string]$link, [string]$target, [string]$label) {
-  if (-not (Test-Path $target)) {
-    Write-Warning "skip  $label：本体不存在 $target"
-    return
-  }
-  if (Test-Path $link) {
-    $item = Get-Item $link -Force
-    if ($item.LinkType -eq 'Junction') {
-      Write-Host "ok    $label（已有 junction）"
-    } else {
-      Write-Warning "skip  $label：已存在实体目录，未覆盖"
+if (-not (Test-Path $lib)) { throw "中央库不存在: $lib" }
+
+foreach ($view in $views) {
+  if (-not (Test-Path $view)) { New-Item -ItemType Directory -Path $view | Out-Null }
+  foreach ($name in $names) {
+    $target = Join-Path $lib $name
+    $link = Join-Path $view $name
+    $label = "$($link.Substring($repo.Length + 1)) -> $name"
+    if (-not (Test-Path (Join-Path $target 'SKILL.md'))) {
+      Write-Warning "skip  $label：库内缺少 SKILL.md"
+      continue
     }
-    return
+    if (Test-Path -LiteralPath $link) {
+      if (Test-LibraryJunction $link $target) {
+        Write-Host "ok    $label"
+      } else {
+        Write-Warning "skip  $label：已存在且不是指向该库目录的 junction"
+      }
+      continue
+    }
+    New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+    Write-Host "link  $label"
   }
-  New-Item -ItemType Junction -Path $link -Target $target | Out-Null
-  Write-Host "link  $label"
-}
-
-Ensure-Dir $agents
-Ensure-Dir $cursor
-
-foreach ($name in $agentsBodies) {
-  New-View (Join-Path $cursor $name) (Join-Path $agents $name) ".cursor/skills/$name -> .agents/skills/$name"
-}
-foreach ($name in $cursorBodies) {
-  New-View (Join-Path $agents $name) (Join-Path $cursor $name) ".agents/skills/$name -> .cursor/skills/$name"
 }

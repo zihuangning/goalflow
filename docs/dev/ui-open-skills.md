@@ -90,8 +90,9 @@
 | `@design` | 综合设计：标识、token、UI 样式、Logo 方向 | demos / 物料 | 替换主壳 |
 | `@design-system` | 三层 token、组件规格、幻灯 | 抽 demos 文档或讲稿 | 平行第二份覆盖 `DESIGN-SYSTEM.md` |
 | `@ui-styling` | shadcn/Radix/Tailwind 向组件与样式 | **仅** demos 实验栈 | 引入进主 SPA |
-| `@slides` | 战略向 HTML 演示稿 | 对内分享 / 对外讲解 | 当 App 页面 |
 | `@banner-design` | 社媒/广告/Hero 横幅多方向 | 宣传图 | 塞进今日执行主界面 |
+
+> 2026-12-22 库瘦身：`@slides`（已并由 `@huashu-design` 替代）、`@unhappy`（用 `@harden`）、`@animate`（用 `@better-motion`）、`@colorize`（用 `@better-colors`）、`@typeset`（用 `@better-typography`）已从中央库删除。
 
 ### 4.2 UI Craft（`educlopez/ui-craft`）
 
@@ -111,11 +112,10 @@
 | `@audit` | a11y/性能/响应式技术审计表 | 双端自检辅助 | 代替 `goalflow-mobile-layout` 门禁 |
 | `@polish` | 收尾：字距、间距、hover、签名细节 | demos；主 App 仅微调且映射 token | 引入新字体栈进主壳无讨论 |
 | `@harden` | 空态/加载/错误/离线/权限等非快乐路径 | demos；主 App 可对照补空态文案 | 引入必须登录主流程 |
-| `@unhappy` | 先盘非快乐状态再做快乐路径 | 新屏规格 | — |
 | `@adapt` | 断点、触控、安全区、流体字号 | demos；主 App 须并用 `@goalflow-mobile-layout` | 只改桌面忘 360 |
-| `@animate` / `@delight` | 有目的动效 / 1–2 个微交互 | demos；主 App 尊重 `prefers-reduced-motion` | 全页粒子/炫光 |
+| `@delight` | 1–2 个微交互 | demos；主 App 尊重 `prefers-reduced-motion` | 全页粒子/炫光 |
 | `@bolder` / `@quieter` | 加强个性 / 降噪 | demos 调味 | 主 App 来回推翻设计系统 |
-| `@colorize` / `@typeset` / `@tokens` | 色略、字体阶、token 脊柱 | demos；主 App **只映射**现有 CSS 变量 | 新建第三套 token 源 |
+| `@tokens` / `@better-colors` / `@better-typography` | 色略、字体阶、token 脊柱 | demos；主 App **只映射**现有 CSS 变量 | 新建第三套 token 源 |
 | `@distill` | 砍冗余文案/结构/装饰 | demos 与主 App 减负 | 删掉关键执行信息 |
 | `@clarify` | UX 文案评审（默认识别不改） | 按钮/空态/错误文案 | 英文化产品默认文案 |
 | `@extract` | 抽重复样式为组件/token | demos（常 Tailwind） | 把主 App 改成 Tailwind 工程 |
@@ -208,7 +208,7 @@ npx ui-skills get <slug>
 | 多方案比一比 | `@oil-ui` | 选型后再精修 |
 | 反模板营销页 | `@design-taste-frontend` | 非今日壳 |
 | 页面丑、要打分 | `@critique` / `@better-interface` / `@design-critic-skill` | 先报告后改 |
-| 空态/加载不全 | `@harden` / `@unhappy` | 主 App 实现走 engineering |
+| 空态/加载不全 | `@harden`（`@unhappy` 已删） | 主 App 实现走 engineering |
 | 无障碍 | `@better-accessibility`（主 App 兼 engineering） | 证据说话 |
 | 不确定选哪个 UI skill | `@ui-skills-root` | 最小集 |
 | 画廊级落地页（Cook） | `install-cook-skill.ps1` + `@design-taste-frontend` | 仅 `demos/promo/` |

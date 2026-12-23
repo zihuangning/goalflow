@@ -15,16 +15,19 @@
 
 ### 0.2 始终遵守
 
-| 规则 | 作用 |
+| 规则 / 索引 | 作用 |
 |------|------|
-| `openmemory.mdc` | 改码前检索 + 读索引；结束后更新 |
+| `openmemory.mdc` | 改码前检索 + 读索引；结束后更新。搜记忆只补决策、偏好、复盘 |
+| `05-memory-and-codegraph.mdc` | 查符号、调用链、影响面：有 `.codegraph/` 用 Codegraph，没有索引才 Read / Grep。不要自己建索引 |
 | `00-project-core.mdc` | 栈边界、验证命令、版本 bump、工厂/级联 |
 | `10-frontend.mdc` | 设计系统、弹窗、移动端（改 UI 时） |
 
+改业务代码时，记忆检索和 Codegraph 都要走，两边不互相代替。纯文档、skill 盘点、概念问答可以不查图。
+
 ### 0.3 改码三阶段
 
-1. **前**：读 `openmemory.md` + 相关函数；2+ 次记忆检索（MCP 可用时）  
-2. **中**：新建/写函数/决策/报错前再检索模式  
+1. **前**：读 `openmemory.md`；2+ 次记忆检索（MCP 可用时）；用 `codegraph_explore` 查将改符号、调用链和影响面（无索引再 Read / Grep）  
+2. **中**：新建/写函数/决策/报错前再检索模式；改动面扩大时再查一次 Codegraph  
 3. **后**：跑验证；更新 `openmemory.md`；非 trivial 记 Patterns  
 
 ### 0.4 默认验证
@@ -36,6 +39,8 @@ node scripts/tests/run.cjs
 # 发版/大改：
 node scripts/tests/run.cjs --with-checks
 ```
+
+**命令执行限制：** 单条命令默认上限 120 秒（`GF_STEP_TIMEOUT_MS` 可调）；上面三个入口自带 `▶ [i/N] 名称` 进度与耗时，卡死会中断并写明「卡在哪 + 最后一行输出」。其它可能慢的命令用 `node scripts/dev/run-observed.cjs --timeout=120 -- <命令>`（心跳 + 超时定位 + `.tmp/run-observed/*.log`）；e2e / Story Pack 放后台跑并定时查输出。超时汇报见根目录 [`AGENTS.md`](../../AGENTS.md)「命令执行限制」。
 
 ### 0.5 提交前可选
 
@@ -56,8 +61,8 @@ node scripts/tests/run.cjs --with-checks
 |------|------|
 | 边界 | 读 preflight；确认不做清单 |
 | 规格 | what/why + 失败态 |
-| 方案 | 列出函数、存储键、测试层 |
-| 实现 | `@goalflow-engineering` |
+| 方案 | Codegraph 列出函数、调用链、存储键、测试层 |
+| 实现 | `@goalflow-engineering`；改前再查影响面 |
 | 用例 | `@goalflow-test-case-generator` → 人审后再写 unit/flow/verify |
 | 验证 | `--with-checks` + bump `?v=` |
 
@@ -70,7 +75,7 @@ node scripts/tests/run.cjs --with-checks
 
 ### 1.2 小功能（单函数、无 schema）
 
-1. `@goalflow-engineering` + 读同类实现  
+1. `@goalflow-engineering` + Codegraph 查同类实现与 caller  
 2. 补一层测试  
 3. bump `?v=` + `checks/run.cjs`  
 
@@ -82,7 +87,7 @@ node scripts/tests/run.cjs --with-checks
 |------|------|
 | 1 | 复现（浏览器或写红测试） |
 | 2 | 查 `openmemory.md` Patterns 是否已知坑 |
-| 3 | 根因在一处修；grep 所有 caller |
+| 3 | Codegraph 查根因符号与全部 caller；无索引再 Grep。根因在一处修 |
 | 4 | 最小 diff + 复现测试变绿 |
 | 5 | 行为变更 → 重定向旧 verify 断言 |
 
@@ -128,7 +133,7 @@ node scripts/tests/run.cjs --with-checks
 ## 4. UI / 视觉
 
 1. 读 `docs/DESIGN-SYSTEM.md` + `10-frontend.mdc`  
-2. App 内改动走现有 token/`gf-`；`demos/` 可用 `@hallmark` / `@frontend-design` 做实验室  
+2. 改渲染函数前用 Codegraph 查调用链；App 内改动走现有 token/`gf-`；`demos/` 可用 `@hallmark` / `@frontend-design` 做实验室  
 3. **移动端排版 / 错位 / 孤行 / 溢出**：`@goalflow-mobile-layout` + `references/checklist.md`（约 360 与 900 自检）  
 
 ---

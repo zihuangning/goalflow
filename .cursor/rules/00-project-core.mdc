@@ -14,7 +14,7 @@ alwaysApply: true
 
 ## 工作方式
 
-1. 修改前先读相关函数、调用链与 `openmemory.md` Patterns；不要凭假设平行实现。
+1. 修改前先读相关函数、调用链与 `openmemory.md` Patterns；有 `.codegraph/` 时用 Codegraph 查这些结构，不要凭假设平行实现。
 2. 只修改完成当前任务所需的代码，不顺手大重构或引入框架。
 3. 遵循现有命名与封装：`newNode`、`setNodeDeadline`、`confirmModal`、`buildModalHtml`/`openModalMask`、三级 `purge*`。
 4. 错误与失败必须可见（弹窗/toast/提示），禁止静默当成功；渲染链路用已有 `safe`/`try` 模式，勿拆掉容错。
@@ -47,6 +47,12 @@ node scripts/tests/run.cjs --with-checks
 
 - 改 bug：先写能红的复现测试，再修，再确认变绿。
 - 仅改文案/CSS 视觉：至少 bump `?v=` + 相关 verify（若有）或手动说明未跑全量原因。
+
+## 命令执行限制（Agent）
+
+- 单条命令默认上限 **120 秒**（`GF_STEP_TIMEOUT_MS` 可调）：IDE Bash timeout ≤ `120000`；禁止默认超时裸等、禁止无限等待。
+- 可能超过 ~20 秒的命令必须**有进度输出**：优先用自带进度的入口（`scripts/tests/run.cjs`、`scripts/checks/run.cjs`、`scripts/qa/run-pipeline.cjs`）；其它命令用 `node scripts/dev/run-observed.cjs --timeout=120 -- <命令>`（心跳 + 超时定位 + 日志）。
+- e2e / Story Pack / 全量 QA 放后台跑并每 15–20 秒看输出；超时必须汇报：卡在哪条命令、哪一步（`▶` 那行）、最后一行输出、日志路径，不得只回「超时」。
 
 ## 产品边界（硬）
 
