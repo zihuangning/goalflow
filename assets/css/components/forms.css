@@ -11,7 +11,7 @@ textarea,
   line-height: 1.65;
   outline: none;
   color: var(--ink);
-  background: rgba(0, 0, 0, 0.22);
+  background: color-mix(in srgb, var(--bg0) 42%, var(--panel));
   transition: 0.15s;
 }
 
@@ -26,12 +26,29 @@ textarea:focus,
 .chat-input input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--panel-strong);
+  color: var(--ink);
 }
 
 textarea::placeholder,
 .gf-input::placeholder {
-  color: var(--muted-2);
+  color: var(--ink-2);
+}
+
+[data-mode='light'] .gf-input,
+[data-mode='light'] textarea,
+[data-mode='light'] .chat-input input,
+[data-mode='light'] select.gf-input,
+[data-mode='light'] .gf-select {
+  background-color: var(--bg2);
+  color: var(--ink);
+}
+
+[data-mode='light'] .gf-input:focus,
+[data-mode='light'] textarea:focus,
+[data-mode='light'] .chat-input input:focus {
+  background-color: var(--bg2);
+  color: var(--ink);
 }
 
 .chat-input input { width: auto; flex: 1; }

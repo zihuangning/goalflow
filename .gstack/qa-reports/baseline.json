@@ -1,27 +1,30 @@
 {
   "date": "2026-12-23",
   "url": "http://127.0.0.1:4173",
-  "healthScore": 92,
+  "healthScore": 98,
+  "baselineHealthScore": 92,
   "issues": [
-    { "id": "ISSUE-001", "title": "手机空捕捉提示被弹层盖住", "severity": "medium", "category": "functional" },
-    { "id": "ISSUE-002", "title": "无 Key 拆解仍提示正在拆解", "severity": "medium", "category": "functional" },
-    { "id": "ISSUE-003", "title": "精力图标签互相压住", "severity": "medium", "category": "visual" },
-    { "id": "ISSUE-004", "title": "手机规划树标题被底栏裁切", "severity": "medium", "category": "visual" },
-    { "id": "ISSUE-005", "title": "未排开始时间却显示已排 30 分钟", "severity": "medium", "category": "ux" },
     { "id": "ISSUE-006", "title": "侧栏项目名在「5 万」处换行", "severity": "low", "category": "visual" },
     { "id": "ISSUE-007", "title": "捕捉副标题把「选项目」单独折行", "severity": "low", "category": "content" },
     { "id": "ISSUE-008", "title": "桌面进度读屏把分数和百分比粘在一起", "severity": "low", "category": "accessibility" },
     { "id": "ISSUE-009", "title": "四象限说明文字对比度偏低", "severity": "low", "category": "visual" },
     { "id": "ISSUE-010", "title": "toast 淡出后仍留在无障碍树", "severity": "low", "category": "accessibility" }
   ],
+  "fixed": [
+    { "id": "ISSUE-001", "title": "手机空捕捉提示被弹层盖住", "commit": "7a24ba4" },
+    { "id": "ISSUE-002", "title": "无 Key 拆解仍提示正在拆解", "commit": "0a37443" },
+    { "id": "ISSUE-003", "title": "精力图标签互相压住", "commit": "0049268" },
+    { "id": "ISSUE-004", "title": "手机规划树标题被底栏裁切", "commit": "b6dffeb" },
+    { "id": "ISSUE-005", "title": "未排开始时间却显示已排 30 分钟", "commit": "58f9542" }
+  ],
   "categoryScores": {
     "console": 100,
     "links": 100,
-    "visual": 78,
-    "functional": 84,
-    "ux": 89,
+    "visual": 94,
+    "functional": 100,
+    "ux": 100,
     "performance": 100,
     "content": 97,
-    "accessibility": 97
+    "accessibility": 94
   }
 }

@@ -1,6 +1,6 @@
 # 需求 → 测试
 
-分层与命令见 [`../TESTING.md`](../TESTING.md)。双视口矩阵全文在 [`../TEST-CASES.md`](../TEST-CASES.md)。UI 旅程目录在 [`../qa/STORY-CATALOG.md`](../qa/STORY-CATALOG.md)（与 `_catalog.json` 同为 **82** 条）。
+分层与命令见 [`../TESTING.md`](../TESTING.md)。双视口矩阵全文在 [`../TEST-CASES.md`](../TEST-CASES.md)。UI 旅程目录在 [`../qa/STORY-CATALOG.md`](../qa/STORY-CATALOG.md)（与 `_catalog.json` 同为 **82** 条）。新 UI 路径：用例人审 → `@goalflow-ui-explore` 探索 → Story 固化 → 套件回归。
 
 符号：U 单元 · F 流程 · V 结构守卫 · S 冒烟 · E Playwright spec · Story 浏览器旅程。
 

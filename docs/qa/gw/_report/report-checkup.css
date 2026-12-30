@@ -1,0 +1,135 @@
+/* Review and pipeline only. Load after report-moduleboard.css. */
+.checkup {
+  --bg:#f3f6fa; --card:#fff; --sub:#edf2f8; --line:#dce4f0; --ink:#0f1e3d;
+  --muted:#52647c; --brand:#1e4ed8; --blue-bg:#ebf1ff; --blue-line:#b9cdfc;
+  --ok:#0b7a5c; --ok-bg:#e7f7f2; --ok-line:#a4dfcd;
+  --warn:#a44a08; --warn-bg:#fef5e7; --warn-line:#f5ce93;
+  --red:#c81e3a; --red-bg:#fdf0f2; --red-line:#f4b5c0;
+  --sans:"PingFang SC","Microsoft YaHei UI","Segoe UI",sans-serif; --display:var(--sans);
+  --mono:"Cascadia Mono",Consolas,monospace; --shadow:0 2px 5px #0f1e3d08,0 1px 2px #0f1e3d06;
+  --scope-bg:var(--blue-bg); --tech:var(--brand); --fs-body:15px; --radius:14px;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.checkup.dark {
+  color-scheme:dark; --bg:#0b1220; --card:#111b2e; --sub:#18243c; --line:#304363;
+  --ink:#f1f5f9; --muted:#b8c7de; --brand:#97baff; --blue-bg:#1a3258; --blue-line:#365d9b;
+  --ok:#62deb6; --ok-bg:#113a36; --ok-line:#206155;
+  --warn:#ffcb7c; --warn-bg:#422f1d; --warn-line:#805327;
+  --red:#ff95aa; --red-bg:#421f32; --red-line:#81374c;
+}
+.checkup .info {--tone:var(--brand); --wash:var(--blue-bg); --edge:var(--blue-line)}
+.checkup .good {--tone:var(--ok); --wash:var(--ok-bg); --edge:var(--ok-line)}
+.checkup .warn {--tone:var(--warn); --wash:var(--warn-bg); --edge:var(--warn-line)}
+.checkup .bad {--tone:var(--red); --wash:var(--red-bg); --edge:var(--red-line)}
+.checkup .neutral {--tone:var(--muted); --wash:var(--sub); --edge:var(--line)}
+.topbar {background:var(--card); border-bottom:1px solid var(--line)}
+.bar-inner,.checkup .page-shell {max-width:1440px; margin:auto; padding:0 3vw}
+.bar-inner,.identity,.checkup .nav-mini {display:flex; align-items:center; gap:12px}
+.bar-inner {min-height:68px; flex-wrap:wrap; padding-block:12px}
+.identity {font-size:17px}
+.identity span {background:#1e4ed8; color:white; border-radius:10px; padding:5px 8px; font:800 18px/1.4 var(--mono)}
+.checkup .nav-mini {margin:0 0 0 auto; gap:3px}
+.checkup .nav-mini a,.checkup button,.checkup .report-toc a {padding:6px 10px; border-radius:8px; font-size:13px}
+.checkup button {border:1px solid var(--line); color:var(--ink); background:var(--card); cursor:pointer}
+.checkup :is(a,button):hover,.checkup a[aria-current] {color:var(--brand); background:var(--blue-bg)}
+.checkup .layout-body {grid-template-columns:258px minmax(0,1fr); gap:24px; padding-block:24px 68px}
+.checkup .report-toc {padding:0; background:none; border:0; max-height:calc(100vh - 32px); overflow:auto}
+.summary,.checkup .report-toc nav,.checkup .mod,.checkup .kpi,.checkup header.hero,.focus {
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)
+}
+.summary {text-align:center; padding:20px 14px 14px}
+.eyebrow,.checkup .kicker {font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.07em}
+.dial {width:192px; max-width:100%; margin:12px auto; position:relative}
+.dial svg {display:block; fill:none; stroke-width:15; stroke-linecap:round}
+.dial div {position:absolute; bottom:1%; width:100%}
+.dial strong {display:block; font:750 36px/1.1 var(--mono); letter-spacing:-.05em}
+.dial small,.summary p,.checkup .kpi .hint {font-size:12px; color:var(--muted)}
+.summary p {border-top:1px solid var(--line); padding-top:12px; margin:15px 0 0}
+.checkup .report-toc nav {margin-top:14px; padding:16px}
+.checkup .report-toc .eyebrow {display:block; padding:0 10px 8px}
+.checkup .report-toc a {display:block; margin:2px 0; border:none; font-weight:600}
+.checkup .kicker {color:var(--brand); font-family:var(--mono)}
+.checkup h1 {font-size:clamp(24px,3vw,32px); margin:6px 0}
+.checkup .meta-row {margin:8px 0 0; border:none; padding:0; color:var(--muted); font-size:12px}
+.checkup .tldr {margin:18px 0 0; padding:14px 16px; background:var(--wash); border:1px solid var(--edge); border-left:4px solid var(--tone); grid-template-columns:auto 1fr; align-items:baseline}
+.checkup .tldr b {font-size:15px; letter-spacing:0; color:var(--tone)}
+.checkup .kpis {gap:14px; margin:16px 0}
+.checkup .kpi {padding:16px 18px; color:var(--ink); text-decoration:none; min-width:0}
+.checkup .kpi:hover {border-color:var(--edge); background:var(--wash)}
+.checkup .kpi .label {font-size:13px; letter-spacing:0; color:var(--muted); margin:0}
+.checkup .kpi .num {display:block; font:750 34px/1.25 var(--mono); color:var(--tone); margin:5px 0}
+.checkup .pill {display:inline-block; font:700 12px/1.6 var(--sans); padding:2px 9px; white-space:nowrap; border-radius:20px; background:var(--wash); color:var(--tone); border:1px solid var(--edge)}
+.focus {padding:18px 22px; margin:16px 0}
+.focus h2,.checkup .mod-h h2 {font:700 18px/1.5 var(--sans); color:var(--ink); margin:0}
+.focus a {display:flex; align-items:baseline; gap:12px; padding:10px 0; text-decoration:none; color:var(--ink); border-bottom:1px solid var(--line)}
+.focus a:last-child {padding-bottom:0; border:0}
+.focus a small {margin-left:auto; color:var(--brand); white-space:nowrap}
+.checkup .board {display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin:16px 0}
+.checkup .mod {scroll-margin-top:14px; min-width:0; overflow:hidden}
+.checkup .board .mod-h {padding:15px 22px; border-bottom:1px solid var(--line); background:var(--card)}
+.checkup .mod-h h2 {border-left:4px solid var(--tone,var(--brand)); padding-left:11px}
+.checkup .mod-b {padding:16px 22px; font-size:15px; line-height:1.8; overflow-x:auto}
+.checkup .mod-b p {margin:0 0 8px}
+.checkup .mod-b :last-child {margin-bottom:0}
+.checkup .table-scroll {max-width:100%; overflow:auto}
+.checkup table.data {width:100%; border-collapse:collapse; font-size:14px; color:var(--ink); background:var(--card)}
+.checkup table.data :is(td,th) {background:transparent; padding:10px 12px; border:1px solid var(--line); color:var(--ink); vertical-align:top}
+.checkup table.data th {background:var(--sub); font-size:13px; white-space:nowrap}
+.checkup table.data tr:hover td {background:var(--blue-bg)}
+.checkup tr.closed td,.checkup del {color:var(--muted)}
+.checkup tr.closed td:first-child {text-decoration:line-through}
+.checkup .gw-user-note {background:var(--bg); padding:9px 20px; margin:0; border:0; border-top:1px solid var(--line)}
+.checkup .gw-user-note-hint {font-size:12px; color:var(--muted); margin:0}
+.checkup .gw-user-note-body {color:var(--ink); background:var(--warn-bg); border-color:var(--warn-line)}
+.checkup .gw-user-note-body:empty {min-height:0; margin-top:6px; padding:3px 9px; background:var(--card); border:1px dashed var(--line); font-size:12px}
+.checkup tr:target td {background:var(--warn-bg)}
+.checkup .table-scroll:focus-visible {outline:2px solid var(--brand)}
+@media(prefers-reduced-motion:reduce) { html {scroll-behavior:auto} }
+.checkup .report-footer {display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--muted)}
+@media(max-width:1000px) {
+  .checkup .layout-body {grid-template-columns:minmax(0,1fr)}
+  .checkup .report-toc {position:static; max-height:none}
+  .summary {display:none}
+  .checkup .report-toc nav {display:flex; overflow:auto; padding:6px; margin:0; white-space:nowrap}
+  .checkup .report-toc .eyebrow {display:none}
+}
+@media(max-width:940px) {
+  .bar-inner {justify-content:space-between}
+  .checkup .nav-mini {order:3; width:100%; overflow:auto; flex-wrap:nowrap; white-space:nowrap}
+}
+@media(max-width:760px) {
+  .checkup .layout-body {gap:12px; padding-top:12px}
+  .checkup header.hero,.focus,.checkup .mod-b {padding:15px}
+  .checkup .kpis {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .checkup .kpi {padding:12px}
+  .checkup .tldr {grid-template-columns:1fr; gap:4px}
+  .focus a {flex-wrap:wrap; gap:6px}
+  .checkup table.data {min-width:680px}
+}
+@media print {
+  .checkup .layout-body {display:block}
+  .checkup .report-toc,.checkup button,.checkup .gw-user-note:has(.gw-user-note-body:empty) {display:none}
+  .checkup .mod,.checkup .mod-b,.checkup .table-scroll {overflow:visible}
+  .checkup table.data {min-width:0; font-size:10px}
+}
+/* Keep identifiers distinct from risk and result states. */
+.checkup .ref {
+  display:inline-block; white-space:nowrap; padding:0 .42em; margin:0 .06em;
+  font:700 .91em/1.55 var(--mono); letter-spacing:0; vertical-align:baseline;
+  background:var(--blue-bg); color:var(--brand); border-radius:5px;
+  box-shadow:inset 0 -2px var(--blue-line); text-transform:none;
+}
+.checkup .ref.req {color:var(--red); background:var(--red-bg); box-shadow:inset 0 -2px var(--red-line)}
+.checkup .ref.round {color:#5540bc; background:#efedff; box-shadow:inset 0 -2px #cdc5fc}
+.checkup.dark .ref.round {color:#cec5ff; background:#302756; box-shadow:inset 0 -2px #6956ae}
+.checkup .ref.bound {color:var(--warn); background:var(--warn-bg); box-shadow:inset 0 -2px var(--warn-line)}
+.checkup .ref.closed {font-family:var(--sans); color:var(--ok); background:var(--ok-bg); box-shadow:inset 0 -2px var(--ok-line)}
+.checkup .kicker .ref {font-size:13px}
+.checkup :is(s,del) .ref {text-decoration:line-through}
+.checkup .mod-b :is(pre,code) {color:var(--ink); background:var(--sub); font-family:var(--mono); overflow-wrap:anywhere}
+.checkup .mod-b pre {white-space:pre-wrap; padding:14px; border-radius:9px; font-size:13px}
+.checkup .mod-b li {margin-block:7px}
+.checkup .mod-b h3 {color:var(--ink); font-size:17px}
+.checkup .mod-b .case-grid td:first-child {white-space:nowrap}
+.checkup .dial.plain svg {visibility:hidden}
+.checkup .dial.plain strong {color:var(--brand); font-size:44px}

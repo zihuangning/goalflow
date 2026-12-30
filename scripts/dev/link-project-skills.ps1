@@ -16,7 +16,7 @@ $views = @(
   (Join-Path $repo '.qoder\skills')
 )
 $names = @(
-  'adapt', 'better-interface', 'critique',
+  'adapt', 'better-interface', 'critique', 'goalflow-ui-explore',
   'goalflow-engineering', 'goalflow-mobile-layout', 'goalflow-test-case-generator',
   'lemon-checkpoints', 'modern-web-guidance', 'polish',
   'qa-architect-requirement-specialist', 'ui-craft'
@@ -33,10 +33,27 @@ function Test-LibraryJunction([string]$Path, [string]$Expected) {
 
 if (-not (Test-Path $lib)) { throw "中央库不存在: $lib" }
 
+# 项目专属入口。源仓和中央库顶层的同名技能都不改写。
+$gwNames = @('gw_pipeline','gw_plan','gw_test','gw_test_scenario','gw_code','gw_review','gw_run','gw_dsh')
+$gwRoot = Join-Path $lib 'goalflow-gw'
+foreach ($name in $gwNames) {
+  $source = Join-Path $repo "docs/qa/gw/entries/$name.md"
+  $dir = Join-Path $gwRoot $name
+  $file = Join-Path $dir 'SKILL.md'
+  if (-not (Test-Path -LiteralPath $dir)) {
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+  }
+  if (-not (Test-Path -LiteralPath $file)) {
+    [IO.File]::Copy($source, $file)
+  } elseif ((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $file).Hash) {
+    throw "GW 入口存在差异，已保留本机文件，请对比 $file 与 $source"
+  }
+}
+$names += $gwNames
 foreach ($view in $views) {
   if (-not (Test-Path $view)) { New-Item -ItemType Directory -Path $view | Out-Null }
   foreach ($name in $names) {
-    $target = Join-Path $lib $name
+    $target = if ($name -in $gwNames) { Join-Path $gwRoot $name } else { Join-Path $lib $name }
     $link = Join-Path $view $name
     $label = "$($link.Substring($repo.Length + 1)) -> $name"
     if (-not (Test-Path (Join-Path $target 'SKILL.md'))) {

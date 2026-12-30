@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>评审报告示例 · ModuleBoard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@450&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="report-moduleboard.css">
+</head>
+<body>
+  <div class="page-shell">
+    <div class="layout-body">
+      <aside class="report-toc" aria-label="目录">
+        <p class="toc-title">目录</p>
+        <ol>
+          <li><a href="#c0">§00 相关文件</a></li>
+          <li><a href="#c1">§01 摘要</a></li>
+          <li><a href="#c2">§02 优先处理</a></li>
+          <li><a href="#c3">§03 OCR</a></li>
+          <li><a href="#c4">§04 Go</a></li>
+          <li><a href="#c5">§05 Bugbot</a></li>
+          <li><a href="#c6">§06 Standards</a></li>
+          <li><a href="#c7">§07 gw_plan</a></li>
+          <li><a href="#c8">§08 gw_test</a></li>
+          <li><a href="#c9">§09 跨源重复</a></li>
+          <li><a href="#c10">§10 当场修补</a></li>
+        </ol>
+      </aside>
+      <div class="report-main">
+        <header class="hero">
+          <p class="kicker">doc/_review/daily 或 doc/&lt;域&gt;/review-*.html</p>
+          <span class="hero-tag">GW REVIEW</span>
+          <h1>GW Review 综合报告</h1>
+          <p class="subtitle">OCR + Standards + 条件 Go/Bugbot；域内 gw_plan / gw_test 管线覆盖全文入报告。</p>
+          <div class="tldr"><b>摘要</b><div>Spec 由 plan/test 节承担；OCR 与 Go/Bugbot 默认二选一。</div></div>
+          <div class="kpis">
+            <div class="kpi danger"><p class="label">OCR CRIT</p><p class="num">0</p><p class="hint">OpenCodeReview</p></div>
+            <div class="kpi"><p class="label">plan F</p><p class="num">7/9</p><p class="hint">diff 线索</p></div>
+            <div class="kpi"><p class="label">test 自动化</p><p class="num">12%</p><p class="hint">核查值</p></div>
+            <div class="kpi"><p class="label">结论</p><p class="num">RC</p><p class="hint">REQUEST CHANGES</p></div>
+          </div>
+          <div class="meta-row">
+            <span><b>产出时间</b> 示例</span>
+            <span><b>产出人</b> 示例</span>
+            <span><b>工具</b> gw_review</span>
+            <span><b>源</b> OCR+Standards · Go 跳过</span>
+          </div>
+        </header>
+        <div class="board">
+          <section class="mod scope" id="c0">
+            <div class="mod-h"><h2>相关文件</h2><span class="tag">§00</span></div>
+            <div class="mod-b">
+              <p>同名 .md · README · requirements-source · plan/test html · <code>.ocr/ocr-result.json</code></p>
+            </div>
+          </section>
+          <section class="mod tech" id="c1">
+            <div class="mod-h"><h2>摘要</h2><span class="tag">§01</span></div>
+            <div class="mod-b"><p>各审查源完成状态 + 管线覆盖一句话。</p></div>
+          </section>
+          <section class="mod risk" id="c2">
+            <div class="mod-h"><h2>优先处理</h2><span class="tag">§02</span></div>
+            <div class="mod-b"><p>≤3 条，含管线缺口优先。</p></div>
+          </section>
+          <section class="mod fn" id="c3">
+            <div class="mod-h"><h2>OCR（OpenCodeReview）</h2><span class="tag">§03</span></div>
+            <div class="mod-b">
+              <table class="data dense"><thead><tr><th>严重度</th><th>位置</th><th>类别</th><th>说明</th></tr></thead><tbody>
+                <tr><td>high</td><td><code>file.go:42</code></td><td>并发</td><td>…</td></tr>
+                <tr class="patched"><td>low</td><td><code>file.go:18</code></td><td>日志</td><td><del>缺 ErrorKv 键</del> <span class="badge ok">已修补</span></td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod tech" id="c4">
+            <div class="mod-h"><h2>Go 审查</h2><span class="tag">§04</span></div>
+            <div class="mod-b"><p class="hint">OCR 成功时默认「本轮未派发」。</p></div>
+          </section>
+          <section class="mod risk" id="c5">
+            <div class="mod-h"><h2>Bugbot</h2><span class="tag">§05</span></div>
+            <div class="mod-b"><p class="hint">默认关；用户 <code>含 bugbot</code> 时启用。</p></div>
+          </section>
+          <section class="mod pipe" id="c6">
+            <div class="mod-h"><h2>Standards</h2><span class="tag">§06</span></div>
+            <div class="mod-b"><p>code-review 仅规范轴全文。</p></div>
+          </section>
+          <section class="mod scope" id="c7">
+            <div class="mod-h"><h2>gw_plan 覆盖</h2><span class="tag">§07</span></div>
+            <div class="mod-b">
+              <table class="data"><thead><tr><th>Fxx</th><th>摘要</th><th>实现线索</th><th>策划出处</th><th>结论</th></tr></thead><tbody>
+                <tr><td class="id">F04</td><td>区域 NORMAL_AREA</td><td><code>stage/...</code></td><td>requirements L53</td><td>部分</td></tr>
+              </tbody></table>
+              <h3>任务票</h3>
+              <table class="data"><thead><tr><th>票</th><th>目标</th><th>diff</th><th>状态</th></tr></thead><tbody>
+                <tr><td>02</td><td>进关赛季窗</td><td>2 files</td><td>进行中</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod fn" id="c8">
+            <div class="mod-h"><h2>gw_test 覆盖</h2><span class="tag">§08</span></div>
+            <div class="mod-b">
+              <table class="data"><thead><tr><th>指标</th><th>文档</th><th>核查</th><th>一致</th></tr></thead><tbody>
+                <tr><td>自动化率</td><td>0%</td><td>8%</td><td>否→回填</td></tr>
+              </tbody></table>
+              <table class="data dense"><thead><tr><th>用例 ID</th><th>预期</th><th>测试</th><th>结论</th></tr></thead><tbody>
+                <tr><td class="id">SM-S-04</td><td>MissionNeed 拒购</td><td><code>TestSMS04_...</code></td><td>一致</td></tr>
+              </tbody></table>
+              <p class="hint">test-*.html 与 README 须逐格同文。</p>
+            </div>
+          </section>
+          <section class="mod scope" id="c9">
+            <div class="mod-h"><h2>跨源重复</h2><span class="tag">§09</span></div>
+            <div class="mod-b"><p>OCR 与 Standards 同 file:line 合并。</p></div>
+          </section>
+          <section class="mod pipe" id="c10">
+            <div class="mod-h"><h2>当场修补</h2><span class="tag">§10</span></div>
+            <div class="mod-b">
+              <table class="data"><thead><tr><th>编号</th><th>文件</th><th>改动</th><th>关联</th><th>类型</th></tr></thead><tbody>
+                <tr><td class="id">F1</td><td>shop.go</td><td>补 ErrorKv</td><td>SM-S-04</td><td>代码</td></tr>
+                <tr><td class="id">F2</td><td>test.html</td><td>同步用例全文</td><td>gw_test</td><td>doc</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+        </div>
+        <footer class="report-footer">与 Markdown 逐节一致 · 见 gw_review/REVIEW_TEMPLATE.md</footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

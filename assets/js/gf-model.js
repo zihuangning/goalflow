@@ -5980,19 +5980,20 @@ function dayPlanFeasibilityAll(pool = todayAggregatedPool({ respectFilter: false
 /* v7.7: 全局容量（扣其他项目之前）。跨全部项目汇总估时时必须用它，
    否则「分子=所有项目、分母=当前项目净余量」会天天误报超支。 */
 function weekCapGlobal() {
-  const g = globalCapacityHours();
+  const g = globalCapacityHours(true);
   if (g) return Math.round((g.workday * 5 + g.weekend * 2) * 60);
   return weekCap();
 }
 function dayCapGlobal() {
-  const g = globalCapacityHours();
+  const g = globalCapacityHours(true);
   if (g) return Math.round((g.workday * 5 + g.weekend * 2) / 7 * 60);
   return dayCap();
 }
-function globalCapacityHours() {
+function globalCapacityHours(exact = false) {
   // v8.21: 从多段空闲时段汇总小时（无时段时 globalTimeWindows 回落旧小时字段）
-  const wd = winsTotalHours(globalTimeWindows('workday'));
-  const we = winsTotalHours(globalTimeWindows('weekend'));
+  // 预算计算保留分钟精度，提示文案仍按一位小数显示小时。
+  const wd = winsTotalHours(globalTimeWindows('workday'), exact);
+  const we = winsTotalHours(globalTimeWindows('weekend'), exact);
   return (wd > 0 || we > 0) ? { workday: wd, weekend: we } : null;
 }
 

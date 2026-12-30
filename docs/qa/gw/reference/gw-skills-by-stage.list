@@ -1,0 +1,53 @@
+# GW Pipeline 分阶段最小 skill 闭包（勿整包读 18 项）
+# 真源目录：server/projectbreak/.cursor/skills/
+# 编排者只 Read 当前阶段 gw_* + 本段列出的子 skill（按需小节，非全文）
+
+[plan]
+gw_plan
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+qa-architect-requirement-specialist
+codebase-design
+code-explorer
+to-spec
+to-tickets
+# plan-eng-review：禁止读 SKILL.md 全文；执行 gw_plan 内「§7 工程评审清单」
+gw_pipeline/CODEGRAPH.md
+
+[test]
+gw_test
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+lemon-checkpoints/references/coverage-map.md
+lemon-checkpoints/references/analysis-model.md
+# 不读 qa-architect / plan-eng-review 全文；增量来自 README
+
+[code]
+gw_code
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+# tdd / golang-testing / golang-patterns：仅遇表驱动/并发/fuzz/benchmark 难题时再 Read
+gw_pipeline/CODEGRAPH.md
+
+[review]
+gw_review
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+code-review/references/projectbreak.md
+chinese-code-review
+# code-review/SKILL.md：Standards 子代理由 brief 携带 projectbreak 要点，禁止子代理读整 skill
+
+[run]
+gw_run
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+# 常规执行无需调查代码；读 README「代码摸底摘要」+ gw_test-run
+
+[pipeline]
+gw_pipeline
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+PIPELINE_CHECKLIST.md
+PIPELINE_REPORT_TEMPLATE.md
+CODEGRAPH.md
+HTML_USER_NOTES.md
+# 例外（非默认，须用户或 §05 关键词）：全文 HTML | 全量 review | 含 bugbot | explore+1+理由
+
+[dsh_orchestrate_optional]
+gw_dsh
+gw_pipeline/GAME_HOTPATH_CONSTRAINTS.md
+# expert-team /team：仅 spec 争议时

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<!--
+  ModuleBoard 壳（真源 doc/_report/）
+  CSS: report-moduleboard.css · 侧栏目录 · 摘要下 KPI · 色头模块板
+
+  落盘：
+    doc/<域>/reports/plan-YYYYMMDD.html  → ../../_report/report-moduleboard.css
+    doc/<域>/reports/test-YYYYMMDD.html
+    doc/_review/daily/YYYY-MM-DD.html    → ../../_report/report-moduleboard.css
+
+  占位：{{TITLE}} … {{META_ROW}}（产出时间·产出人·工具·域，必填小号）
+        {{TLDR}} {{KPIS}} {{TOC}} {{MAIN}}（每 section.mod 含 gw-user-note，见 gw-user-note-snippet.html） {{FOOTER}} {{REPORT_CSS}} {{MERMAID_JS}}
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@450&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{REPORT_CSS}}">
+  <script type="module" src="{{MERMAID_JS}}"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="nav-mini" aria-label="导航">{{NAV}}</nav>
+    <div class="layout-body">
+      <aside class="report-toc" aria-label="目录">{{TOC}}</aside>
+      <div class="report-main">
+        <header class="hero">
+          <p class="kicker">{{KICKER}}</p>
+          <span class="hero-tag">{{TAG}}</span>
+          <h1>{{H1}}</h1>
+          <p class="subtitle">{{SUBTITLE}}</p>
+          <div class="tldr"><b>摘要</b><div>{{TLDR}}</div></div>
+          <div class="kpis">{{KPIS}}</div>
+          <div class="meta-row">{{META_ROW}}</div>
+        </header>
+        <div class="board">{{MAIN}}</div>
+        <footer class="report-footer">{{FOOTER}}</footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

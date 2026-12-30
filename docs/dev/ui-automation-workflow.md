@@ -2,8 +2,16 @@
 
 对标「AI 测试平台 + Playwright + 视觉 Agent」思路，GoalFlow **不引入 Midscene.js**（纯 DOM SPA），用 **声明式 Story（click / fill）+ 探针 + Playwright** 做可重复的「探索 → 试跑 → 沉淀 → 套件回归」。
 
+需求到回归的默认顺序：
+
+1. `@goalflow-test-case-generator` 出可评审用例，人审。  
+2. `@goalflow-ui-explore` 用 Playwright CLI 打开本地静态服，按 snapshot 探路并留证。  
+3. 走通的 UI 旅程固化为 Story（必要时补 E2E spec）。  
+4. 回归只跑 Story Pack / `tests/run.cjs` / 可选 E2E，不调模型。
+
 **发版矩阵与知行仓迁移对照**：见 [`qa-pipeline.md`](./qa-pipeline.md)。  
-**对话内点填截图（MCP）**：见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)。
+**CLI 探索与固化**：`@goalflow-ui-explore`。  
+**对话内短摸底（MCP）**：见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md)。同一会话不要混用 CLI 与 MCP。
 
 ---
 
@@ -14,7 +22,8 @@
 | **可重复用户旅程**：逐步 `click` / `fill` / `setTime`，中文连续截图 + 探针断言 | **Story Pack**（首选） | `.\scripts\goalflow-story-pack-run.ps1 -DesktopOnly -Suite smoke` |
 | 同上，只跑「要打字改数据」的子集 | Story Pack + `fill-enrich` 套件 | `node scripts/qa/story-pack-run.cjs --desktop-only --suite=fill-enrich` |
 | 同上，并入发版 QA 报告 | QA 流水线嵌 Story Pack | `.\scripts\goalflow-qa-run.ps1 -StoryPackDesktopOnly -StoryPackSuite smoke` |
-| **边聊边点**、临时摸底、给人看一屏 | **Playwright MCP**（无固定单条 CLI） | 先 `node scripts/e2e/serve-once.cjs`，对话里让 Agent 用 MCP `browser_snapshot` → `fill` → `browser_take_screenshot` |
+| **按已审用例探路并固化 Story** | **Playwright CLI** + `@goalflow-ui-explore` | 先 `node scripts/e2e/serve-once.cjs`，再 `npx --yes @playwright/cli@latest open "http://127.0.0.1:4173/index.html?nocache=<当前?v=>#/today"` |
+| **边聊边点**、临时摸底、给人看一屏 | **Playwright MCP** | 先 `node scripts/e2e/serve-once.cjs`，对话里让 Agent 用 MCP `browser_snapshot` → `fill` → `browser_take_screenshot` |
 | **五视图只读**：枚举按钮/输入框 + 每 hash 一张全页图（**不会**自动填表乱点） | `playwright.explore.config.cjs` | 见下文 [§ 探索 Playwright（非 Story Pack）](#探索-playwright非-story-pack) |
 | **调试 Story 路径**：逐步 a11y/DOM 落盘（截图可选） | `playwright.story-explore.config.cjs` | 见下文 § 探索 Playwright |
 | **固定双视口回归**（`*.spec.cjs` 断言，非 Story JSON） | 第 5 层 E2E | `$env:GF_E2E='1'; node scripts/e2e/run.cjs` 或 `.\scripts\goalflow-qa-run.ps1 -E2e` |
@@ -85,7 +94,7 @@ node scripts/qa/validate-stories.cjs
 # 新文件须手动加入 scripts/qa/stories/_catalog.json → runnableStoryFiles
 ```
 
-探索会话 → brief：`scripts/qa/explore-briefs/`（模板见同目录 `2026-12-11-explore-session.md`）。
+探索会话 → brief：`scripts/qa/explore-briefs/`（模板 [`TEMPLATE.md`](../../scripts/qa/explore-briefs/TEMPLATE.md)，实例见 `2026-12-11-explore-session.md`）。
 
 ### Story `boot` 与 localStorage 预设
 
@@ -139,9 +148,13 @@ node tools/analyze-explore.cjs --dir artifacts/story-explore/desktop --ai-dom
 
 移动视口：同上命令 `--project=mobile`。
 
+### CLI 探索（编码 Agent 默认）
+
+按已审用例走长流程、要落 brief 和 Story 时用 Playwright CLI。步骤与禁令见 `@goalflow-ui-explore`。先起 `serve-once`，URL 带当前 `?nocache=`，boot 与 Story 一致。快照和截图落到 `artifacts/ui-explore/`。
+
 ### MCP 探索五视图
 
-无仓库「一条命令」；在 Cursor 中对 Agent 说明目标 URL（`#/today` … `#/ai`）。工具链见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md) §3。
+短摸底、要盯控制台时用。无仓库「一条命令」；在 Cursor 中对 Agent 说明目标 URL（`#/today` … `#/ai`）。工具链见 [`playwright-mcp-explore.md`](./playwright-mcp-explore.md) §3。同一会话不要再开 CLI。
 
 ---
 
@@ -179,5 +192,7 @@ node tools/analyze-explore.cjs --dir artifacts/story-explore/desktop --ai-dom
 ## 明确不做（默认路径）
 
 - **Midscene** 视觉点击、无审阅的 LLM 直写 `.spec.cjs` 入主门禁  
+- 回归阶段让模型重新点页面；定位漂移走 heal，再跑脚本  
+- 同一探索会话混用 Playwright CLI 与 MCP  
 - **Patrol / 真机 AI 目录**（知行仓 Flutter 栈，未迁入）  
 - **Go `cmd/apitest` YAML**（未编入本仓；API 测 `server` 侧 `go test` + `curl`，见 [`goalflow-api.md`](./goalflow-api.md)）

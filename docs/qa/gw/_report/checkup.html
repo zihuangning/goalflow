@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" href="{{REPORT_CSS}}">
+  <link rel="stylesheet" href="{{CHECKUP_CSS}}">
+</head>
+<body class="checkup" data-report="{{REPORT}}">
+  <div class="topbar"><div class="bar-inner">
+    <strong class="identity"><span>GW</span>{{REPORT_LABEL}}</strong>
+    <nav class="nav-mini" aria-label="相关报告">{{NAV}}</nav>
+    <button id="theme" type="button" hidden>深色模式</button>
+  </div></div>
+  <div class="page-shell layout-body">
+    <aside class="report-toc" aria-label="报告概览">
+      <div class="summary">
+        <div class="eyebrow">{{METRIC_LABEL}}</div>
+        <div class="dial">
+          <svg viewBox="0 0 220 122" aria-hidden="true">
+            <path d="M18 110a92 92 0 0 1 184 0" stroke="var(--line)"/>
+            <path d="M18 110a92 92 0 0 1 184 0" stroke="var(--brand)" pathLength="100" stroke-dasharray="{{PERCENT}} 100"/>
+          </svg>
+          <div><strong>{{METRIC}}</strong><small>{{UNIT}}</small></div>
+        </div>
+        <span class="pill {{TONE}}">{{STATUS}}</span>
+        <p>{{METRIC_NOTE}}</p>
+      </div>
+      <nav aria-label="章节目录"><strong class="eyebrow">章节目录</strong>{{TOC}}</nav>
+    </aside>
+    <div class="report-main">
+      <header class="hero">
+        <div class="kicker">{{KICKER}}</div>
+        <h1>{{H1}}</h1>
+        <div class="meta-row">{{META_ROW}}</div>
+        <div class="tldr pipe-alert {{TONE}}"><b>{{VERDICT}}</b><div>{{TLDR}}</div></div>
+      </header>
+      <div class="kpis">{{KPIS}}</div>
+      {{FOCUS}}
+      <main class="board">{{MAIN}}</main>
+      <footer class="report-footer">{{FOOTER}}</footer>
+    </div>
+  </div>
+  <script>
+    // Mark visible references only. Keep code, URLs, note payloads and raw identifiers intact.
+    const refs = /\bREQ-\d+\b|\b(?:resume|first_run)\s*#\d+\b|已关闭|已关(?![\u4e00-\u9fff])|\b(?:[A-Z][A-Z0-9]*-[NSEP]-\d+|[PE]-\d+|F\d{2,})\b|\b\d+(?=\s*(?:人|天|项|条|份|段|个|次|轮|%))/gi;
+    const walker = document.createTreeWalker(document.querySelector('.report-main'), NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement.closest('.kicker,h1,.tldr,.focus,.mod-b,.hint') &&
+          !node.parentElement.closest('code,pre,script,style,textarea,svg,.mermaid,.pill,.ref,.gw-user-note')) nodes.push(node);
+    }
+    for (const node of nodes) {
+      const text = node.data;
+      const parts = [];
+      let offset = 0;
+      for (const match of text.matchAll(refs)) {
+        const value = match[0];
+        if (/^[-_.][a-z0-9\u4e00-\u9fff]/i.test(text.slice(match.index + value.length))) continue;
+        const mark = document.createElement('span');
+        const type = /^REQ-/i.test(value) ? 'req' : value.includes('#') ? 'round'
+          : value.startsWith('已') ? 'closed' : /^\d/.test(value) ? 'bound' : 'id';
+        mark.className = 'ref ' + type;
+        mark.textContent = value;
+        parts.push(text.slice(offset, match.index), mark);
+        offset = match.index + value.length;
+      }
+      if (parts.length) node.replaceWith(...parts, text.slice(offset));
+    }
+    const theme = document.getElementById('theme');
+    theme.hidden = false;
+    theme.onclick = () => {
+      const dark = document.body.classList.toggle('dark');
+      theme.textContent = dark ? '浅色模式' : '深色模式';
+    };
+    const links = [...document.querySelectorAll('.report-toc a')];
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    function selectChapter() {
+      let index = 0;
+      sections.forEach((section,i) => {
+        if (section && section.getBoundingClientRect().top <= 120) index = i;
+      });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) index = links.length - 1;
+      links.forEach((link,i) => i === index ? link.setAttribute('aria-current','location') : link.removeAttribute('aria-current'));
+    }
+    addEventListener('scroll', selectChapter, {passive:true});
+    selectChapter();
+    document.querySelectorAll('table').forEach(table => {
+      if (table.closest('.table-scroll')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-scroll';
+      wrap.tabIndex = 0;
+      table.before(wrap);
+      wrap.append(table);
+    });
+  </script>
+</body>
+</html>

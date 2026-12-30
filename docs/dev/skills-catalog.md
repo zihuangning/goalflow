@@ -4,7 +4,7 @@
 > **本仓落地口径**（必用 / 可选 / 勿用 / 闭环出口）仍以 [`project-skills-guide.md`](./project-skills-guide.md) 为准；本文件只补「中文用途 + 嵌套关系」。
 >
 > **数据来源**：`skills-manager-cli --json skills list`（SkillManager 库，`E:\selfwork\skills-library\skills`）
-> **当前库规模**：435 条 / 24 个 preset（Default + `00`–`23`），2026-12-22 库瘦身后。下面分组表仍是此前清单的查表底稿，增删后按 §15 重跑补行。
+> **当前库规模**：顶层约 436 条 / 24 个 preset（Default + `00`–`23`）。2026-12-22 库瘦身后底稿仍按 435 写；2026-12-23 发现层再收敛：失效 junction 已隔离，gstack 只向 Cursor/Qoder 暴露顶层，Trae/Kiro 不再部署。下面分组表仍是此前清单的查表底稿，增删后按 §15 重跑补行。
 > **2026-12-22 已从库删除（64 条，条目仍在下文作历史参考）**：`tdd-2` `diagnosing-bugs` `diagnose` `ux-audit` `lemon-checklists` `qa-requirement-specialist` `prd-to-xmind-testcases` `testcase-generator` `testcase-planner` `zhixing-test-case-generator` `browse` `careful` `continuous-learning` `find-skills-2` `ui-skills` `caveman-help` `ponytail-help` `visual-pr` `graphify-windows` `ubiquitous-language` `typeset` `colorize` `animate` `accessibility` `unhappy` `slides` `frontend-slides` `grill-me` `grill-with-docs` `loop-me` `writing-guide` `writing-beats` `writing-fragments` `writing-shape` `brand-voice` `technical-visual-companion` `continuous-agent-loop` `orchestration` `team-builder` `claude-devfleet` `skillshare` `skill-stocktake` `writing-skills` `dart-flutter-patterns` `flutter-use-column-row-first` `investor-panel` `stock-analysis` `investing-method-most-important-thing` `investing-method-poor-charlie` `short-term-buy-daily` `yang-yongxing-qingluan` `xunlongjue-doc` `product-strategy-review` `product-vision-review` `security-scan` `security-bounty-hunter`，以及未归组重名副本 `caveman`×2 `open-gstack-browser`×2 `quartz-style-stock-pick`×2 `serenity-skill`×2。需要回滚可从 `E:\selfwork\skills-library` 的 git 历史找。
 > **另有来源**：旧 Skillshare 源 `%APPDATA%\skillshare\skills` 已不在；其中多数名字已进入中央库（见 §13.1）。本仓 `.cursor/skills` / `.agents/skills` 仍保留项目自有 skill（见 §13.2）。
 >
@@ -26,7 +26,7 @@
 
 1. **总控 → 专家/方法 → 单点模式**：如 `investing-advisory-board → investing-advisor-*`、`100x → 100x-*`。
 2. **评审器 → 分维度检查器**：如 `better-interface → better-{layout,typography,colors,motion,ui,writing,accessibility}`、`ui-craft → ui-craft-{minimal,editorial,dense-dashboard}`。
-3. **流程节点串联**：`brief → shape → tokens → craft → polish → finalize`、`brainstorming → writing-plans → executing-plans → finishing-a-development-branch`、`doc-requirements-extractor → testcase-planner → testcase-generator →（本仓）goalflow-test-case-generator`。
+3. **流程节点串联**：`brief → shape → tokens → craft → polish → finalize`、`brainstorming → writing-plans → executing-plans → finishing-a-development-branch`、`doc-requirements-extractor → testcase-planner → testcase-generator →（本仓）goalflow-test-case-generator → goalflow-ui-explore`。
 
 ---
 
@@ -47,7 +47,7 @@
 | **评审与合并链** | `review` | `code-review` `caveman-review` `chinese-code-review` `requesting-code-review` → `receiving-code-review`；安全线 `cso` `security-review` `security-scan` `security-bounty-hunter` | 请求评审 → 收评审 → 按安全线复查；`code-review` 走双轴（规范/规格） |
 | **调试族** | `diagnose` | `diagnosing-bugs` `systematic-debugging` `investigate` `agent-introspection-debugging` | ⌁ 都是调试：`diagnose` 有纪律循环，`systematic-debugging` 中文触发，`investigate` 偏根因四阶段，最后一个查的是 Agent 自身 |
 | **TDD / 验证族** | `tdd` | `tdd-workflow` `test-driven-development` → `verification-before-completion` → `verification-loop` → `eval-harness` | 写测试的顺序约束 → 完成后必须有证据 → 循环验证 → 形式化评测 |
-| **QA 文档链（本机 qa-skills）** | `doc-requirements-extractor` | `testcase-planner` → `testcase-generator`；旁路 `prd-to-xmind-testcases`；本仓落点 `goalflow-test-case-generator` | 文档 → 需求条目 → ITEM/POINT → 用例与 Excel/XMind →（人审）→ `GF-*` 矩阵 |
+| **QA 文档链（本机 qa-skills）** | `doc-requirements-extractor` | `testcase-planner` → `testcase-generator`；旁路 `prd-to-xmind-testcases`；本仓落点 `goalflow-test-case-generator` → `goalflow-ui-explore` | 文档 → 需求条目 → ITEM/POINT → 用例与 Excel/XMind →（人审）→ `GF-*` 矩阵 → CLI 探路 → Story 回归 |
 | **上下文与交接族** | `handoff` | `claude-handoff` `checkpoint` `strategic-compact` `headroom` `token-saviour` `token-budget-advisor` | 交接文档 / 换 agent 接手 / 存档续做 / 主动压缩 / 压缩喂料 / 选工具 / 选回答深度 |
 | **护栏族** | `careful` | `guard`（= careful + freeze）`freeze` → `unfreeze` `git-guardrails-claude-code` `hookify-rules` | 危险命令告警 → 全量安全模式 → 目录锁 → 解锁 → git 钩子 → 自定义钩子规则 |
 | **浏览器与 UI 取证族** | `browse` | `gstack` `open-gstack-browser` `setup-browser-cookies` `webapp-testing` `e2e-testing` `ui-demo` `benchmark` `canary` `qa` `qa-only` | 打开页面 → 点填截图 → 复用登录态 → 写 POM 用例 → 录 demo → 性能基线 → 上线观测 → 提 Bug |
@@ -507,7 +507,7 @@
 
 ### 13.2 本仓自带（项目 `goalflow-*` 等仍以仓内为真源）
 
-下列名字以本仓 `.cursor/skills` / `.agents/skills` 为项目真源。部分 UI 套件后来也进入了中央库，查找时先看中央库，再看仓内：`goalflow-engineering`、`goalflow-mobile-layout`、`goalflow-test-case-generator`、`lemon-checkpoints`(+`lemon-checklists`)、`qa-architect-requirement-specialist`(+`qa-requirement-specialist`)、`modern-web-guidance`、`oil-ui`、`ui-ux-pro-max`、`ui-skills-root`、`ui-styling`、`ui-craft*`、`better-*`、`adapt/animate/audit/typeset/tokens/polish/finalize/distill/extract/unhappy/colorize/quieter/bolder/delight/shape/brief/start/redesign/sddesign/critique/craft/clarify/remember/harden/heuristic`、`design`/`design-system`/`design-critic-skill`/`design-taste-frontend`/`existing-site-analyzer`/`editorial-quality-gate`、`premium-frontend-director`/`senior-ui-ux-orchestrator`/`webapp-ui-skill`/`ux-audit-skill`/`ux-journey-architect`/`ui-ux-llm-product-architect`、`slides`/`brand`/`banner-design`/`kubai-icons`、`friction-log`、`admin-ui-builder`、`ai-quality-governance`。
+下列名字以本仓 `.cursor/skills` / `.agents/skills` 为项目真源。部分 UI 套件后来也进入了中央库，查找时先看中央库，再看仓内：`goalflow-engineering`、`goalflow-mobile-layout`、`goalflow-test-case-generator`、`goalflow-ui-explore`、`lemon-checkpoints`(+`lemon-checklists`)、`qa-architect-requirement-specialist`(+`qa-requirement-specialist`)、`modern-web-guidance`、`oil-ui`、`ui-ux-pro-max`、`ui-skills-root`、`ui-styling`、`ui-craft*`、`better-*`、`adapt/animate/audit/typeset/tokens/polish/finalize/distill/extract/unhappy/colorize/quieter/bolder/delight/shape/brief/start/redesign/sddesign/critique/craft/clarify/remember/harden/heuristic`、`design`/`design-system`/`design-critic-skill`/`design-taste-frontend`/`existing-site-analyzer`/`editorial-quality-gate`、`premium-frontend-director`/`senior-ui-ux-orchestrator`/`webapp-ui-skill`/`ux-audit-skill`/`ux-journey-architect`/`ui-ux-llm-product-architect`、`slides`/`brand`/`banner-design`/`kubai-icons`、`friction-log`、`admin-ui-builder`、`ai-quality-governance`。
 
 ---
 
@@ -517,7 +517,7 @@
 
 | 分层 | 名单 |
 |------|------|
-| **必用（桥接规则每轮注入）** | `goalflow-engineering` · `goalflow-mobile-layout` · `goalflow-test-case-generator` |
+| **必用（桥接规则每轮注入）** | `goalflow-engineering` · `goalflow-mobile-layout` · `goalflow-test-case-generator` · `goalflow-ui-explore` |
 | **已装入本仓的外部套件** | 100x 家族 13 + `unslop-text`；`qa-architect-requirement-specialist`(+别名) · `lemon-checkpoints`(+别名)；UI 套件约 50（`oil-ui` `ui-ux-pro-max` `ui-skills-root` `design-taste-frontend` `impeccable` `premium-frontend-director` `craft` `critique` `harden` `better-interface` `better-*` `ui-craft*` `ux-audit-skill` `webapp-ui-skill` `senior-ui-ux-orchestrator` `design-critic-skill` `adapt` `animate` `audit` `typeset` `tokens` `polish` `finalize` `distill` `extract` `unhappy` `colorize` `quieter` `bolder` `delight` `shape` `brief` `start` `redesign` `sddesign` `clarify` `remember` `heuristic`）；`modern-web-guidance` · `mobile-app-design-standards` · `huashu-design` · `zhixing-five-tab-ux` |
 | **本机可选，与栈兼容** | `systematic-debugging` · `test-driven-development` · `verification-before-completion` · `verification-loop` · `brainstorming` · `writing-plans` · `executing-plans` · `subagent-driven-development` · `dispatching-parallel-agents` · `chinese-*`（code-review / commit-conventions / git-workflow / documentation）· `receiving-code-review` · `requesting-code-review` · `prd-to-xmind-testcases` · `webapp-testing` · `e2e-testing` · `ui-demo` · `understand*` · `ponytail*` · `ub-mode` · `karpathy-claude-md` · `technical-visual-companion` · `token-saviour` · `headroom` · `strategic-compact` · `hookify-rules` · `careful`/`guard`/`freeze` · `manage-skills` · `skillshare` · `write-a-skill` · `writing-great-skills` · `to-spec`/`to-tickets` · `grilling` · `triage` · `retro` · `ship` · `browse`/`gstack`（阶段命令全套）· `doc-requirements-extractor` · `testcase-planner` · `testcase-generator` |
 | **有条件使用（需边界）** | `100x-grind` `100x-overnight` `100x-bakeoff`（只用于整页新视图）；`design-shotgun` `design-review` `frontend-design` `improve-ui` `liquid-glass-design`（只用于 `demos/`、对外原型）；`mobile-app-design-standards`（只取触控/对比度） |

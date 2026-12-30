@@ -5,6 +5,8 @@ alwaysApply: true
 
 # GoalFlow Skill 与设计规范（每轮生效）
 
+显式调用 /gw_pipeline、/gw_plan、/gw_test、/gw_test_scenario、/gw_code、/gw_review、/gw_run、/gw_dsh 时，先读 docs/qa/gw/README.md 与 entries/ 下的同名入口。单阶段不自动扩展到全管线。
+
 与 `openmemory.mdc` 同级。本文件只做路由和硬约束摘要。**不要**把 `SKILL.md` 或 `DESIGN-SYSTEM.md` 全文贴进规则。  
 `@goalflow-*` 可选；**无 @ 时，命中下表仍必须 Read。**
 
@@ -35,7 +37,8 @@ npx --yes modern-web-guidance@latest legacy-scan assets index.html
 |--------------|------|--------------------------------|
 | **goalflow-engineering** | `.cursor/skills/goalflow-engineering/SKILL.md` | 改 `assets/js/**` 业务、localStorage、今日池、排期、删除级联 |
 | **goalflow-mobile-layout** | `.cursor/skills/goalflow-mobile-layout/SKILL.md` | ≤900px、错位、横向溢出、孤行、触控尺寸；清单 `references/checklist.md` |
-| **goalflow-test-case-generator** | `.cursor/skills/goalflow-test-case-generator/SKILL.md` | 生成或评审用例、补矩阵；人审前不改套件 |
+| **goalflow-test-case-generator** | `.cursor/skills/goalflow-test-case-generator/SKILL.md` | 生成或评审用例、补矩阵、状态迁移、决策表、属性测试与随机序列；人审前不改套件 |
+| **goalflow-ui-explore** | `.cursor/skills/goalflow-ui-explore/SKILL.md` | 人审后探本仓页面、固化 Story、heal 定位漂移；回归不调模型 |
 | **agent-test-guardrails** | `docs/dev/agent-test-guardrails.md` | Agent 改测试/门禁；PR 前 `check-test-tampering.cjs` |
 | **设计系统** | `docs/DESIGN-SYSTEM.md` | 改 UI、CSS、弹窗、主题、组件壳 |
 | **modern-web-guidance** | `.cursor/skills/modern-web-guidance/SKILL.md` | 上节范围内的平台指南；先读设计系统 |
@@ -44,6 +47,7 @@ npx --yes modern-web-guidance@latest legacy-scan assets index.html
 
 - **需求 / Excel / XMind 用例稿**：本机 [qa-skills](https://github.com/zihuangning/qa-skills)（`link-qa-skills.ps1`）；**勿**整仓拷进 goalflow。路由见 `docs/dev/project-skills-guide.md` §2.7。
 - **本仓矩阵与自动化**：`@goalflow-test-case-generator` + `docs/TEST-CASES.md` + Story Pack + `node scripts/tests/run.cjs [--with-checks]`。
+- **UI 探索与固化**：人审用例后走 `@goalflow-ui-explore`（Playwright CLI）；短摸底可用 MCP。同一会话不混用。回归只跑 Story Pack / 既有脚本。
 - **硬约束**：用 qa-skills 写出用例 **≠** 完成测试；人审后须映射 unit/flow/smoke/verify/Story probe；Agent PR 跑 `node scripts/checks/check-test-tampering.cjs`（详见 `docs/dev/agent-test-guardrails.md`）。
 
 ## 未纳入

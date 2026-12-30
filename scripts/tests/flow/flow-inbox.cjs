@@ -85,4 +85,11 @@ ctx.clarifyInbox('ib9', 'task', 'ghost');
 (stubs.__toasts.length === 1 && s.meta.inbox[1].status === 'inbox')
   ? L.ok('⑥ 目标项目不存在 → 提示 + 条目不动') : L.bad('⑥', JSON.stringify(stubs.__toasts));
 
+// 失效条目不可影响其他条目，失效项目不可创建任务。
+const beforeMissing = JSON.stringify([s.meta.inbox, s.nodes]);
+ctx.clarifyInbox('missing-entry', 'task', 'wf1');
+ctx.clarifyInbox('ib9', 'task', 'ghost');
+if (JSON.stringify([s.meta.inbox, s.nodes]) === beforeMissing) L.ok('⑦ 过期 ID 与重复失败不改动数据');
+else L.bad('⑦ 过期 ID 或重复失败改动了收件箱或任务树');
+
 process.exit(L.summary('flow-inbox') ? 1 : 0);

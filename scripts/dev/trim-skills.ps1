@@ -35,7 +35,8 @@ $QHome = Join-Path $env:USERPROFILE "skills-quarantine\$stamp"
 # 2026-12-22 库瘦身：prd-to-xmind-testcases / qa-requirement-specialist / lemon-checklists / unhappy
 # 已从中央库删除，白名单同步移除。
 $KEEP_PROJECT = @(
-  'goalflow-engineering','goalflow-mobile-layout','goalflow-test-case-generator','modern-web-guidance',
+  'gw_pipeline','gw_plan','gw_test','gw_test_scenario','gw_code','gw_review','gw_run','gw_dsh',
+  'goalflow-engineering','goalflow-mobile-layout','goalflow-test-case-generator','goalflow-ui-explore','modern-web-guidance',
   'systematic-debugging','test-driven-development','verification-before-completion','brainstorming','writing-plans',
   'chinese-code-review','chinese-documentation',
   'qa-architect-requirement-specialist',

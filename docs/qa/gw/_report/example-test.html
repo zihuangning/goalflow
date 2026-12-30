@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>测试报告示例 · ModuleBoard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@450&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="report-moduleboard.css">
+</head>
+<body>
+  <div class="page-shell">
+    <div class="layout-body">
+      <aside class="report-toc" aria-label="目录">
+        <p class="toc-title">目录</p>
+        <ol>
+          <li><a href="#c0">§00 相关文件</a></li>
+          <li><a href="#c1">§01 风险清单</a></li>
+          <li><a href="#c2">§02 覆盖地图</a></li>
+          <li><a href="#c3">§03 测试矩阵</a></li>
+          <li><a href="#c4">§04 追溯矩阵</a></li>
+          <li><a href="#c5">§05–§08 四类用例</a></li>
+          <li><a href="#c6">§09 待确认</a></li>
+          <li><a href="#c7">§10 推荐执行</a></li>
+          <li><a href="#c8">§11 TDD 指引</a></li>
+        </ol>
+      </aside>
+      <div class="report-main">
+        <header class="hero">
+          <p class="kicker">doc/&lt;域&gt; · gw_test</p>
+          <span class="hero-tag">GW TEST</span>
+          <h1>测试报告</h1>
+          <p class="subtitle">与 README 测试节等长：风险、C01–C14、F×NSE 矩阵、全量用例表。</p>
+          <div class="tldr"><b>摘要</b><div>禁止节选；宽表用 <code>table-scroll</code> + <code>table.data.dense</code>。</div></div>
+          <div class="kpis">
+            <div class="kpi"><p class="label">用例</p><p class="num">N</p><p class="hint">与 README 行数一致</p></div>
+            <div class="kpi"><p class="label">覆盖格</p><p class="num">14</p><p class="hint">C01–C14</p></div>
+            <div class="kpi danger"><p class="label">P0</p><p class="num">?</p><p class="hint">待 gw_code</p></div>
+            <div class="kpi"><p class="label">阻塞</p><p class="num">T*</p><p class="hint">待确认</p></div>
+          </div>
+          <div class="meta-row">
+            <span><b>产出时间</b> 示例</span>
+            <span><b>产出人</b> 示例</span>
+            <span><b>工具</b> gw_test</span>
+            <span><b>域</b> example</span>
+          </div>
+        </header>
+        <div class="board">
+          <section class="mod scope" id="c0">
+            <div class="mod-h"><h2>相关文件</h2><span class="tag">§00</span></div>
+            <div class="mod-b"><p>README.md · plan-*.html · requirements-source</p></div>
+          </section>
+          <section class="mod pipe" id="c1">
+            <div class="mod-h"><h2>风险执行清单</h2><span class="tag">§01</span></div>
+            <div class="mod-b">
+              <table class="data"><thead><tr><th>批次</th><th>ID</th><th>风险</th><th>用例</th></tr></thead><tbody>
+                <tr><td>S0</td><td class="id">R01</td><td>…</td><td>XX-S-01</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod tech" id="c2">
+            <div class="mod-h"><h2>覆盖地图</h2><span class="tag">§02</span></div>
+            <div class="mod-b">
+              <div class="coverage">
+                <div class="cov-cell todo">C01</div>
+                <div class="cov-cell todo">C07</div>
+                <div class="cov-cell na">C09</div>
+              </div>
+              <table class="data"><thead><tr><th>代码</th><th>用例设计</th><th>自动化覆盖</th><th>用例</th></tr></thead><tbody>
+                <tr><td class="id">C01</td><td><span class="badge ok">已设计</span></td><td><span class="badge pending">待 gw_code</span></td><td>XX-N-*</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod fn" id="c3">
+            <div class="mod-h"><h2>测试矩阵（F × N/S/E/P）</h2><span class="tag">§03</span></div>
+            <div class="mod-b">
+              <table class="data matrix"><thead><tr><th>Fxx</th><th>N</th><th>S</th><th>E</th><th>P</th></tr></thead><tbody>
+                <tr><td class="id">F01</td><td class="matrix-ids">XX-N-01</td><td class="matrix-none">—</td><td class="matrix-ids">XX-E-01</td><td class="matrix-none">—</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod path" id="c4">
+            <div class="mod-h"><h2>追溯矩阵</h2><span class="tag">§04</span></div>
+            <div class="mod-b">
+              <table class="data"><thead><tr><th>Fxx</th><th>摘要</th><th>用例</th><th>自动化</th></tr></thead><tbody>
+                <tr><td class="id">F01</td><td>能力摘要</td><td>XX-N-01</td><td><span class="badge pending">待 gw_code</span></td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod fn" id="c5">
+            <div class="mod-h"><h2>用例全表（示例一行）</h2><span class="tag">§05+</span></div>
+            <div class="mod-b">
+              <div class="table-scroll">
+                <table class="data dense"><thead><tr><th>ID</th><th>Fxx</th><th>场景</th><th>Req</th><th>Res</th><th>日志</th><th>预期</th><th>状态</th></tr></thead><tbody>
+                  <tr><td class="id">XX-N-01</td><td>F01</td><td>主路径</td><td><code>Req</code></td><td><code>Res</code></td><td>InfoKv</td><td>存档</td><td><span class="badge pending">P0</span></td></tr>
+                </tbody></table>
+              </div>
+              <p class="hint">§05–§08 单元格与 README <strong>同文</strong>；§11 TDD 全表；禁止「详见 README」代替正文。</p>
+            </div>
+          </section>
+          <section class="mod risk" id="c6">
+            <div class="mod-h"><h2>测试待确认</h2><span class="tag">§09</span></div>
+            <div class="mod-b"><table class="data"><thead><tr><th>编号</th><th>问题</th><th>影响</th></tr></thead><tbody>
+              <tr><td class="id">T1</td><td>…</td><td>XX-S-02</td></tr>
+            </tbody></table></div>
+          </section>
+          <section class="mod path" id="c7">
+            <div class="mod-h"><h2>推荐执行</h2><span class="tag">§10</span></div>
+            <div class="mod-b"><pre class="code-block">bash scripts/test/run_module_tests.sh --from-doc doc/&lt;域&gt;</pre></div>
+          </section>
+          <section class="mod fn" id="c8">
+            <div class="mod-h"><h2>TDD 生成指引</h2><span class="tag">§11</span></div>
+            <div class="mod-b"><p class="hint">红绿顺序、建议 Test 名、mod_test Case；gw_code 完成后回填覆盖度摘要。</p></div>
+          </section>
+        </div>
+        <footer class="report-footer">gw_test 产出 · 真源 README 测试节</footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

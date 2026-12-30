@@ -1,5 +1,13 @@
 # GoalFlow（目标流）
 
+## 测试设计
+
+v9.42 工作日与周末容量先保留分钟精度再汇总，显示仍为一位小数。node scripts/gw.cjs 默认全量，可组合 inbox、today、plan、insights、data、ui 选测，浏览器和发版用 e2e、release。
+
+GW 八个入口与配套模板见 docs/qa/gw/README.md。link-project-skills.ps1 将项目适配入口安装在中央库 goalflow-gw 子目录，避免与 ProjectBreak 同名入口冲突。
+
+中央库 goalflow-test-case-generator 与 goalflow-engineering 共用 docs/dev/test-design-methods.md，按状态迁移、决策表、属性测试选例，保留九列评审模板。
+
 ## Overview
 单文件纯前端工具（`index.html`）：年度目标树 → 桑基精力图 → 算法选出「当下最重要」→ 四象限校准。数据仅存浏览器 localStorage，可选 DeepSeek 拆解。
 
@@ -18,8 +26,10 @@
 - **花叔 Design:** 本机 `@huashu-design`（库真源 `E:\selfwork\skills-library\skills\huashu-design`，Agent 发现目录为 junction）；用法 `docs/dev/huashu-design-skill.md`；demos/宣传物料用，勿重写主 SPA `gf-`
 - **开源 UI Skills（2026-12，已收敛）：** 原 Pro Max / oil-ui / impeccable / taste / agent-system 等精选 70+ 件已按白名单收敛，现用 `ui-craft`、`better-interface`、`critique`、`polish`、`adapt`、`modern-web-guidance`、`lemon-checkpoints`、`qa-architect-requirement-specialist`；**白名单唯一口径** `scripts/dev/trim-skills.ps1`，被移走的在 `E:\selfwork\_skill-quarantine\<stamp>\` 可按 manifest 回滚；`docs/dev/ui-open-skills.md` 里的栈外条目视为「已退役参考」
 - **中央库瘦身（2026-12-22）：** SkillManager 库 **499 → 435**（删 64 条：一档 16 / 二档 40 / 重名副本 8，另 trim 3 处跨组重复成员）；`24` 个 preset 成员全归位（0 重复、0 未归类），deploy 目标只留磁盘存在的 48 条（cursor 24 + qoder 24）；日志 `E:\selfwork\_skill-backup\skill-prune.log` · `sm-sync.log`；项目侧 `trim-skills.ps1` / `link-project-skills.ps1` / `link-qa-skills.ps1` / `skills-lock.json` / `docs/dev/{skills-catalog,ui-open-skills,project-skills-guide}.md` 已同步
+- **发现层再收敛（2026-12-23）：** 项目/家目录失效 junction 已隔离；`gstack` 发现目录只挂顶层视图 `E:\selfwork\skills-library\discover\gstack`，293 份嵌套命令仍留中央库供按路径读取；Trae/Kiro 技能 junction 已移出。脚本 `scripts/dev/prune-skill-discovery.ps1`（先预演再 `-Apply`）。SkillManager 若重新 deploy gstack，需再跑一遍该脚本
 - **Skill 目录职责（2026-12）：** 中央库 `E:\selfwork\skills-library\skills`（SkillManager）。本机只保留 Cursor 与 Qoder：本仓 `.agents/skills`、`.cursor/skills`、`.qoder/skills` 只保留指向该库的 junction，不入库；新克隆后跑 `scripts/dev/link-project-skills.ps1`。`.claude` / `.qwen` / `.windsurf` / `.zcode` / `.grok` / `.codex` 的 `skills/` 不再部署，已 `.gitignore`
 - **SkillManager 边界：** 全局装卸走 SkillManager deploy，目标仅 `cursor` 与 `qoder`；旧路径 `~/.skills-manager/skills`、`~/.claude/skills` 真源、`%APPDATA%\skillshare\skills` 已退役。本仓**不注册** `skillshare project`；项目级裁剪只改 `trim-skills.ps1`。保留目录跳过指向中央库的 junction；停用 IDE 镜像即使是 junction 也用 `Move-Item` 移出，禁用 `Remove-Item -Recurse`
+- **gstack 发现口径：** 中央库保留完整 gstack；Cursor/Qoder 只挂 `skills-library\discover\gstack` 顶层 `SKILL.md`。阶段命令读 `E:/selfwork/skills-library/skills/gstack/<name>/SKILL.md`
 - **桥接 Skill:** `@goalflow-engineering` · `@goalflow-mobile-layout`（移动排版/错位/孤行门禁）· `@goalflow-test-case-generator`（需求依据/待确认，对齐四层测试）
 - **自检关键词:** `.cursor/hooks/RULES_CHECKLIST.md`（`前端检查` / `测试检查` / `工程检查`）
 - **勿迁入:** Flutter/Go/商店/Firebase 技能与第二套测试驾驶舱；思想对齐知行仓，执行真源仍是本仓 node scripts
@@ -251,6 +261,9 @@
 - **教训:** 用户否掉 v1「风格实验」方向（太丑），要求参考成熟个人管理产品的真实布局；文件名语义化（`NN-产品名.html`）
 
 ## Patterns
+- **探索产物不入库（2026-12-30）：** Playwright CLI 快照和截图落在 `artifacts/ui-explore/`，会话缓存落在 `.playwright-cli/`（以及可能出现的 `.playwright/`、`.playwright-mcp/`）。这四处写入 `.gitignore`。`.gstack/qa-reports/screenshots/` 仍随 QA 报告入库；`docs/qa/gw/` 是适配文档与模板，不是本地缓存。`AGENTS.md`、`CLAUDE.md`、`scripts/tests` 是项目文件，不要写进 `.gitignore`。
+- **v9.41 模块底色与收件箱对比：** 暖桃分区底色由语义色 14% 提到 22%，`--panel-tint-*` 同步加深，仍避免整页偏红。收件箱在 `<details class="zone">` 里，原先吃到 `details { color: var(--muted) }`，摘要悬停又改成浅 `--accent`，浅色模式一点开就发灰、一点击标签变成桃粉。分区正文改 `--ink`，摘要悬停保持 `--ink`；计数/期限改 `--ink-2`，去掉未定义的 `--dim` 冷灰回退。浅色输入框不再用 `rgba(0,0,0,.22)`，占位符改 `--ink-2`。`verify-v941`。
+- **v9.33–9.40 QA（2026-12-23）：** Standard `/qa` 修了 5 个 medium：toast z-index 140；无 Key 时 `aiDecompose` 先出降级引导、不闪「正在拆解」；桑基 `wrapLabel` 上限 10、标签底板、碰撞右置；手机 `.main` 给 `.mtab` 留 `padding-bottom`；余力卡 est 文案改「预估」而时间流仍按已排时刻。`buildCtx` 抽出的 `aiDecompose` 若桩未注入 `getLLMKey`，要用 `typeof getLLMKey === 'function'`，否则既有 flow 会 ReferenceError。Playwright MCP 截图落在 `%USERPROFILE%\\.playwright-mcp`，再拷到 `.gstack/qa-reports/screenshots`。报告 `.gstack/qa-reports/qa-report-127-0-0-1-2026-12-23.md`，健康分 92→98，low 五项未修。
 - **记忆只走本地（2026-12-23）：** 用户要求停止尝试 OpenMemory / mem0 云端。改码前读本地 `openmemory.md`（Overview、Patterns），结束后写回本文件。不要 search / add / list / auth 云端，失败后也不重试。
 - **Codegraph 改码入口（2026-12-22）：** 本仓已有 `.codegraph/`。编程对话查符号、调用链、影响面时先 `codegraph_explore`（`projectPath` 指向本仓）；没有索引才 Read / Grep，不要自己建索引。读本地 `openmemory.md` 只补决策、偏好、复盘，不代替这一步。流程写在 `docs/dev/agent-scenario-workflows.md`、`docs/dev/project-skills-guide.md`、`28-goalflow-skills-always.mdc`。
 - **SkillManager 路径（2026-12-22）：** 中央库 `E:\selfwork\skills-library\skills`。本机只给 Cursor / Qoder 部署：`~/.cursor/skills`、`~/.qoder/skills`，项目内对应 `.cursor/skills`、`.qoder/skills`。Claude / Grok / Codex 已 disable 并 undeploy。全局部署用 `skills-manager-cli presets deploy 公用组 --agent cursor --agent qoder`。`trim-skills.ps1` 不再裁家目录；保留视图跳过中央库 junction，停用镜像会把 junction 一并移出。旧副本隔离在 `%USERPROFILE%\skills-quarantine\20261222-skill-relink`、`E:\selfwork\_skill-quarantine\20261222-skill-relink` 与 `E:\selfwork\_skill-quarantine\20261222-keep-cursor-qoder`。

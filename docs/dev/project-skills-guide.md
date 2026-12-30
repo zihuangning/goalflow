@@ -1,5 +1,7 @@
 # GoalFlow · 项目 Skill 用法指南
 
+显式 GW 命令见 [八个入口与报告模板](../qa/gw/README.md)。Go 资料仅在可选 server 范围按需读取。
+
 > 只收录**本仓会用到的** Skill / 规则；Flutter、Go、商店、Firebase 等栈外技能一律勿用。  
 > 真源：本仓 `.cursor/skills/*/SKILL.md` · 摘要 [`AGENTS.md`](../../AGENTS.md) · 场景 [`agent-scenario-workflows.md`](./agent-scenario-workflows.md)
 
@@ -17,7 +19,7 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 | 改 UI / CSS / 弹窗 | `10-frontend.mdc` + `docs/DESIGN-SYSTEM.md`，然后才是 `@modern-web-guidance`；改渲染函数同样先查 Codegraph |
 | 无障碍 / 表单 / 性能 / 旧写法 | `@modern-web-guidance` 的 `search` / `retrieve` / `legacy-scan`；Baseline **Widely available** |
 | 移动排版 / 错位 / 孤行 | `@goalflow-mobile-layout` + `mobile.css` |
-| 测 / 补覆盖 | **本仓矩阵与自动化**：`docs/TESTING.md` + `@goalflow-test-case-generator` + Story Pack；**需求/Excel/XMind 用例稿**：本机 [qa-skills](https://github.com/zihuangning/qa-skills)（§2.7，勿整仓拷入 goalflow）；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
+| 测 / 补覆盖 | **本仓矩阵与自动化**：`docs/TESTING.md` + `@goalflow-test-case-generator` + Story Pack；UI 探路固化 `@goalflow-ui-explore`；**需求/Excel/XMind 用例稿**：本机 [qa-skills](https://github.com/zihuangning/qa-skills)（§2.7，勿整仓拷入 goalflow）；发版 `goalflow-qa-run.ps1`（见 `qa-pipeline.md`） |
 | 大功能流程 | `docs/preflight/six-stage-workflow.md` |
 | 勿误用 | Flutter / Go / Firebase / uni-app；第二套 QA 驾驶舱 |
 
@@ -86,8 +88,18 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 | **何时** | 「生成测试用例」「补矩阵」「用例评审」；新功能规格已定、自动化落地之前 |
 | **产出** | 可评审表格：正常 / 异常 / 边界 / **数据安全**；每条含**需求依据** + **明确\|待确认** |
 | **编号** | `GF-{模块}-{NORMAL\|ERROR\|BOUND\|DATA}-{序号}` |
-| **与四层关系** | 表内 `automation: unit\|flow\|smoke\|verify\|manual-only`；**人审通过前禁止**直接改套件 |
+| **与四层关系** | 表内 `automation: unit\|flow\|smoke\|verify\|story\|e2e\|manual-only`；**人审通过前禁止**直接改套件 |
 | **参考** | `references/test-case-template.md` · `goalflow-domain-rules.md` · `scoring-checklist.md` |
+
+### 2.3b `@goalflow-ui-explore`
+
+| 项 | 内容 |
+|----|------|
+| **何时** | 人审用例之后探本仓页面；Story / spec 因定位漂移失败；要把探索结论固化 |
+| **默认驱动** | Playwright CLI。短摸底才用 MCP。同一会话不混用 |
+| **前置** | `serve-once` · `?nocache=<当前?v=>` · boot 与 Story 一致 |
+| **产出** | `scripts/qa/explore-briefs/` + 快照/截图；值得回归的再 `scaffold-story.cjs` |
+| **回归** | Story Pack / 既有脚本，0 Token。失败走 heal，不让模型每次重探 |
 
 **与 qa-skills 分工**（本机可选；`prd-to-xmind-testcases` 已于 2026-12-22 从中央库删除）
 
@@ -95,6 +107,7 @@ Skill **不会**自动全量加载。本仓桥接是 [`.cursor/rules/28-goalflow
 |-------|------|
 | `doc-requirements-extractor` | PRD/Excel/PDF → 结构化需求条目 |
 | `goalflow-test-case-generator` | 可评审 **表格** → 再落 TEST-CASES / scripts |
+| `goalflow-ui-explore` | 人审后 CLI 探路 → brief → Story |
 
 **示例话术**
 
@@ -167,6 +180,7 @@ powershell -File scripts/dev/link-cursor-ui-skills.ps1
 |------|------|------|
 | PRD/Excel/PDF → 结构化需求 | `@doc-requirements-extractor` | 需求条目、依赖 |
 | **GoalFlow 可评审矩阵 + 四层映射** | `@goalflow-test-case-generator` | `GF-*-*` 表 → `TEST-CASES` / unit\|flow\|verify |
+| **人审后 UI 探路与固化** | `@goalflow-ui-explore` | brief + Story JSON；回归跑 Story Pack |
 | 外站或非 Story 的 Playwright 草稿 | `@webapp-testing` | `with_server.py` + 自写 `test.py` |
 | **本 SPA 发版 UI 旅程** | Story Pack | `goalflow-story-pack-run.ps1`（见 `ui-automation-workflow.md`） |
 
@@ -190,8 +204,8 @@ powershell -File scripts/dev/link-qa-skills.ps1
 
 1. qa-skills 产出 `test-case/*.md` → 人审（引导错误/占位符/模糊预期）  
 2. 对照 `@goalflow-test-case-generator` 转成 `GF-*-*` 行，写入或对齐 `docs/TEST-CASES.md`  
-3. 落地：`node scripts/qa/scaffold-story.cjs`（旅程）、新建 `scripts/tests/unit/unit-v*.cjs` / `flow-*.cjs`、必要时 `verify-v*.cjs`  
-4. 验证：`node scripts/tests/run.cjs --with-checks`；UI 旅程加 Story Pack suite  
+3. UI 旅程先 `@goalflow-ui-explore` 探路并写 brief，再 `node scripts/qa/scaffold-story.cjs`；逻辑层新建 `scripts/tests/unit/unit-v*.cjs` / `flow-*.cjs`、必要时 `verify-v*.cjs`
+4. 验证：`node scripts/tests/run.cjs --with-checks`；UI 旅程加 Story Pack suite。回归不调模型
 
 Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` 等）；与 GoalFlow「零 npm 逻辑测试」**分开维护**。
 
@@ -275,7 +289,7 @@ Python 依赖见 qa-skills `README.md`（`pandas`、`openpyxl`、`playwright` �
 
 ## 5. gstack（本机全局）
 
-库路径 `E:\selfwork\skills-library\skills\gstack`；部署后出现在 `~/.cursor/skills/gstack`、`~/.qoder/skills/gstack`。网页浏览优先 `/browse`。
+库路径 `E:\selfwork\skills-library\skills\gstack`。Cursor / Qoder 发现目录只挂顶层视图 `E:\selfwork\skills-library\discover\gstack`，避免 293 份嵌套 `SKILL.md` 被递归扫进上下文。`/qa`、`/browse` 等阶段命令仍按库内路径读取：`E:/selfwork/skills-library/skills/gstack/<command>/SKILL.md`。SkillManager 重新 deploy 后跑 `scripts/dev/prune-skill-discovery.ps1 -Apply`。网页浏览优先 `/browse`。
 
 | 阶段 | 命令 | 本仓怎么接 |
 |------|------|------------|
@@ -304,7 +318,7 @@ node scripts/tests/run.cjs --with-checks
 | 新功能（跨视图 / 新 meta） | preflight → `@writing-plans` → `@goalflow-test-case-generator` → `@goalflow-engineering` → `--with-checks` |
 | 小功能 / 文案 CSS | `@goalflow-engineering`（或仅 frontend 规则）+ bump `?v=` + 相关 verify |
 | Bug | `@systematic-debugging` + 红测 + `@goalflow-engineering` |
-| 补测试矩阵 | 外置 qa-skills 出稿（可选）→ `@goalflow-test-case-generator` 对齐矩阵 → 人审 → 改 `TEST-CASES` / unit\|flow\|verify / Story |
+| 补测试矩阵 | 外置 qa-skills 出稿（可选）→ `@goalflow-test-case-generator` 对齐矩阵 → 人审 → UI 走 `@goalflow-ui-explore` 再改 `TEST-CASES` / unit\|flow\|verify / Story |
 | Agent PR 合入前 | `check-test-tampering.cjs` + 三件套（`agent-test-guardrails.md`） |
 | 长跑工程流水线（计划→实现→自测→二模型评审） | `/100x` 或 `@100x`（先 `/100x-setup`）；安装 `scripts/dev/install-100x-skill.ps1`；**主 SPA 仍须** `@goalflow-engineering` / `gf-` 边界 |
 | demos / 对外原型 / PPT / 信息图 | `@huashu-design`（优先）或 `@design-taste-frontend` / `@oil-ui` / `@ui-ux-pro-max`；**勿**直接改主 App 视觉语言 |
@@ -363,6 +377,7 @@ node scripts/tests/run.cjs --with-checks
 |----|------|
 | 白名单 + 瘦身脚本 | [`scripts/dev/trim-skills.ps1`](../../scripts/dev/trim-skills.ps1)：`$KEEP_PROJECT`（本仓项目 skill）。全局 Agent 目录改由 SkillManager 部署，脚本不再裁 `~/.cursor` / `~/.qoder` 等家目录 |
 | 运行 | `powershell -NoProfile -File scripts/dev/trim-skills.ps1` 预演；加 `-Apply` 执行 |
+| 发现层残留 | `scripts/dev/prune-skill-discovery.ps1`：清失效 junction、gstack 只留顶层、移出 Trae/Kiro |
 | 回滚 | 隔离区 `E:\selfwork\_skill-quarantine\<stamp>\`、`%USERPROFILE%\skills-quarantine\<stamp>\`，按 `manifest-*.txt` 移回 |
 
 **目录职责**（改之前先看清，别再往仓里塞副本）
@@ -388,6 +403,7 @@ node scripts/tests/run.cjs --with-checks
 改代码 → @goalflow-engineering + 读 openmemory + Codegraph 查符号/调用链/影响面
 移动布局 → @goalflow-mobile-layout + checklist（360/900）
 出用例 → PRD/Excel 可走本机 qa-skills；本仓矩阵用 @goalflow-test-case-generator（人审后再写自动化）
+UI 探路 → @goalflow-ui-explore（CLI snapshot → brief → Story；回归跑脚本）
 Agent PR → check-test-tampering.cjs；qa-skills 写用例 ≠ 测试完成
 难 Bug → @systematic-debugging，先红测
 demos / 宣传物料 → @huashu-design 或 docs/dev/ui-open-skills.md；App 内用 gf-

@@ -1,8 +1,8 @@
 # Playwright MCP 探索性测试（对话内点填截图）
 
-GoalFlow **默认门禁不跑**这层；与仓库内 `scripts/e2e/*.spec.cjs`（CI 可选 `GF_E2E=1`）互补：**MCP 适合「边聊边点」探索回归**，**spec 适合固定回归**。
+GoalFlow **默认门禁不跑**这层。MCP 只用于对话里短摸底、盯控制台或网络。按已审用例走长流程并固化 Story，改走 `@goalflow-ui-explore` 的 Playwright CLI。固定回归仍用 Story Pack 与 `scripts/e2e/*.spec.cjs`（CI 可选 `GF_E2E=1`）。
 
-**可重复的自动填表 + 每步截图**请用 **Story Pack**（`goalflow-story-pack-run.ps1`），不是 MCP 单条 CLI——选型表见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。探索结论沉淀为 Story 仍走该文档流程。
+**可重复的自动填表 + 每步截图**请用 **Story Pack**（`goalflow-story-pack-run.ps1`）。选型表见 [`ui-automation-workflow.md`](./ui-automation-workflow.md)。同一会话不要混用 MCP 与 CLI。探索结论沉淀为 Story 仍走该文档流程。
 
 | 测什么 | 用什么 |
 |--------|--------|
@@ -99,13 +99,14 @@ npx playwright test --config playwright.explore.config.cjs --project=desktop
 - `scripts/e2e/artifacts/explore-interactives/desktop|mobile/*.png`（各 hash 全页图）
 - `inventory.json`：每视图 `buttons` / `input` / `gf-btn` / `data-nav` 等列表（可见、带 label、selector 提示）
 
-该脚本**只读枚举 + 截图**，不会自动乱点「删除/恢复」类按钮。要对某个 `ref` 做点击试跑，用 MCP 或手写 spec。
+该脚本**只读枚举 + 截图**，不会自动乱点「删除/恢复」类按钮。要对某个 `ref` 做点击试跑，用 CLI（默认）或 MCP，或手写 spec。
 
 ## 5. 与正式 E2E 分工
 
 | 方式 | 何时用 |
 |------|--------|
-| **MCP** | 新弹窗/新布局摸底、临时走一遍、截图给人看 |
+| **Playwright CLI** | 按已审用例探路、留证、固化 Story（默认，见 `@goalflow-ui-explore`） |
+| **MCP** | 新弹窗/新布局短摸底、临时走一遍、截图给人看 |
 | **`explore-interactives.manual.cjs`** | 发版前拉一份控件清单 diff、留 PNG |
 | **`GF_E2E=1` + `*.spec.cjs`** | 固定断言、双视口回归（见 `docs/TESTING.md`） |
 

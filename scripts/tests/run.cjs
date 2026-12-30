@@ -42,6 +42,19 @@ const suites = [];
   fs.readdirSync(d).filter(f => f.endsWith('.cjs')).sort()
     .forEach(f => suites.push({ name: dir + '/' + f.replace('.cjs', ''), file: path.join(d, f) }));
 });
+const filter = process.argv.find(a => a.startsWith('--groups='));
+if (filter) {
+  const groups = require('../gw.cjs');
+  const selected = filter.slice('--groups='.length).split(',').map(key => {
+    if (!Object.hasOwn(groups, key) || !suites.some(s => groups[key].test(s.name))) {
+      throw new Error('未知或没有匹配套件的模块：' + key);
+    }
+    return groups[key];
+  });
+  const matches = suites.filter(s => selected.some(pattern => pattern.test(s.name)));
+  suites.splice(0, suites.length, ...matches);
+  console.log('模块选测（非全量）：' + filter);
+}
 const total = suites.length + (withChecks ? 1 : 0);
 
 console.log(`测试入口：${suites.length} 个套件${withChecks ? ' + checks 全量守卫' : ''} · 每步上限 ${STEP_LIMIT_S}s（GF_STEP_TIMEOUT_MS 可调）`);

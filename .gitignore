@@ -17,6 +17,12 @@ artifacts/goalflow-qa/
 artifacts/story-pack/
 artifacts/fullstack-test/
 
+# Playwright CLI 探索快照与本地缓存（@goalflow-ui-explore；不入库）
+artifacts/ui-explore/
+.playwright-cli/
+.playwright/
+.playwright-mcp/
+
 # 项目发现目录只保留本机 junction，真源在中央库 E:\selfwork\skills-library\skills
 # 新克隆后跑 scripts/dev/link-project-skills.ps1 重建，勿把技能正文再提交进仓
 .agents/skills/
@@ -46,9 +52,7 @@ desktop.ini
 .DS_Store
 
 # OpenMemory - IDE/Assistant specific rules
-.cursor\rules\openmemory.mdc
-.cursor\rules\openmemory.mdc
+.cursor/rules/openmemory.mdc
 .oil-ui
-.gstack\qa-repotrts
 .tmp
-scripts\tests
+.gstack/qa-reports/screenshots/*

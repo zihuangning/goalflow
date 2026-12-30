@@ -1980,7 +1980,7 @@ header.topbar {
 .zone>summary::before{content:"▸";color:var(--muted);transition:transform .15s;font-size: 12px;}
 .zone[open]>summary::before{transform:rotate(90deg);}
 .zone[open]>summary{border-bottom:1px solid var(--stroke-soft);}
-.zone>summary:hover{background:color-mix(in srgb,var(--panel-strong) 70%,var(--ink) 5%);}
+.zone>summary:hover{background:color-mix(in srgb,var(--panel-strong) 70%,var(--ink) 5%);color:var(--ink);}
 .zone-body{padding:4px 14px 12px;display:flex;flex-direction:column;gap:8px;}
 .zone-sum{font-weight:400;color:var(--muted);font-size: 12.5px;margin-left:auto;}
 .zone-badge{
@@ -2567,8 +2567,8 @@ body.today-sub-hub #todayPulse{display:none !important;}
 [data-theme='peach'] #todayAside > div:not(:empty) {
   --gf-edge: var(--gf-section-color, var(--accent));
   --muted: color-mix(in srgb, var(--ink-2) 85%, var(--ink));
-  background: color-mix(in srgb, var(--gf-edge) 14%, var(--panel));
-  border: 1px solid color-mix(in srgb, var(--gf-edge) 32%, var(--stroke));
+  background: color-mix(in srgb, var(--gf-edge) 22%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--gf-edge) 38%, var(--stroke));
   border-inline-start: 4px solid var(--gf-edge);
 }
 [data-theme='peach'] #todayAside > div:not(:empty),

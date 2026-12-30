@@ -1,0 +1,24 @@
+# 仓库真源：server/projectbreak/.cursor/skills/（Git 管理）
+# 容器挂载：/skills（compose SKILLS_DIR 默认指向 .cursor/skills）
+# 管线运行时按阶段读：scripts/dsh/gw-skills-by-stage.list（勿一次 Read 本清单全部）
+# 每行一个目录名（环境/挂载自检用）
+
+gw_pipeline
+gw_plan
+gw_test
+gw_code
+gw_review
+gw_run
+gw_dsh
+codebase-design
+to-spec
+to-tickets
+tdd
+golang-testing
+golang-patterns
+code-review
+chinese-code-review
+qa-architect-requirement-specialist
+plan-eng-review
+lemon-checkpoints
+code-explorer

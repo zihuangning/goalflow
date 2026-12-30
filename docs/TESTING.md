@@ -2,7 +2,9 @@
 
 测试是这个项目敢快速迭代的原因。纯前端、无构建、数据全在 localStorage 的应用，最怕「改 A 坏 B 不知道」。四层测试各管一段，全部零依赖（node 直跑 .cjs，无 jest/vitest/npm）。
 
-**相关流程**：用例设计用 `@goalflow-test-case-generator`（评审后再改套件）· 场景顺序见 [`dev/agent-scenario-workflows.md`](./dev/agent-scenario-workflows.md) · Agent 总入口 [`../AGENTS.md`](../AGENTS.md)。
+[状态迁移、决策表与属性测试](./dev/test-design-methods.md) · 评审时按 T/R/P 追溯覆盖，Go rapid 仅作后续参考。
+
+**相关流程**：用例设计用 `@goalflow-test-case-generator`（评审后再改套件）· UI 探索与固化用 `@goalflow-ui-explore` · 场景顺序见 [`dev/agent-scenario-workflows.md`](./dev/agent-scenario-workflows.md) · Agent 总入口 [`../AGENTS.md`](../AGENTS.md)。
 
 ## 四层结构（+ 可选 E2E 第 5 层）
 
@@ -56,7 +58,8 @@ node scripts/qa/generate-checklist.mjs     # 仅刷新 docs/qa/coverage-checklis
 | ③ unit 单元 | 纯函数逻辑（解析/评分/进度/习惯） | 直接 require app.js 调导出函数，最真实；断言相对日期，与运行日无关 |
 | ④ flow 流程 | 跨函数用户旅程（增删改查全链路） | 同 smoke 机制，但串联 5-8 步验证数据同步 |
 | ⑤ e2e 双视口（可选） | 今日 hub、导航壳、peachTodayHead 实页 | `GF_E2E=1` + Playwright；默认门禁不跑，发版/大 UI 改动手动启用 |
-| ⑤b MCP / 探索清单 | 对话内点填截图、批量控件枚举 | Cursor **`user-playwright`** + [`dev/playwright-mcp-explore.md`](./dev/playwright-mcp-explore.md)；`explore-interactives.manual.cjs` |
+| ⑤b CLI 探索 / 固化 | 人审用例后按 snapshot 点填、写 brief、固化 Story | `@goalflow-ui-explore` + Playwright CLI；[`dev/ui-automation-workflow.md`](./dev/ui-automation-workflow.md) |
+| ⑤b2 MCP / 探索清单 | 对话内短摸底、批量控件枚举 | Cursor **`user-playwright`** + [`dev/playwright-mcp-explore.md`](./dev/playwright-mcp-explore.md)；`explore-interactives.manual.cjs` |
 | ⑤c Story 探索 + DOM AI | 固化点击/填入路径、逐步 a11y 快照、`--ai-dom` | `scripts/qa/stories/*.json` + `story-explore-run.manual.cjs`（见 explore 文档 §6） |
 | ⑤d 盲扫 crawl + 视觉 AI | 广度安全点击、逐步截图（辅证） | `full-explore-crawl.manual.cjs` + `analyze-explore --ai`（§7） |
 | ⑥ Skyvern（可选） | **第三方网站**自然语言任务、工作流、录像审计 | `docs/dev/skyvern-external-flows.md` · `scripts/qa/skyvern/smoke-api.cjs`（需 `SKYVERN_*`，不进默认门禁） |

@@ -21,8 +21,9 @@ function globalTimeWindows(kind) {
   }
   return out;
 }
-function winsTotalHours(wins) {
-  return Math.round(((wins || []).reduce((s, w) => s + (w.mins || 0), 0) / 60) * 10) / 10;
+function winsTotalHours(wins, exact = false) {
+  const hours = (wins || []).reduce((s, w) => s + Number(w.mins || 0), 0) / 60;
+  return exact ? hours : Math.round(hours * 10) / 10;
 }
 /** 将项目时段裁剪为落在全局空闲窗口内的片段；globalWins 空 = 不裁剪。 */
 function clipWinsToGlobal(wins, globalWins) {

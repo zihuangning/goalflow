@@ -24,4 +24,4 @@
 
 ## 维护
 
-改用户可见行为时：先改 `requirements.md` 对应条目（或新增 FR），再在 `test-map.md` 挂上至少一层测试，并同步 `TEST-CASES.md` 里被触及的 T-xx。实现细节进 `openmemory.md`，不要把版本号流水写回需求正文。
+改用户可见行为时：先改 `requirements.md` 对应条目（或新增 FR），再在 `test-map.md` 挂上至少一层测试，并同步 `TEST-CASES.md` 里被触及的 T-xx。UI 旅程先出可评审用例，人审后按 `@goalflow-ui-explore` 探索并固化 Story。实现细节进 `openmemory.md`，不要把版本号流水写回需求正文。

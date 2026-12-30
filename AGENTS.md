@@ -42,7 +42,7 @@
 
 ## gstack（本机全局，可选）
 
-库路径 `E:\selfwork\skills-library\skills\gstack`，由 SkillManager 部署到 Cursor `~/.cursor/skills` 与 Qoder `~/.qoder/skills`。网页浏览优先 `/browse`。
+库路径 `E:\selfwork\skills-library\skills\gstack`。Cursor / Qoder 发现目录只挂顶层视图，嵌套命令仍从中央库按路径读取。SkillManager 重新 deploy 后跑 `scripts/dev/prune-skill-discovery.ps1 -Apply`。网页浏览优先 `/browse`。
 
 | 阶段 | Skills |
 |------|--------|
@@ -99,6 +99,8 @@ node scripts/tests/run.cjs --with-checks   # 发版/大改前
 源文件与文档：**UTF-8 无 BOM**。Windows PowerShell 读写含中文的脚本/报告时注意控制台编码，勿用默认 ANSI 覆盖文件。
 
 ## Skill 桥接
+
+GW 命令按 [GoalFlow GW 适配表](docs/qa/gw/README.md) 和 `docs/qa/gw/entries/<命令名>.md` 执行。优先于全局同名 Skill。
 
 每轮只注入短规则 [`.cursor/rules/28-goalflow-skills-always.mdc`](.cursor/rules/28-goalflow-skills-always.mdc)（`alwaysApply`）。命中业务、移动布局、用例或 UI 时，再 Read 对应 `SKILL.md` / `docs/DESIGN-SYSTEM.md`，不要把全文塞进规则。
 

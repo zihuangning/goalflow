@@ -16,15 +16,9 @@ Memory = accumulated understanding of codebase + user preferences. Like a collea
 
 **project_id:** zihuangning/goalflow
 
-## 本仓口径（2026-12-23）
-
-不要尝试 OpenMemory / mem0 云端：不 search、不 add、不 list、不 auth、失败后也不重试。改码记忆只读、只写本地 [`openmemory.md`](../../openmemory.md)。下文凡写 search-memory / add-memory / MCP / 2+ searches，一律改走本地文件（读 Overview 与 Patterns，写回本索引）。
-
 ## NON-NEGOTIABLE: Memory-First Development
 
 Every **code implementation/modification task** = 3 phases. Other tasks (storage, recall, discussion) = skip phases.
-
-Phase 1/2/3 的 search-memory 是流程约束，用来补文档里没写死的决策、偏好和复盘。它不是技术判断，不表示 Codegraph 更差，也不代替读代码。代码结构真源（符号、调用链、影响面）走 Codegraph：有 `.codegraph/` 时用 `codegraph_explore`，没有索引就用 Read/Grep，不要自己建索引。见 `.cursor/rules/05-memory-and-codegraph.mdc`。
 
 ### Phase 1: Initial Search (BEFORE code)
 **🚨 BLOCKED until:** 2+ searches executed (3-4 for complex), show results, state application

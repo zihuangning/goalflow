@@ -11,7 +11,7 @@
   }
 
   details summary:hover {
-    color: var(--accent);
+    color: var(--ink);
   }
 
   details p {
@@ -2932,16 +2932,16 @@
 
 /* ============ v7 收件箱 / 等待阻塞 / 习惯分轨 / 计划带宽 / MIT 精力 ============ */
 /* 收件箱 */
-.inbox-bar { border: 1px solid var(--line, rgba(255, 255, 255, .08)); border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: var(--panel2, rgba(255, 255, 255, .02)); }
+.inbox-bar { border: 1px solid var(--stroke); border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: var(--panel); color: var(--ink); }
 .ib-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.ib-tt { font-weight: 700; }
-.ib-cnt { font-size: 13px; color: var(--dim, #8a93ab); }
+.ib-tt { font-weight: 700; color: var(--ink); }
+.ib-cnt { font-size: 13px; color: var(--ink-2); }
 .ib-input-row { display: flex; gap: 8px; }
 .ib-input-row .ib-in { flex: 1; }
 .ib-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.ib-row { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line, rgba(255, 255, 255, .07)); border-radius: 10px; background: var(--panel, rgba(255, 255, 255, .02)); flex-wrap: wrap; }
+.ib-row { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--panel); color: var(--ink); flex-wrap: wrap; }
 .ib-txt { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 2px; }
-.ib-meta { font-size: 12px; color: var(--dim, #8a93ab); }
+.ib-meta { font-size: 12px; color: var(--ink-2); }
 .ib-acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ib-wf { max-width: 130px; }
 
@@ -3369,7 +3369,8 @@ button.ve-more:hover { text-decoration: underline; }
 .cap-in { flex: 1; min-width: 0; }
 .cap-pend { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .cap-pend:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); }
-.cap-zero { font-size: 12.5px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+.cap-zero { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; flex-shrink: 0; }
+.cap-hint-min { color: var(--ink-2); }
 .ib-morebtn { min-width: 30px; }
 .ib-overflow { flex-basis: 100%; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--stroke-soft, rgba(255,255,255,.08)); margin-top: 4px; }
 
@@ -3760,8 +3761,12 @@ body.simple-mode #todayPulse { display: grid !important; }
 .today-row.gf-row { padding: 7px 0; gap: 8px; }
 .today-row.gf-row .gf-row-title { flex: 1 1 120px; display: flex; flex-direction: column; gap: 2px; }
 .today-row.gf-row .gf-row-meta { margin-left: 25px; }
-.ib-row.gf-row { align-items: center; padding: 7px 8px; border: 1px solid var(--line, rgba(255, 255, 255, .07)); border-radius: 10px; background: var(--panel, rgba(255, 255, 255, .02)); margin-bottom: 6px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .07)); }
-.ib-row.gf-row .gf-row-meta { flex-basis: auto; margin: 0 0 0 4px; }
+.ib-row.gf-row { align-items: center; padding: 7px 8px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--panel); color: var(--ink); margin-bottom: 6px; border-bottom: 1px solid var(--stroke); }
+.ib-row.gf-row .gf-row-title { color: var(--ink); }
+.ib-row.gf-row .gf-row-meta { flex-basis: auto; margin: 0 0 0 4px; color: var(--ink-2); }
+#inboxPanel .gf-btn--ghost { color: var(--ink-2); }
+#inboxPanel .gf-btn--ghost:hover,
+#inboxPanel .gf-btn--ghost:focus-visible { color: var(--ink); }
 .gf-icon { display: inline-flex; width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .gf-icon svg { width: 100%; height: 100%; display: block; }
 @media (prefers-reduced-motion: no-preference) {
@@ -3776,7 +3781,7 @@ body.simple-mode #todayPulse { display: grid !important; }
 .trow.gf-row { gap: 8px; padding: 6px 4px; align-items: center; }
 .trow.gf-row .gf-row-title { flex: 1; }
 .trow.gf-row .gf-row-meta { flex-basis: auto; margin: 0; font-size: 12px; }
-.zone { margin-top: 8px; }
+.zone { margin-top: 8px; color: var(--ink); }
 .zone-body { gap: 6px; padding: 4px 12px 10px; }
 .zone > summary { padding: 8px 12px; }
 

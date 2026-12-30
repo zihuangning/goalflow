@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>规划报告示例 · ModuleBoard</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@450&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="report-moduleboard.css">
+  <script type="module" src="mermaid-init.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="nav-mini">
+      <span class="here">example-plan</span>
+      <a href="template.html">template</a>
+    </nav>
+    <div class="layout-body">
+      <aside class="report-toc" aria-label="目录">
+        <p class="toc-title">目录</p>
+        <ol>
+          <li><a href="#c0">§00 范围</a></li>
+          <li><a href="#c1">§01 流程</a></li>
+          <li><a href="#c2">§02 切面</a></li>
+          <li><a href="#c3">§03 功能点</a></li>
+          <li><a href="#c4">§04 协议</a></li>
+          <li><a href="#c5">§05 数据流</a></li>
+          <li><a href="#c6">§06 风险</a></li>
+        </ol>
+      </aside>
+      <div class="report-main">
+        <header class="hero">
+          <p class="kicker">doc/&lt;域&gt; · gw_plan</p>
+          <span class="hero-tag">GW PLAN</span>
+          <h1>Game BackSession 离线回调泄漏</h1>
+          <p class="subtitle">规划报告 — 仅 Game 侧会话生命周期。</p>
+          <div class="tldr"><b>摘要</b><div>ephemeral SSShop · CompareAndDelete · ErrClosed 重试；Gate Redis 本轮不改。</div></div>
+          <div class="kpis">
+            <div class="kpi"><p class="label">功能点</p><p class="num">4</p><p class="hint">F01–F04</p></div>
+            <div class="kpi"><p class="label">改动文件</p><p class="num">4</p><p class="hint">Game Go</p></div>
+            <div class="kpi"><p class="label">proto</p><p class="num">0</p><p class="hint">不变</p></div>
+            <div class="kpi danger"><p class="label">待验证</p><p class="num">2</p><p class="hint">Linux · gw_test</p></div>
+          </div>
+          <div class="meta-row">
+            <span><b>产出时间</b> 示例</span>
+            <span><b>产出人</b> 示例</span>
+            <span><b>工具</b> gw_plan</span>
+            <span><b>域</b> example</span>
+          </div>
+        </header>
+        <div class="board">
+          <section class="mod scope" id="c0">
+            <div class="mod-h"><h2>范围与文件</h2><span class="tag">§00</span></div>
+            <div class="mod-b">
+              <ol class="num-list">
+                <li>Game 会话与 IPC 收包路径 — 改。</li>
+                <li>Gate Redis / Lua — 不改。</li>
+                <li>gw_test — 另票。</li>
+              </ol>
+            </div>
+            <aside class="gw-user-note" data-gw-report="plan" data-gw-skill="gw_plan" data-gw-section="c0" aria-label="审阅补充">
+              <p class="gw-user-note-hint">审阅补充：缺功能点、漏测场景等写在下框；二次 gw_pipeline 会写入 README 并清空。</p>
+              <div class="gw-user-note-body"></div>
+            </aside>
+          </section>
+          <section class="mod pipe" id="c1">
+            <div class="mod-h"><h2>流水线</h2><span class="tag">§01</span></div>
+            <div class="mod-b">
+              <ol class="num-list">
+                <li>需求解构 — 离线回调仍进 Receive。</li>
+                <li>摸底改动面 — 仅 Game。</li>
+                <li>spec + tickets — defer Close ephemeral。</li>
+                <li>评审落盘 — <span class="badge ok">doc</span> <span class="badge wait">Linux</span></li>
+              </ol>
+            </div>
+          </section>
+          <section class="mod tech" id="c2">
+            <div class="mod-h"><h2>三栏切面</h2><span class="tag">§02</span></div>
+            <div class="mod-b">
+              <div class="cols3">
+                <div class="tile t"><h3>技术</h3><ul><li><code>MarkEphemeralSSShopClose</code></li><li>CompareAndDelete</li></ul></div>
+                <div class="tile f"><h3>流程</h3><ul><li>HTTP → Receive</li><li>pending / Actor</li></ul></div>
+                <div class="tile b"><h3>边界</h3><ul><li>无 Gate Lua</li><li>测试归 gw_test</li></ul></div>
+              </div>
+            </div>
+          </section>
+          <section class="mod fn" id="c3">
+            <div class="mod-h"><h2>功能点</h2><span class="tag">§03</span></div>
+            <div class="mod-b">
+              <table class="data"><thead><tr><th>ID</th><th>功能点</th><th>触发</th></tr></thead><tbody>
+                <tr><td class="id">F01</td><td>离线 pending</td><td>无 Actor</td></tr>
+                <tr><td class="id">F02</td><td>Ephemeral</td><td>新建 Session</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod tech" id="c4">
+            <div class="mod-h"><h2>客户端交互</h2><span class="tag">§04 proto</span></div>
+            <div class="mod-b">
+              <p class="hint"><strong>本示例域无 C→S 变更。</strong> 有界面行为时必填交互一览 + 字段表。</p>
+              <table class="data"><thead><tr><th>场景</th><th>C→S Req</th><th>S→C Res</th><th>用途</th></tr></thead><tbody>
+                <tr><td>（示意）购买</td><td><code>CSShopReq.buy_goods_req</code></td><td><code>SCShopRes.buy_goods_res</code></td><td>见 season_shop_bundle README</td></tr>
+              </tbody></table>
+            </div>
+          </section>
+          <section class="mod path" id="c5">
+            <div class="mod-h"><h2>主路径</h2><span class="tag">§05</span></div>
+            <div class="mod-b">
+              <div class="flow-line">
+                <span class="flow-node">Gate HTTP</span><span class="flow-arr">→</span>
+                <span class="flow-node">IpcServerReceive</span><span class="flow-arr">→</span>
+                <span class="flow-node">dealMessage</span>
+              </div>
+            </div>
+          </section>
+          <section class="mod risk" id="c6">
+            <div class="mod-h"><h2>风险</h2><span class="tag">§06</span></div>
+            <div class="mod-b">
+              <ol class="num-list">
+                <li>改动集中 — 低。</li>
+                <li>回包窗口 — 中。</li>
+              </ol>
+            </div>
+          </section>
+        </div>
+        <footer class="report-footer">gw_plan · 骨架见 template.html + report-moduleboard.css</footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

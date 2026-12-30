@@ -54,8 +54,9 @@ flowchart LR
 | 行为 | `node scripts/tests/run.cjs` |
 | 全量 | `node scripts/tests/run.cjs --with-checks` |
 | 用例设计 | `@goalflow-test-case-generator` → 评审后再写自动化 |
+| UI 探索固化 | `@goalflow-ui-explore` → brief → Story Pack；回归不调模型 |
 
-原则：**unit 管逻辑，flow 管同步，smoke 管版本修复，verify 管结构不被误删**。
+原则：**unit 管逻辑，flow 管同步，smoke 管版本修复，verify 管结构不被误删**。UI 旅程先探索再固化，夜间回归跑脚本。
 
 ## 阶段 5：交付
 

@@ -1,5 +1,7 @@
 # GoalFlow 测试用例清单
 
+v9.42 新增分钟精度测试（工作日 59/60/61/120 × 周末 30/60/90，核对周容量与排期），以及收件箱失效 ID 和重复失败不改变任务树。运行 `node scripts/gw.cjs inbox plan`。
+
 用例总览：模块 × 覆盖层。生成于 2026-11-25（测试基建落地），随套件增删手动同步。
 运行方式见 [TESTING.md](TESTING.md)。需求到用例的对照见 [spec/test-map.md](spec/test-map.md)；82 条 UI Story 见 [qa/STORY-CATALOG.md](qa/STORY-CATALOG.md)。
 

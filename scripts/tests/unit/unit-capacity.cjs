@@ -57,6 +57,20 @@ resetCapState({
   L.eq('有全局 → f.cap === weekCapGlobal', f.cap, expectCap);
 }
 
+// 分钟边界及连续调整：同时保留旧小时配置，验证窗口优先且没有沿用上次结果。
+for (const weekday of [59, 60, 61, 120]) {
+  for (const weekend of [30, 60, 90]) {
+    Object.assign(state.meta.capacity, {
+      globalWorkdayHours: 8, globalWeekendHours: 6,
+      globalWorkdayWins: [{ start: '09:00', mins: weekday }],
+      globalWeekendWins: [{ start: '10:00', mins: weekend }],
+    });
+    const expected = 5 * weekday + 2 * weekend;
+    L.eq('周容量 ' + weekday + '/' + weekend, app.weekCapGlobal(), expected);
+    L.eq('排期同步 ' + weekday + '/' + weekend, app.weekPlanFeasibility().cap, expected);
+  }
+}
+
 // ---- 旧小时字段回落（无 wins 数组时）----
 resetCapState({
   capacity: { globalWorkdayHours: 6, globalWeekendHours: 3 },

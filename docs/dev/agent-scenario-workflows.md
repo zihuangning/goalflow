@@ -108,13 +108,15 @@ node scripts/tests/run.cjs --with-checks
 
 ### 3.2 用例设计门
 
-1. `@goalflow-test-case-generator` 出表（**需求依据 / 待确认**）  
+1. `@goalflow-test-case-generator` 出表（**需求依据 / 待确认** / 可观察预期）  
 2. 人审  
 3. 再改 `TEST-CASES.md` 与自动化套件  
 
 ### 3.3 手工 / 浏览器
 
 - 渲染层、真实 LLM、Notification 权限：手工 + smoke 兜底  
+- UI 旅程：人审后 `@goalflow-ui-explore` 用 Playwright CLI 探路 → brief → Story / 可选 E2E；短摸底才用 MCP  
+- 回归只跑 Story Pack 与既有脚本，不调模型重探  
 - 可选本机 `/qa`；勿另建平行驾驶舱  
 
 ### 3.4 发版 QA 流水线（自 wechat_fitness 迁移）
