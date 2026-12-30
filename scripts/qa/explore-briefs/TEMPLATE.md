@@ -21,11 +21,15 @@
 
 ## DOM 锚点
 
-- 稳定 locator：
+- 录制文件：`artifacts/ui-explore/….recording.txt`（`recording-stop` 输出）
+- 稳定 locator（`generate-locator` 输出 → Story locator）：
+- 录制外补齐的步骤（goto / reload / script）：
 - 业务探针：`wfId` + `nodeId` / 日期键 / meta 字段
 
 ## 固化
 
+- [ ] 步骤取自 `recording-stop`，locator 取自录制或 `generate-locator`，产物里没有 ref
+- [ ] 转写后的 locator 只命中一个元素
 - [ ] `scaffold-story.cjs` 已写出 JSON
 - [ ] 已补 `expect.probe`
 - [ ] `validate-stories.cjs` 通过

@@ -21,6 +21,17 @@ L.eq('云端不新于本地', app.shouldAutoPullServerNewer(5, 3, false), false)
 L.eq('本机从未同步不自动覆盖', app.shouldAutoPullServerNewer(0, 3, false), false);
 
 const state = app.__testState();
+// 决策表：未建立基线、待上传均优先阻止覆盖，版本相同不拉取。
+for (const [local, remote, clean, dirty] of [
+  [0, 0, false, false], [0, 1, false, false], [-1, 1, false, false],
+  [2, 1, false, false], [2, 2, false, false], [2, 3, true, false],
+  [2, null, false, false], [null, 3, false, false],
+]) {
+  for (const pending of [false, true]) {
+    L.eq('拉取决策 ' + JSON.stringify({local, remote, pending}),
+      app.shouldAutoPullServerNewer(local, remote, pending), pending ? dirty : clean);
+  }
+}
 app.ensureScoreMeta();
 app.ensureCloudSyncPrefs();
 state.meta.prefs.cloudSync.enabled = false;

@@ -92,4 +92,12 @@ ctx.clarifyInbox('ib9', 'task', 'ghost');
 if (JSON.stringify([s.meta.inbox, s.nodes]) === beforeMissing) L.ok('⑦ 过期 ID 与重复失败不改动数据');
 else L.bad('⑦ 过期 ID 或重复失败改动了收件箱或任务树');
 
+for (const status of ['trashed', 'clarified']) {
+  const item = {id: 'blocked-' + status, text: '禁止重复入树', status};
+  s.meta.inbox.push(item);
+  const snapshot = JSON.stringify(s);
+  const result = ctx.clarifyInbox(item.id, 'task', 'wf1');
+  if (result === false && JSON.stringify(s) === snapshot) L.ok(status + ' 拒绝转任务且不改数据');
+  else L.bad(status + ' 非法迁移未被拦截');
+}
 process.exit(L.summary('flow-inbox') ? 1 : 0);

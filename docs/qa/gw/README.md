@@ -8,11 +8,19 @@
 |---|---|---|
 | /gw_run | node scripts/gw.cjs | 全部 unit、flow 和 checks |
 | /gw_run 快速 | node scripts/gw.cjs quick | 全部 unit 和 flow |
+| /gw_run 属性测试 | node scripts/gw.cjs property | fast-check 收件箱与异步响应、rapid 双 Owner 存储状态机 |
 | /gw_run 收件箱 排期 | node scripts/gw.cjs inbox plan | 合并匹配的套件，去重执行 |
 | /gw_run 浏览器 | node scripts/gw.cjs e2e | 调用现有 QA 流水线并开启 Playwright |
 | /gw_run 发版 | node scripts/gw.cjs release | QA、E2E、Story Pack，失败步骤阻断 |
 
 模块可组合：收件箱 inbox、今日 today、项目与排期 plan、洞察 insights、同步与存储 data、界面 ui。模块仅按套件文件名筛选，跨模块改动先选测再全量。ui 只跑 Node 测试，涉及交互需加浏览器验证。长任务按 AGENTS.md 后台观察。未指定模块或无法可靠映射时跑默认全量。浏览器报告读取 artifacts/goalflow-qa 下本轮结果。未执行的层单列，不将选测计为全量。
+
+### 属性测试与失败重放
+
+首次用 npm ci --prefix scripts/e2e 安装测试依赖，并准备 Go。property 独立执行，不要求启动浏览器、外部 Redis 或配置 AI 密钥。默认 Node 回归仍不依赖 npm。改收件箱、异步拆解或同步版本时追加 property，发版时单独记录结果。
+
+- fast-check 每项 100 轮，失败时保存种子、path 和缩减后的输入。用 `node scripts/e2e/gw-property.cjs inbox 1234 0` 替换示例 seed 和 path，异步顺序用 race。0/1 切换项目，2/3 分别兑现两个响应，最后补齐未兑现的响应。
+- Go 使用 `go -C server test ./internal/goalflow -run TestStoreRevisionModel -count=1 '-rapid.seed=1234'`，替换为失败输出的种子。缩减后优先使用 rapid 打印的 -rapid.failfile 参数，在同一包执行。保留最小反例作为固定回归。
 
 ## 入口和按需加载
 

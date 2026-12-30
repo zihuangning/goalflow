@@ -1,5 +1,14 @@
 # GoalFlow 测试用例清单
 
+| 编号 | 操作与风险 | 断言 | 入口 |
+|---|---|---|---|
+| GF-SYNC-DATA-301 | 8 组本地/远端版本 × 是否待传 | 待传优先，无正基线禁止覆盖，只拉更新版本 | gw.cjs data |
+| GF-INBOX-ERROR-301 | 已丢弃、已澄清再次转任务 | 返回 false，整份状态不变 | gw.cjs inbox |
+| GF-INBOX-DATA-302 | 随机恢复、暂缓、丢弃、失效 ID、保存失败 | 每步状态与独立模型一致，失败回滚 | gw.cjs property |
+| GF-AI-DATA-301 | 两项目同节点 ID，切换与回包交错 | 只将有效响应写入原项目 | gw.cjs property |
+| GF-SYNC-DATA-302 | 双 Owner 连续正确、过期、未来及强制写入 | 逐步核对两个快照，冲突不推进版本 | gw.cjs property |
+| GF-CONFIG-BOUND-301 | 生产配置允许短信降级，检查空、15、空格填充和 16 字符密钥 | 去空格后至少 16 字符 | go -C server test ./internal/platform/config |
+
 v9.42 新增分钟精度测试（工作日 59/60/61/120 × 周末 30/60/90，核对周容量与排期），以及收件箱失效 ID 和重复失败不改变任务树。运行 `node scripts/gw.cjs inbox plan`。
 
 用例总览：模块 × 覆盖层。生成于 2026-11-25（测试基建落地），随套件增删手动同步。

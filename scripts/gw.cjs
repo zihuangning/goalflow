@@ -20,10 +20,21 @@ if (require.main === module) {
   };
   const args = process.argv.slice(2);
   const [mode = 'all'] = args;
+  if (mode === 'property' && args.length === 1) {
+    const root = path.dirname(__dirname);
+    const steps = [[process.execPath, 'scripts/e2e/gw-property.cjs'],
+      ['go', '-C', 'server', 'test', './internal/goalflow', '-run', '^TestStoreRevisionModel$', '-count=1', '-timeout=90s']];
+    for (const step of steps) {
+      const result = spawnSync(process.execPath, ['scripts/dev/run-observed.cjs', '--timeout=120', '--', ...step],
+        {cwd: root, stdio: 'inherit'});
+      if (result.status !== 0) process.exitCode = result.status ?? 1;
+    }
+    return;
+  }
   const command = Object.hasOwn(modes, mode) ? modes[mode]
     : args.every(a => Object.hasOwn(groups, a)) ? ['tests/run.cjs', '--groups=' + args.join(',')] : null;
   if (!command || (Object.hasOwn(modes, mode) && args.length > 1)) {
-    console.log('node scripts/gw.cjs [quick | all (默认) | e2e | release | 模块...]');
+    console.log('node scripts/gw.cjs [quick | all (默认) | property | e2e | release | 模块...]');
     console.log('可组合模块：' + Object.keys(groups).join(' '));
     process.exit(mode === '--help' && args.length === 1 ? 0 : 2);
   }

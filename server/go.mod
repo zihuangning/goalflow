@@ -9,6 +9,7 @@ require (
 	github.com/nikoksr/notify v0.41.0
 	github.com/redis/go-redis/v9 v9.7.3
 	github.com/spf13/viper v1.19.0
+	pgregory.net/rapid v1.2.0
 )
 
 require (

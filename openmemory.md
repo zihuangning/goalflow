@@ -2,6 +2,8 @@
 
 ## 测试设计
 
+GW 属性回归用 node scripts/gw.cjs property。fast-check 在 scripts/e2e 中独立安装，rapid 使用隔离的 miniredis。重放参数见 docs/qa/gw/README.md。默认 Node 套件含同步决策表和非法入树拦截。
+
 v9.42 工作日与周末容量先保留分钟精度再汇总，显示仍为一位小数。node scripts/gw.cjs 默认全量，可组合 inbox、today、plan、insights、data、ui 选测，浏览器和发版用 e2e、release。
 
 GW 八个入口与配套模板见 docs/qa/gw/README.md。link-project-skills.ps1 将项目适配入口安装在中央库 goalflow-gw 子目录，避免与 ProjectBreak 同名入口冲突。

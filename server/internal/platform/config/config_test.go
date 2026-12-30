@@ -97,6 +97,13 @@ func TestProdRejectsDevAuthAndWeakSecret(t *testing.T) {
 		t.Fatalf("expected prod SMS gateway rejection, got %v", err)
 	}
 	cfg.SMSAllowNoGateway = true
+	for _, secret := range []string{"", strings.Repeat("s", 15), " " + strings.Repeat("s", 15)} {
+		cfg.GoalflowSyncSecret = secret
+		if err := cfg.ValidateRuntime(); err == nil || !strings.Contains(err.Error(), "GOALFLOW_SYNC_SECRET") {
+			t.Fatalf("expected sync secret rejection for length %d, got %v", len(secret), err)
+		}
+	}
+	cfg.GoalflowSyncSecret = strings.Repeat("s", 16)
 	if err := cfg.ValidateRuntime(); err != nil {
 		t.Fatalf("prod should start when SMS downgrade is explicitly allowed: %v", err)
 	}
@@ -164,18 +171,19 @@ func TestEvidenceSyncDefaultsAndRangeValidation(t *testing.T) {
 
 func TestProdEnabledEvidenceSyncRequiresStrongAdminSecret(t *testing.T) {
 	cfg := config.Config{
-		AppEnv:              string(config.AppEnvProd),
-		JWTSecret:           strings.Repeat("j", 32),
-		JWTIssuer:           "ea-api",
-		JWTAudience:         "ea-client",
-		JWTAccessTTLMin:     60,
-		SMSProvider:         "aliyun",
-		SMSSignName:         "sign",
-		SMSTemplateCode:     "SMS_x",
-		AliyunAccessKeyID:   "key",
+		GoalflowSyncSecret:    strings.Repeat("s", 16),
+		AppEnv:                string(config.AppEnvProd),
+		JWTSecret:             strings.Repeat("j", 32),
+		JWTIssuer:             "ea-api",
+		JWTAudience:           "ea-client",
+		JWTAccessTTLMin:       60,
+		SMSProvider:           "aliyun",
+		SMSSignName:           "sign",
+		SMSTemplateCode:       "SMS_x",
+		AliyunAccessKeyID:     "key",
 		AliyunAccessKeySecret: "secret",
-		EvidenceSyncEnabled: true,
-		AdminSecret:         "local-admin-secret",
+		EvidenceSyncEnabled:   true,
+		AdminSecret:           "local-admin-secret",
 	}
 	if err := cfg.ValidateRuntime(); err == nil || !strings.Contains(err.Error(), "ADMIN_SECRET") {
 		t.Fatalf("expected ADMIN_SECRET gate, got %v", err)
